@@ -195,8 +195,60 @@ def _video_item(v: VideoStats, today: date) -> dict[str, Any]:
 # --- carga ------------------------------------------------------------------------------------------------
 
 
-async def load_videos(session: AsyncSession) -> list[VideoStats]:
-    """Todos los videos con su foto de métricas más reciente (ceros si aún no hay foto)."""
+async def list_accounts(session: AsyncSession) -> list[dict[str, Any]]:
+    """Cuentas con datos: la última foto de cada una (más seguidores primero) y cuántos videos tiene."""
+    latest = (
+        select(
+            TikTokOrganicAccount.account_key, func.max(TikTokOrganicAccount.snapshot_date).label("day")
+        )
+        .group_by(TikTokOrganicAccount.account_key)
+        .subquery()
+    )
+    rows = await session.scalars(
+        select(TikTokOrganicAccount).join(
+            latest,
+            and_(
+                TikTokOrganicAccount.account_key == latest.c.account_key,
+                TikTokOrganicAccount.snapshot_date == latest.c.day,
+            ),
+        )
+    )
+    counts = dict(
+        (
+            await session.execute(
+                select(TikTokOrganicVideo.account_key, func.count()).group_by(TikTokOrganicVideo.account_key)
+            )
+        ).all()
+    )
+    out = [
+        {
+            "account_key": a.account_key,
+            "username": a.username,
+            "display_name": a.display_name,
+            "avatar_url": a.avatar_url,
+            "followers": a.follower_count,
+            "videos_tracked": int(counts.get(a.account_key, 0)),
+            "snapshot_date": a.snapshot_date,
+        }
+        for a in rows
+    ]
+    out.sort(key=lambda a: (-(a["followers"] or 0), a["account_key"]))
+    return out
+
+
+async def resolve_account(session: AsyncSession, account: str | None) -> str | None:
+    """Clave de la cuenta a analizar: la pedida (en minúsculas) o, sin pedir ninguna, la de más seguidores.
+
+    None solo si todavía no hay ninguna cuenta guardada (entonces no se filtra nada).
+    """
+    if account:
+        return account.strip().lstrip("@").lower()
+    accounts = await list_accounts(session)
+    return accounts[0]["account_key"] if accounts else None
+
+
+async def load_videos(session: AsyncSession, account: str | None = None) -> list[VideoStats]:
+    """Videos (de una cuenta, o todos) con su foto de métricas más reciente (ceros si aún no hay foto)."""
     latest = (
         select(
             TikTokOrganicVideoMetric.video_id,
@@ -216,6 +268,8 @@ async def load_videos(session: AsyncSession) -> list[VideoStats]:
             ),
         )
     )
+    if account:
+        stmt = stmt.where(TikTokOrganicVideo.account_key == account)
     out: list[VideoStats] = []
     for video, metric in (await session.execute(stmt)).all():
         out.append(
@@ -239,19 +293,20 @@ async def load_videos(session: AsyncSession) -> list[VideoStats]:
     return out
 
 
-async def _account_history(session: AsyncSession, since: date) -> list[TikTokOrganicAccount]:
-    rows = await session.scalars(
-        select(TikTokOrganicAccount)
-        .where(TikTokOrganicAccount.snapshot_date >= since)
-        .order_by(TikTokOrganicAccount.snapshot_date)
-    )
-    return list(rows)
+async def _account_history(
+    session: AsyncSession, since: date, account: str | None = None
+) -> list[TikTokOrganicAccount]:
+    stmt = select(TikTokOrganicAccount).where(TikTokOrganicAccount.snapshot_date >= since)
+    if account:
+        stmt = stmt.where(TikTokOrganicAccount.account_key == account)
+    return list(await session.scalars(stmt.order_by(TikTokOrganicAccount.snapshot_date)))
 
 
-async def _latest_account(session: AsyncSession) -> TikTokOrganicAccount | None:
-    return await session.scalar(
-        select(TikTokOrganicAccount).order_by(TikTokOrganicAccount.snapshot_date.desc()).limit(1)
-    )
+async def _latest_account(session: AsyncSession, account: str | None = None) -> TikTokOrganicAccount | None:
+    stmt = select(TikTokOrganicAccount)
+    if account:
+        stmt = stmt.where(TikTokOrganicAccount.account_key == account)
+    return await session.scalar(stmt.order_by(TikTokOrganicAccount.snapshot_date.desc()).limit(1))
 
 
 def _window_videos(videos: list[VideoStats], today: date, days: int) -> list[VideoStats]:
@@ -261,12 +316,15 @@ def _window_videos(videos: list[VideoStats], today: date, days: int) -> list[Vid
 # --- resumen ----------------------------------------------------------------------------------------------
 
 
-async def overview(session: AsyncSession, days: int = 90, today: date | None = None) -> dict[str, Any]:
+async def overview(
+    session: AsyncSession, days: int = 90, today: date | None = None, account_key: str | None = None
+) -> dict[str, Any]:
     """Cuenta, crecimiento de seguidores, totales de videos, engagement y ritmo de publicación."""
     today = today or date.today()
-    account = await _latest_account(session)
-    videos = await load_videos(session)
-    history = await _account_history(session, today - timedelta(days=max(GROWTH_WINDOWS)))
+    key = await resolve_account(session, account_key)
+    account = await _latest_account(session, key)
+    videos = await load_videos(session, key)
+    history = await _account_history(session, today - timedelta(days=max(GROWTH_WINDOWS)), key)
     followers = [(a.snapshot_date, a.follower_count) for a in history if a.follower_count is not None]
     views = [v.views for v in videos]
     recent = _window_videos(videos, today, days)
@@ -274,6 +332,7 @@ async def overview(session: AsyncSession, days: int = 90, today: date | None = N
     last_posted = max(dated) if dated else None
     return {
         "has_data": account is not None or bool(videos),
+        "account_key": key,
         "account": None
         if account is None
         else {
@@ -312,14 +371,19 @@ async def overview(session: AsyncSession, days: int = 90, today: date | None = N
 # --- videos -----------------------------------------------------------------------------------------------
 
 
-async def _views_history(session: AsyncSession, since: date) -> dict[str, list[tuple[date, int]]]:
-    rows = await session.execute(
-        select(
-            TikTokOrganicVideoMetric.video_id,
-            TikTokOrganicVideoMetric.snapshot_date,
-            TikTokOrganicVideoMetric.views,
-        ).where(TikTokOrganicVideoMetric.snapshot_date >= since)
-    )
+async def _views_history(
+    session: AsyncSession, since: date, account: str | None = None
+) -> dict[str, list[tuple[date, int]]]:
+    stmt = select(
+        TikTokOrganicVideoMetric.video_id,
+        TikTokOrganicVideoMetric.snapshot_date,
+        TikTokOrganicVideoMetric.views,
+    ).where(TikTokOrganicVideoMetric.snapshot_date >= since)
+    if account:
+        stmt = stmt.join(
+            TikTokOrganicVideo, TikTokOrganicVideo.video_id == TikTokOrganicVideoMetric.video_id
+        ).where(TikTokOrganicVideo.account_key == account)
+    rows = await session.execute(stmt)
     series: dict[str, list[tuple[date, int]]] = defaultdict(list)
     for video_id, day, views in rows.all():
         series[video_id].append((day, views))
@@ -333,16 +397,18 @@ async def videos_list(
     limit: int = 50,
     offset: int = 0,
     today: date | None = None,
+    account_key: str | None = None,
 ) -> dict[str, Any]:
     """Lista paginada de videos con métricas, engagement, vistas por día y crecimiento reciente."""
     today = today or date.today()
-    videos = await load_videos(session)
+    key = await resolve_account(session, account_key)
+    videos = await load_videos(session, key)
     needle = (q or "").strip().casefold()
     if needle:
         videos = [v for v in videos if needle in v.text.casefold()]
     videos.sort(key=lambda v: SORTERS[sort](v, today), reverse=True)
     page = videos[offset : offset + limit]
-    history = await _views_history(session, today - timedelta(days=RECENT_GROWTH_DAYS))
+    history = await _views_history(session, today - timedelta(days=RECENT_GROWTH_DAYS), key)
     items = []
     for v in page:
         item = _video_item(v, today)
@@ -392,17 +458,26 @@ def viral_videos(videos: list[VideoStats], today: date, multiple: float = VIRAL_
     }
 
 
-async def performance(session: AsyncSession, days: int = 90, today: date | None = None) -> dict[str, Any]:
+async def performance(
+    session: AsyncSession, days: int = 90, today: date | None = None, account_key: str | None = None
+) -> dict[str, Any]:
     """Series diarias (seguidores y vistas totales), top videos, virales y distribución de vistas."""
     today = today or date.today()
     since = today - timedelta(days=days)
-    accounts = await _account_history(session, since)
+    key = await resolve_account(session, account_key)
+    accounts = await _account_history(session, since, key)
+    totals_stmt = select(TikTokOrganicVideoMetric.snapshot_date, func.sum(TikTokOrganicVideoMetric.views)).where(
+        TikTokOrganicVideoMetric.snapshot_date >= since
+    )
+    if key:
+        totals_stmt = totals_stmt.join(
+            TikTokOrganicVideo, TikTokOrganicVideo.video_id == TikTokOrganicVideoMetric.video_id
+        ).where(TikTokOrganicVideo.account_key == key)
     totals = (
         await session.execute(
-            select(TikTokOrganicVideoMetric.snapshot_date, func.sum(TikTokOrganicVideoMetric.views))
-            .where(TikTokOrganicVideoMetric.snapshot_date >= since)
-            .group_by(TikTokOrganicVideoMetric.snapshot_date)
-            .order_by(TikTokOrganicVideoMetric.snapshot_date)
+            totals_stmt.group_by(TikTokOrganicVideoMetric.snapshot_date).order_by(
+                TikTokOrganicVideoMetric.snapshot_date
+            )
         )
     ).all()
     views_series: list[dict[str, Any]] = []
@@ -413,10 +488,11 @@ async def performance(session: AsyncSession, days: int = 90, today: date | None 
         gained = None if previous is None else max(total - previous, 0)
         views_series.append({"date": day, "views_total": total, "views_gained": gained})
         previous = total
-    window = _window_videos(await load_videos(session), today, days)
+    window = _window_videos(await load_videos(session, key), today, days)
     top = sorted(window, key=lambda v: v.views, reverse=True)[:TOP_VIDEOS]
     return {
         "days": days,
+        "account_key": key,
         "tracking_since": accounts[0].snapshot_date if accounts else (totals[0][0] if totals else None),
         "followers_series": [
             {"date": a.snapshot_date, "followers": a.follower_count} for a in accounts if a.follower_count is not None
@@ -436,14 +512,19 @@ def _slot_stats(videos: list[VideoStats]) -> dict[str, Any]:
 
 
 async def posting_times(
-    session: AsyncSession, days: int = 90, today: date | None = None, timezone: str | None = None
+    session: AsyncSession,
+    days: int = 90,
+    today: date | None = None,
+    timezone: str | None = None,
+    account_key: str | None = None,
 ) -> dict[str, Any]:
     """Mapa de calor día de la semana x hora de publicación contra vistas medias, en la zona horaria del reporte."""
     today = today or date.today()
     tz_name = timezone or settings.report_timezone
     tz = ZoneInfo(tz_name)
+    key = await resolve_account(session, account_key)
     # published_within ya descarta los videos sin fecha de creación.
-    window = _window_videos(await load_videos(session), today, days)
+    window = _window_videos(await load_videos(session, key), today, days)
     cells: dict[tuple[int, int], list[VideoStats]] = defaultdict(list)
     for v in window:
         local = (v.created_at or datetime.min.replace(tzinfo=UTC)).astimezone(tz)
@@ -519,10 +600,13 @@ def duration_table(videos: list[VideoStats]) -> list[dict[str, Any]]:
     ]
 
 
-async def hashtags(session: AsyncSession, days: int = 90, today: date | None = None) -> dict[str, Any]:
+async def hashtags(
+    session: AsyncSession, days: int = 90, today: date | None = None, account_key: str | None = None
+) -> dict[str, Any]:
     """Hashtags y menciones del título/descripción con su rendimiento, y la duración que mejor funciona."""
     today = today or date.today()
-    window = _window_videos(await load_videos(session), today, days)
+    key = await resolve_account(session, account_key)
+    window = _window_videos(await load_videos(session, key), today, days)
     by_tag: dict[str, list[VideoStats]] = defaultdict(list)
     by_mention: dict[str, list[VideoStats]] = defaultdict(list)
     for v in window:
@@ -553,11 +637,14 @@ NO_MATCH_NOTE = (
 )
 
 
-async def vs_shop(session: AsyncSession, days: int = 90, today: date | None = None) -> dict[str, Any]:
+async def vs_shop(
+    session: AsyncSession, days: int = 90, today: date | None = None, account_key: str | None = None
+) -> dict[str, Any]:
     """Ventas de TikTok Shop atribuidas a videos orgánicos (por coincidencia de id de video)."""
     today = today or date.today()
     cutoff = today - timedelta(days=days)
-    videos = {v.video_id: v for v in await load_videos(session)}
+    key = await resolve_account(session, account_key)
+    videos = {v.video_id: v for v in await load_videos(session, key)}
     if not videos:
         return _vs_shop_empty(days, 0, "Aún no hay videos orgánicos sincronizados.")
     ids = list(videos)

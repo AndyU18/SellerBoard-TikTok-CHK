@@ -927,6 +927,8 @@ class TikTokOrganicAccount(Base):
     __tablename__ = "tiktok_organic_account"
     __table_args__ = ({"schema": "ops"},)
 
+    # Una foto por cuenta y día. account_key = @usuario en minúsculas (estable entre sandbox y producción).
+    account_key: Mapped[str] = mapped_column(String, primary_key=True, default="legacy")
     snapshot_date: Mapped[date] = mapped_column(Date, primary_key=True)
     open_id: Mapped[str | None] = mapped_column(String)
     username: Mapped[str | None] = mapped_column(String)
@@ -949,6 +951,7 @@ class TikTokOrganicVideo(Base):
     __table_args__ = ({"schema": "ops"},)
 
     video_id: Mapped[str] = mapped_column(String, primary_key=True)
+    account_key: Mapped[str] = mapped_column(String, default="legacy", index=True)  # cuenta dueña del video
     title: Mapped[str | None] = mapped_column(String)
     description: Mapped[str | None] = mapped_column(String)
     cover_url: Mapped[str | None] = mapped_column(String)

@@ -44,6 +44,7 @@ VICTORIA = "Victoria Cast Iron"
 FAMILIES = {"victoria": VICTORIA, "navidad": NAVIDAD}
 VOID = ("CANCELLED", "UNPAID")  # no cuentan como venta neta
 HERO_SKU = "TOR-003"  # prensa 8": referencia de envío de la guía
+BRAND_ACCOUNT = "victoriacookwareus"  # cuenta orgánica de marca que debe aparecer en S12
 
 REGIONS = {
     "Florida": ["Florida"],
@@ -174,11 +175,13 @@ SECTIONS: tuple[SectionDef, ...] = (
     SectionDef("S12", "S12 Embudo superior", "Upper funnel and Amazon halo", "TIKTOK + AMAZON", _t(
         ("funnel", "Embudo de la tienda (Analytics)"),
         ("by_source", "Impresiones / visitas / GMV por canal"),
-        ("organic_account", "Cuenta orgánica conectada: fotos del perfil"),
-        ("organic_videos", "Videos propios publicados en el periodo"),
+        ("organic_account", "Cuentas orgánicas conectadas: seguidores, likes y videos"),
+        ("organic_videos", "Videos publicados en el periodo por cuenta orgánica"),
     ), (
         "Analytics de TikTok Shop (nivel tienda). VIDEO + LIVE = impresiones desde contenido de creadores.",
-        "PENDIENTE: cuenta de marca @victoriacookwareus (no conectada) y Amazon Brand Analytics.",
+        ("Cuentas orgánicas: las que se conectaron en TikTok orgánico → Conexión. Seguidores y vistas son las cifras "
+        "actuales de TikTok; el crecimiento sale de nuestras fotos diarias (solo desde que se conectó cada cuenta)."),
+        "PENDIENTE: Amazon Brand Analytics (búsquedas de marca semanales y comparativo YoY).",
     ), "store", "store"),
     SectionDef("S13", "S13 Muestras", "Sample program", "REAL + ESTIMATED", _t(
         ("kpis", "KPIs"),
@@ -269,7 +272,8 @@ MANUAL: tuple[tuple[str, str, str], ...] = (
     ("S10, S20", "Seller Center → Rankings", "Shop rank en Kitchenware (captura con fecha) y promedio de 30 días."),
     ("S10, S20", "Kalodata", "Ranking de búsqueda 'tortilla press' de los SKUs principales vs #1."),
     ("S12", "Amazon Brand Analytics", "Búsquedas semanales de marca y comparativo YoY."),
-    ("S12", "TikTok Studio @victoriacookwareus", "Videos, vistas y seguidores de la cuenta de marca."),
+    ("S12", "TikTok Studio (solo si la cuenta no está conectada)",
+     "Impresiones, alcance y demografía de la cuenta de marca: la API no los entrega aunque la cuenta esté conectada."),
     ("S16, S17", "Contabilidad / facturas", "Herramientas, flat fee y pagos fijos a creadores, eventos, LIVE y creativos."),
     ("S17-S19", "Financial Plan V2", "Plan a Day X por línea, metas (Gates) y supuestos."),
     ("S21", "Seller Center → Account health / Finance", "Shop Performance Score, nivel de liquidación y violaciones."),
@@ -1018,15 +1022,36 @@ async def _s12(c: _Ctx) -> SectionResult:
             "click_to_order_pct": ratio(100 * (s.get("orders") or 0), s.get("page_views"), 2),
             "prev_click_to_order_pct": ratio(100 * (ps.get("orders") or 0), ps.get("page_views"), 2),
             "visitor_conversion_pct": ratio(100 * (s.get("buyers") or 0), s.get("visitors"), 2)}
-    account = await c.rows("""select snapshot_date, username, follower_count, likes_count, video_count
-        from ops.tiktok_organic_account where snapshot_date <= :d1 order by snapshot_date desc limit 31""")
-    org = await c.one("""select count(*) videos_posted, sum(m.views) views_to_date, sum(m.likes) likes,
-          sum(m.shares) shares
+    # Cuentas orgánicas (una fila por cuenta conectada): foto del cierre, foto al inicio y lo publicado en el periodo.
+    accounts = await c.rows("""with latest as (select distinct on (account_key) * from ops.tiktok_organic_account
+              where snapshot_date <= :d1 order by account_key, snapshot_date desc),
+          prior as (select distinct on (account_key) account_key, follower_count
+              from ops.tiktok_organic_account where snapshot_date <= :d0 order by account_key, snapshot_date desc),
+          tracked as (select account_key, min(snapshot_date) tracking_since, count(*) snapshots
+              from ops.tiktok_organic_account group by 1)
+        select a.account_key, a.username, a.display_name, a.snapshot_date last_snapshot,
+          a.follower_count followers_end, p.follower_count followers_start,
+          a.follower_count - p.follower_count follower_growth,
+          round(100.0*(a.follower_count - p.follower_count)/nullif(p.follower_count,0),2) follower_growth_pct,
+          a.likes_count likes_total, a.video_count videos_total, t.tracking_since, t.snapshots
+        from latest a left join prior p on p.account_key = a.account_key
+          left join tracked t on t.account_key = a.account_key
+        order by a.follower_count desc nulls last""")
+    posted = await c.rows("""select v.account_key, count(*) videos_posted, sum(m.views) views_to_date,
+          sum(m.likes) likes, sum(m.comments) comments, sum(m.shares) shares,
+          round(avg(m.views),0) avg_views
         from ops.tiktok_organic_video v left join lateral (select * from ops.tiktok_organic_video_metric mm
           where mm.video_id=v.video_id order by snapshot_date desc limit 1) m on true
-        where v.created_at::date between :d0 and :d1""")
+        where v.created_at::date between :d0 and :d1 group by 1 order by 2 desc""")
+    notes = []
+    if not any(a["account_key"] == BRAND_ACCOUNT for a in accounts):
+        notes.append(f"PENDIENTE: la cuenta de marca @{BRAND_ACCOUNT} aún no está conectada. Conéctala en TikTok "
+                     "orgánico → Conexión (inicia sesión en TikTok con esa cuenta) y aparecerá aquí.")
+    elif any(a["account_key"] == BRAND_ACCOUNT and a["followers_start"] is None for a in accounts):
+        notes.append(f"@{BRAND_ACCOUNT}: se conectó dentro o después del periodo, así que no hay foto de seguidores "
+                     "al inicio; el crecimiento solo se calcula con las fotos desde la conexión.")
     return [{"id": "funnel", "rows": [conv]}, {"id": "by_source", "rows": funnel},
-            {"id": "organic_account", "rows": account}, {"id": "organic_videos", "rows": [org]}], []
+            {"id": "organic_account", "rows": accounts}, {"id": "organic_videos", "rows": posted}], notes
 
 
 async def _s13(c: _Ctx) -> SectionResult:

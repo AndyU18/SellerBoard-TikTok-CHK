@@ -32,6 +32,8 @@ import { TikTokMarketCollaborations } from '@/pages/tiktok/TikTokMarketCollabora
 import { TikTokMarketCreators } from '@/pages/tiktok/TikTokMarketCreators'
 import { TikTokMarketInsights } from '@/pages/tiktok/TikTokMarketInsights'
 import { TikTokOrders } from '@/pages/tiktok/TikTokOrders'
+import { OrganicAccountPicker } from '@/components/tiktok/OrganicAccountPicker'
+import { useSelectedOrganicAccount } from '@/lib/tiktokOrganicAccount'
 import { TikTokOrganicConnection } from '@/pages/tiktok/TikTokOrganicConnection'
 import { TikTokOrganicHashtags } from '@/pages/tiktok/TikTokOrganicHashtags'
 import { TikTokOrganicOverview } from '@/pages/tiktok/TikTokOrganicOverview'
@@ -116,13 +118,17 @@ export function TikTokHub({ tab, onTab }: { tab: TikTokTab; onTab: (tab: TikTokT
   const current = TIKTOK_MENU.find((t) => t.id === tab) ?? TIKTOK_MENU[0]
   const Content = SCREENS[current.id]
   const space = SPACE_TITLE[current.group] ?? 'TikTok Shop'
+  const organic = current.group === 'TikTok orgánico'
+  const account = useSelectedOrganicAccount()
 
   return (
     <ForcedChannel channel="tiktok_shop">
       <ChannelScopeBar channel="tiktok_shop" />
       <PageHeader title={`${space} · ${current.label}`} showKpis={!!current.kpis} />
+      {organic && current.id !== 'organicConnection' && <OrganicAccountPicker />}
       <main className="flex-1 p-6">
-        <Content key={current.id} onOpenTab={(next) => onTab(next as TikTokTab)} />
+        {/* La cuenta elegida entra en la llave: al cambiarla la pantalla se vuelve a montar y recarga sus datos. */}
+        <Content key={organic ? `${current.id}:${account}` : current.id} onOpenTab={(next) => onTab(next as TikTokTab)} />
       </main>
     </ForcedChannel>
   )

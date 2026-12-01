@@ -1,6 +1,7 @@
 // Tipos y llamadas de los datos de TikTok orgánico (backend: app/tiktok_organic_api.py y
 // app/tiktok_organic_analytics.py). Solo lectura (GET, permiso profit.view). La conexión vive en lib/tiktokOrganic.ts.
 import { authFetch, parse, query } from '@/lib/api'
+import { selectedOrganicAccount } from '@/lib/tiktokOrganicAccount'
 
 const BASE = '/api/tiktok-organic'
 
@@ -30,6 +31,8 @@ export interface OrganicAccount {
 
 export interface OrganicOverview {
   has_data: boolean
+  /** Cuenta a la que corresponde la respuesta (la pedida o la que el servidor eligió). */
+  account_key: string | null
   account: OrganicAccount | null
   followers: number | null
   following: number | null
@@ -209,8 +212,9 @@ export interface OrganicVsShop {
   note: string
 }
 
+/** Toda petición lleva la cuenta elegida en el selector (vacía = la que el servidor decida). */
 const get = <T>(path: string, params: Record<string, string | undefined> = {}) =>
-  authFetch(`${BASE}${path}${query(params)}`).then((r) => parse<T>(r))
+  authFetch(`${BASE}${path}${query({ ...params, account: selectedOrganicAccount() || undefined })}`).then((r) => parse<T>(r))
 
 export interface VideosParams {
   sort: OrganicSort

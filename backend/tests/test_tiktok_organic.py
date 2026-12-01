@@ -305,8 +305,10 @@ def test_row_builders_normalize_api_payloads():
 
 
 class FakeClient:
-    def __init__(self, videos, scopes=to.REQUIRED_SCOPES, fail_user=False):
+    def __init__(self, videos, scopes=to.REQUIRED_SCOPES, fail_user=False, user=None, open_id="oid"):
         self._videos, self._scopes, self._fail_user = videos, scopes, fail_user
+        self._user = user or {"username": "chk", "follower_count": 10}
+        self.open_id = open_id
 
     def has_scope(self, scope):
         return scope in self._scopes
@@ -314,7 +316,7 @@ class FakeClient:
     def user_info(self):
         if self._fail_user:
             raise to.TikTokOrganicError("scope_not_authorized", "x")
-        return {"username": "chk", "follower_count": 10}
+        return self._user
 
     def iter_videos(self):
         yield from self._videos
@@ -343,13 +345,14 @@ def test_source_is_not_configured_without_tokens_file(tmp_path, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_run_source_saves_snapshot_and_reports_partial(maker, monkeypatch):
+async def test_run_source_saves_snapshot_and_reports_partial(maker, monkeypatch, tmp_path):
     fake = FakeClient([_raw_video(1, 500), _raw_video(2, 900)], fail_user=True)
-    monkeypatch.setattr(sync_jobs, "TikTokOrganicClient", lambda: fake)
+    monkeypatch.setattr(sync_jobs, "organic_account_settings", lambda: [_settings(tmp_path)])
+    monkeypatch.setattr(sync_jobs, "TikTokOrganicClient", lambda cfg: fake)
     async with maker() as s:
         out = await sync_jobs.run_source(s, "tiktok_organic", 14, "manual")
         run = (await s.scalars(select(SyncRun).where(SyncRun.job_type == "tiktok_organic"))).one()
-    assert out["stats"] == {"account": 0, "videos": 2, "metrics": 2}
+    assert out["stats"] == {"accounts": 1, "account": 0, "videos": 2, "metrics": 2}
     assert run.status == "partial" and "perfil" in (run.error or "")
 
 
@@ -601,7 +604,7 @@ def _web(app: FastAPI) -> httpx.AsyncClient:
 async def test_status_lists_pending_steps_then_connected(maker, tmp_path):
     async with _web(_app(maker, tmp_path, configured=False)) as c:
         body = (await c.get("/api/tiktok-organic/status")).json()
-    assert body["configured"] is False and body["connected"] is False and "TIKTOK_ORGANIC_CLIENT_KEY" in body["pending_steps"][0]
+    assert body["configured"] is False and body["connected"] is False and "TIKTOK_ORGANIC" in body["pending_steps"][0]
     app = _app(maker, tmp_path)
     async with _web(app) as c:
         body = (await c.get("/api/tiktok-organic/status")).json()
@@ -633,11 +636,12 @@ async def test_connect_saves_tokens_and_never_returns_them(maker, tmp_path):
         assert resp.status_code == 200
         assert "LEAK" not in resp.text and "access_token" not in resp.text and "refresh_token" not in resp.text
         assert resp.json()["connected"] is True and resp.json()["missing_scopes"] == []
-        assert json.loads((tmp_path / "tokens.json").read_text())["access_token"] == "LEAK-ACCESS"
-        gone = await c.post("/api/tiktok-organic/disconnect")
+        saved = tmp_path / "tokens.sandbox.oid.json"  # un archivo por cuenta y entorno
+        assert json.loads(saved.read_text())["access_token"] == "LEAK-ACCESS"
+        gone = await c.post("/api/tiktok-organic/disconnect?open_id=oid")
         assert gone.json() == {"disconnected": True, "had_tokens": True}
-        assert not (tmp_path / "tokens.json").exists()
-        again = await c.post("/api/tiktok-organic/disconnect")
+        assert not saved.exists()
+        again = await c.post("/api/tiktok-organic/disconnect?open_id=oid")
         assert again.json()["had_tokens"] is False  # idempotente
 
 
@@ -646,11 +650,11 @@ async def test_connect_rejects_bad_state_and_tiktok_errors(maker, tmp_path):
     handler = lambda r: httpx.Response(400, json={"error": "invalid_grant", "error_description": "code expired"})
     async with _web(_app(maker, tmp_path, handler)) as c:
         bad = await c.post("/api/tiktok-organic/connect", json={"code": "abc", "state": "forjado.1.firma"})
-        assert bad.status_code == 400 and not (tmp_path / "tokens.json").exists()
+        assert bad.status_code == 400 and not list(tmp_path.glob("tokens*.json"))
         state = (await c.get("/api/tiktok-organic/authorize-url")).json()["state"]
         err = await c.post("/api/tiktok-organic/connect", json={"code": "abc", "state": state})
         assert err.status_code == 400 and "invalid_grant" in err.json()["detail"]
-        assert not (tmp_path / "tokens.json").exists()
+        assert not list(tmp_path.glob("tokens*.json"))
 
 
 @pytest.mark.asyncio
@@ -660,7 +664,7 @@ async def test_connection_endpoints_need_sync_permission(maker, tmp_path, monkey
     app = _app(maker, tmp_path)
     app.dependency_overrides[current_user] = lambda: CurrentUser(id=None, email="a@b.c", permissions=frozenset({"profit.view"}))
     async with _web(app) as c:
-        assert (await c.post("/api/tiktok-organic/disconnect")).status_code == 403
+        assert (await c.post("/api/tiktok-organic/disconnect?open_id=oid")).status_code == 403
         assert (await c.get("/api/tiktok-organic/overview")).status_code == 200
 
 

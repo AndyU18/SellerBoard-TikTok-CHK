@@ -9,8 +9,16 @@ tiempo de reproducción ni retención, ni historial de métricas. Por eso la app
 construye su propio historial (ver `app.tiktok_organic_ops`).
 
 Tokens: el access token dura ~2 horas y el refresh token ~180 días y ROTA en cada renovación, así que cada
-token nuevo se guarda de inmediato en `tiktok_organic_tokens.json` (ignorado por git). Los tokens nunca se
-imprimen, ni van en `repr()`, ni en mensajes de error.
+token nuevo se guarda de inmediato en un archivo JSON (ignorado por git). Los tokens nunca se imprimen, ni van
+en `repr()`, ni en mensajes de error.
+
+Entornos y cuentas:
+- `TIKTOK_ORGANIC_ENV` elige las claves: `production` usa `TIKTOK_ORGANIC_PROD_*` y `sandbox` usa
+  `TIKTOK_ORGANIC_SANDBOX_*` (o, por compatibilidad, `TIKTOK_ORGANIC_CLIENT_*`). Un token solo sirve con las
+  claves con que se emitió, así que los archivos de tokens también van por entorno y no se mezclan.
+- Cada cuenta de TikTok autorizada (p. ej. @creativehomeandkitchen y @victoriacookwareus) tiene su propio
+  archivo `tiktok_organic_tokens.<entorno>.<open_id>.json`. El archivo viejo `tiktok_organic_tokens.json` es la
+  cuenta del sandbox. `discover_accounts` los encuentra y `TokenFile.settings` arma la configuración de cada uno.
 """
 
 from __future__ import annotations
@@ -19,13 +27,14 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlencode
 
 import httpx
@@ -87,19 +96,47 @@ class TikTokOrganicError(RuntimeError):
 # --- configuración ----------------------------------------------------------------------------------------
 
 
-class TikTokOrganicSettings(BaseSettings):
-    """Variables TIKTOK_ORGANIC_* del .env: las claves de la app registrada en developers.tiktok.com."""
+Env = Literal["sandbox", "production"]
 
-    client_key: str
-    client_secret: str
+
+class TikTokOrganicSettings(BaseSettings):
+    """Variables TIKTOK_ORGANIC_* del .env: las claves de la app registrada en developers.tiktok.com.
+
+    `client_key` / `client_secret` / `redirect_uri` son SIEMPRE los valores activos: si se pasan a mano (pruebas,
+    compatibilidad) se respetan en sandbox; en producción se resuelven según `env`. Si no hay claves para el
+    entorno activo la configuración no existe (ValidationError) y la fuente se trata como "no configurada".
+    """
+
+    env: Env = "sandbox"
+    client_key: str = ""
+    client_secret: str = ""
+    sandbox_client_key: str = ""
+    sandbox_client_secret: str = ""
+    prod_client_key: str = ""
+    prod_client_secret: str = ""
     redirect_uri: str = ""  # debe coincidir EXACTO con el registrado en el portal de TikTok
-    tokens_file: Path = Path("tiktok_organic_tokens.json")
+    prod_redirect_uri: str = ""  # si está, reemplaza a redirect_uri en producción
+    tokens_file: Path = Path("tiktok_organic_tokens.json")  # base de los nombres de los archivos de tokens
 
     model_config = SettingsConfigDict(env_file=".env", env_prefix="TIKTOK_ORGANIC_", extra="ignore")
 
+    @model_validator(mode="after")
+    def _resolve_environment(self) -> TikTokOrganicSettings:
+        if self.env == "production":
+            key, secret = self.prod_client_key, self.prod_client_secret
+            if self.prod_redirect_uri:
+                self.redirect_uri = self.prod_redirect_uri
+        else:
+            key = self.client_key or self.sandbox_client_key  # CLIENT_* (viejo o pasado a mano) tiene prioridad
+            secret = self.client_secret or self.sandbox_client_secret
+        if not key or not secret:
+            raise ValueError(f"faltan las claves de TikTok orgánico del entorno {self.env}")
+        self.client_key, self.client_secret = key, secret
+        return self
+
 
 class ConnectedTikTokOrganicSettings(TikTokOrganicSettings):
-    """Igual, pero solo existe si el dueño ya autorizó (hay archivo de tokens).
+    """Igual, pero solo existe si el dueño ya autorizó al menos una cuenta (hay archivo de tokens).
 
     `sync_jobs.is_configured` trata un ValidationError como "fuente no configurada"; así el sincronizador
     automático omite esta fuente hasta que haya autorización en vez de fallar cada 6 horas.
@@ -107,9 +144,56 @@ class ConnectedTikTokOrganicSettings(TikTokOrganicSettings):
 
     @model_validator(mode="after")
     def _require_tokens_file(self) -> ConnectedTikTokOrganicSettings:
-        if not self.tokens_file.exists():
+        if not discover_accounts(self):
             raise ValueError("TikTok orgánico no está autorizado: falta el archivo de tokens")
         return self
+
+
+# --- cuentas: un archivo de tokens por cuenta y por entorno ------------------------------------------------
+
+_OPEN_ID_SAFE = re.compile(r"[^A-Za-z0-9_-]")
+
+
+def account_tokens_path(settings: TikTokOrganicSettings, open_id: str) -> Path:
+    """Archivo de tokens de una cuenta en el entorno activo: `<base>.<entorno>.<open_id>.json`."""
+    safe = _OPEN_ID_SAFE.sub("_", open_id).strip("_")
+    if not safe:
+        raise TikTokOrganicError("bad_open_id", "TikTok no devolvió el identificador de la cuenta")
+    base = settings.tokens_file
+    return base.with_name(f"{base.stem}.{settings.env}.{safe}{base.suffix}")
+
+
+@dataclass(frozen=True, slots=True)
+class TokenFile:
+    """Un archivo de tokens descubierto: de qué cuenta es y cómo configurar el cliente para leerlo."""
+
+    path: Path
+    open_id: str  # tal como lo guardó TikTok; vacío solo en archivos viejos sin ese dato
+
+    def settings(self, base: TikTokOrganicSettings) -> TikTokOrganicSettings:
+        return base.model_copy(update={"tokens_file": self.path})
+
+
+def discover_accounts(settings: TikTokOrganicSettings) -> list[TokenFile]:
+    """Archivos de tokens del entorno activo. El archivo viejo (sin entorno en el nombre) es del sandbox."""
+    base = settings.tokens_file
+    found: list[TokenFile] = []
+    if settings.env == "sandbox" and base.exists():
+        found.append(TokenFile(base, _peek_open_id(base)))
+    folder = base.parent if str(base.parent) else Path(".")
+    for path in sorted(folder.glob(f"{base.stem}.{settings.env}.*{base.suffix}")):
+        if path != base:
+            found.append(TokenFile(path, _peek_open_id(path)))
+    return found
+
+
+def _peek_open_id(path: Path) -> str:
+    """open_id guardado en el archivo, sin fallar si está dañado (el estado lo reporta aparte)."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return str(data.get("open_id", "")) if isinstance(data, dict) else ""
+    except (OSError, ValueError):
+        return ""
 
 
 # --- tokens -----------------------------------------------------------------------------------------------
@@ -247,6 +331,7 @@ def build_authorize_url(state: str, settings: TikTokOrganicSettings | None = Non
             "response_type": "code",
             "redirect_uri": cfg.redirect_uri,
             "state": state,
+            "disable_auto_auth": "1",  # pide elegir/confirmar la cuenta: así se puede autorizar otra distinta
         },
         safe=",",
     )
@@ -298,8 +383,14 @@ def exchange_code(
     settings: TikTokOrganicSettings | None = None,
     http: httpx.Client | None = None,
     clock: Clock = time.time,
+    *,
+    per_account: bool = False,
 ) -> TokenRecord:
-    """Canjea el `code` del callback por tokens y los guarda en el archivo. Devuelve el registro."""
+    """Canjea el `code` del callback por tokens y los guarda. Devuelve el registro.
+
+    Con `per_account=True` el archivo es el de la cuenta autorizada (`account_tokens_path`), de modo que
+    autorizar una segunda cuenta no pisa a la primera; si no, se guarda en `settings.tokens_file` (modo viejo).
+    """
     cfg = settings or TikTokOrganicSettings()
     if not cfg.redirect_uri:
         raise TikTokOrganicError("no_redirect_uri", "falta TIKTOK_ORGANIC_REDIRECT_URI")
@@ -314,7 +405,8 @@ def exchange_code(
     finally:
         if http is None:
             client.close()
-    TokenStore(cfg.tokens_file).save(record)
+    target = account_tokens_path(cfg, record.open_id) if per_account else cfg.tokens_file
+    TokenStore(target).save(record)
     return record
 
 
@@ -322,7 +414,7 @@ def connection_status(settings: TikTokOrganicSettings | None, record: TokenRecor
     """Estado de la conexión y pasos pendientes. Función pura: no toca red ni disco, y no incluye tokens."""
     pending: list[str] = []
     if settings is None:
-        pending.append("Definir TIKTOK_ORGANIC_CLIENT_KEY y TIKTOK_ORGANIC_CLIENT_SECRET en backend/.env")
+        pending.append("Definir las claves TIKTOK_ORGANIC_* del entorno activo en backend/.env")
     elif not settings.redirect_uri:
         pending.append(
             "Definir TIKTOK_ORGANIC_REDIRECT_URI y registrar esa misma URL en el portal de TikTok (Login Kit)"
@@ -337,6 +429,7 @@ def connection_status(settings: TikTokOrganicSettings | None, record: TokenRecor
         pending.append("Volver a autorizar concediendo los permisos que faltan: " + ", ".join(missing))
     return {
         "configured": settings is not None,
+        "env": settings.env if settings else None,
         "redirect_uri": settings.redirect_uri if settings and settings.redirect_uri else None,
         "connected": record is not None and not reauthorize,
         "needs_reauthorization": reauthorize,
@@ -377,6 +470,10 @@ class TikTokOrganicClient:
     @property
     def scopes(self) -> tuple[str, ...]:
         return self._tokens.scope
+
+    @property
+    def open_id(self) -> str:
+        return self._tokens.open_id
 
     def has_scope(self, scope: str) -> bool:
         return scope in self._tokens.scope
@@ -480,10 +577,21 @@ def _int(value: Any) -> int | None:
         return None
 
 
+LEGACY_ACCOUNT_KEY = "legacy"
+
+
+def account_key_of(user: dict[str, Any]) -> str:
+    """Clave estable de la cuenta en la base: su @usuario en minúsculas (el open_id cambia entre sandbox y
+    producción, el usuario no), o el open_id si el perfil no lo trae."""
+    handle = str(user.get("username") or "").strip().lstrip("@").lower()
+    return handle or str(user.get("open_id") or "").strip() or LEGACY_ACCOUNT_KEY
+
+
 def build_account_row(user: dict[str, Any], today: date) -> dict[str, Any]:
     """Foto de la cuenta del día. Los contadores quedan en None si no se concedió `user.info.stats`."""
     bio = (user.get("bio_description") or "").strip()
     return {
+        "account_key": account_key_of(user),
         "snapshot_date": today,
         "open_id": user.get("open_id"),
         "username": user.get("username"),

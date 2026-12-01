@@ -15,7 +15,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.connectors.tiktok_organic import OrganicSnapshot
+from app.connectors.tiktok_organic import LEGACY_ACCOUNT_KEY, OrganicSnapshot
 from app.models import (
     TikTokOrganicAccount,
     TikTokOrganicVideo,
@@ -26,8 +26,8 @@ METRIC_HISTORY_DAYS = 365  # fotos de métricas más viejas que esto se borran e
 
 
 async def upsert_account(session: AsyncSession, row: dict[str, Any], now: datetime) -> None:
-    """Una foto por día: sincronizar dos veces el mismo día conserva la última lectura."""
-    existing = await session.get(TikTokOrganicAccount, row["snapshot_date"])
+    """Una foto por cuenta y día: sincronizar dos veces el mismo día conserva la última lectura."""
+    existing = await session.get(TikTokOrganicAccount, (row["account_key"], row["snapshot_date"]))
     values = {**row, "captured_at": now}
     if existing is None:
         session.add(TikTokOrganicAccount(**values))
@@ -95,12 +95,35 @@ async def prune_metrics(session: AsyncSession, today: date) -> None:
 
 
 async def save_snapshot(
-    session: AsyncSession, snapshot: OrganicSnapshot, today: date, now: datetime
+    session: AsyncSession,
+    snapshot: OrganicSnapshot,
+    today: date,
+    now: datetime,
+    open_id: str | None = None,
 ) -> dict[str, int]:
-    """Persiste una sincronización completa y devuelve contadores para `sync_run.stats`."""
+    """Persiste la sincronización de UNA cuenta y devuelve contadores para `sync_run.stats`.
+
+    Los videos se guardan a nombre de la cuenta del perfil leído. Si el perfil no se pudo leer (permiso
+    faltante), se ubica la cuenta por el `open_id` del token entre las ya guardadas; sin coincidencia
+    queda 'legacy'.
+    """
+    if snapshot.account is not None:
+        key = snapshot.account["account_key"]
+    else:
+        known = (
+            await session.scalar(
+                select(TikTokOrganicAccount.account_key)
+                .where(TikTokOrganicAccount.open_id == open_id)
+                .order_by(TikTokOrganicAccount.snapshot_date.desc())
+                .limit(1)
+            )
+            if open_id
+            else None
+        )
+        key = known or LEGACY_ACCOUNT_KEY
     if snapshot.account is not None:
         await upsert_account(session, snapshot.account, now)
-    videos = await upsert_videos(session, snapshot.videos, now)
+    videos = await upsert_videos(session, [{**v, "account_key": key} for v in snapshot.videos], now)
     metrics = await upsert_metrics(session, snapshot.metrics)
     await prune_metrics(session, today)
     await session.commit()

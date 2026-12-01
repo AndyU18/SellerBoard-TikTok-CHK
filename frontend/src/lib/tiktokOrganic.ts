@@ -1,8 +1,42 @@
 import { authFetch, parse } from '@/lib/api'
 
-/** Estado de la conexión con la cuenta orgánica de TikTok (GET /api/tiktok-organic/status). Nunca incluye tokens. */
+/** Una cuenta de TikTok autorizada. Nunca incluye tokens ni rutas de archivo. */
+export interface OrganicConnectedAccount {
+  /** Identificador de TikTok de la cuenta: sirve para desconectarla. */
+  open_id: string | null
+  /** Clave de la cuenta en los datos (@usuario en minúsculas); null mientras no haya una primera sincronización. */
+  account_key: string | null
+  username: string | null
+  followers: number | null
+  last_snapshot_date: string | null
+  connected: boolean
+  needs_reauthorization: boolean
+  scopes: string[]
+  missing_scopes: string[]
+  access_expires_at: string | null
+  refresh_expires_at: string | null
+  refresh_days_left: number | null
+  token_file_error: string | null
+}
+
+/** Cuenta con datos guardados (GET /api/tiktok-organic/accounts), para el selector. */
+export interface OrganicAccountSummary {
+  account_key: string
+  username: string | null
+  display_name: string | null
+  avatar_url: string | null
+  followers: number | null
+  videos_tracked: number
+  snapshot_date: string
+}
+
+/**
+ * Estado de la conexión con TikTok orgánico (GET /api/tiktok-organic/status). Nunca incluye tokens.
+ * Los campos de nivel superior resumen la conexión; el detalle por cuenta está en `accounts`.
+ */
 export interface OrganicStatus {
   configured: boolean
+  env: 'sandbox' | 'production' | null
   redirect_uri: string | null
   connected: boolean
   needs_reauthorization: boolean
@@ -15,6 +49,7 @@ export interface OrganicStatus {
   username: string | null
   last_snapshot_date: string | null
   token_file_error: string | null
+  accounts: OrganicConnectedAccount[]
 }
 
 export interface OrganicAuthorizeUrl {
@@ -45,7 +80,10 @@ export const tiktokOrganic = {
   status: () => authFetch(`${BASE}/status`).then((r) => parse<OrganicStatus>(r)),
   authorizeUrl: () => authFetch(`${BASE}/authorize-url`).then((r) => parse<OrganicAuthorizeUrl>(r)),
   connect: (code: string, state: string) => send<OrganicStatus>('/connect', { code, state }),
-  disconnect: () => send<{ disconnected: boolean; had_tokens: boolean }>('/disconnect'),
+  accounts: () => authFetch(`${BASE}/accounts`).then((r) => parse<OrganicAccountSummary[]>(r)),
+  /** Quita UNA cuenta (la que tiene ese open_id); las demás siguen conectadas. */
+  disconnect: (openId: string) =>
+    send<{ disconnected: boolean; had_tokens: boolean }>(`/disconnect?open_id=${encodeURIComponent(openId)}`),
 }
 
 /**

@@ -29,7 +29,11 @@ from app.connectors.tiktok_creator import TikTokCreatorClient, TikTokCreatorSett
 from app.connectors.tiktok_creator_market import CreatorMarketClient
 from app.connectors.tiktok_organic import (
     ConnectedTikTokOrganicSettings,
+    OrganicSnapshot,
     TikTokOrganicClient,
+    TikTokOrganicError,
+    TikTokOrganicSettings,
+    discover_accounts,
     fetch_snapshot,
 )
 from app.connectors.tiktok_shop import TikTokShopClient, TikTokShopSettings
@@ -121,13 +125,49 @@ async def run_walmart_insights(session: AsyncSession, days: int) -> dict[str, An
     return {"days": days, "stats": stats, "problems": problems}
 
 
+def organic_account_settings() -> list[TikTokOrganicSettings]:
+    """Una configuración por cada cuenta orgánica autorizada en el entorno activo (un archivo de tokens c/u)."""
+    base = TikTokOrganicSettings()
+    return [found.settings(base) for found in discover_accounts(base)]
+
+
+def _read_organic_account(cfg: TikTokOrganicSettings, today: date) -> tuple[OrganicSnapshot, str]:
+    """Lee una cuenta (bloqueante). Devuelve la foto y el open_id del token, para ubicar la cuenta si el perfil falla."""
+    client = TikTokOrganicClient(cfg)
+    return fetch_snapshot(client, today), str(getattr(client, "open_id", "") or "")
+
+
 async def run_tiktok_organic(session: AsyncSession, days: int) -> dict[str, Any]:
-    """Foto de hoy del perfil y los videos orgánicos. `days` no aplica: la API solo da valores actuales."""
+    """Foto de hoy del perfil y los videos de CADA cuenta orgánica autorizada.
+
+    `days` no aplica: la API solo da valores actuales. Una cuenta con problemas (token vencido, permiso
+    faltante) se reporta y no frena a las demás; si TODAS fallan, la corrida falla.
+    """
     today = datetime.now(UTC).date()
-    # La lectura es HTTP síncrono (con renovación de token): fuera del bucle de eventos.
-    snapshot = await asyncio.to_thread(lambda: fetch_snapshot(TikTokOrganicClient(), today))
-    stats = await save_tiktok_organic(session, snapshot, today, datetime.now(UTC))
-    return {"days": days, "stats": stats, "problems": snapshot.problems}
+    configs = organic_account_settings()
+    if not configs:
+        raise TikTokOrganicError("not_connected", "no hay ninguna cuenta de TikTok orgánico autorizada")
+    totals = {"accounts": 0, "account": 0, "videos": 0, "metrics": 0}
+    problems: list[str] = []
+    failures: list[str] = []
+    for cfg in configs:
+        label = cfg.tokens_file.name
+        try:
+            # La lectura es HTTP síncrono (con renovación de token): fuera del bucle de eventos.
+            snapshot, open_id = await asyncio.to_thread(_read_organic_account, cfg, today)
+        except TikTokOrganicError as exc:
+            failures.append(f"{label}: {exc}")
+            continue
+        if snapshot.account is not None:
+            label = f"@{snapshot.account.get('username') or snapshot.account['account_key']}"
+        stats = await save_tiktok_organic(session, snapshot, today, datetime.now(UTC), open_id=open_id)
+        totals["accounts"] += 1
+        for key in ("account", "videos", "metrics"):
+            totals[key] += stats[key]
+        problems += [f"{label}: {p}" for p in snapshot.problems]
+    if not totals["accounts"]:
+        raise TikTokOrganicError("sync_failed", "; ".join(failures))
+    return {"days": days, "stats": totals, "problems": problems + failures}
 
 
 async def run_tiktok_shop_extra(session: AsyncSession, days: int) -> dict[str, Any]:

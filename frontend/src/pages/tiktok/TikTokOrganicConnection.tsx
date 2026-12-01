@@ -4,8 +4,17 @@ import { useState } from 'react'
 import { Callout, ErrorAlert, Pill, PILL } from '@/components/analytics/ui'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { parseCallback, tiktokOrganic, type OrganicAuthorizeUrl, type OrganicStatus } from '@/lib/tiktokOrganic'
+import {
+  parseCallback,
+  tiktokOrganic,
+  type OrganicAuthorizeUrl,
+  type OrganicConnectedAccount,
+  type OrganicStatus,
+} from '@/lib/tiktokOrganic'
 import { useAsync } from '@/lib/useAsync'
+
+/** Cuenta de marca que el reporte mensual espera ver conectada (hoja S12). */
+const BRAND_HANDLE = 'victoriacookwareus'
 
 /** Permisos que debe tener activados la app en el portal de TikTok for Developers. */
 const REQUIRED_SCOPES: { scope: string; why: string }[] = [
@@ -15,12 +24,22 @@ const REQUIRED_SCOPES: { scope: string; why: string }[] = [
   { scope: 'video.list', why: 'lista de videos y sus vistas, likes, comentarios y compartidos' },
 ]
 
-const dateTime = (iso: string | null) => (iso ? new Date(iso).toLocaleString('es-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—')
+const ENV_LABEL = { production: 'Producción', sandbox: 'Sandbox (pruebas)' } as const
+
+const dateTime = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('es-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+const integer = new Intl.NumberFormat('en-US')
 
 function Step({ n, done, title, children }: { n: number; done?: boolean; title: string; children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="mt-0.5 shrink-0">{done ? <CheckCircle2 className="size-5 text-emerald-600" aria-label="Hecho" /> : <Circle className="text-muted-foreground size-5" aria-hidden="true" />}</span>
+      <span className="mt-0.5 shrink-0">
+        {done ? (
+          <CheckCircle2 className="size-5 text-emerald-600" aria-label="Hecho" />
+        ) : (
+          <Circle className="text-muted-foreground size-5" aria-hidden="true" />
+        )}
+      </span>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="font-medium">
           {n}. {title}
@@ -54,56 +73,131 @@ function CopyField({ value, label }: { value: string; label: string }) {
   )
 }
 
+function accountState(a: OrganicConnectedAccount): { label: string; className: string } {
+  if (a.token_file_error) return { label: 'Autorización dañada', className: PILL.red }
+  if (a.needs_reauthorization) return { label: 'Hay que volver a autorizar', className: PILL.amber }
+  if (a.missing_scopes.length) return { label: 'Faltan permisos', className: PILL.amber }
+  return { label: 'Conectada', className: PILL.green }
+}
+
 function StatusCard({ status }: { status: OrganicStatus }) {
-  const ok = status.connected && !status.needs_reauthorization
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="text-base">Estado de la conexión</CardTitle>
         <div className="flex flex-wrap gap-2">
+          {status.env && (
+            <Pill label={`Entorno: ${ENV_LABEL[status.env]}`} className={status.env === 'production' ? PILL.green : PILL.amber} />
+          )}
           <Pill label={status.configured ? 'Claves configuradas' : 'Faltan claves'} className={status.configured ? PILL.green : PILL.red} />
-          <Pill label={ok ? 'Conectado' : status.needs_reauthorization ? 'Hay que volver a autorizar' : 'No conectado'} className={ok ? PILL.green : status.needs_reauthorization ? PILL.amber : PILL.slate} />
+          <Pill
+            label={status.connected ? `${status.accounts.length} cuenta(s) conectada(s)` : 'Sin cuentas conectadas'}
+            className={status.connected ? PILL.green : PILL.slate}
+          />
         </div>
       </CardHeader>
-      <CardContent className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-        <div>
-          <span className="text-muted-foreground">Cuenta: </span>
-          {status.username ? `@${status.username}` : '—'}
-        </div>
-        <div>
-          <span className="text-muted-foreground">Último dato guardado: </span>
-          {status.last_snapshot_date ?? '—'}
-        </div>
-        <div>
-          <span className="text-muted-foreground">La autorización vence: </span>
-          {dateTime(status.refresh_expires_at)}
-          {status.refresh_days_left != null && <span className="text-muted-foreground"> ({status.refresh_days_left} días)</span>}
-        </div>
-        <div>
-          <span className="text-muted-foreground">Permisos concedidos: </span>
-          {status.scopes.length ? status.scopes.join(', ') : '—'}
-        </div>
-        {status.missing_scopes.length > 0 && (
-          <div className="sm:col-span-2">
-            <Callout tone="warning">
-              Falta que actives estos permisos en el portal de TikTok y vuelvas a autorizar: <strong>{status.missing_scopes.join(', ')}</strong>. Sin ellos algunas pantallas quedarán incompletas.
-            </Callout>
-          </div>
+      <CardContent className="space-y-3 text-sm">
+        {status.env === 'sandbox' && (
+          <Callout tone="warning">
+            El servidor está en <strong>sandbox</strong>: solo ve las cuentas de prueba. Para datos reales pon{' '}
+            <code>TIKTOK_ORGANIC_ENV=production</code> en <code>backend/.env</code> y reinicia el backend; las cuentas se
+            autorizan de nuevo (los permisos del sandbox no pasan a producción).
+          </Callout>
         )}
-        {status.token_file_error && (
-          <div className="sm:col-span-2">
-            <Callout tone="danger">No se pudo leer la autorización guardada: {status.token_file_error}</Callout>
-          </div>
+        {status.pending_steps.length > 0 && (
+          <ul className="list-disc space-y-1 pl-5">
+            {status.pending_steps.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
+        {status.connected && !status.accounts.some((a) => a.account_key === BRAND_HANDLE) && (
+          <Callout tone="info">
+            Falta conectar la cuenta de marca <strong>@{BRAND_HANDLE}</strong>: el reporte mensual (hoja S12) la espera. Usa{' '}
+            “Conectar otra cuenta” más abajo.
+          </Callout>
         )}
       </CardContent>
     </Card>
   )
 }
 
+function AccountsCard({
+  accounts,
+  busy,
+  onDisconnect,
+}: {
+  accounts: OrganicConnectedAccount[]
+  busy: boolean
+  onDisconnect: (a: OrganicConnectedAccount) => void
+}) {
+  if (accounts.length === 0) return null
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Cuentas autorizadas</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-muted-foreground text-left text-xs">
+                <th scope="col" className="py-1 pr-3">Cuenta</th>
+                <th scope="col" className="py-1 pr-3">Estado</th>
+                <th scope="col" className="py-1 pr-3 text-right">Seguidores</th>
+                <th scope="col" className="py-1 pr-3">Último dato</th>
+                <th scope="col" className="py-1 pr-3">La autorización vence</th>
+                <th scope="col" className="py-1">
+                  <span className="sr-only">Acciones</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {accounts.map((a) => {
+                const state = accountState(a)
+                const name = a.username ? `@${a.username}` : 'Cuenta nueva'
+                return (
+                  <tr key={a.open_id ?? name} className="border-t align-top">
+                    <td className="py-2 pr-3">
+                      <div className="font-medium">{name}</div>
+                      {!a.username && <div className="text-muted-foreground text-xs">El nombre aparece tras la primera sincronización.</div>}
+                      {a.missing_scopes.length > 0 && (
+                        <div className="text-xs text-amber-700">Faltan: {a.missing_scopes.join(', ')}</div>
+                      )}
+                      {a.token_file_error && <div className="text-xs text-red-700">{a.token_file_error}</div>}
+                    </td>
+                    <td className="py-2 pr-3">
+                      <Pill label={state.label} className={state.className} />
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{a.followers != null ? integer.format(a.followers) : '—'}</td>
+                    <td className="py-2 pr-3">{a.last_snapshot_date ?? '—'}</td>
+                    <td className="py-2 pr-3">
+                      {dateTime(a.refresh_expires_at)}
+                      {a.refresh_days_left != null && <span className="text-muted-foreground"> ({a.refresh_days_left} días)</span>}
+                    </td>
+                    <td className="py-2 text-right">
+                      {a.open_id && (
+                        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => onDisconnect(a)}>
+                          <Link2Off className="size-3.5" /> Desconectar
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 /**
- * Conexión de la cuenta orgánica de TikTok. Guía los pasos únicos (registrar la URL de retorno, activar permisos,
- * autorizar y pegar la URL a la que TikTok redirige) y deja la cuenta lista para sincronizar. Solo lectura: la app
- * nunca publica ni edita contenido, y los tokens se quedan en el servidor.
+ * Conexión de las cuentas orgánicas de TikTok (varias: p. ej. @creativehomeandkitchen y @victoriacookwareus).
+ * Cada cuenta se autoriza una vez: se abre TikTok, se inicia sesión con ESA cuenta, se autoriza y se pega aquí
+ * la URL a la que TikTok redirige. Solo lectura: la app nunca publica ni edita contenido, y los tokens se quedan
+ * en el servidor.
  */
 export function TikTokOrganicConnection() {
   const [reload, setReload] = useState(0)
@@ -132,7 +226,7 @@ export function TikTokOrganicConnection() {
       const next = await tiktokOrganic.authorizeUrl()
       setAuth(next)
       window.open(next.authorize_url, '_blank', 'noopener,noreferrer')
-      setNotice('Se abrió TikTok en otra pestaña. Autoriza la cuenta y vuelve aquí con la URL a la que te redirija.')
+      setNotice('Se abrió TikTok en otra pestaña. Inicia sesión con la cuenta que quieres conectar, autoriza y vuelve aquí con la URL a la que te redirija.')
     })
 
   const connect = () =>
@@ -146,56 +240,61 @@ export function TikTokOrganicConnection() {
       setPasted('')
       setAuth(null)
       setReload((n) => n + 1)
-      setNotice('Cuenta conectada. La sincronización automática empezará a guardar tus videos; puedes forzarla desde "Sincronizar ahora".')
+      setNotice('Cuenta conectada. Su perfil y videos se guardan en la próxima sincronización (cada pocas horas, o con “Sincronizar ahora”).')
     })
 
-  const disconnect = () => {
-    if (!window.confirm('¿Desconectar la cuenta? Se borra la autorización guardada en el servidor (no se pierde lo ya sincronizado).')) return
+  const disconnect = (a: OrganicConnectedAccount) => {
+    const name = a.username ? `@${a.username}` : 'esta cuenta'
+    const openId = a.open_id
+    if (!openId || !window.confirm(`¿Desconectar ${name}? Se borra su autorización guardada en el servidor (no se pierde lo ya sincronizado).`)) return
     void run('disconnect', async () => {
-      await tiktokOrganic.disconnect()
-      setAuth(null)
+      await tiktokOrganic.disconnect(openId)
       setReload((n) => n + 1)
-      setNotice('Cuenta desconectada.')
+      setNotice(`${name} desconectada.`)
     })
   }
 
   const s = status.data
-  const connected = !!s?.connected && !s.needs_reauthorization
+  const hasAccounts = (s?.accounts.length ?? 0) > 0
 
   return (
     <div className="space-y-4">
       <ErrorAlert message={status.error} />
       {s && <StatusCard status={s} />}
+      {s && <AccountsCard accounts={s.accounts} busy={busy !== null} onDisconnect={disconnect} />}
 
-      {s && !connected && (
+      {s && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Cómo conectar tu cuenta (solo se hace una vez)</CardTitle>
+            <CardTitle className="text-base">
+              {hasAccounts ? 'Conectar otra cuenta' : 'Cómo conectar tu cuenta (solo se hace una vez por cuenta)'}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ol className="space-y-5">
-              <Step n={1} done={!!s.configured && !!s.redirect_uri} title="Prepara las claves y la URL de retorno">
-                <p>
-                  En <code>backend/.env</code> deben estar <code>TIKTOK_ORGANIC_CLIENT_KEY</code>, <code>TIKTOK_ORGANIC_CLIENT_SECRET</code> y <code>TIKTOK_ORGANIC_REDIRECT_URI</code>. Reinicia el backend después de cambiarlo.
-                </p>
+              <Step n={1} done={!!s.configured && !!s.redirect_uri} title="Claves y URL de retorno">
+                {s.configured ? (
+                  <p>
+                    Las claves del entorno <strong>{s.env ? ENV_LABEL[s.env] : ''}</strong> ya están en <code>backend/.env</code>.
+                  </p>
+                ) : (
+                  <Callout tone="warning">
+                    Faltan las claves de TikTok orgánico del entorno activo en <code>backend/.env</code>. Reinicia el backend después de cambiarlas.
+                  </Callout>
+                )}
                 {s.redirect_uri ? (
                   <>
                     <p>Esta misma URL debe estar registrada, exacta, en el portal de TikTok (Login Kit → Redirect URI):</p>
                     <CopyField value={s.redirect_uri} label="URL de retorno" />
                   </>
                 ) : (
-                  <Callout tone="warning">Todavía no hay <code>TIKTOK_ORGANIC_REDIRECT_URI</code> en el servidor.</Callout>
-                )}
-                {s.pending_steps.length > 0 && (
-                  <ul className="list-disc space-y-1 pl-5">
-                    {s.pending_steps.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
+                  <Callout tone="warning">
+                    Todavía no hay URL de retorno en el servidor (<code>TIKTOK_ORGANIC_PROD_REDIRECT_URI</code> en producción).
+                  </Callout>
                 )}
               </Step>
 
-              <Step n={2} title="Activa los permisos en la app de TikTok for Developers">
+              <Step n={2} title="Permisos de la app en TikTok for Developers">
                 <ul className="space-y-1">
                   {REQUIRED_SCOPES.map((r) => (
                     <li key={r.scope}>
@@ -203,10 +302,18 @@ export function TikTokOrganicConnection() {
                     </li>
                   ))}
                 </ul>
-                <p>Si la app está en modo prueba, agrega tu cuenta como usuario de prueba.</p>
+                <p>
+                  La app no usa <code>video.manage</code> (editar o borrar publicaciones): no hace falta pedirlo.
+                  {s.env === 'sandbox' && ' En sandbox, agrega la cuenta como usuario de prueba.'}
+                </p>
               </Step>
 
               <Step n={3} done={!!auth} title="Autoriza la cuenta en TikTok">
+                <Callout tone="info">
+                  Antes de continuar, entra a TikTok con <strong>la cuenta que quieres conectar</strong> (p. ej. @{BRAND_HANDLE}). Si en el
+                  navegador ya tienes otra sesión, usa una ventana de incógnito o cierra esa sesión: TikTok autoriza la cuenta que tenga la sesión
+                  abierta.
+                </Callout>
                 <Button type="button" onClick={authorize} disabled={busy !== null || !s.configured || !s.redirect_uri}>
                   <ExternalLink className="size-4" /> {busy === 'auth' ? 'Abriendo…' : 'Abrir autorización de TikTok'}
                 </Button>
@@ -215,8 +322,9 @@ export function TikTokOrganicConnection() {
 
               <Step n={4} title="Pega aquí la URL a la que TikTok te redirigió">
                 <p>
-                  Al terminar, la barra de direcciones tendrá algo como <code>…?code=…&amp;state=…</code>. Copia la URL completa y pégala.
-                  <strong> No compartas ese código con nadie, ni lo pegues en un chat:</strong> da acceso a tu cuenta.
+                  Al terminar, la barra de direcciones tendrá algo como <code>…?code=…&amp;state=…</code> (aunque la página que abra no
+                  muestre nada útil). Copia la URL completa y pégala.
+                  <strong> No compartas ese código con nadie, ni lo pegues en un chat:</strong> da acceso a la cuenta.
                 </p>
                 <textarea
                   value={pasted}
@@ -237,12 +345,6 @@ export function TikTokOrganicConnection() {
         </Card>
       )}
 
-      {s && connected && (
-        <Callout tone="info">
-          La cuenta está conectada. Los datos se guardan una vez al día (el historial empieza desde la conexión, porque TikTok solo entrega las cifras actuales). Mira las otras secciones de TikTok orgánico para ver el rendimiento.
-        </Callout>
-      )}
-
       {notice && <Callout tone="info">{notice}</Callout>}
       {error && <Callout tone="danger">{error}</Callout>}
 
@@ -250,11 +352,6 @@ export function TikTokOrganicConnection() {
         <Button type="button" variant="outline" size="sm" onClick={() => setReload((n) => n + 1)} disabled={status.loading}>
           <RefreshCw className="size-3.5" /> Actualizar estado
         </Button>
-        {s?.connected && (
-          <Button type="button" variant="outline" size="sm" onClick={disconnect} disabled={busy !== null}>
-            <Link2Off className="size-3.5" /> Desconectar cuenta
-          </Button>
-        )}
       </div>
     </div>
   )
