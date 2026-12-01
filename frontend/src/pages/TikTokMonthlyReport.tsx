@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 
 import { DownloadButton } from '@/components/analytics/DownloadButton'
 import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
+import { ChannelFilter, SkuFilter } from '@/components/reports/ReportFilters'
+import { TemplateBar } from '@/components/reports/TemplateBar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -11,12 +13,17 @@ import {
   formatCell,
   monthRange,
   tiktokReportApi,
-  type CatalogSection,
+  type ChannelId,
   type FamilyId,
+  type FilterScope,
+  type PeriodMode,
   type Report,
   type ReportCatalog,
+  type ReportFilters,
   type ReportRequest,
   type ReportSection,
+  type ReportTemplate,
+  type TemplateConfig,
 } from '@/lib/tiktokMonthlyReport'
 import { useAsync } from '@/lib/useAsync'
 
@@ -24,16 +31,26 @@ const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const CHIP = 'rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800'
 const PREVIEW_ROWS = 25
 
-const SCOPE_TEXT: Record<CatalogSection['family_scope'], string> = {
-  full: 'filtro de familia: sí',
-  partial: 'filtro de familia: parcial',
-  store: 'nivel tienda',
+const SCOPE_TEXT: Record<FilterScope, string> = { full: 'sí', partial: 'parcial', store: 'nivel tienda' }
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0')
 }
 
 function previousMonth(): string {
   const n = new Date()
   const d = new Date(n.getFullYear(), n.getMonth() - 1, 1)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
+}
+
+function todayIso(): string {
+  const n = new Date()
+  return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`
+}
+
+/** ¿La ventana es un mes calendario completo? */
+function isFullMonth(start: string, end: string): boolean {
+  return start.endsWith('-01') && monthRange(start.slice(0, 7)).end === end
 }
 
 /** Hojas, tablas y métricas elegidas; si están todas, el request no las manda (= todas). */
@@ -56,19 +73,37 @@ function toggle(set: Set<string>, id: string, on: boolean): Set<string> {
 
 const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((x) => b.has(x))
 
+/** Qué tipos de filtro están activos: producto (familia o SKU) y canal. */
+type ActiveFilters = { product: boolean; channel: boolean }
+
+function ScopeBadge({ label, scope }: { label: string; scope: FilterScope }) {
+  return (
+    <span
+      className={`rounded px-1.5 py-0.5 text-xs ${
+        scope === 'store'
+          ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100'
+          : 'bg-slate-100 dark:bg-slate-800'
+      }`}
+    >
+      {label}: {SCOPE_TEXT[scope]}
+    </span>
+  )
+}
+
 // --------------------------------------------------------------------------------------- selector de contenido
 function SectionPicker({
   cat,
   sel,
   setSel,
-  familyOn,
+  active,
 }: {
   cat: ReportCatalog
   sel: Selection
   setSel: (s: Selection) => void
-  familyOn: boolean
+  active: ActiveFilters
 }) {
   const [open, setOpen] = useState<string | null>(null)
+  const activeCount = Number(active.product) + Number(active.channel)
   return (
     <ul className="divide-y rounded-md border">
       {cat.sections.map((s) => {
@@ -87,17 +122,8 @@ function SectionPicker({
                 <span className="font-medium">{s.sheet}</span>
                 <span className="text-muted-foreground hidden md:inline">{s.title}</span>
               </label>
-              {familyOn && (
-                <span
-                  className={`rounded px-1.5 py-0.5 text-xs ${
-                    s.family_scope === 'store'
-                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100'
-                      : 'bg-slate-100 dark:bg-slate-800'
-                  }`}
-                >
-                  {SCOPE_TEXT[s.family_scope]}
-                </span>
-              )}
+              {active.product && <ScopeBadge label="producto" scope={s.product_scope} />}
+              {active.channel && <ScopeBadge label="canal" scope={s.channel_scope} />}
               <button
                 type="button"
                 className="text-xs text-blue-700 hover:underline dark:text-blue-300"
@@ -127,21 +153,30 @@ function SectionPicker({
                   <fieldset className="rounded-md border p-2">
                     <legend className="px-1 text-xs font-medium">Métricas de la comparativa</legend>
                     <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
-                      {cat.metrics.map((m) => (
-                        <label key={m.id} className="flex items-start gap-2 text-xs">
-                          <input
-                            type="checkbox"
-                            className="mt-0.5"
-                            checked={sel.metrics.has(m.id)}
-                            disabled={!on || !sel.tables.has('S02.glance')}
-                            onChange={(e) => setSel({ ...sel, metrics: toggle(sel.metrics, m.id, e.target.checked) })}
-                          />
-                          <span>
-                            {m.label}
-                            {familyOn && !m.family_filtered && <span className="text-amber-700"> (nivel tienda)</span>}
-                          </span>
-                        </label>
-                      ))}
+                      {cat.metrics.map((m) => {
+                        const misses =
+                          Number(active.product && !m.product_filtered) + Number(active.channel && !m.channel_filtered)
+                        return (
+                          <label key={m.id} className="flex items-start gap-2 text-xs">
+                            <input
+                              type="checkbox"
+                              className="mt-0.5"
+                              checked={sel.metrics.has(m.id)}
+                              disabled={!on || !sel.tables.has('S02.glance')}
+                              onChange={(e) => setSel({ ...sel, metrics: toggle(sel.metrics, m.id, e.target.checked) })}
+                            />
+                            <span>
+                              {m.label}
+                              {misses > 0 && (
+                                <span className="text-amber-700">
+                                  {' '}
+                                  ({misses === activeCount ? 'nivel tienda' : 'filtro parcial'})
+                                </span>
+                              )}
+                            </span>
+                          </label>
+                        )
+                      })}
                     </div>
                   </fieldset>
                 )}
@@ -240,10 +275,10 @@ function MetaPanel({ report }: { report: Report }) {
         <b>Comparación:</b> {m.previous_window[0]} a {m.previous_window[1]}
       </span>
       <span>
-        <b>Familia:</b> {m.family ?? 'Todas'} · <b>Canceladas:</b> {m.include_cancelled ? 'incluidas' : 'excluidas'}
-      </span>
-      <span>
         <b>Órdenes cargadas:</b> {m.orders_loaded.toLocaleString('en-US')}
+      </span>
+      <span className="sm:col-span-2 lg:col-span-3">
+        <b>Filtros:</b> {m.filters?.length ? m.filters.join(' · ') : 'ninguno (tienda completa)'}
       </span>
       <span>
         <b>Órdenes en la base:</b> {m.first_order_day ?? '—'} a {m.last_order_day ?? '—'}
@@ -258,6 +293,10 @@ function MetaPanel({ report }: { report: Report }) {
 // --------------------------------------------------------------------------------------- página
 export function TikTokMonthlyReport() {
   const catalog = useAsync(() => tiktokReportApi.catalog(), [])
+  const [templatesVersion, setTemplatesVersion] = useState(0)
+  const templates = useAsync(() => tiktokReportApi.templates(), [templatesVersion])
+  const [templateId, setTemplateId] = useState('')
+
   const [month, setMonth] = useState(previousMonth)
   const [custom, setCustom] = useState(false)
   const [range, setRange] = useState(() => monthRange(previousMonth()))
@@ -265,7 +304,11 @@ export function TikTokMonthlyReport() {
   const [prev, setPrev] = useState({ start: '', end: '' })
   const [family, setFamily] = useState<FamilyId | ''>('')
   const [includeCancelled, setIncludeCancelled] = useState(true)
+  const [skus, setSkus] = useState<string[]>([])
+  const [channels, setChannels] = useState<ChannelId[] | null>(null)
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const [selState, setSel] = useState<Selection | null>(null)
+
   const [report, setReport] = useState<Report | null>(null)
   const [reportKey, setReportKey] = useState<string | null>(null)
   const [tab, setTab] = useState<string | null>(null)
@@ -275,30 +318,73 @@ export function TikTokMonthlyReport() {
   const cat = catalog.data
   const sel = useMemo(() => selState ?? (cat ? fullSelection(cat) : null), [selState, cat])
   const win = custom ? range : monthRange(month)
+  const active: ActiveFilters = { product: Boolean(family || skus.length), channel: channels !== null }
 
-  const request: ReportRequest | null = useMemo(() => {
+  /** Filtros y selección actuales (sin fechas): lo que comparten la petición y las plantillas. */
+  const filters: ReportFilters | null = useMemo(() => {
     if (!cat || !sel) return null
     const all = fullSelection(cat)
     return {
-      start: win.start,
-      end: win.end,
-      ...(compareCustom && prev.start && prev.end ? { prev_start: prev.start, prev_end: prev.end } : {}),
       ...(family ? { family } : {}),
       include_cancelled: includeCancelled,
+      ...(skus.length ? { skus } : {}),
+      ...(channels !== null ? { channels } : {}),
       ...(sameSet(sel.sections, all.sections) ? {} : { sections: [...sel.sections] }),
       ...(sameSet(sel.tables, all.tables) ? {} : { tables: [...sel.tables] }),
       ...(sameSet(sel.metrics, all.metrics) ? {} : { metrics: [...sel.metrics] }),
     }
-  }, [cat, sel, win.start, win.end, compareCustom, prev, family, includeCancelled])
+  }, [cat, sel, family, includeCancelled, skus, channels])
+
+  const compare = compareCustom && prev.start && prev.end ? { prev_start: prev.start, prev_end: prev.end } : {}
+  const request: ReportRequest | null = filters ? { ...filters, start: win.start, end: win.end, ...compare } : null
 
   const problems: string[] = []
   if (!win.start || !win.end) problems.push('Elige la ventana del reporte.')
   else if (win.start > win.end) problems.push('La fecha inicial no puede ser posterior a la final.')
   if (compareCustom && (!prev.start || !prev.end)) problems.push('Completa las dos fechas de la comparación.')
   else if (compareCustom && prev.start > prev.end) problems.push('La comparación tiene las fechas al revés.')
+  if (channels !== null && channels.length === 0) problems.push('Marca al menos un canal de atribución.')
   if (sel && sel.sections.size === 0) problems.push('Elige al menos una hoja.')
   const blocked = !request || problems.length > 0
   const stale = report !== null && request !== null && JSON.stringify(request) !== reportKey
+
+  const today = todayIso()
+  let suggestedPeriod: PeriodMode = 'custom'
+  if (!custom && month === previousMonth()) suggestedPeriod = 'previous_month'
+  else if (custom && range.start === `${today.slice(0, 7)}-01` && range.end === today) suggestedPeriod = 'current_month'
+
+  const buildConfig = (period: PeriodMode): TemplateConfig => ({
+    ...(filters ?? { include_cancelled: true }),
+    period,
+    ...(period === 'custom' ? { start: win.start, end: win.end } : {}),
+    ...compare,
+  })
+
+  function applyTemplate(t: ReportTemplate) {
+    if (!cat) return
+    const c = t.config
+    const [start, end] = t.window
+    if (isFullMonth(start, end)) {
+      setCustom(false)
+      setMonth(start.slice(0, 7))
+    } else {
+      setCustom(true)
+      setRange({ start, end })
+    }
+    setCompareCustom(Boolean(c.prev_start && c.prev_end))
+    setPrev({ start: c.prev_start ?? '', end: c.prev_end ?? '' })
+    setFamily(c.family ?? '')
+    setIncludeCancelled(c.include_cancelled)
+    setSkus(c.skus ?? [])
+    setChannels(c.channels ?? null)
+    setShowAdvanced(Boolean(c.skus?.length || c.channels))
+    const all = fullSelection(cat)
+    setSel({
+      sections: c.sections ? new Set(c.sections) : all.sections,
+      tables: c.tables ? new Set(c.tables) : all.tables,
+      metrics: c.metrics ? new Set(c.metrics) : all.metrics,
+    })
+  }
 
   async function runPreview() {
     if (!request) return
@@ -317,17 +403,40 @@ export function TikTokMonthlyReport() {
   }
 
   const current = report?.sections.find((s) => s.id === tab) ?? report?.sections[0]
+  const advancedCount = Number(skus.length > 0) + Number(channels !== null)
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Reporte mensual de TikTok Shop</h1>
         <Hint>
-          Todos los datos de la guía de la presentación mensual, una hoja por diapositiva. Elige el periodo, los filtros y
-          las hojas o tablas; revisa la vista previa y descarga en Excel o CSV.
+          Todos los datos de la guía de la presentación mensual, una hoja por diapositiva. Parte de una plantilla o elige
+          periodo, filtros y hojas; revisa la vista previa y descarga en Excel o CSV.
         </Hint>
       </div>
       <ErrorAlert message={catalog.error} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Plantillas</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <TemplateBar
+            templates={templates.data}
+            loading={templates.loading}
+            error={templates.error}
+            selectedId={templateId}
+            onSelect={setTemplateId}
+            onApply={applyTemplate}
+            buildConfig={buildConfig}
+            suggestedPeriod={suggestedPeriod}
+            onSaved={(id) => {
+              setTemplateId(id)
+              setTemplatesVersion((v) => v + 1)
+            }}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -400,10 +509,31 @@ export function TikTokMonthlyReport() {
               </span>
             )}
           </div>
-          {family && (
+
+          <div>
+            <button
+              type="button"
+              className="text-sm text-blue-700 hover:underline dark:text-blue-300"
+              aria-expanded={showAdvanced}
+              onClick={() => setShowAdvanced(!showAdvanced)}
+            >
+              Filtros avanzados: SKU y canal{advancedCount > 0 ? ` (${advancedCount} activo/s)` : ''}{' '}
+              {showAdvanced ? '▲' : '▼'}
+            </button>
+            {showAdvanced && cat && (
+              <div className="mt-3 grid gap-3 lg:grid-cols-[2fr_1fr]">
+                <SkuFilter start={win.start} end={win.end} selected={skus} onChange={setSkus} />
+                <ChannelFilter cat={cat} selected={channels} onChange={setChannels} />
+              </div>
+            )}
+          </div>
+
+          {(active.product || active.channel) && (
             <Callout tone="info">
-              El filtro de familia aplica a lo que tiene SKU (órdenes, afiliados, muestras, P&amp;L). Analytics, campañas,
-              videos, LIVE y pagos son nivel tienda: TikTok no los separa por producto.
+              Los filtros de producto y canal aplican a lo que tiene ese dato (órdenes, afiliados, muestras, P&amp;L). En
+              el P&amp;L, fees, comisiones y envío se cobran por orden completa: con filtro de SKU se prorratean por la
+              parte de la venta de los SKU elegidos. Analytics, campañas, videos, LIVE y pagos son nivel tienda; cada hoja
+              lo indica.
             </Callout>
           )}
         </CardContent>
@@ -425,7 +555,7 @@ export function TikTokMonthlyReport() {
         </CardHeader>
         <CardContent>
           {catalog.loading && <p className="text-muted-foreground text-sm">Cargando catálogo…</p>}
-          {cat && sel && <SectionPicker cat={cat} sel={sel} setSel={setSel} familyOn={Boolean(family)} />}
+          {cat && sel && <SectionPicker cat={cat} sel={sel} setSel={setSel} active={active} />}
         </CardContent>
       </Card>
 
@@ -464,16 +594,16 @@ export function TikTokMonthlyReport() {
             <div className="flex flex-wrap gap-1 border-b pb-2" role="tablist" aria-label="Hojas del reporte">
               {report.sections.map((s) => {
                 const hasError = s.notes.some((n) => n.includes('ERROR'))
-                const active = current?.id === s.id
+                const isActive = current?.id === s.id
                 return (
                   <button
                     key={s.id}
                     type="button"
                     role="tab"
-                    aria-selected={active}
+                    aria-selected={isActive}
                     onClick={() => setTab(s.id)}
                     className={`rounded-md px-2.5 py-1 text-xs ${
-                      active
+                      isActive
                         ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
                         : 'border hover:bg-slate-100 dark:hover:bg-slate-800'
                     } ${hasError ? 'ring-1 ring-red-500' : ''}`}

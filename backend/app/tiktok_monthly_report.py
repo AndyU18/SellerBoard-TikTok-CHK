@@ -7,9 +7,15 @@ la tabla comparativa de S02 además deja elegir métrica por métrica.
 Decisiones:
 - GMV y órdenes salen de `sales.order_snapshot` (todas las órdenes, liquidadas o no): es la definición
   de Seller Center (payment.sub_total, sin muestras, incluye canceladas, fecha en hora del Pacífico).
-- Filtro de familia (Victoria / Navidad): se aplica a lo que tiene SKU (órdenes, afiliados, muestras,
-  P&L por orden). Lo que TikTok solo da a nivel tienda (Analytics, campañas, videos, LIVE, pagos) no
-  se puede partir por familia; esas secciones lo dicen en sus notas.
+- Filtros de producto (familia Victoria / Navidad y SKU, con sus alias de plataforma): se aplican a lo
+  que tiene SKU (órdenes, afiliados, muestras, P&L por orden). En el P&L, los costos que TikTok cobra
+  por orden completa (fees, comisiones, envío) se prorratean por la parte de la venta de las líneas
+  elegidas.
+- Filtro de canal (Target / Open / Shop Ads / otra tasa / sin creador): canal inferido por la tasa de
+  comisión del afiliado. Una orden pasa si alguno de sus afiliados está en los canales elegidos; sin
+  afiliado cuenta como "sin creador".
+- Lo que TikTok solo da a nivel tienda (Analytics, campañas, videos, LIVE, pagos) no se puede partir
+  por producto ni canal; cada sección declara en sus notas cuánto le aplican los filtros activos.
 - Cada sección se arma por separado: si una consulta falla, la sección sale con el error en sus notas
   y el resto del reporte sigue.
 - Solo lectura (SELECT). Las consultas usan funciones de PostgreSQL (la base de producción).
@@ -28,7 +34,7 @@ from typing import Any
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Account, OrderSnapshot
+from app.models import Account, AffiliateOrder, OrderSnapshot, Product, SkuAlias
 
 log = logging.getLogger(__name__)
 
@@ -71,7 +77,10 @@ class SectionDef:
     label: str
     tables: tuple[TableDef, ...]
     notes: tuple[str, ...]
-    family_scope: str  # "full" | "partial" | "store" (si el filtro de familia aplica)
+    # Si los filtros aplican a la sección: "full" (todas sus tablas), "partial" (solo algunas) o "store"
+    # (no aplican: TikTok da esos datos solo a nivel tienda).
+    product_scope: str  # filtros de producto: familia y SKU
+    channel_scope: str  # filtro de canal de atribución (Target / Open / Shop Ads / sin creador)
 
 
 def _t(*pairs: tuple[str, str]) -> tuple[TableDef, ...]:
@@ -94,14 +103,14 @@ SECTIONS: tuple[SectionDef, ...] = (
         "lista que usa TikTok para comisionar."),
         ("Ad spend / ROAS: la API de TikTok Ads no devuelve gasto de GMV Max para el anunciante conectado. "
         "PENDIENTE: llenar desde Ads Manager."),
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("MIX", "Mezcla productos", "Product mix: Victoria vs Navidad", "ACTUAL DATA", _t(
         ("by_family", "Por familia de producto"),
         ("by_sku", "Por SKU"),
     ), (
         ("gmv = precio de lista - descuento del vendedor - descuento de TikTok (misma definición que Store GMV). "
         "net_gmv = sin unidades canceladas."),
-    ), "full"),
+    ), "full", "full"),
     SectionDef("S03", "S03 Embudo creadores", "The creator funnel", "ACTUAL DATA", _t(
         ("by_status", "Muestras del periodo por estatus actual (COMPLETED = ya publicó)"),
         ("maturity", "Tasa de publicación madura vs reciente"),
@@ -111,7 +120,7 @@ SECTIONS: tuple[SectionDef, ...] = (
         ("Invited→Accepted = campañas Target (S05, nivel tienda). Accepted→Posted se aproxima con las muestras: "
         "COMPLETED = contenido publicado; CONTENT_PENDING = recibió la muestra y no ha publicado."),
         "Tasa madura = muestras con 14+ días desde la orden.",
-    ), "partial"),
+    ), "partial", "store"),
     SectionDef("S04", "S04 Contenido", "Content output", "ACTUAL DATA", _t(
         ("summary", "Resumen"),
         ("distribution", "Distribución de videos por creador"),
@@ -122,7 +131,7 @@ SECTIONS: tuple[SectionDef, ...] = (
         ("Videos = API 'video performance' (videos de creadores con el producto). La API devuelve videos con "
         "actividad en su ventana: el total es un mínimo. Videos y LIVE son nivel tienda."),
         "Hit rate = creadores que publicaron y vendieron / creadores que publicaron.",
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("S05", "S05 Campañas", "Campaign results (Target Collaboration)", "ACTUAL DATA", _t(
         ("campaigns", "Campañas creadas en el periodo"),
         ("by_prefix", "Agrupadas por prefijo (EXP, LIV, LFS, REP...)"),
@@ -131,7 +140,7 @@ SECTIONS: tuple[SectionDef, ...] = (
         ("Fuente: API de TikTok Shop (Affiliate → Target collaborations). Conteos ACUMULADOS a la fecha de "
         "extracción (la API no da historia)."),
         "PENDIENTE: 'How creators were chosen' (filtros de cada campaña) no está en la API.",
-    ), "store"),
+    ), "store", "store"),
     SectionDef("S06", "S06 Target vs Open", "How we find creators: Target vs Open Collaboration", "ACTUAL DATA", _t(
         ("channels", "Atribución por canal (inferido por tasa de comisión)"),
         ("both", "Creadores que vendieron en ambos canales"),
@@ -140,7 +149,7 @@ SECTIONS: tuple[SectionDef, ...] = (
         ("La API no trae el tipo de colaboración; se infiere por la tasa: Target = 20%; Open = 12%-16.5%. "
         "'Sin tasa' = Shop Ads u órdenes no elegibles."),
         "PENDIENTE: los creadores flat fee se separan a mano dentro de Target.",
-    ), "full"),
+    ), "full", "full"),
     SectionDef("S08", "S08 Ventas diarias", "Sales so far (daily and weekly GMV)", "ACTUAL DATA", _t(
         ("daily", "Ventas diarias (órdenes + Analytics + canal)"),
         ("weekly", "GMV por semana (lunes a domingo)"),
@@ -148,20 +157,20 @@ SECTIONS: tuple[SectionDef, ...] = (
     ), (
         ("orders / gmv = órdenes de clientes por día (hora del Pacífico); analytics_* y gmv_video/live/"
         "product_card = Analytics oficial (nivel tienda)."),
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("S09", "S09 Origen ordenes", "Where the orders came from (paid vs non-ad)", "ACTUAL DATA", _t(
         ("origin", "Órdenes por origen"),
         ("by_content", "GMV por canal de contenido (Analytics)"),
     ), (
         "orders_with_shop_ads_commission = órdenes liquidadas con comisión de anuncios de afiliado: es un MÍNIMO.",
         "PENDIENTE: el conteo de órdenes GMV Max sale de Ads Manager. Non-Ad Orders = total - GMV Max.",
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("S10-S11", "S10-S11 Ads", "Ads (GMV Max)", "ACTUAL DATA", _t(
         ("spend", "Gasto de anuncios en la base"),
     ), (
         "PENDIENTE: export de TikTok Ads Manager → GMV Max (gasto, ingresos, órdenes, ROAS, CPA, creativos).",
         "PENDIENTE: Shop rank (Kitchenware) y ranking de Kalodata (captura manual).",
-    ), "store"),
+    ), "store", "store"),
     SectionDef("S12", "S12 Embudo superior", "Upper funnel and Amazon halo", "TIKTOK + AMAZON", _t(
         ("funnel", "Embudo de la tienda (Analytics)"),
         ("by_source", "Impresiones / visitas / GMV por canal"),
@@ -170,7 +179,7 @@ SECTIONS: tuple[SectionDef, ...] = (
     ), (
         "Analytics de TikTok Shop (nivel tienda). VIDEO + LIVE = impresiones desde contenido de creadores.",
         "PENDIENTE: cuenta de marca @victoriacookwareus (no conectada) y Amazon Brand Analytics.",
-    ), "store"),
+    ), "store", "store"),
     SectionDef("S13", "S13 Muestras", "Sample program", "REAL + ESTIMATED", _t(
         ("kpis", "KPIs"),
         ("cost", "Costo real de las muestras"),
@@ -179,7 +188,7 @@ SECTIONS: tuple[SectionDef, ...] = (
     ), (
         ("COGS = costo landed vigente a la fecha de la orden. Envío real = etiqueta Redo o envío de TikTok "
         "liquidado; sin cargo todavía = estimado al promedio real del periodo."),
-    ), "full"),
+    ), "full", "partial"),
     SectionDef("S14", "S14 Envios", "Shipping cost and delivery times", "REAL + ESTIMATED", _t(
         ("hero_region", "Prensa 8\" (TOR-003, 1 unidad): etiqueta Redo y entrega por región"),
         ("hero_region_carrier", "Prensa 8\" por región × carrier"),
@@ -190,7 +199,7 @@ SECTIONS: tuple[SectionDef, ...] = (
     ), (
         "Etiqueta = costo real cobrado por Redo. Amazon MCF no lleva etiqueta Redo (su tarifa no está en las APIs).",
         "median_transit_days = recolección → entrega; solo órdenes ya entregadas.",
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("S15", "S15 Unit economics", "Unit economics per paid order", "REAL + ESTIMATED", _t(
         ("pnl", "P&L por orden pagada liquidada (promedios; family vacía = TOTAL)"),
         ("coverage", "Cobertura del P&L"),
@@ -201,19 +210,19 @@ SECTIONS: tuple[SectionDef, ...] = (
         "Base: órdenes pagadas ya liquidadas (fees y comisiones reales) con costo real de envío.",
         ("Contribución antes de anuncios = ventas después de descuento - fees - comisiones - envío - COGS. "
         "Un SKU sin COGS cuenta como $0 (ver tabla de SKUs sin costo)."),
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("S16", "S16 Gasto", "Spend in the month", "REAL + ESTIMATED", _t(
         ("lines", "Líneas de gasto"),
         ("efficiency", "Base para eficiencia"),
     ), (
         "PENDIENTE: GMV Max, herramientas, flat fee, eventos y LIVE/creativos salen de Ads Manager y contabilidad.",
         "Las comisiones de afiliado no son gasto de caja fijo: van en fila separada.",
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("S17-S18", "S17-S18 Acumulado", "Plan view (cumulative)", "CUMULATIVE", _t(
         ("cumulative", "Acumulado mensual"),
     ), (
         "PENDIENTE: el Financial Plan V2 (plan a Day X por línea) no está en la base.",
-    ), "partial"),
+    ), "partial", "partial"),
     SectionDef("S20-S21", "S20-S21 Plataforma", "Platform health, payouts, returns, promotions and service",
                "ACTUAL DATA", _t(
         ("payouts", "Pagos a banco (payouts) del periodo"),
@@ -225,33 +234,33 @@ SECTIONS: tuple[SectionDef, ...] = (
         ("service", "Servicio al cliente por día"),
     ), (
         "PENDIENTE: Shop Performance Score, Shop Rank y nivel de liquidación (captura de Seller Center).",
-    ), "store"),
+    ), "store", "store"),
 )
 SECTION_BY_ID = {s.id: s for s in SECTIONS}
 
-GLANCE_METRICS: tuple[tuple[str, str, bool], ...] = (
-    # (id, etiqueta, ¿respeta el filtro de familia?)
-    ("store_gmv_per_day", "Store GMV per day ($)", True),
-    ("store_gmv", "Store GMV ($)", True),
-    ("store_orders", "Store orders (#)", True),
-    ("cancelled_orders", "Cancelled orders (#)", True),
-    ("net_gmv", "Net GMV sin cancelaciones ($)", True),
-    ("aov", "Average order value ($)", True),
-    ("analytics_gmv", "Store GMV según Analytics ($)", False),
-    ("analytics_orders", "Store orders según Analytics (#)", False),
-    ("analytics_last_day", "Analytics: último día con datos", False),
-    ("buyers", "Buyers (#, Analytics)", False),
-    ("creator_gmv_paid", "Creator-attributed GMV, pagado por cliente ($)", True),
-    ("creator_gmv_base", "Creator-attributed GMV, base de comisión ($)", True),
-    ("creators_with_sale", "Creators with a sale (#)", True),
-    ("creator_orders", "Creator orders (#)", True),
-    ("target_campaigns", "New Target campaigns created (#)", False),
-    ("target_invited", "New Target invitations (#)", False),
-    ("target_accepted", "Accepted in those campaigns (#, a hoy)", False),
-    ("samples_shipped", "Free samples shipped (#)", True),
-    ("ad_spend", "Ad spend ($)", False),
-    ("ad_spend_per_day", "Ad spend per day ($)", False),
-    ("calendar_days", "Calendar days in window", False),
+GLANCE_METRICS: tuple[tuple[str, str, str], ...] = (
+    # (id, etiqueta, filtros que respeta: "p" = producto (familia/SKU), "c" = canal; "" = nivel tienda)
+    ("store_gmv_per_day", "Store GMV per day ($)", "pc"),
+    ("store_gmv", "Store GMV ($)", "pc"),
+    ("store_orders", "Store orders (#)", "pc"),
+    ("cancelled_orders", "Cancelled orders (#)", "pc"),
+    ("net_gmv", "Net GMV sin cancelaciones ($)", "pc"),
+    ("aov", "Average order value ($)", "pc"),
+    ("analytics_gmv", "Store GMV según Analytics ($)", ""),
+    ("analytics_orders", "Store orders según Analytics (#)", ""),
+    ("analytics_last_day", "Analytics: último día con datos", ""),
+    ("buyers", "Buyers (#, Analytics)", ""),
+    ("creator_gmv_paid", "Creator-attributed GMV, pagado por cliente ($)", "pc"),
+    ("creator_gmv_base", "Creator-attributed GMV, base de comisión ($)", "pc"),
+    ("creators_with_sale", "Creators with a sale (#)", "pc"),
+    ("creator_orders", "Creator orders (#)", "pc"),
+    ("target_campaigns", "New Target campaigns created (#)", ""),
+    ("target_invited", "New Target invitations (#)", ""),
+    ("target_accepted", "Accepted in those campaigns (#, a hoy)", ""),
+    ("samples_shipped", "Free samples shipped (#)", "p"),
+    ("ad_spend", "Ad spend ($)", ""),
+    ("ad_spend_per_day", "Ad spend per day ($)", ""),
+    ("calendar_days", "Calendar days in window", ""),
 )
 
 MANUAL: tuple[tuple[str, str, str], ...] = (
@@ -269,16 +278,31 @@ MANUAL: tuple[tuple[str, str, str], ...] = (
 )
 
 
+# Canal de atribución de una orden, inferido por la tasa de comisión del afiliado (la API no da el tipo).
+CHANNELS: dict[str, str] = {
+    "target": "Target Collaboration (20%)",
+    "open": "Open Collaboration (12-16.5%)",
+    "shop_ads": "Sin tasa (Shop Ads / no elegible)",
+    "other": "Otra tasa de comisión",
+    "none": "Sin creador (venta directa de la tienda)",
+}
+METRIC_IDS = frozenset(m[0] for m in GLANCE_METRICS)
+TABLE_IDS = frozenset(f"{s.id}.{t.id}" for s in SECTIONS for t in s.tables)
+
+
 def catalog() -> dict[str, Any]:
-    """Lo que el usuario puede elegir: secciones, tablas, métricas del resumen, familias y pendientes."""
+    """Lo que el usuario puede elegir: secciones, tablas, métricas, familias, canales y pendientes."""
     return {
         "sections": [
-            {"id": s.id, "sheet": s.sheet, "title": s.title, "label": s.label, "family_scope": s.family_scope,
+            {"id": s.id, "sheet": s.sheet, "title": s.title, "label": s.label,
+             "product_scope": s.product_scope, "channel_scope": s.channel_scope,
              "tables": [{"id": f"{s.id}.{t.id}", "name": t.name} for t in s.tables]}
             for s in SECTIONS
         ],
-        "metrics": [{"id": i, "label": label, "family_filtered": f} for i, label, f in GLANCE_METRICS],
+        "metrics": [{"id": i, "label": label, "product_filtered": "p" in f, "channel_filtered": "c" in f}
+                    for i, label, f in GLANCE_METRICS],
         "families": [{"id": k, "label": v} for k, v in FAMILIES.items()],
+        "channels": [{"id": k, "label": v} for k, v in CHANNELS.items()],
         "manual": [{"slides": a, "source": b, "missing": c} for a, b, c in MANUAL],
     }
 
@@ -295,10 +319,33 @@ class ReportParams:
     sections: frozenset[str] | None = None  # None = todas
     tables: frozenset[str] | None = None  # "S02.glance"...; None = todas
     metrics: frozenset[str] | None = None  # ids de GLANCE_METRICS; None = todas
+    skus: frozenset[str] | None = None  # SKU del vendedor; None = todos
+    channels: frozenset[str] | None = None  # claves de CHANNELS; None = todos
 
     @property
     def family_label(self) -> str | None:
         return FAMILIES.get(self.family) if self.family else None
+
+    @property
+    def product_filtered(self) -> bool:
+        return bool(self.family or self.skus)
+
+    @property
+    def channel_filtered(self) -> bool:
+        return self.channels is not None and set(self.channels) != set(CHANNELS)
+
+    def filter_labels(self) -> list[str]:
+        """Descripción legible de los filtros activos (para notas, README y metadatos)."""
+        out = []
+        if self.family:
+            out.append(f"familia {self.family_label}")
+        if self.skus:
+            out.append(f"SKU {', '.join(sorted(self.skus))}")
+        if self.channel_filtered:
+            out.append(f"canal {', '.join(CHANNELS[c] for c in sorted(self.channels or ()))}")
+        if not self.include_cancelled:
+            out.append("sin canceladas")
+        return out
 
 
 def previous_window(start: date, end: date) -> tuple[date, date]:
@@ -337,16 +384,72 @@ def item_paid(i: Row) -> float:
     return (i.get("original_price") or 0) - (i.get("seller_discount") or 0) - (i.get("platform_discount") or 0)
 
 
-def channel_of(rate: Any) -> str:
-    """Canal de afiliado inferido por la tasa de comisión (la API no da el tipo de colaboración)."""
+def channel_key(rate: Any) -> str:
+    """Clave de CHANNELS para una orden de afiliado según su tasa de comisión."""
     if rate is None:
-        return "Sin tasa (Shop Ads / no elegible)"
+        return "shop_ads"
     r = float(rate)
     if r >= 0.195:
-        return "Target Collaboration (20%)"
+        return "target"
     if 0.10 <= r <= 0.19:
-        return "Open Collaboration (12-16.5%)"
-    return f"Otra tasa ({r:.1%})"
+        return "open"
+    return "other"
+
+
+def channel_of(rate: Any) -> str:
+    """Etiqueta del canal de afiliado (la tasa exacta cuando no es Target ni Open)."""
+    key = channel_key(rate)
+    return f"Otra tasa ({float(rate):.1%})" if key == "other" else CHANNELS[key]
+
+
+def expand_skus(selected: frozenset[str] | None, aliases: list[tuple[str, str]]) -> frozenset[str] | None:
+    """Agrega los alias de plataforma de cada SKU elegido (y el SKU maestro de cada alias elegido).
+
+    `aliases` = [(alias, sku maestro)]. Así un filtro por "XMAS-8027" también toma "XMAS8027"."""
+    if not selected:
+        return selected
+    out = set(selected)
+    for alias, master in aliases:
+        if master in selected:
+            out.add(alias)
+        if alias in selected:
+            out.add(master)
+    return frozenset(out)
+
+
+def metric_filter_status(dims: str, p: ReportParams) -> str:
+    """'aplica' / 'parcial' / 'nivel tienda': cuánto de los filtros activos respeta una métrica."""
+    active = {d for d, on in (("p", p.product_filtered), ("c", p.channel_filtered)) if on}
+    hit = active & set(dims)
+    if not active or hit == active:
+        return "aplica"
+    return "parcial" if hit else "nivel tienda"
+
+
+def scope_note(kind: str, scope: str, labels: list[str]) -> str | None:
+    """Nota de una sección sobre cuánto le aplican los filtros activos de un tipo (producto o canal)."""
+    if not labels or scope == "full":
+        return None
+    what = ", ".join(labels)
+    if scope == "partial":
+        return f"Filtro de {kind} ({what}): aplica solo a las tablas que tienen ese dato; el resto es nivel tienda."
+    return f"Filtro de {kind} ({what}): no aplica (TikTok da estos datos solo a nivel tienda)."
+
+
+ItemFilter = Callable[[Row], bool]
+
+
+def item_filter(family: str | None, skus: frozenset[str] | None) -> ItemFilter | None:
+    """Predicado de unidad para los filtros de producto; None si no hay filtro."""
+    if not family and not skus:
+        return None
+
+    def keep(i: Row) -> bool:
+        if family and fam_of(i.get("seller_sku"), i.get("product_name")) != family:
+            return False
+        return not skus or (i.get("seller_sku") or "") in skus
+
+    return keep
 
 
 def _clean(v: Any) -> Any:
@@ -359,7 +462,7 @@ def _clean(v: Any) -> Any:
 
 @dataclass
 class Order:
-    """Orden ya filtrada por familia: importes e items solo de esa familia."""
+    """Orden ya filtrada por producto: importes e items solo de las unidades que pasan el filtro."""
 
     id: str
     day: str
@@ -381,11 +484,12 @@ class Order:
         return self.status in VOID
 
 
-def view_order(snap: Row, family: str | None) -> Order | None:
-    """Convierte una fila de order_snapshot en Order; con familia, solo sus unidades (None si no tiene)."""
+def view_order(snap: Row, keep: ItemFilter | None) -> Order | None:
+    """Convierte una fila de order_snapshot en Order. Con filtro de producto (`keep`), solo las unidades que lo
+    pasan y sus importes; None si la orden no tiene ninguna."""
     items = list(snap.get("items") or [])
-    if family:
-        items = [i for i in items if fam_of(i.get("seller_sku"), i.get("product_name")) == family]
+    if keep is not None:
+        items = [i for i in items if keep(i)]
         if not items:
             return None
         money = {
@@ -393,7 +497,7 @@ def view_order(snap: Row, family: str | None) -> Order | None:
             "list_value": round(sum(i.get("original_price") or 0 for i in items), 2),
             "seller_discount": round(sum(i.get("seller_discount") or 0 for i in items), 2),
             "platform_discount": round(sum(i.get("platform_discount") or 0 for i in items), 2),
-            "shipping_fee": None, "tax": None, "total": None,  # no se pueden partir por familia
+            "shipping_fee": None, "tax": None, "total": None,  # no se pueden partir por producto
         }
     else:
         f = lambda k: float(snap.get(k) or 0)
@@ -508,10 +612,15 @@ class _Ctx:
     orders: dict[str, Order] = field(default_factory=dict)  # id -> orden (ambas ventanas, ya filtradas)
     names: dict[str, str] = field(default_factory=dict)
     memo: dict[str, Any] = field(default_factory=dict)
+    skus: frozenset[str] | None = None  # SKU elegidos + sus alias (ver expand_skus)
 
     @property
     def fam(self) -> str | None:
         return self.p.family_label
+
+    @property
+    def channels(self) -> frozenset[str] | None:
+        return self.p.channels if self.p.channel_filtered else None
 
     def days(self, a: date, b: date) -> int:
         return max((min(b, datetime.now(UTC).date()) - a).days + 1, 0)
@@ -533,8 +642,17 @@ class _Ctx:
     def paid(self, ids: set[str]) -> float:
         return round(sum(self.orders[i].gmv for i in ids if i in self.orders), 2)
 
-    def in_family(self, sku: str | None) -> bool:
-        return not self.fam or fam_of(sku, self.names.get(sku or "")) == self.fam
+    def sku_ok(self, sku: str | None) -> bool:
+        """¿Pasa este SKU los filtros de producto (familia y SKU)?"""
+        if self.fam and fam_of(sku, self.names.get(sku or "")) != self.fam:
+            return False
+        return not self.skus or (sku or "") in self.skus
+
+    def affiliate_ok(self, row: Row) -> bool:
+        """¿Pasa esta orden de afiliado los filtros de producto y de canal?"""
+        if not self.sku_ok(row["sku"]):
+            return False
+        return self.channels is None or channel_key(row["commission_rate"]) in self.channels
 
     async def memoize(self, key: str, fn: Callable[[], Awaitable[Any]]) -> Any:
         if key not in self.memo:
@@ -548,7 +666,7 @@ class _Ctx:
                 """select external_order_id, order_date, creator_username, sku, commission_base, commission,
                    commission_rate, content_id, content_type
                    from sales.affiliate_order where account_id=:tt and order_date between :a and :b""", a=a, b=b)
-            return [r for r in rows if self.in_family(r["sku"])]
+            return [r for r in rows if self.affiliate_ok(r)]
         return await self.memoize(f"aff:{a}:{b}", load)
 
     async def samples(self, a: date, b: date) -> list[Row]:
@@ -574,7 +692,7 @@ class _Ctx:
                      left join lateral (select creator_username, status from sales.sample_application sa
                        where sa.external_order_id=s.external_order_id limit 1) a on true
                    order by s.order_date""", a=a, b=b)
-            return [r for r in rows if any(self.in_family(k) for k in (r["skus"] or "").split(","))]
+            return [r for r in rows if any(self.sku_ok(k) for k in (r["skus"] or "").split(","))]
         return await self.memoize(f"smp:{a}:{b}", load)
 
     async def sample_cost(self) -> Row:
@@ -659,14 +777,14 @@ async def _s02(c: _Ctx) -> SectionResult:
     cur, prev = await kpis(p.start, p.end), await kpis(p.prev_start, p.prev_end)
     cur_l, prev_l = f"Actual ({p.start} a {p.end})", f"Anterior ({p.prev_start} a {p.prev_end})"
     glance = []
-    for mid, label, filtered in GLANCE_METRICS:
+    for mid, label, dims in GLANCE_METRICS:
         if p.metrics is not None and mid not in p.metrics:
             continue
         pv, cv = prev[mid], cur[mid]
         num = isinstance(cv, (int, float)) and isinstance(pv, (int, float))
         row = {"Metric": label, prev_l: pv, cur_l: cv, "Change (x)": ratio(cv, pv) if num else None}
-        if c.fam:
-            row["Filtro familia"] = "aplica" if filtered else "nivel tienda"
+        if p.product_filtered or p.channel_filtered:
+            row["Filtros"] = metric_filter_status(dims, p)
         glance.append(row)
 
     async def by_family(a: date, b: date) -> list[Row]:
@@ -934,7 +1052,7 @@ async def _s13(c: _Ctx) -> SectionResult:
     by_sku: dict[str, Row] = {}
     for r in smp:
         for sku in (r["skus"] or "").split(","):
-            if sku and c.in_family(sku):
+            if sku and c.sku_ok(sku):
                 e = by_sku.setdefault(sku, {"sku": sku, "samples": 0})
                 e["samples"] += 1
     missing = sorted({r["skus"] for r in smp if not r["cogs"] and r["skus"]})
@@ -1013,16 +1131,37 @@ async def _s14(c: _Ctx) -> SectionResult:
     ], []
 
 
-UNIT_ECONOMICS = """with o as (select o.external_order_id,
-        case when bool_and(p.sku like 'XMAS%') then 'Navidad (XMAS)' when bool_or(p.sku like 'XMAS%') then 'Mixta'
-             else 'Victoria Cast Iron' end family,
-        sum(l.gross_sales-l.promo) sales_after_seller, sum(l.gross_sales) list_sales,
-        sum(l.platform_discount) platform_disc,
-        sum(l.units * coalesce((select h.amount from catalog.product_cost_history h where h.product_id=l.product_id
-             and h.component_type_id=1 and h.valid_from<=o.order_date order by h.valid_from desc limit 1),0)) cogs
+# P&L por orden liquidada. Con filtro de producto solo cuentan las líneas elegidas (`sel`); los costos que
+# TikTok cobra por orden completa (fees, comisiones, envío) se prorratean por la parte de la venta de esas
+# líneas (`w`). Sin filtro, sel = todas las líneas y w = 1. `:ids` limita a las órdenes que pasan el filtro
+# de canal. El family de cada SKU replica fam_of() (prefijo del SKU o "victoria" en el nombre).
+SQL_FAMILY = """case when upper(p.sku) like 'XMAS%' then 'Navidad (XMAS)'
+         when upper(p.sku) like any (array['TOR%','GDL%','SKL%','GAD%']) or p.name ilike '%victoria%'
+           then 'Victoria Cast Iron'
+         when p.sku is null then 'Sin SKU' else 'Otros' end"""
+
+UNIT_ECONOMICS = f"""with lines as (
+      select o.external_order_id, l.gross_sales, l.promo, l.platform_discount, {SQL_FAMILY} sku_family,
+        l.units * coalesce((select h.amount from catalog.product_cost_history h where h.product_id=l.product_id
+             and h.component_type_id=1 and h.valid_from<=o.order_date order by h.valid_from desc limit 1),0) cogs,
+        ((cast(:fam as text) is null or {SQL_FAMILY} = :fam)
+          and (cast(:skus as text[]) is null or p.sku = any(cast(:skus as text[]))
+               or exists (select 1 from catalog.sku_alias a where a.product_id = l.product_id
+                          and a.alias = any(cast(:skus as text[]))))) sel
       from sales.sales_order o join sales.order_line l on l.order_id=o.id
         left join catalog.product p on p.id=l.product_id
-      where o.account_id=:tt and o.order_date between :d0 and :d1 and l.gross_sales>0 group by 1),
+      where o.account_id=:tt and o.order_date between :d0 and :d1 and l.gross_sales>0
+        and (cast(:ids as text[]) is null or o.external_order_id = any(cast(:ids as text[])))),
+    o as (select external_order_id,
+        case when bool_and(sku_family = 'Navidad (XMAS)') filter (where sel) then 'Navidad (XMAS)'
+             when bool_or(sku_family = 'Navidad (XMAS)') filter (where sel) then 'Mixta'
+             else 'Victoria Cast Iron' end family,
+        sum(gross_sales-promo) filter (where sel) sales_after_seller,
+        sum(gross_sales) filter (where sel) list_sales,
+        sum(platform_discount) filter (where sel) platform_disc,
+        sum(cogs) filter (where sel) cogs,
+        coalesce(sum(gross_sales-promo) filter (where sel) / nullif(sum(gross_sales-promo),0), 1) w
+      from lines group by 1 having bool_or(sel)),
     f as (select external_order_id,
         -sum(amount) filter (where concept in ('referral_fee','other_fees')) tiktok_fees,
         -sum(amount) filter (where concept='referral_fee') referral_fee,
@@ -1032,35 +1171,37 @@ UNIT_ECONOMICS = """with o as (select o.external_order_id,
         -sum(amount) filter (where concept='shipping') tts_shipping,
         sum(amount) filter (where concept='refunds') refunds
       from sales.settlement_fee group by 1),
-    lab as (select external_order_id, sum(amount) amount from sales.shipping_label_cost where source='redo' group by 1)
-    select o.family, count(*) settled_orders,
-      round(avg(o.list_sales),2) list_price, round(avg(o.sales_after_seller),2) sales_after_seller_discount,
-      round(avg(o.sales_after_seller - o.platform_disc),2) customer_paid,
-      round(avg(o.platform_disc),2) tiktok_funded_discount,
-      round(avg(coalesce(f.tiktok_fees,0)),2) tiktok_fees, round(avg(coalesce(f.referral_fee,0)),2) referral_fee,
-      round(avg(coalesce(f.other_fees,0)),2) smart_promo_and_other_fees,
-      round(avg(coalesce(f.aff_comm,0)+coalesce(f.aff_ads_comm,0)),2) affiliate_commissions,
-      round(avg(coalesce(lab.amount, f.tts_shipping, 0)),2) shipping,
-      count(lab.amount) orders_with_redo_label, count(f.tts_shipping) orders_with_tiktok_shipping,
-      round(avg(o.cogs),2) cogs,
-      round(avg(o.sales_after_seller - coalesce(f.tiktok_fees,0) - coalesce(f.aff_comm,0) - coalesce(f.aff_ads_comm,0)
-                - coalesce(lab.amount, f.tts_shipping, 0) - o.cogs),2) contribution_before_ads,
-      round(100*sum(coalesce(f.tiktok_fees,0))/nullif(sum(o.sales_after_seller),0),1) fees_pct,
-      round(100*sum(coalesce(f.aff_comm,0)+coalesce(f.aff_ads_comm,0))/nullif(sum(o.sales_after_seller),0),1)
-        commissions_pct,
-      round(100*sum(coalesce(lab.amount, f.tts_shipping, 0))/nullif(sum(o.sales_after_seller),0),1) shipping_pct,
-      round(100*sum(o.cogs)/nullif(sum(o.sales_after_seller),0),1) cogs_pct,
-      round(100*sum(o.sales_after_seller - coalesce(f.tiktok_fees,0) - coalesce(f.aff_comm,0)
-                - coalesce(f.aff_ads_comm,0) - coalesce(lab.amount, f.tts_shipping, 0) - o.cogs)
-            /nullif(sum(o.sales_after_seller),0),1) contribution_pct,
-      count(*) filter (where f.refunds < 0) orders_with_refund
-    from o join f using (external_order_id) left join lab using (external_order_id)
-    where coalesce(lab.amount, f.tts_shipping) is not null and (cast(:fam as text) is null or o.family = :fam)
-    group by rollup(o.family) order by 2 desc"""
+    lab as (select external_order_id, sum(amount) amount from sales.shipping_label_cost where source='redo' group by 1),
+    x as (select o.family, o.list_sales, o.sales_after_seller, o.platform_disc, o.cogs, f.refunds,
+        o.w*coalesce(f.tiktok_fees,0) tiktok_fees, o.w*coalesce(f.referral_fee,0) referral_fee,
+        o.w*coalesce(f.other_fees,0) other_fees,
+        o.w*(coalesce(f.aff_comm,0)+coalesce(f.aff_ads_comm,0)) commissions,
+        o.w*coalesce(lab.amount, f.tts_shipping, 0) shipping, lab.amount redo_label, f.tts_shipping
+      from o join f using (external_order_id) left join lab using (external_order_id)
+      where coalesce(lab.amount, f.tts_shipping) is not null)
+    select family, count(*) settled_orders,
+      round(avg(list_sales),2) list_price, round(avg(sales_after_seller),2) sales_after_seller_discount,
+      round(avg(sales_after_seller - platform_disc),2) customer_paid,
+      round(avg(platform_disc),2) tiktok_funded_discount,
+      round(avg(tiktok_fees),2) tiktok_fees, round(avg(referral_fee),2) referral_fee,
+      round(avg(other_fees),2) smart_promo_and_other_fees,
+      round(avg(commissions),2) affiliate_commissions, round(avg(shipping),2) shipping,
+      count(redo_label) orders_with_redo_label, count(tts_shipping) orders_with_tiktok_shipping,
+      round(avg(cogs),2) cogs,
+      round(avg(sales_after_seller - tiktok_fees - commissions - shipping - cogs),2) contribution_before_ads,
+      round(100*sum(tiktok_fees)/nullif(sum(sales_after_seller),0),1) fees_pct,
+      round(100*sum(commissions)/nullif(sum(sales_after_seller),0),1) commissions_pct,
+      round(100*sum(shipping)/nullif(sum(sales_after_seller),0),1) shipping_pct,
+      round(100*sum(cogs)/nullif(sum(sales_after_seller),0),1) cogs_pct,
+      round(100*sum(sales_after_seller - tiktok_fees - commissions - shipping - cogs)
+            /nullif(sum(sales_after_seller),0),1) contribution_pct,
+      count(*) filter (where refunds < 0) orders_with_refund
+    from x group by rollup(family) order by 2 desc"""
 
 
 async def _s15(c: _Ctx) -> SectionResult:
-    pnl = await c.rows(UNIT_ECONOMICS, fam=c.fam)
+    ids = sorted({o.id for o in c.window(c.p.start, c.p.end)}) if c.channels is not None else None
+    pnl = await c.rows(UNIT_ECONOMICS, fam=c.fam, skus=sorted(c.skus) if c.skus else None, ids=ids)
     have_cost = {r["sku"] for r in await c.rows("""select distinct p.sku from catalog.product p
         join catalog.product_cost_history h on h.product_id=p.id and h.component_type_id=1""")}
     window = [o for o in c.window(c.p.start, c.p.end) if not o.is_sample and not o.void]
@@ -1212,18 +1353,66 @@ async def _tiktok_account(session: AsyncSession) -> int | None:
         select(Account.id).where(Account.channel_code == "tiktok_shop").order_by(Account.id).limit(1))
 
 
+def _snapshot_row(snap: OrderSnapshot) -> Row:
+    return {col: getattr(snap, col) for col in (
+        "external_order_id", "order_date", "status", "is_sample", "ship_state", "carrier", "sub_total",
+        "list_value", "seller_discount", "platform_discount", "shipping_fee", "tax", "total_amount", "items")}
+
+
+async def _order_channels(c: _Ctx, lo: date, hi: date) -> dict[str, set[str]]:
+    """Orden -> canales de sus afiliados. Las fechas de afiliados van en UTC: se amplía la ventana 2 días."""
+    stmt = select(AffiliateOrder.external_order_id, AffiliateOrder.commission_rate).where(
+        AffiliateOrder.account_id == c.tt,
+        AffiliateOrder.order_date >= lo - timedelta(days=2), AffiliateOrder.order_date <= hi + timedelta(days=2))
+    out: dict[str, set[str]] = {}
+    for oid, rate in await c.session.execute(stmt):
+        out.setdefault(oid, set()).add(channel_key(rate))
+    return out
+
+
 async def _load_orders(c: _Ctx) -> None:
+    """Carga las órdenes de ambas ventanas aplicando los filtros de producto, canal y canceladas."""
     lo, hi = min(c.p.start, c.p.prev_start), max(c.p.end, c.p.prev_end)
+    keep = item_filter(c.fam, c.skus)
+    channels = c.channels
+    by_order = await _order_channels(c, lo, hi) if channels is not None else {}
     stmt = select(OrderSnapshot).where(
         OrderSnapshot.account_id == c.tt, OrderSnapshot.order_date >= lo, OrderSnapshot.order_date <= hi)
     for snap in await c.session.scalars(stmt):
-        row = {col: getattr(snap, col) for col in (
-            "external_order_id", "order_date", "status", "is_sample", "ship_state", "carrier", "sub_total",
-            "list_value", "seller_discount", "platform_discount", "shipping_fee", "tax", "total_amount", "items")}
-        o = view_order(row, c.fam)
+        o = view_order(_snapshot_row(snap), keep)
         if o is None or (not c.p.include_cancelled and o.void):
             continue
+        if channels is not None and not (by_order.get(o.id) or {"none"}) & channels:
+            continue
         c.orders[o.id] = o
+
+
+async def _sku_aliases(session: AsyncSession) -> list[tuple[str, str]]:
+    stmt = select(SkuAlias.alias, Product.sku).join(Product, Product.id == SkuAlias.product_id)
+    return [(a, m) for a, m in await session.execute(stmt)]
+
+
+async def sku_options(session: AsyncSession, start: date, end: date) -> list[Row]:
+    """SKU vendidos en la ventana (órdenes de clientes), para el selector del filtro de SKU."""
+    tt = await _tiktok_account(session)
+    if tt is None:
+        return []
+    stmt = select(OrderSnapshot).where(OrderSnapshot.account_id == tt, OrderSnapshot.order_date >= start,
+                                       OrderSnapshot.order_date <= end, OrderSnapshot.is_sample.is_(False))
+    acc: dict[str, Row] = {}
+    for snap in await session.scalars(stmt):
+        for i in snap.items or []:
+            sku = i.get("seller_sku")
+            if not sku:
+                continue
+            e = acc.setdefault(sku, {"sku": sku, "product": i.get("product_name"),
+                                     "family": fam_of(sku, i.get("product_name")), "orders": set(),
+                                     "units": 0, "gmv": 0.0})
+            e["orders"].add(snap.external_order_id)
+            e["units"] += 1
+            e["gmv"] += item_paid(i)
+    rows = [{**e, "orders": len(e["orders"]), "gmv": round(e["gmv"], 2)} for e in acc.values()]
+    return sorted(rows, key=lambda r: -r["gmv"])
 
 
 async def _safe_rows(c: _Ctx, sql: str) -> list[Row]:
@@ -1251,17 +1440,20 @@ async def build_report(session: AsyncSession, p: ReportParams) -> dict[str, Any]
     """Arma el reporte: {meta, sections: [{id, sheet, title, label, notes, tables: [{id, name, rows}]}]}."""
     c = _Ctx(session=session, p=p, tt=await _tiktok_account(session))
     if c.tt is not None:
-        await _load_orders(c)
         c.names = {r["sku"]: r["name"] for r in await _safe_rows(c, "select sku, name from catalog.product")}
+        c.skus = expand_skus(p.skus, await _sku_aliases(session)) if p.skus else None
+        await _load_orders(c)
+    product_labels = [x for x in p.filter_labels() if x.startswith(("familia", "SKU"))]
+    channel_labels = [x for x in p.filter_labels() if x.startswith("canal")]
     sections_out: list[Row] = []
     for sdef in SECTIONS:
         if p.sections is not None and sdef.id not in p.sections:
             continue
         notes = list(sdef.notes)
-        if p.family and sdef.family_scope != "full":
-            notes.append(f"Filtro de familia ({p.family_label}): " + (
-                "aplica solo a las tablas con SKU; el resto es nivel tienda." if sdef.family_scope == "partial"
-                else "no aplica (TikTok da estos datos solo a nivel tienda)."))
+        for note in (scope_note("producto", sdef.product_scope, product_labels),
+                     scope_note("canal", sdef.channel_scope, channel_labels)):
+            if note:
+                notes.append(note)
         tables: list[Row] = []
         if c.tt is None:
             notes.append("No hay cuenta de TikTok Shop en la base.")
@@ -1281,6 +1473,9 @@ async def build_report(session: AsyncSession, p: ReportParams) -> dict[str, Any]
     meta: Row = {"window": [p.start.isoformat(), p.end.isoformat()],
                  "previous_window": [p.prev_start.isoformat(), p.prev_end.isoformat()],
                  "family": p.family_label, "include_cancelled": p.include_cancelled,
+                 "skus": sorted(p.skus) if p.skus else None,
+                 "channels": sorted(p.channels) if p.channel_filtered and p.channels is not None else None,
+                 "filters": p.filter_labels(),
                  "generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "orders_loaded": len(c.orders)}
     if c.tt is not None:
         meta.update(await _meta(c))

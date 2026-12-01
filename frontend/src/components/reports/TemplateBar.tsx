@@ -1,0 +1,221 @@
+// Plantillas del reporte mensual de TikTok: aplicar, guardar como nueva, actualizar y borrar.
+import { useState } from 'react'
+
+import { Callout } from '@/components/analytics/ui'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  tiktokReportApi,
+  type PeriodMode,
+  type ReportTemplate,
+  type TemplateConfig,
+  type TemplateInput,
+} from '@/lib/tiktokMonthlyReport'
+
+const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
+
+const PERIOD_LABEL: Record<PeriodMode, string> = {
+  previous_month: 'Mes anterior (se recalcula cada mes)',
+  current_month: 'Mes en curso hasta hoy',
+  custom: 'Fechas fijas (las de ahora)',
+}
+
+type Group = 'builtin' | 'mine' | 'shared'
+
+function groupOf(t: ReportTemplate): Group {
+  if (t.builtin) return 'builtin'
+  return t.can_edit ? 'mine' : 'shared'
+}
+
+const GROUPS: { key: Group; label: string }[] = [
+  { key: 'builtin', label: 'De fábrica' },
+  { key: 'mine', label: 'Mis plantillas' },
+  { key: 'shared', label: 'Compartidas por otros' },
+]
+
+type FormState = { name: string; description: string; shared: boolean; period: PeriodMode }
+
+export function TemplateBar({
+  templates,
+  loading,
+  error,
+  selectedId,
+  onSelect,
+  onApply,
+  buildConfig,
+  suggestedPeriod,
+  onSaved,
+}: {
+  templates: ReportTemplate[] | null
+  loading: boolean
+  error: string | null
+  selectedId: string
+  onSelect: (id: string) => void
+  onApply: (t: ReportTemplate) => void
+  /** Config con los filtros y la selección actuales, y el periodo elegido. */
+  buildConfig: (period: PeriodMode) => TemplateConfig
+  suggestedPeriod: PeriodMode
+  /** Después de guardar o borrar: recargar la lista y seleccionar `id` ('' si se borró). */
+  onSaved: (id: string) => void
+}) {
+  const [form, setForm] = useState<FormState | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null)
+  const selected = templates?.find((t) => t.id === selectedId) ?? null
+
+  async function run(action: () => Promise<string>, done: string) {
+    setBusy(true)
+    setMessage(null)
+    try {
+      onSaved(await action())
+      setMessage({ tone: 'info', text: done })
+      setForm(null)
+    } catch (e) {
+      setMessage({ tone: 'danger', text: e instanceof Error ? e.message : 'No se pudo guardar' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveNew = (f: FormState) => {
+    const body: TemplateInput = {
+      name: f.name.trim(),
+      description: f.description.trim() || null,
+      is_shared: f.shared,
+      config: buildConfig(f.period),
+    }
+    void run(async () => (await tiktokReportApi.createTemplate(body)).id, `Plantilla «${body.name}» guardada.`)
+  }
+
+  const saveChanges = (t: ReportTemplate) => {
+    const body: TemplateInput = {
+      name: t.name,
+      description: t.description,
+      is_shared: t.is_shared,
+      config: buildConfig(t.config.period),
+    }
+    void run(async () => (await tiktokReportApi.updateTemplate(t.id, body)).id, `«${t.name}» actualizada.`)
+  }
+
+  const remove = (t: ReportTemplate) => {
+    if (!window.confirm(`¿Borrar la plantilla «${t.name}»? No se puede deshacer.`)) return
+    void run(async () => {
+      await tiktokReportApi.deleteTemplate(t.id)
+      return ''
+    }, `«${t.name}» borrada.`)
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted-foreground text-xs">Plantilla</span>
+          <select
+            className={`${SELECT} min-w-72`}
+            value={selectedId}
+            disabled={loading || !templates}
+            onChange={(e) => onSelect(e.target.value)}
+          >
+            <option value="">{loading ? 'Cargando…' : '— Elige una plantilla —'}</option>
+            {GROUPS.map((g) => {
+              const items = (templates ?? []).filter((t) => groupOf(t) === g.key)
+              if (!items.length) return null
+              return (
+                <optgroup key={g.key} label={g.label}>
+                  {items.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                      {g.key === 'mine' && t.is_shared ? ' (compartida)' : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              )
+            })}
+          </select>
+        </label>
+        <Button type="button" variant="outline" disabled={!selected} onClick={() => selected && onApply(selected)}>
+          Aplicar
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => setForm(form ? null : { name: '', description: '', shared: false, period: suggestedPeriod })}
+        >
+          Guardar como nueva…
+        </Button>
+        {selected?.can_edit && (
+          <>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => saveChanges(selected)}>
+              Guardar cambios en la plantilla
+            </Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => remove(selected)}>
+              Borrar
+            </Button>
+          </>
+        )}
+      </div>
+      {selected && (
+        <p className="text-muted-foreground text-xs">
+          {selected.description ? `${selected.description} · ` : ''}
+          Periodo: {PERIOD_LABEL[selected.config.period]} → {selected.window[0]} a {selected.window[1]}
+          {selected.owner_email && !selected.builtin ? ` · de ${selected.owner_email}` : ''}
+        </p>
+      )}
+      {error && <Callout tone="danger">{error}</Callout>}
+
+      {form && (
+        <form
+          className="grid gap-3 rounded-md border p-3 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            saveNew(form)
+          }}
+        >
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-muted-foreground text-xs">Nombre</span>
+            <Input required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-muted-foreground text-xs">Periodo que guarda</span>
+            <select
+              className={SELECT}
+              value={form.period}
+              onChange={(e) => setForm({ ...form, period: e.target.value as PeriodMode })}
+            >
+              {(Object.keys(PERIOD_LABEL) as PeriodMode[]).map((p) => (
+                <option key={p} value={p}>
+                  {PERIOD_LABEL[p]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+            <span className="text-muted-foreground text-xs">Descripción (opcional)</span>
+            <Input
+              maxLength={500}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.shared} onChange={(e) => setForm({ ...form, shared: e.target.checked })} />
+            Compartir con el equipo (la ven, pero solo tú la cambias)
+          </label>
+          <div className="flex gap-2 sm:justify-end">
+            <Button type="button" variant="outline" onClick={() => setForm(null)}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={busy || !form.name.trim()}>
+              {busy ? 'Guardando…' : 'Guardar plantilla'}
+            </Button>
+          </div>
+          <p className="text-muted-foreground text-xs sm:col-span-2">
+            Guarda los filtros, las hojas, las tablas y las métricas elegidas en este momento.
+          </p>
+        </form>
+      )}
+      {message && <Callout tone={message.tone}>{message.text}</Callout>}
+    </div>
+  )
+}

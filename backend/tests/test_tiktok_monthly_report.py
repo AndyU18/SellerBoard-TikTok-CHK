@@ -25,6 +25,7 @@ from app.tiktok_monthly_report import (
     catalog,
     channel_of,
     fam_of,
+    item_filter,
     order_kpis,
     previous_window,
     product_mix,
@@ -134,10 +135,10 @@ def test_previous_window_is_previous_calendar_month_or_same_length():
 
 def test_family_filter_keeps_only_that_familys_units():
     mixed = _snap("o1", date(2026, 11, 2), [_it("TOR-003", 30), _it("XMAS-8220", 25, sd=5)])
-    nav = view_order(mixed, NAVIDAD)
+    nav = view_order(mixed, item_filter(NAVIDAD, None))
     assert nav is not None and nav.gmv == 20.0 and len(nav.items) == 1
     assert nav.shipping_fee is None  # el envío no se puede partir por familia
-    assert view_order(_snap("o2", date(2026, 11, 2), [_it("TOR-003", 30)]), NAVIDAD) is None
+    assert view_order(_snap("o2", date(2026, 11, 2), [_it("TOR-003", 30)]), item_filter(NAVIDAD, None)) is None
     full = view_order(mixed, None)
     assert full.gmv == 50.0 and full.shipping_fee == 5.0
 
@@ -198,7 +199,7 @@ async def test_report_builds_from_snapshots_and_isolates_failing_sections(maker)
     assert mix["rows"][0]["gmv"] == 20.0  # canceladas excluidas, solo unidades de Navidad
     # S05 usa SQL de PostgreSQL: en SQLite falla, pero solo esa sección (con nota), no el reporte.
     assert any("ERROR" in n for n in secs["S05"]["notes"])
-    assert any("Filtro de familia" in n for n in secs["S05"]["notes"])
+    assert any("Filtro de producto" in n for n in secs["S05"]["notes"])
     assert report["meta"]["orders_loaded"] == 1 and report["meta"]["family"] == NAVIDAD
 
 

@@ -479,6 +479,24 @@ class ActionStatus(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
+class ReportTemplate(Base):
+    """Plantilla guardada de un reporte: filtros y selección (ops.report_template, ..._report_template.sql)."""
+
+    __tablename__ = "report_template"
+    __table_args__ = ({"schema": "ops"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    report_type: Mapped[str] = mapped_column(String, default="tiktok_monthly", index=True)
+    name: Mapped[str] = mapped_column(String)
+    description: Mapped[str | None] = mapped_column(String)
+    config: Mapped[dict] = mapped_column(JSON)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    owner_email: Mapped[str | None] = mapped_column(String)
+    is_shared: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
 class SyncRun(Base):
     """Una ejecución de sincronización (manual o programada). Tabla ops.sync_run."""
 

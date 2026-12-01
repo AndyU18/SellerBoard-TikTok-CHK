@@ -1,8 +1,11 @@
 // Reporte mensual de TikTok Shop (backend: app/tiktok_report_api.py).
-import { authFetch, parse } from '@/lib/api'
+import { authFetch, parse, query } from '@/lib/api'
 
 export type FamilyId = 'victoria' | 'navidad'
-export type FamilyScope = 'full' | 'partial' | 'store'
+export type ChannelId = 'target' | 'open' | 'shop_ads' | 'other' | 'none'
+/** Cuánto aplica un tipo de filtro a una hoja: a todo, solo a algunas tablas, o nada (nivel tienda). */
+export type FilterScope = 'full' | 'partial' | 'store'
+export type PeriodMode = 'previous_month' | 'current_month' | 'custom'
 export type ReportFormat = 'xlsx' | 'csv'
 
 export interface CatalogTable {
@@ -15,29 +18,75 @@ export interface CatalogSection {
   sheet: string
   title: string
   label: string
-  /** Si el filtro de familia aplica: a todo, solo a las tablas con SKU, o no aplica (nivel tienda). */
-  family_scope: FamilyScope
+  /** Filtros de producto (familia y SKU). */
+  product_scope: FilterScope
+  /** Filtro de canal de atribución. */
+  channel_scope: FilterScope
   tables: CatalogTable[]
 }
 
 export interface ReportCatalog {
   sections: CatalogSection[]
-  metrics: { id: string; label: string; family_filtered: boolean }[]
+  metrics: { id: string; label: string; product_filtered: boolean; channel_filtered: boolean }[]
   families: { id: FamilyId; label: string }[]
+  channels: { id: ChannelId; label: string }[]
   manual: { slides: string; source: string; missing: string }[]
 }
 
-export interface ReportRequest {
+/** Filtros y selección; ausente = todas / sin filtro. Es lo que guarda una plantilla (más el periodo). */
+export interface ReportFilters {
+  family?: FamilyId
+  include_cancelled: boolean
+  skus?: string[]
+  channels?: ChannelId[]
+  sections?: string[]
+  tables?: string[]
+  metrics?: string[]
+}
+
+export interface ReportRequest extends ReportFilters {
   start: string
   end: string
   prev_start?: string
   prev_end?: string
-  family?: FamilyId
-  include_cancelled: boolean
-  /** Ausente = todas. */
-  sections?: string[]
-  tables?: string[]
-  metrics?: string[]
+}
+
+export interface TemplateConfig extends ReportFilters {
+  period: PeriodMode
+  start?: string | null
+  end?: string | null
+  prev_start?: string | null
+  prev_end?: string | null
+}
+
+export interface ReportTemplate {
+  id: string // "builtin:<clave>" o id numérico
+  name: string
+  description: string | null
+  builtin: boolean
+  is_shared: boolean
+  owner_email: string | null
+  can_edit: boolean
+  config: TemplateConfig
+  /** Periodo resuelto para hoy por el servidor. */
+  window: [string, string]
+  updated_at?: string | null
+}
+
+export interface TemplateInput {
+  name: string
+  description?: string | null
+  is_shared: boolean
+  config: TemplateConfig
+}
+
+export interface SkuOption {
+  sku: string
+  product: string | null
+  family: string
+  orders: number
+  units: number
+  gmv: number
 }
 
 export type Cell = string | number | boolean | null
@@ -64,6 +113,9 @@ export interface ReportMeta {
   previous_window: [string, string]
   family: string | null
   include_cancelled: boolean
+  skus?: string[] | null
+  channels?: string[] | null
+  filters?: string[]
   generated_at: string
   orders_loaded: number
   snapshot_orders?: number
@@ -82,8 +134,27 @@ export interface Report {
 const BASE = '/api/reports/tiktok-monthly'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
+async function noContent(res: Response): Promise<void> {
+  if (!res.ok) await parse<never>(res)
+}
+
 export const tiktokReportApi = {
   catalog: () => authFetch(`${BASE}/catalog`).then((r) => parse<ReportCatalog>(r)),
+  skus: (start: string, end: string) =>
+    authFetch(`${BASE}/skus${query({ start, end })}`).then((r) => parse<SkuOption[]>(r)),
+  templates: () => authFetch(`${BASE}/templates`).then((r) => parse<ReportTemplate[]>(r)),
+  createTemplate: (body: TemplateInput) =>
+    authFetch(`${BASE}/templates`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) =>
+      parse<ReportTemplate>(r),
+    ),
+  updateTemplate: (id: string, body: TemplateInput) =>
+    authFetch(`${BASE}/templates/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(body),
+    }).then((r) => parse<ReportTemplate>(r)),
+  deleteTemplate: (id: string) =>
+    authFetch(`${BASE}/templates/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(noContent),
   preview: (body: ReportRequest, rows = 25) =>
     authFetch(`${BASE}/preview?rows=${rows}`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then(
       (r) => parse<Report>(r),

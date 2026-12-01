@@ -60,6 +60,7 @@ def _readme_lines(report: dict[str, Any]) -> list[tuple[str, Any]]:
     return [
         ("Ventana del reporte", f"{m['window'][0]} a {m['window'][1]}"),
         ("Ventana de comparación", f"{m['previous_window'][0]} a {m['previous_window'][1]}"),
+        ("Filtros activos", "; ".join(m.get("filters") or []) or "Ninguno (tienda completa)"),
         ("Familia", m.get("family") or "Todas (tienda completa)"),
         ("Canceladas", "Incluidas (definición de Seller Center)" if m.get("include_cancelled") else "Excluidas"),
         ("Generado", m.get("generated_at")),
