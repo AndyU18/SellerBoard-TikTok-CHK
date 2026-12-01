@@ -21,6 +21,7 @@ from app.connectors.tiktok_shop import TikTokShopClient, TikTokShopError
 from app.connectors.tiktok_shop_ops import (
     build_affiliate_orders,
     build_live_sessions,
+    build_order_snapshots,
     build_return_cases,
     build_sample_applications,
     build_sample_lines,
@@ -33,6 +34,7 @@ from app.importers.persist import ImportResult, import_orders
 from app.ops_data import (
     upsert_affiliate_orders,
     upsert_live_sessions,
+    upsert_order_snapshots,
     upsert_return_cases,
     upsert_sample_applications,
     upsert_sample_lines,
@@ -285,6 +287,9 @@ async def sync_tiktok_shop(
     cases = build_return_cases(w.returns, w.cancellations, sku_by_order_line(w.orders))
     stats["return_cases"] = await upsert_return_cases(session, CHANNEL, account, cases)
     stats["shipments"] = await upsert_shipments(session, CHANNEL, account, build_shipments(w.orders))
+    stats["order_snapshots"] = await upsert_order_snapshots(
+        session, CHANNEL, account, build_order_snapshots(w.orders)
+    )
     stats["sample_lines"] = await upsert_sample_lines(
         session, CHANNEL, account, build_sample_lines(w.orders)
     )

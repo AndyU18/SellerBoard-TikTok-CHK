@@ -37,6 +37,7 @@ from app.tiktok_creator_api import router as tiktok_creator_router
 from app.tiktok_creator_market_api import router as tiktok_creator_market_router
 from app.tiktok_extra_api import router as tiktok_extra_router
 from app.tiktok_organic_api import router as tiktok_organic_router
+from app.tiktok_report_api import router as tiktok_report_router
 from app.tiktok_service_api import router as tiktok_service_router
 from app.users_admin_api import router as users_admin_router
 from app.users_api import router as users_router
@@ -102,5 +103,6 @@ app.include_router(assistant_router)
 app.include_router(notifications_router)
 app.include_router(sku_router)
 app.include_router(export_router)
+app.include_router(tiktok_report_router)
 app.include_router(users_admin_router)
 app.include_router(users_router)

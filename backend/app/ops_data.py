@@ -17,6 +17,7 @@ from app.models import (
     AffiliateOrder,
     ListingStock,
     LiveSession,
+    OrderSnapshot,
     ReturnCase,
     ReturnCaseLine,
     SampleApplication,
@@ -215,6 +216,29 @@ async def upsert_sample_lines(
         return 0
     account = await ensure_account(session, channel, account_name)
     return await _upsert_keyed(session, SampleLine, account, ("external_order_id", "sku"), rows)
+
+
+SNAPSHOT_MONEY = (
+    "sub_total",
+    "list_value",
+    "seller_discount",
+    "platform_discount",
+    "shipping_fee",
+    "tax",
+    "total_amount",
+)
+
+
+async def upsert_order_snapshots(
+    session: AsyncSession, channel: str, account_name: str, rows: list[dict[str, Any]]
+) -> int:
+    """Guarda la foto de cada orden (liquidada o no); volver a sincronizar actualiza estado e importes."""
+    if not rows:
+        return 0
+    account = await ensure_account(session, channel, account_name)
+    return await _upsert_keyed(
+        session, OrderSnapshot, account, ("external_order_id",), rows, SNAPSHOT_MONEY
+    )
 
 
 async def upsert_traffic(

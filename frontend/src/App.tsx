@@ -11,6 +11,7 @@ import {
   Clock,
   Coins,
   DollarSign,
+  FileSpreadsheet,
   Filter,
   GitCompareArrows,
   Gift,
@@ -63,6 +64,7 @@ import { Assistant } from '@/pages/Assistant'
 import { Cashflow } from '@/pages/Cashflow'
 import { DataQuality } from '@/pages/DataQuality'
 import { ExportCenter } from '@/pages/Export'
+import { TikTokMonthlyReport } from '@/pages/TikTokMonthlyReport'
 import { Notifications } from '@/pages/Notifications'
 import { SkuManager } from '@/pages/SkuManager'
 import { Costs } from '@/pages/Costs'
@@ -119,6 +121,7 @@ type Page =
   | 'quality'
   | 'notifications'
   | 'export'
+  | 'tiktokReport'
   | 'users'
   | 'pareto'
   | 'versus'
@@ -201,6 +204,7 @@ const NAV: NavItem[] = [
   { group: 'Creadores y tráfico', id: 'creatives', label: 'Creativos', icon: <Video className={icon} />, permission: 'profit.view' },
   { group: 'Creadores y tráfico', id: 'funnel', label: 'Embudo', icon: <Filter className={icon} />, permission: 'profit.view' },
   { group: 'Creadores y tráfico', id: 'live', label: 'LIVE', icon: <Radio className={icon} />, permission: 'profit.view' },
+  { group: 'Reportes', id: 'tiktokReport', label: 'Reporte mensual TikTok', icon: <FileSpreadsheet className={icon} />, permission: 'profit.view' },
   { group: 'Catálogo y datos', id: 'products', label: 'Productos', icon: <Package className={icon} />, permission: 'catalog.view' },
   { group: 'Catálogo y datos', id: 'skus', label: 'Gestor de SKU', icon: <Link2 className={icon} />, permission: 'catalog.view' },
   { group: 'Catálogo y datos', id: 'quality', label: 'Calidad de datos', icon: <ShieldCheck className={icon} />, permission: 'profit.view' },
@@ -213,7 +217,7 @@ const NAV: NavItem[] = [
 ]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'quality']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge() {
@@ -391,6 +395,7 @@ export default function App() {
           {current === 'quality' && <DataQuality onNavigate={(p) => navigate(p)} />}
           {current === 'notifications' && <Notifications />}
           {current === 'export' && <ExportCenter />}
+          {current === 'tiktokReport' && <TikTokMonthlyReport />}
           {current === 'users' && <Users />}
           {current === 'security' && <SecurityHub />}
           {current === 'pnl' && <Pnl />}

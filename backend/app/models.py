@@ -267,6 +267,34 @@ class Shipment(Base):
     due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class OrderSnapshot(Base):
+    """Toda orden de TikTok Shop, liquidada o no (GMV como Seller Center). Ver ..._order_snapshot.sql.
+
+    Sin datos del comprador: solo estado de destino, carrier, importes y las unidades (items)."""
+
+    __tablename__ = "order_snapshot"
+    __table_args__ = (UniqueConstraint("account_id", "external_order_id"), {"schema": "sales"})
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("sales.account.id"))
+    external_order_id: Mapped[str] = mapped_column(String)
+    order_date: Mapped[date] = mapped_column(Date, index=True)
+    ordered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str | None] = mapped_column(String)
+    is_sample: Mapped[bool] = mapped_column(default=False)
+    ship_state: Mapped[str | None] = mapped_column(String)
+    carrier: Mapped[str | None] = mapped_column(String)
+    sub_total: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    list_value: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    seller_discount: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    platform_discount: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    shipping_fee: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    tax: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    total_amount: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    items: Mapped[list] = mapped_column(JSON, default=list)
+    synced_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
 class SampleApplication(Base):
     """Solicitud de muestra de un creador (embudo). Ver ..._creator_samples.sql."""
 

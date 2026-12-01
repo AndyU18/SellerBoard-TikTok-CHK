@@ -9,6 +9,7 @@ dependencies = [
     "fastexcel>=0.21.0",
     "fpdf2>=2.9.0",
     "httpx>=0.28.1",
+    "openpyxl>=3.1.5",
     "polars>=2.1.0",
     "pydantic-settings>=2.16.3",
     "pyjwt[crypto]>=2.15.1",

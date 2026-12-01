@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 # Las órdenes sin pagar no son ventas ni envíos.
 SKIP_STATUSES = {"UNPAID"}
@@ -29,6 +30,67 @@ def _ts(value: Any) -> datetime | None:
 
 def _refund(node: dict[str, Any] | None) -> float:
     return _f((node or {}).get("refund_total"))
+
+
+PACIFIC = ZoneInfo("America/Los_Angeles")  # Seller Center fecha las órdenes en hora del Pacífico
+SNAPSHOT_MONEY = (
+    ("sub_total", "sub_total"),
+    ("list_value", "original_total_product_price"),
+    ("seller_discount", "seller_discount"),
+    ("platform_discount", "platform_discount"),
+    ("shipping_fee", "shipping_fee"),
+    ("tax", "tax"),
+    ("total_amount", "total_amount"),
+)
+
+
+def _l1_state(order: dict[str, Any]) -> str | None:
+    """Estado de destino (nivel L1). Solo el estado: nunca se guarda la dirección."""
+    for level in (order.get("recipient_address") or {}).get("district_info") or []:
+        if level.get("address_level") == "L1" and level.get("address_name"):
+            return str(level["address_name"]).strip() or None
+    return None
+
+
+def build_order_snapshots(orders: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Una fila por orden (liquidada o no) con los importes de `payment` y sus unidades.
+
+    Es la base del GMV de Seller Center: sub_total = precio de lista - descuento del vendedor -
+    descuento de TikTok. Solo campos comerciales; nada que identifique al comprador."""
+    rows: list[dict[str, Any]] = []
+    for o in orders:
+        ordered_at = _ts(o.get("create_time"))
+        if ordered_at is None or not o.get("id"):
+            continue
+        pay = o.get("payment") or {}
+        lines = o.get("line_items") or []
+        carrier = o.get("shipping_provider") or next(
+            (i.get("shipping_provider_name") for i in lines if i.get("shipping_provider_name")), None
+        )
+        rows.append(
+            {
+                "external_order_id": str(o["id"]),
+                "order_date": ordered_at.astimezone(PACIFIC).date(),
+                "ordered_at": ordered_at,
+                "status": o.get("status"),
+                "is_sample": bool(o.get("is_sample_order")),
+                "ship_state": _l1_state(o),
+                "carrier": carrier,
+                **{col: _f(pay.get(key)) for col, key in SNAPSHOT_MONEY},
+                "items": [
+                    {
+                        "seller_sku": i.get("seller_sku") or None,
+                        "product_name": (i.get("product_name") or "")[:120],
+                        "original_price": _f(i.get("original_price")),
+                        "sale_price": _f(i.get("sale_price")),
+                        "seller_discount": _f(i.get("seller_discount")),
+                        "platform_discount": _f(i.get("platform_discount")),
+                    }
+                    for i in lines
+                ],
+            }
+        )
+    return rows
 
 
 def sku_by_order_line(orders: list[dict[str, Any]]) -> dict[str, str]:

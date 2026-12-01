@@ -1,0 +1,528 @@
+import { useMemo, useState } from 'react'
+
+import { DownloadButton } from '@/components/analytics/DownloadButton'
+import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import {
+  columnsOf,
+  downloadReport,
+  formatCell,
+  monthRange,
+  tiktokReportApi,
+  type CatalogSection,
+  type FamilyId,
+  type Report,
+  type ReportCatalog,
+  type ReportRequest,
+  type ReportSection,
+} from '@/lib/tiktokMonthlyReport'
+import { useAsync } from '@/lib/useAsync'
+
+const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
+const CHIP = 'rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800'
+const PREVIEW_ROWS = 25
+
+const SCOPE_TEXT: Record<CatalogSection['family_scope'], string> = {
+  full: 'filtro de familia: sí',
+  partial: 'filtro de familia: parcial',
+  store: 'nivel tienda',
+}
+
+function previousMonth(): string {
+  const n = new Date()
+  const d = new Date(n.getFullYear(), n.getMonth() - 1, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** Hojas, tablas y métricas elegidas; si están todas, el request no las manda (= todas). */
+type Selection = { sections: Set<string>; tables: Set<string>; metrics: Set<string> }
+
+function fullSelection(cat: ReportCatalog): Selection {
+  return {
+    sections: new Set(cat.sections.map((s) => s.id)),
+    tables: new Set(cat.sections.flatMap((s) => s.tables.map((t) => t.id))),
+    metrics: new Set(cat.metrics.map((m) => m.id)),
+  }
+}
+
+function toggle(set: Set<string>, id: string, on: boolean): Set<string> {
+  const next = new Set(set)
+  if (on) next.add(id)
+  else next.delete(id)
+  return next
+}
+
+const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((x) => b.has(x))
+
+// --------------------------------------------------------------------------------------- selector de contenido
+function SectionPicker({
+  cat,
+  sel,
+  setSel,
+  familyOn,
+}: {
+  cat: ReportCatalog
+  sel: Selection
+  setSel: (s: Selection) => void
+  familyOn: boolean
+}) {
+  const [open, setOpen] = useState<string | null>(null)
+  return (
+    <ul className="divide-y rounded-md border">
+      {cat.sections.map((s) => {
+        const on = sel.sections.has(s.id)
+        const picked = s.tables.filter((t) => sel.tables.has(t.id)).length
+        const expanded = open === s.id
+        return (
+          <li key={s.id} className="p-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex flex-1 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={(e) => setSel({ ...sel, sections: toggle(sel.sections, s.id, e.target.checked) })}
+                />
+                <span className="font-medium">{s.sheet}</span>
+                <span className="text-muted-foreground hidden md:inline">{s.title}</span>
+              </label>
+              {familyOn && (
+                <span
+                  className={`rounded px-1.5 py-0.5 text-xs ${
+                    s.family_scope === 'store'
+                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100'
+                      : 'bg-slate-100 dark:bg-slate-800'
+                  }`}
+                >
+                  {SCOPE_TEXT[s.family_scope]}
+                </span>
+              )}
+              <button
+                type="button"
+                className="text-xs text-blue-700 hover:underline dark:text-blue-300"
+                aria-expanded={expanded}
+                onClick={() => setOpen(expanded ? null : s.id)}
+              >
+                {picked}/{s.tables.length} tablas {expanded ? '▲' : '▼'}
+              </button>
+            </div>
+            {expanded && (
+              <div className="mt-2 ml-6 space-y-2">
+                <div className="grid gap-1 sm:grid-cols-2">
+                  {s.tables.map((t) => (
+                    <label key={t.id} className="flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={sel.tables.has(t.id)}
+                        disabled={!on}
+                        onChange={(e) => setSel({ ...sel, tables: toggle(sel.tables, t.id, e.target.checked) })}
+                      />
+                      <span>{t.name}</span>
+                    </label>
+                  ))}
+                </div>
+                {s.id === 'S02' && (
+                  <fieldset className="rounded-md border p-2">
+                    <legend className="px-1 text-xs font-medium">Métricas de la comparativa</legend>
+                    <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+                      {cat.metrics.map((m) => (
+                        <label key={m.id} className="flex items-start gap-2 text-xs">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={sel.metrics.has(m.id)}
+                            disabled={!on || !sel.tables.has('S02.glance')}
+                            onChange={(e) => setSel({ ...sel, metrics: toggle(sel.metrics, m.id, e.target.checked) })}
+                          />
+                          <span>
+                            {m.label}
+                            {familyOn && !m.family_filtered && <span className="text-amber-700"> (nivel tienda)</span>}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+// --------------------------------------------------------------------------------------- vista previa
+function SheetPreview({ section }: { section: ReportSection }) {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h3 className="text-lg font-semibold">{section.title}</h3>
+        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{section.label}</span>
+      </div>
+      <ul className="space-y-1 text-xs">
+        {section.notes.map((n, i) => (
+          <li
+            key={i}
+            className={
+              n.includes('ERROR') || n.includes('PENDIENTE')
+                ? 'rounded bg-red-50 px-2 py-1 text-red-900 dark:bg-red-950/40 dark:text-red-100'
+                : 'text-muted-foreground'
+            }
+          >
+            • {n}
+          </li>
+        ))}
+      </ul>
+      {section.tables.length === 0 && <p className="text-muted-foreground text-sm">Sin tablas seleccionadas.</p>}
+      {section.tables.map((t) => {
+        const cols = columnsOf(t.rows)
+        const total = t.total_rows ?? t.rows.length
+        return (
+          <div key={t.id} className="space-y-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h4 className="text-sm font-medium">{t.name}</h4>
+              <span className="text-muted-foreground text-xs">
+                {total > t.rows.length ? `Mostrando ${t.rows.length} de ${total} filas` : `${total} fila(s)`}
+              </span>
+            </div>
+            {t.rows.length === 0 ? (
+              <p className="text-muted-foreground text-xs">(sin filas en el periodo)</p>
+            ) : (
+              <div className="max-h-96 overflow-auto rounded-md border">
+                <table className="w-full text-xs">
+                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800">
+                    <tr>
+                      {cols.map((c) => (
+                        <th key={c} scope="col" className="px-2 py-1 text-left font-medium whitespace-nowrap">
+                          {c}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t.rows.map((row, i) => (
+                      <tr key={i} className="border-t">
+                        {cols.map((c) => {
+                          const v = row[c] ?? null
+                          return (
+                            <td
+                              key={c}
+                              className={`px-2 py-1 whitespace-nowrap ${typeof v === 'number' ? 'text-right tabular-nums' : ''}`}
+                            >
+                              {formatCell(c, v)}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function MetaPanel({ report }: { report: Report }) {
+  const m = report.meta
+  return (
+    <div className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
+      <span>
+        <b>Ventana:</b> {m.window[0]} a {m.window[1]}
+      </span>
+      <span>
+        <b>Comparación:</b> {m.previous_window[0]} a {m.previous_window[1]}
+      </span>
+      <span>
+        <b>Familia:</b> {m.family ?? 'Todas'} · <b>Canceladas:</b> {m.include_cancelled ? 'incluidas' : 'excluidas'}
+      </span>
+      <span>
+        <b>Órdenes cargadas:</b> {m.orders_loaded.toLocaleString('en-US')}
+      </span>
+      <span>
+        <b>Órdenes en la base:</b> {m.first_order_day ?? '—'} a {m.last_order_day ?? '—'}
+      </span>
+      <span>
+        <b>Analytics hasta:</b> {m.last_analytics_day ?? '—'} · <b>Liquidación hasta:</b> {m.last_settlement_fee ?? '—'}
+      </span>
+    </div>
+  )
+}
+
+// --------------------------------------------------------------------------------------- página
+export function TikTokMonthlyReport() {
+  const catalog = useAsync(() => tiktokReportApi.catalog(), [])
+  const [month, setMonth] = useState(previousMonth)
+  const [custom, setCustom] = useState(false)
+  const [range, setRange] = useState(() => monthRange(previousMonth()))
+  const [compareCustom, setCompareCustom] = useState(false)
+  const [prev, setPrev] = useState({ start: '', end: '' })
+  const [family, setFamily] = useState<FamilyId | ''>('')
+  const [includeCancelled, setIncludeCancelled] = useState(true)
+  const [selState, setSel] = useState<Selection | null>(null)
+  const [report, setReport] = useState<Report | null>(null)
+  const [reportKey, setReportKey] = useState<string | null>(null)
+  const [tab, setTab] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const cat = catalog.data
+  const sel = useMemo(() => selState ?? (cat ? fullSelection(cat) : null), [selState, cat])
+  const win = custom ? range : monthRange(month)
+
+  const request: ReportRequest | null = useMemo(() => {
+    if (!cat || !sel) return null
+    const all = fullSelection(cat)
+    return {
+      start: win.start,
+      end: win.end,
+      ...(compareCustom && prev.start && prev.end ? { prev_start: prev.start, prev_end: prev.end } : {}),
+      ...(family ? { family } : {}),
+      include_cancelled: includeCancelled,
+      ...(sameSet(sel.sections, all.sections) ? {} : { sections: [...sel.sections] }),
+      ...(sameSet(sel.tables, all.tables) ? {} : { tables: [...sel.tables] }),
+      ...(sameSet(sel.metrics, all.metrics) ? {} : { metrics: [...sel.metrics] }),
+    }
+  }, [cat, sel, win.start, win.end, compareCustom, prev, family, includeCancelled])
+
+  const problems: string[] = []
+  if (!win.start || !win.end) problems.push('Elige la ventana del reporte.')
+  else if (win.start > win.end) problems.push('La fecha inicial no puede ser posterior a la final.')
+  if (compareCustom && (!prev.start || !prev.end)) problems.push('Completa las dos fechas de la comparación.')
+  else if (compareCustom && prev.start > prev.end) problems.push('La comparación tiene las fechas al revés.')
+  if (sel && sel.sections.size === 0) problems.push('Elige al menos una hoja.')
+  const blocked = !request || problems.length > 0
+  const stale = report !== null && request !== null && JSON.stringify(request) !== reportKey
+
+  async function runPreview() {
+    if (!request) return
+    setLoading(true)
+    setError(null)
+    try {
+      const r = await tiktokReportApi.preview(request, PREVIEW_ROWS)
+      setReport(r)
+      setReportKey(JSON.stringify(request))
+      setTab(r.sections[0]?.id ?? null)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo generar la vista previa')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const current = report?.sections.find((s) => s.id === tab) ?? report?.sections[0]
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Reporte mensual de TikTok Shop</h1>
+        <Hint>
+          Todos los datos de la guía de la presentación mensual, una hoja por diapositiva. Elige el periodo, los filtros y
+          las hojas o tablas; revisa la vista previa y descarga en Excel o CSV.
+        </Hint>
+      </div>
+      <ErrorAlert message={catalog.error} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Periodo y filtros</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-end gap-3">
+            {!custom ? (
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-muted-foreground text-xs">Mes</span>
+                <Input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+              </label>
+            ) : (
+              <>
+                <label className="flex flex-col gap-1 text-sm">
+                  <span className="text-muted-foreground text-xs">Desde</span>
+                  <Input type="date" value={range.start} onChange={(e) => setRange({ ...range, start: e.target.value })} />
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  <span className="text-muted-foreground text-xs">Hasta</span>
+                  <Input type="date" value={range.end} onChange={(e) => setRange({ ...range, end: e.target.value })} />
+                </label>
+              </>
+            )}
+            <button
+              type="button"
+              className={CHIP}
+              onClick={() => {
+                if (!custom) setRange(monthRange(month))
+                setCustom(!custom)
+              }}
+            >
+              {custom ? 'Usar mes completo' : 'Rango personalizado'}
+            </button>
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted-foreground text-xs">Familia de producto</span>
+              <select className={SELECT} value={family} onChange={(e) => setFamily(e.target.value as FamilyId | '')}>
+                <option value="">Todas (tienda completa)</option>
+                {cat?.families.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={includeCancelled} onChange={(e) => setIncludeCancelled(e.target.checked)} />
+              Incluir canceladas (como Seller Center)
+            </label>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={compareCustom} onChange={(e) => setCompareCustom(e.target.checked)} />
+              Comparar contra otra ventana
+            </label>
+            {compareCustom ? (
+              <>
+                <label className="flex flex-col gap-1 text-sm">
+                  <span className="text-muted-foreground text-xs">Comparación desde</span>
+                  <Input type="date" value={prev.start} onChange={(e) => setPrev({ ...prev, start: e.target.value })} />
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  <span className="text-muted-foreground text-xs">hasta</span>
+                  <Input type="date" value={prev.end} onChange={(e) => setPrev({ ...prev, end: e.target.value })} />
+                </label>
+              </>
+            ) : (
+              <span className="text-muted-foreground text-xs">
+                Se compara contra el mes anterior (o la ventana del mismo largo justo antes).
+              </span>
+            )}
+          </div>
+          {family && (
+            <Callout tone="info">
+              El filtro de familia aplica a lo que tiene SKU (órdenes, afiliados, muestras, P&amp;L). Analytics, campañas,
+              videos, LIVE y pagos son nivel tienda: TikTok no los separa por producto.
+            </Callout>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-base">Hojas e indicadores</CardTitle>
+          {cat && (
+            <div className="flex flex-wrap gap-1">
+              <button type="button" className={CHIP} onClick={() => setSel(fullSelection(cat))}>
+                Todo (presentación completa)
+              </button>
+              <button type="button" className={CHIP} onClick={() => setSel({ ...fullSelection(cat), sections: new Set() })}>
+                Ninguna hoja
+              </button>
+            </div>
+          )}
+        </CardHeader>
+        <CardContent>
+          {catalog.loading && <p className="text-muted-foreground text-sm">Cargando catálogo…</p>}
+          {cat && sel && <SectionPicker cat={cat} sel={sel} setSel={setSel} familyOn={Boolean(family)} />}
+        </CardContent>
+      </Card>
+
+      {problems.map((p) => (
+        <Callout key={p} tone="danger">
+          {p}
+        </Callout>
+      ))}
+
+      <div className="flex flex-wrap items-start gap-3">
+        <Button type="button" disabled={blocked || loading} onClick={runPreview}>
+          {loading ? 'Generando…' : report ? 'Actualizar vista previa' : 'Generar vista previa'}
+        </Button>
+        <DownloadButton
+          label="Descargar Excel"
+          variant="default"
+          disabled={blocked}
+          onDownload={() => downloadReport(request as ReportRequest, 'xlsx')}
+        />
+        <DownloadButton
+          label="Descargar CSV (ZIP)"
+          disabled={blocked}
+          onDownload={() => downloadReport(request as ReportRequest, 'csv')}
+        />
+      </div>
+      <ErrorAlert message={error} />
+
+      {report && (
+        <Card>
+          <CardHeader className="space-y-2">
+            <CardTitle className="text-base">Vista previa ({PREVIEW_ROWS} filas por tabla)</CardTitle>
+            <MetaPanel report={report} />
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {stale && <Callout tone="warning">Cambiaste filtros u hojas: la vista previa ya no refleja la selección.</Callout>}
+            <div className="flex flex-wrap gap-1 border-b pb-2" role="tablist" aria-label="Hojas del reporte">
+              {report.sections.map((s) => {
+                const hasError = s.notes.some((n) => n.includes('ERROR'))
+                const active = current?.id === s.id
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTab(s.id)}
+                    className={`rounded-md px-2.5 py-1 text-xs ${
+                      active
+                        ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                        : 'border hover:bg-slate-100 dark:hover:bg-slate-800'
+                    } ${hasError ? 'ring-1 ring-red-500' : ''}`}
+                  >
+                    {s.sheet}
+                  </button>
+                )
+              })}
+            </div>
+            {current && <SheetPreview section={current} />}
+          </CardContent>
+        </Card>
+      )}
+
+      {cat && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Datos que no exponen las APIs (se llenan a mano)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-left">
+                    <th scope="col" className="py-1 pr-3">
+                      Diapositiva
+                    </th>
+                    <th scope="col" className="py-1 pr-3">
+                      Fuente
+                    </th>
+                    <th scope="col" className="py-1">
+                      Qué falta
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cat.manual.map((m) => (
+                    <tr key={m.source} className="border-t align-top">
+                      <td className="py-1 pr-3 whitespace-nowrap">{m.slides}</td>
+                      <td className="py-1 pr-3">{m.source}</td>
+                      <td className="py-1">{m.missing}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  )
+}
