@@ -497,6 +497,66 @@ class ReportTemplate(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
+class AdsActionLog(Base):
+    """Bitácora de toda escritura en TikTok Ads (también las bloqueadas y fallidas). ops.ads_action_log."""
+
+    __tablename__ = "ads_action_log"
+    __table_args__ = ({"schema": "ops"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), index=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    user_email: Mapped[str | None] = mapped_column(String)
+    advertiser_id: Mapped[str] = mapped_column(String, index=True)
+    action: Mapped[str] = mapped_column(String)
+    target_type: Mapped[str | None] = mapped_column(String)
+    target_ids: Mapped[list] = mapped_column(JSON, default=list)
+    request: Mapped[dict] = mapped_column(JSON, default=dict)
+    before_state: Mapped[dict | list | None] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String)  # ok | error | blocked
+    error: Mapped[str | None] = mapped_column(String)
+    source: Mapped[str] = mapped_column(String, default="manual")  # manual | rule
+
+
+class AdsRule(Base):
+    """Regla de automatización de TikTok Ads: condiciones sobre métricas -> acción propuesta. ops.ads_rule."""
+
+    __tablename__ = "ads_rule"
+    __table_args__ = ({"schema": "ops"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    description: Mapped[str | None] = mapped_column(String)
+    level: Mapped[str] = mapped_column(String)  # campaign | adgroup | ad
+    lookback_days: Mapped[int] = mapped_column(default=3)
+    min_spend: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    conditions: Mapped[list] = mapped_column(JSON)
+    action: Mapped[str] = mapped_column(String)  # pause | enable | budget_pct | notify
+    action_value: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
+    max_budget: Mapped[Decimal | None] = mapped_column(Money)
+    enabled: Mapped[bool] = mapped_column(default=True)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    owner_email: Mapped[str | None] = mapped_column(String)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
+class AdsSavedReport(Base):
+    """Definición de un reporte de TikTok Ads guardado por un usuario. ops.ads_saved_report."""
+
+    __tablename__ = "ads_saved_report"
+    __table_args__ = ({"schema": "ops"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    definition: Mapped[dict] = mapped_column(JSON)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    owner_email: Mapped[str | None] = mapped_column(String)
+    is_shared: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
 class SyncRun(Base):
     """Una ejecución de sincronización (manual o programada). Tabla ops.sync_run."""
 

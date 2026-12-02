@@ -25,6 +25,7 @@ import {
   LogOut,
   Mail,
   Megaphone,
+  Rocket,
   Music2,
   Package,
   PackageCheck,
@@ -94,6 +95,7 @@ import { SettlementAging } from '@/pages/SettlementAging'
 import { loadTikTokTab, saveTikTokTab, TIKTOK_MENU, type TikTokTab } from '@/components/tiktok/tiktokMenu'
 import { SecurityHub } from '@/pages/SecurityHub'
 import { TikTokHub } from '@/pages/TikTokHub'
+import { TikTokAdsHub } from '@/pages/TikTokAdsHub'
 import { WalmartHub } from '@/pages/WalmartHub'
 import { OrderProfit } from '@/pages/OrderProfit'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
@@ -134,6 +136,7 @@ type Page =
   | 'ads'
   | 'walmart'
   | 'tiktok'
+  | 'tiktokAds'
   | 'security'
   | 'actionCenter'
   | 'costRisk'
@@ -168,6 +171,7 @@ const icon = 'size-4'
 const NAV: NavItem[] = [
   { group: 'Resumen', id: 'dashboard', label: 'Resumen ejecutivo', icon: <LayoutDashboard className={icon} />, permission: 'profit.view' },
   { group: 'Canales', id: 'tiktok', label: 'TikTok', icon: <Music2 className={icon} />, permission: 'profit.view' },
+  { group: 'Canales', id: 'tiktokAds', label: 'TikTok Ads', icon: <Rocket className={icon} />, permission: 'profit.view' },
   { group: 'Canales', id: 'walmart', label: 'Walmart', icon: <Store className={icon} />, permission: 'profit.view' },
   { group: 'Resumen', id: 'actionCenter', label: 'Centro de acciones', icon: <ListChecks className={icon} />, permission: 'profit.view' },
   { group: 'Resumen', id: 'alerts', label: 'Alertas', icon: <Bell className={icon} />, permission: 'profit.view' },
@@ -217,7 +221,7 @@ const NAV: NavItem[] = [
 ]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'tiktokAds']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge() {
@@ -396,6 +400,7 @@ export default function App() {
           {current === 'notifications' && <Notifications />}
           {current === 'export' && <ExportCenter />}
           {current === 'tiktokReport' && <TikTokMonthlyReport />}
+          {current === 'tiktokAds' && <TikTokAdsHub />}
           {current === 'users' && <Users />}
           {current === 'security' && <SecurityHub />}
           {current === 'pnl' && <Pnl />}

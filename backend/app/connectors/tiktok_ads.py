@@ -46,6 +46,10 @@ class TikTokAdsSettings(BaseSettings):
     advertiser_ids: str = Field(min_length=1)  # separados por coma
     app_id: str = ""
     app_secret: str = ""
+    # Apartado TikTok Ads (escritura): tope de presupuesto diario/total que la app permite fijar, y un
+    # interruptor para congelar toda escritura (TTADS_READ_ONLY=true) sin tocar permisos.
+    budget_cap: float = Field(default=100.0, gt=0)
+    read_only: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", env_prefix="TTADS_", extra="ignore")
 

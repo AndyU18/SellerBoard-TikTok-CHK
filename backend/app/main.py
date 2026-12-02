@@ -33,6 +33,7 @@ from app.settlement_api import router as settlement_router
 from app.simulator_api import router as simulator_router
 from app.sku_api import router as sku_router
 from app.sync_jobs import auto_sync_loop
+from app.tiktok_ads_api import router as tiktok_ads_router
 from app.tiktok_creator_api import router as tiktok_creator_router
 from app.tiktok_creator_market_api import router as tiktok_creator_market_router
 from app.tiktok_extra_api import router as tiktok_extra_router
@@ -104,5 +105,6 @@ app.include_router(notifications_router)
 app.include_router(sku_router)
 app.include_router(export_router)
 app.include_router(tiktok_report_router)
+app.include_router(tiktok_ads_router)
 app.include_router(users_admin_router)
 app.include_router(users_router)
