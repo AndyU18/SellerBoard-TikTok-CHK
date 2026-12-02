@@ -183,6 +183,27 @@ export interface Portfolio {
   pareto: { a_products: number; products: number }
 }
 
+export interface OrderStatusRow {
+  key: 'delivered' | 'in_transit' | 'to_ship' | 'unpaid' | 'cancelled' | 'sample' | 'other'
+  label: string
+  orders: number
+  gmv: number
+  share: number
+  /** Estado crudo de TikTok -> número de órdenes (para el detalle). */
+  statuses: Record<string, number>
+}
+
+export interface OrderStatus {
+  start: string
+  end: string
+  rows: OrderStatusRow[]
+  total_orders: number
+  /** GMV que sigue vivo: no cancelado ni muestra. */
+  live_gmv: number
+  /** Canceladas sobre las órdenes reales (sin contar muestras); null si no hay órdenes. */
+  cancel_rate: number | null
+}
+
 const send = <T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown) =>
   authFetch(`/api/insights${path}`, {
     method,
@@ -213,6 +234,8 @@ export const insights = {
   portfolio: (p: CompareParams) => authFetch(`/api/insights/portfolio${periodQuery(p)}`).then((r) => parse<Portfolio>(r)),
   topProducts: (p: CompareParams, metric: TopMetric, n = 3) =>
     authFetch(`/api/insights/top-products${periodQuery(p, { metric, n: String(n) })}`).then((r) => parse<TopProducts>(r)),
+  orderStatus: (start: string, end: string, account?: string) =>
+    authFetch(`/api/insights/order-status${query({ start, end, account })}`).then((r) => parse<OrderStatus>(r)),
   filterOptions: () => authFetch('/api/insights/filter-options').then((r) => parse<FilterOptions>(r)),
   events: (year?: number) =>
     authFetch(`/api/insights/events${query({ year: year ? String(year) : undefined })}`).then((r) => parse<EventsResponse>(r)),

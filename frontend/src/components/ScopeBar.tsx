@@ -121,7 +121,8 @@ export function ScopeBar() {
       )}
       {productFilterOn && (
         <p className="text-muted-foreground text-xs">
-          La familia y los productos recortan los indicadores, el Resumen ejecutivo y el Pareto; las demás pantallas se irán sumando.
+          La familia y los productos recortan los indicadores, el Resumen, el Pareto, Versus, Productos y el Análisis visual. El Estado de resultados y el
+          Flujo de caja son contables y no se reparten por producto; el estado de las órdenes tampoco.
         </p>
       )}
       <ActivePills />

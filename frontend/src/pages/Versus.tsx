@@ -82,8 +82,8 @@ export function Versus() {
   const [trendKey, setTrendKey] = useState<TrendKey>('gross_sales')
 
   const filters = useMemo<Filters>(
-    () => ({ ...scope.range, channel: scope.channelParam, account: scope.account }),
-    [scope.range, scope.channelParam, scope.account],
+    () => ({ ...scope.range, channel: scope.channelParam, account: scope.account, skus: scope.filters.skus, family: scope.filters.family }),
+    [scope.range, scope.channelParam, scope.account, scope.filters.skus, scope.filters.family],
   )
   const prevRange = previousRange(preset)
 

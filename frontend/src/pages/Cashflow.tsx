@@ -12,6 +12,7 @@ import { api, type Filters } from '@/lib/api'
 import { useScope } from '@/lib/scope'
 import { shortDate, weekKey } from '@/lib/chartdata_dinero'
 import { count, money, tone } from '@/lib/format'
+import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useAsync } from '@/lib/useAsync'
 
 const STATUS: Record<string, { label: string; badge: string }> = {
@@ -76,6 +77,7 @@ export function Cashflow() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Flujo de caja y liquidaciones</h1>
+      <ProductFilterNotice why="El flujo de caja son pagos y liquidaciones de la plataforma (dinero), que no se reparten por producto; se muestra todo lo de la tienda y el período." />
 
       <ChannelOnlyNotice channels={['tiktok_shop']} what="Las liquidaciones" />
 

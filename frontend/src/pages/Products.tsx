@@ -13,6 +13,7 @@ import { api, CHANNEL_COLOR, CHANNEL_LABEL, type Channel, type InventoryResponse
 import { useAuth } from '@/lib/auth'
 import { chartdataProductos } from '@/lib/chartdata_productos'
 import { count, money, percent } from '@/lib/format'
+import { insights } from '@/lib/insights'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 
@@ -211,15 +212,23 @@ export function Products() {
     return [...map.values()]
   }, [overview.data, products.data, inventory.data])
 
+  // La familia de cada SKU la define el backend (misma regla que el reporte mensual); aquí solo se consulta.
+  const options = useAsync(() => insights.filterOptions().catch(() => null), [])
+  const familyBySku = useMemo(() => new Map((options.data?.skus ?? []).map((s) => [s.sku, s.family])), [options.data])
+  const chosenSkus = scope.skus
+  const chosenFamily = scope.family === 'victoria' ? 'Victoria Cast Iron' : scope.family === 'navidad' ? 'Navidad (XMAS)' : ''
+
   const filtered = useMemo(() => {
     const q = applied.q.trim().toLowerCase()
     return rows.filter(
       (r) =>
         (!q || `${r.sku} ${r.name}`.toLowerCase().includes(q)) &&
         (applied.cogs === 'any' || (applied.cogs === 'with') === r.hasCost) &&
-        (!applied.channel || r.channels.includes(applied.channel)),
+        (!applied.channel || r.channels.includes(applied.channel)) &&
+        (chosenSkus.length === 0 || chosenSkus.includes(r.sku)) &&
+        (!chosenFamily || familyBySku.get(r.sku) === chosenFamily),
     )
-  }, [rows, applied])
+  }, [rows, applied, chosenSkus, chosenFamily, familyBySku])
 
   const value = (r: Row, col: string): number | string | null => {
     switch (col) {

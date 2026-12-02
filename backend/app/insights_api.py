@@ -30,6 +30,7 @@ from app.db import get_session
 from app.gold import load_gold_frame
 from app.insights import build_comparison, parse_list, portfolio, top_by_bucket
 from app.models import Channel, Product
+from app.order_status import order_status_breakdown
 from app.report_templates import TemplateError
 from app.scope_views import (
     ViewIn,
@@ -129,6 +130,22 @@ async def top_products(
         "metric": metric,
         "buckets": top_by_bucket(df, r.start, r.end, q.granularity, metric, n),
     }
+
+
+@router.get("/order-status")
+async def order_status(
+    session: SessionDep,
+    _user: Viewer,
+    start: date,
+    end: date,
+    account: str | None = None,
+) -> dict:
+    """Órdenes de TikTok Shop por estado (incluye canceladas, sin pagar y muestras), desde la foto de órdenes."""
+    if end < start:
+        raise HTTPException(422, "La fecha final no puede ser anterior a la inicial")
+    if (end - start).days + 1 > MAX_RANGE_DAYS:
+        raise HTTPException(422, "El rango es demasiado largo (máximo 3 años por consulta)")
+    return await order_status_breakdown(session, start, end, account)
 
 
 @router.get("/filter-options")

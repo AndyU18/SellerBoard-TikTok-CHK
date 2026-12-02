@@ -7,15 +7,15 @@ import { useScopeDescription } from '@/components/PageHeader'
 import { ChartCard, EmptyChart, type CsvRow } from '@/components/charts/kit'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
 import { HeatTable, type HeatRow } from '@/components/charts/HeatTable'
-import { SparkKpi } from '@/components/charts/SparkKpi'
 import { IncomeStatement } from '@/components/dashboard/IncomeStatement'
 import { EvolutionCard } from '@/components/scope/EvolutionCard'
+import { KpiScorecards } from '@/components/scope/KpiScorecards'
 import { ProductsExplorer } from '@/components/dashboard/ProductsExplorer'
 import { Waterfall, type WaterfallStep } from '@/components/charts/Waterfall'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { api, CHANNEL_COLOR, CHANNEL_LABEL, CHANNELS, type Filters, type ProfitRow } from '@/lib/api'
 import { chartdata } from '@/lib/chartdata'
-import { change, count, money, neg, percent, previousRange, tone } from '@/lib/format'
+import { count, money, neg, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 
@@ -112,7 +112,7 @@ const COMBO: ComboSeries[] = [
 export function Dashboard() {
   const scope = useScope()
   const description = useScopeDescription()
-  const { preset, range } = scope
+  const { range } = scope
   const [pick, setPick] = useState<string | null>(null)
   const [concept, setConcept] = useState<MoneyKey | null>(null)
   const [heat, setHeat] = useState<HeatKey>('gross_sales')
@@ -129,12 +129,6 @@ export function Dashboard() {
   const series = useAsync(() => api.timeseries(interval, filters), [filters, interval])
   const byProduct = useAsync(() => api.profit('product', filters), [filters])
   const monthly = useAsync(() => chartdata.productMonthly(filters), [filters])
-  const previous = useAsync(async () => {
-    const prev = previousRange(preset)
-    return prev
-      ? api.profit('channel', { ...prev, channel: filters.channel, account: filters.account, skus: filters.skus, family: filters.family })
-      : null
-  }, [preset, filters.channel, filters.account, filters.skus, filters.family])
 
   const productRows = byProduct.data?.rows ?? []
   const topProducts = [...productRows].sort((a, b) => b.net_profit - a.net_profit).slice(0, 5)
@@ -143,7 +137,6 @@ export function Dashboard() {
   const noCostSales = noCost.reduce((s, r) => s + r.gross_sales, 0)
   const rows = useMemo(() => byChannel.data?.rows ?? [], [byChannel.data])
   const totals = byChannel.data?.totals ?? null
-  const prevTotals = previous.data?.totals ?? null
 
   const seriesRows = useMemo(() => series.data?.rows ?? [], [series.data])
   const fmtPeriod = (p: string | number) => String(p).slice(interval === 'day' ? 5 : 0, interval === 'day' ? 10 : 7)
@@ -159,7 +152,6 @@ export function Dashboard() {
     }
     return [...by.values()].sort((a, b) => String(a.period).localeCompare(String(b.period)))
   }, [seriesRows])
-  const sparkOf = (k: string) => combo.map((r) => Number(r[k]))
 
   const channelChart = useMemo(() => {
     const by = new Map<string, Record<string, number | string>>()
@@ -218,7 +210,6 @@ export function Dashboard() {
   const comboCsv: CsvRow[] = combo.map((r) => ({ periodo: String(r.period), ...Object.fromEntries(COMBO.map((s) => [s.label, r[s.key]])) }))
   const channelCsv: CsvRow[] = scopedRows.map((r) => ({ canal: r.channel, periodo: r.period ?? 'total', ...Object.fromEntries(CONCEPTS.map((c) => [c.label, r[c.key]])) }))
   const heatCsv: CsvRow[] = heatRows.map((r) => ({ sku: r.id, producto: r.label, ...Object.fromEntries(heatMonths.map((m, i) => [m, r.values[i]])) }))
-  const kpiDelta = (key: MoneyKey | 'units') => (totals && prevTotals ? change(totals[key], prevTotals[key]) : null)
 
   return (
     <div className="space-y-6">
@@ -232,20 +223,7 @@ export function Dashboard() {
         </div>
       )}
 
-      {totals && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <SparkKpi title="Utilidad neta" value={money(totals.net_profit)} delta={kpiDelta('net_profit')} spark={sparkOf('net_profit')} />
-          <SparkKpi title="Ventas" value={money(totals.gross_sales)} delta={kpiDelta('gross_sales')} spark={sparkOf('gross_sales')} />
-          <SparkKpi title="Unidades" value={count(totals.units)} delta={kpiDelta('units')} spark={sparkOf('units')} />
-          <SparkKpi
-            title="Margen"
-            value={percent(totals.margin)}
-            delta={totals.margin != null && prevTotals?.margin != null ? change(totals.margin, prevTotals.margin) : null}
-          />
-          <SparkKpi title="Publicidad" value={money(totals.ad_spend)} delta={kpiDelta('ad_spend')} spark={sparkOf('ad_spend')} goodWhenUp={false} />
-          <SparkKpi title="Reembolsos" value={money(totals.refund_amount)} delta={kpiDelta('refund_amount')} spark={sparkOf('refund_amount')} goodWhenUp={false} />
-        </div>
-      )}
+      <KpiScorecards />
 
       <EvolutionCard />
 

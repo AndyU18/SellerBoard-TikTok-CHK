@@ -13,6 +13,7 @@ import { Waterfall, type WaterfallStep } from '@/components/charts/Waterfall'
 import { api, CHANNEL_LABEL, CHANNELS, type Channel } from '@/lib/api'
 import { analytics, type PnlRow, type Recurrence } from '@/lib/analytics'
 import { count, money, neg } from '@/lib/format'
+import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 
@@ -269,9 +270,10 @@ export function Pnl() {
   const [version, setVersion] = useState(0)
   const [downloadError, setDownloadError] = useState<string | null>(null)
   const data = useAsync(() => analytics.pnl(start, end, scope.channelParam), [start, end, scope.channelParam, version])
+  // Las unidades por mes son lo único de esta pantalla que sale de la capa por producto: ahí sí aplican los filtros.
   const unitsData = useAsync(
-    () => api.timeseries('month', { start, end: scope.range.end, channel: scope.channelParam, account: scope.account }),
-    [start, scope.range.end, scope.channelParam, scope.account],
+    () => api.timeseries('month', { start, end: scope.range.end, channel: scope.channelParam, account: scope.account, skus: scope.filters.skus, family: scope.filters.family }),
+    [start, scope.range.end, scope.channelParam, scope.account, scope.filters.skus, scope.filters.family],
   )
   const d = data.data
   const months = useMemo(() => d?.months ?? [], [d])
@@ -418,6 +420,7 @@ export function Pnl() {
           Descargar CSV
         </Button>
       </div>
+      <ProductFilterNotice why="El estado de resultados es contable: comisiones, gastos fijos y liquidaciones no se reparten por producto, así que sigue mostrando todo el negocio (solo las unidades por mes respetan el filtro)." />
 
       <ErrorAlert message={data.error} />
       {downloadError && <Callout tone="danger">{downloadError}</Callout>}

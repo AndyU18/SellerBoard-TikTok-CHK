@@ -8,6 +8,8 @@ import { QuadrantChart } from '@/components/charts/QuadrantChart'
 import { TreemapChart, type TreemapColor } from '@/components/charts/TreemapChart'
 import { WaterfallPlus } from '@/components/charts/WaterfallPlus'
 import { EvolutionCard } from '@/components/scope/EvolutionCard'
+import { OrderStatusCard } from '@/components/scope/OrderStatusCard'
+import { SkuMatrix } from '@/components/scope/SkuMatrix'
 import { useCompareParams } from '@/components/scope/useCompareParams'
 import { analytics, type GoalProgress } from '@/lib/analytics'
 import { CHANNEL_LABEL } from '@/lib/api'
@@ -138,6 +140,7 @@ function Panels() {
           <WaterfallPlus current={totals.data?.current.totals ?? null} previous={totals.data?.comparison?.totals ?? null} />
         </ChartCard>
       </div>
+      <SkuMatrix rows={rows} hasComparison={hasComparison} />
     </>
   )
 }
@@ -153,7 +156,10 @@ export function VisualAnalysis() {
         <HighlightBar />
         <EvolutionCard />
         <Panels />
-        <Goals />
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Goals />
+          <OrderStatusCard />
+        </div>
       </div>
     </ChartLinkProvider>
   )
