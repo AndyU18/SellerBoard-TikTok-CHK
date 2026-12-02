@@ -420,6 +420,10 @@ export interface Filters {
   channel?: Channel | ''
   /** Nombre de la tienda (cuenta); vacío = todas. */
   account?: string
+  /** SKU separados por coma; vacío = todos. Solo lo entienden /profit, /profit/timeseries y /profit/pareto. */
+  skus?: string
+  /** Familia de producto; vacío = todas. Mismo alcance que `skus`. */
+  family?: 'victoria' | 'navidad' | ''
 }
 
 export interface AccountRow {
@@ -482,17 +486,17 @@ export async function parse<T>(res: Response): Promise<T> {
 
 export const api = {
   profit: (groupBy: GroupBy, f: Filters) =>
-    authFetch(`/api/profit${query({ group_by: groupBy, start: f.start, end: f.end, channel: f.channel, account: f.account })}`).then(
-      (r) => parse<ProfitResponse>(r),
-    ),
-  timeseries: (interval: 'day' | 'month', f: Filters) =>
     authFetch(
-      `/api/profit/timeseries${query({ interval, start: f.start, end: f.end, channel: f.channel, account: f.account })}`,
+      `/api/profit${query({ group_by: groupBy, start: f.start, end: f.end, channel: f.channel, account: f.account, skus: f.skus, family: f.family })}`,
+    ).then((r) => parse<ProfitResponse>(r)),
+  timeseries: (interval: 'day' | 'week' | 'month' | 'quarter', f: Filters) =>
+    authFetch(
+      `/api/profit/timeseries${query({ interval, start: f.start, end: f.end, channel: f.channel, account: f.account, skus: f.skus, family: f.family })}`,
     ).then((r) => parse<{ interval: string; rows: ProfitRow[] }>(r)),
   pareto: (metric: 'profit' | 'sales', f: Filters) =>
-    authFetch(`/api/profit/pareto${query({ metric, start: f.start, end: f.end, channel: f.channel, account: f.account })}`).then((r) =>
-      parse<ParetoResponse>(r),
-    ),
+    authFetch(
+      `/api/profit/pareto${query({ metric, start: f.start, end: f.end, channel: f.channel, account: f.account, skus: f.skus, family: f.family })}`,
+    ).then((r) => parse<ParetoResponse>(r)),
   promotions: (f: Filters) =>
     authFetch(`/api/promotions${query({ start: f.start, end: f.end, channel: f.channel, account: f.account })}`).then((r) =>
       parse<PromotionsResponse>(r),

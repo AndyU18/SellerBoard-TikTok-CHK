@@ -46,8 +46,11 @@ export function useScopeDescription(): string {
   const scope = useScope()
   const channel = scope.channel === 'all' ? 'Todos los canales' : CHANNEL_LABEL[scope.channel]
   const store = scope.account ? scope.account : scope.channel === 'all' ? '' : 'todas las tiendas'
-  const period = PRESETS.find((p) => p.value === scope.preset)?.label ?? ''
-  return [channel, store, period].filter(Boolean).join(' · ')
+  const period =
+    scope.preset === 'custom' && scope.start && scope.end ? `${scope.start} a ${scope.end}` : (PRESETS.find((p) => p.value === scope.preset)?.label ?? '')
+  const family = scope.family === 'victoria' ? 'Victoria' : scope.family === 'navidad' ? 'Navidad' : ''
+  const skus = scope.skus.length ? `${scope.skus.length} producto(s)` : ''
+  return [channel, store, period, family, skus].filter(Boolean).join(' · ')
 }
 
 /**
@@ -58,7 +61,7 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
   const scope = useScope()
   const description = useScopeDescription()
   const [open, setOpen] = useState(true)
-  const filters: Filters = { ...scope.range, channel: scope.channelParam, account: scope.account }
+  const filters: Filters = { ...scope.range, channel: scope.channelParam, account: scope.account, skus: scope.filters.skus, family: scope.filters.family }
   const prev = previousRange(scope.preset)
 
   const cur = useAsync(() => (showKpis ? api.profit('channel', filters) : Promise.resolve(null)), [
@@ -67,10 +70,12 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
     scope.range.end,
     scope.channelParam,
     scope.account,
+    scope.filters.skus,
+    scope.filters.family,
   ])
   const before = useAsync(
     () => (showKpis && prev ? api.profit('channel', { ...filters, start: prev.start, end: prev.end }) : Promise.resolve(null)),
-    [showKpis, prev?.start, prev?.end, scope.channelParam, scope.account],
+    [showKpis, prev?.start, prev?.end, scope.channelParam, scope.account, scope.filters.skus, scope.filters.family],
   )
   const pending = useAsync(() => (showKpis ? api.cashflow(filters) : Promise.resolve(null)), [
     showKpis,

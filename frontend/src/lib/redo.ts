@@ -15,12 +15,21 @@ function qs(p: Params): string {
 export function daysFromPreset(preset: Preset, today: Date = new Date()): number {
   if (preset === '30d') return 30
   if (preset === '90d') return 90
-  if (preset === 'ytd') {
-    const jan1 = new Date(today.getFullYear(), 0, 1)
-    const d = Math.floor((today.getTime() - jan1.getTime()) / 86_400_000) + 1
+  if (preset === '7d') return 7
+  // Períodos que arrancan en una fecha natural (mes, trimestre, año en curso): días desde esa fecha.
+  const from =
+    preset === 'ytd'
+      ? new Date(today.getFullYear(), 0, 1)
+      : preset === 'mtd'
+        ? new Date(today.getFullYear(), today.getMonth(), 1)
+        : preset === 'qtd'
+          ? new Date(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3, 1)
+          : null
+  if (from) {
+    const d = Math.floor((today.getTime() - from.getTime()) / 86_400_000) + 1
     return Math.min(365, Math.max(7, d))
   }
-  return 365
+  return 365 // 'Todo', 'Mes anterior' y fechas a elegir: Redo no recorta por fechas libres, se lee el máximo
 }
 
 const get = <T>(path: string, p: Params = {}) => authFetch(`${path}${qs(p)}`).then((r) => parse<T>(r))

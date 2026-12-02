@@ -9,6 +9,7 @@ import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
 import { HeatTable, type HeatRow } from '@/components/charts/HeatTable'
 import { SparkKpi } from '@/components/charts/SparkKpi'
 import { IncomeStatement } from '@/components/dashboard/IncomeStatement'
+import { EvolutionCard } from '@/components/scope/EvolutionCard'
 import { ProductsExplorer } from '@/components/dashboard/ProductsExplorer'
 import { Waterfall, type WaterfallStep } from '@/components/charts/Waterfall'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -117,10 +118,12 @@ export function Dashboard() {
   const [heat, setHeat] = useState<HeatKey>('gross_sales')
 
   const filters = useMemo<Filters>(
-    () => ({ ...range, channel: scope.channelParam, account: scope.account }),
-    [range, scope.channelParam, scope.account],
+    () => ({ ...range, channel: scope.channelParam, account: scope.account, skus: scope.filters.skus, family: scope.filters.family }),
+    [range, scope.channelParam, scope.account, scope.filters.skus, scope.filters.family],
   )
-  const interval = preset === '30d' ? 'day' : 'month'
+  // Hasta 45 días se grafica por día; más allá por mes (la tarjeta de evolución elige día/semana/mes/trimestre sola).
+  const spanDays = range.start && range.end ? Math.round((Date.parse(range.end) - Date.parse(range.start)) / 86_400_000) + 1 : Infinity
+  const interval = spanDays <= 45 ? 'day' : 'month'
 
   const byChannel = useAsync(() => api.profit('channel', filters), [filters])
   const series = useAsync(() => api.timeseries(interval, filters), [filters, interval])
@@ -128,8 +131,10 @@ export function Dashboard() {
   const monthly = useAsync(() => chartdata.productMonthly(filters), [filters])
   const previous = useAsync(async () => {
     const prev = previousRange(preset)
-    return prev ? api.profit('channel', { ...prev, channel: filters.channel, account: filters.account }) : null
-  }, [preset, filters.channel, filters.account])
+    return prev
+      ? api.profit('channel', { ...prev, channel: filters.channel, account: filters.account, skus: filters.skus, family: filters.family })
+      : null
+  }, [preset, filters.channel, filters.account, filters.skus, filters.family])
 
   const productRows = byProduct.data?.rows ?? []
   const topProducts = [...productRows].sort((a, b) => b.net_profit - a.net_profit).slice(0, 5)
@@ -241,6 +246,8 @@ export function Dashboard() {
           <SparkKpi title="Reembolsos" value={money(totals.refund_amount)} delta={kpiDelta('refund_amount')} spark={sparkOf('refund_amount')} goodWhenUp={false} />
         </div>
       )}
+
+      <EvolutionCard />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {totals && <SummaryCard title="Total" row={totals} />}

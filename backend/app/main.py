@@ -22,6 +22,7 @@ from app.creator_profit_api import router as creator_profit_router
 from app.credential_audit_api import router as security_router
 from app.db import SessionLocal, init_db
 from app.export_api import router as export_router
+from app.insights_api import router as insights_router
 from app.min_price_api import router as min_price_router
 from app.notifications_api import router as notifications_router
 from app.notify import digest_loop
@@ -106,5 +107,6 @@ app.include_router(sku_router)
 app.include_router(export_router)
 app.include_router(tiktok_report_router)
 app.include_router(tiktok_ads_router)
+app.include_router(insights_router)
 app.include_router(users_admin_router)
 app.include_router(users_router)

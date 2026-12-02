@@ -18,12 +18,17 @@ export function isoDate(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-export type Preset = '30d' | '90d' | 'ytd' | 'all'
+export type Preset = '7d' | '30d' | '90d' | 'mtd' | 'last_month' | 'qtd' | 'ytd' | 'all' | 'custom'
 export const PRESETS: { value: Preset; label: string }[] = [
+  { value: '7d', label: 'Últimos 7 días' },
   { value: '30d', label: 'Últimos 30 días' },
   { value: '90d', label: 'Últimos 90 días' },
-  { value: 'ytd', label: 'Este año' },
+  { value: 'mtd', label: 'Mes en curso (MTD)' },
+  { value: 'last_month', label: 'Mes anterior' },
+  { value: 'qtd', label: 'Trimestre en curso (QTD)' },
+  { value: 'ytd', label: 'Este año (YTD)' },
   { value: 'all', label: 'Todo' },
+  { value: 'custom', label: 'Fechas a elegir…' },
 ]
 
 const DAY_MS = 86_400_000
@@ -52,13 +57,24 @@ export function presetRange(p: Preset): { start?: string; end?: string } {
     return isoDate(d)
   }
   switch (p) {
+    case '7d':
+      return { start: back(6), end: isoDate(today) } // hoy y los 6 días anteriores = 7 días
     case '30d':
       return { start: back(30), end: isoDate(today) }
     case '90d':
       return { start: back(90), end: isoDate(today) }
+    case 'mtd':
+      return { start: isoDate(new Date(today.getFullYear(), today.getMonth(), 1)), end: isoDate(today) }
+    case 'last_month':
+      return {
+        start: isoDate(new Date(today.getFullYear(), today.getMonth() - 1, 1)),
+        end: isoDate(new Date(today.getFullYear(), today.getMonth(), 0)),
+      }
+    case 'qtd':
+      return { start: isoDate(new Date(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3, 1)), end: isoDate(today) }
     case 'ytd':
       return { start: `${today.getFullYear()}-01-01`, end: isoDate(today) }
     default:
-      return {}
+      return {} // 'all' no limita fechas; 'custom' lo resuelve el alcance con las fechas elegidas
   }
 }

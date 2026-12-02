@@ -34,6 +34,7 @@ from app.importers.canonical import (
 )
 from app.importers.persist import import_ad_spend, import_cogs, import_orders
 from app.importers.redo import import_label_costs, normalize_redo
+from app.insights import add_period, parse_list
 from app.models import (
     Account,
     Channel,
@@ -237,9 +238,11 @@ async def profit(
     end: date | None = None,
     channel: Channel | None = None,
     account: str | None = None,
+    skus: str | None = None,
+    family: Literal["victoria", "navidad"] | None = None,
 ) -> dict:
     df = await load_gold_frame(
-        session, start=start, end=end, channel=channel, account=account
+        session, start=start, end=end, channel=channel, account=account, skus=parse_list(skus), family=family
     )
     rows = summarize(df, GROUP_COLUMNS[group_by])
     if "sku" in rows.columns:
@@ -256,9 +259,13 @@ async def profit_pareto(
     end: date | None = None,
     channel: Channel | None = None,
     account: str | None = None,
+    skus: str | None = None,
+    family: Literal["victoria", "navidad"] | None = None,
 ) -> dict:
     """Clasificación ABC (Pareto) de productos por utilidad neta o por ventas."""
-    df = await load_gold_frame(session, start=start, end=end, channel=channel, account=account)
+    df = await load_gold_frame(
+        session, start=start, end=end, channel=channel, account=account, skus=parse_list(skus), family=family
+    )
     products = summarize(df, ["sku"])
     if products.height == 0:
         return {"metric": metric, "rows": [], "summary": {}}
@@ -436,17 +443,18 @@ async def gold_status(session: SessionDep) -> dict:
 @router.get("/profit/timeseries", dependencies=[Depends(require("profit.view"))])
 async def profit_timeseries(
     session: SessionDep,
-    interval: Literal["day", "month"] = "month",
+    interval: Literal["day", "week", "month", "quarter"] = "month",
     start: date | None = None,
     end: date | None = None,
     channel: Channel | None = None,
     account: str | None = None,
+    skus: str | None = None,
+    family: Literal["victoria", "navidad"] | None = None,
 ) -> dict:
     df = await load_gold_frame(
-        session, start=start, end=end, channel=channel, account=account
+        session, start=start, end=end, channel=channel, account=account, skus=parse_list(skus), family=family
     )
-    every = "1d" if interval == "day" else "1mo"
-    df = df.with_columns(pl.col("date").dt.truncate(every).alias("period"))
+    df = add_period(df, interval)
     return {
         "interval": interval,
         "rows": summarize(df, ["period", "channel"]).to_dicts(),

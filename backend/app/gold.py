@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+from collections.abc import Collection
 from datetime import date
 from decimal import Decimal
 
@@ -220,8 +221,13 @@ async def load_gold_frame(
     end: date | None = None,
     channel: Channel | None = None,
     account: str | None = None,
+    skus: Collection[str] | None = None,
+    family: str | None = None,
 ) -> pl.DataFrame:
-    """Capa oro como DataFrame para profit.py (ya trae `cogs`, no `cogs_unit`)."""
+    """Capa oro como DataFrame para profit.py (ya trae `cogs`, no `cogs_unit`).
+
+    `skus` (varios) y `family` ('victoria' | 'navidad') recortan por producto; si vienen los dos, cuentan ambos.
+    """
     g = GoldDailyProfit
     q = (
         select(
@@ -251,6 +257,8 @@ async def load_gold_frame(
         q = q.where(g.channel_code == channel.value)
     if account:
         q = q.where(Account.name == account)
+    if skus:
+        q = q.where(Product.sku.in_(list(skus)))
 
     rows = [
         {
@@ -264,6 +272,12 @@ async def load_gold_frame(
         }
         for day, ch, acc, sku, pname, units, *money in (await session.execute(q)).all()
     ]
+    if family:
+        # Import tardío: tiktok_monthly_report importa este módulo. La familia sale del SKU, igual que en el reporte.
+        from app.tiktok_monthly_report import FAMILIES, fam_of
+
+        label = FAMILIES.get(family)
+        rows = [r for r in rows if label and fam_of(r["sku"], r["product_name"]) == label]
     return pl.DataFrame(rows, schema=GOLD_FRAME_SCHEMA)
 
 
