@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bar, CartesianGrid, ComposedChart, Legend, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, Bar, CartesianGrid, ComposedChart, Legend, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { Callout, ErrorAlert } from '@/components/analytics/ui'
 import { axisMoney, axisNumber, ChartCard, COLOR, EmptyChart, TipBox, type CsvRow } from '@/components/charts/kit'
@@ -12,16 +12,24 @@ import {
   type Granularity,
   type GranularityChoice,
   type SeriesPoint,
+  type TopProduct,
 } from '@/lib/insights'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { useCompareParams } from './useCompareParams'
 
 type MetricKey = 'gross_sales' | 'net_profit' | 'units' | 'ad_spend'
+type Kind = 'bar' | 'line' | 'area'
 const METRICS: { key: MetricKey; label: string; money: boolean; costLike?: boolean }[] = [
   { key: 'gross_sales', label: 'Ventas', money: true },
   { key: 'net_profit', label: 'Utilidad neta', money: true },
   { key: 'units', label: 'Unidades', money: false },
   { key: 'ad_spend', label: 'Publicidad', money: true, costLike: true },
+]
+const KINDS: { key: Kind; label: string }[] = [
+  { key: 'bar', label: 'Barras' },
+  { key: 'line', label: 'Línea' },
+  { key: 'area', label: 'Área' },
 ]
 const GRAN_ORDER: Granularity[] = ['day', 'week', 'month', 'quarter']
 const DAY_MS = 86_400_000
@@ -33,6 +41,15 @@ function label(period: string, g: Granularity): string {
   if (g === 'month') return period.slice(0, 7)
   if (g === 'quarter') return `${period.slice(0, 4)} T${Math.floor((Number(period.slice(5, 7)) - 1) / 3) + 1}`
   return period.slice(5) // MM-DD (el día o el lunes de la semana)
+}
+
+/** Último día del cubo que empieza en `period` (para convertir un barrido sobre el eje en un rango de fechas). */
+function bucketEnd(period: string, g: Granularity): string {
+  const d = parse(period)
+  if (g === 'week') return isoDate(new Date(d.getTime() + 6 * DAY_MS))
+  if (g === 'month') return isoDate(new Date(d.getFullYear(), d.getMonth() + 1, 0))
+  if (g === 'quarter') return isoDate(new Date(d.getFullYear(), d.getMonth() + 3, 0))
+  return period
 }
 
 interface Row {
@@ -67,53 +84,37 @@ function buildRows(data: Comparison, metric: MetricKey): Row[] {
 /**
  * Evolución del negocio con el motor de períodos: compara contra un período justo (por día de la semana, mismo
  * tramo del mes, rango libre o evento), con media móvil, proyección de cierre y granularidad automática
- * (botones D | S | M | T para forzarla). Usa los filtros de la barra global.
+ * (botones D | S | M | T para forzarla). Es interactiva:
+ *  - arrastra sobre la gráfica para acercar un rango: todo el tablero se recalcula para esas fechas;
+ *  - elige la métrica (tarjetas) y el tipo de gráfica (barras, línea, área);
+ *  - al pasar el cursor, el tooltip muestra los 3 productos que más pesan en ese período.
  */
 export function EvolutionCard() {
   const scope = useScope()
   const [metric, setMetric] = useState<MetricKey>('gross_sales')
+  const [kind, setKind] = useState<Kind>('bar')
+  const [drag, setDrag] = useState<{ a: string; b: string } | null>(null)
 
-  const incomplete = (scope.compare === 'custom' && !(scope.cmpStart && scope.cmpEnd)) || (scope.compare === 'event' && !scope.event)
-  const compare = incomplete ? 'none' : scope.compare
+  const { params, incomplete } = useCompareParams()
 
-  const data = useAsync(async () => {
-    const end = scope.range.end ?? isoDate(new Date())
-    // "Todo" no tiene fecha de inicio: se muestran los últimos 12 meses para que el eje siga legible.
-    const start = scope.range.start ?? isoDate(new Date(parse(end).getTime() - 364 * DAY_MS))
-    return insights.compare({
-      start,
-      end,
-      channel: scope.channelParam || undefined,
-      account: scope.account || undefined,
-      skus: scope.filters.skus,
-      family: scope.family,
-      granularity: scope.granularity,
-      compare,
-      cmpStart: scope.cmpStart || undefined,
-      cmpEnd: scope.cmpEnd || undefined,
-      event: scope.event || undefined,
-      eventYear: Number(end.slice(0, 4)),
-      rolling: scope.rolling || undefined,
-    })
-  }, [
-    scope.range.start,
-    scope.range.end,
-    scope.channelParam,
-    scope.account,
-    scope.filters.skus,
-    scope.family,
-    scope.granularity,
-    compare,
-    scope.cmpStart,
-    scope.cmpEnd,
-    scope.event,
-    scope.rolling,
-  ])
+  const data = useAsync(() => insights.compare(params), [params])
+  // Los 3 productos de cada cubo para el tooltip; si falla, la gráfica sigue sin esa parte.
+  const top = useAsync(() => insights.topProducts({ ...params, rolling: undefined, compare: 'none' }, metric, 3).catch(() => null), [params, metric])
 
   const d = data.data
   const rows = useMemo(() => (d ? buildRows(d, metric) : []), [d, metric])
   const meta = METRICS.find((m) => m.key === metric) ?? METRICS[0]
   const csv: CsvRow[] = rows.map((r) => ({ periodo: r.period, [meta.label]: r.cur, comparacion_periodo: r.cmpPeriod, comparacion: r.cmp, media_movil: r.rolling }))
+
+  function finishDrag() {
+    if (!drag || !d) return setDrag(null)
+    const ia = rows.findIndex((r) => r.x === drag.a)
+    const ib = rows.findIndex((r) => r.x === drag.b)
+    setDrag(null)
+    if (ia < 0 || ib < 0 || ia === ib) return // un clic suelto no hace zoom: hay que arrastrar sobre dos o más puntos
+    const [from, to] = ia < ib ? [ia, ib] : [ib, ia]
+    scope.update({ preset: 'custom', start: rows[from].period, end: bucketEnd(rows[to].period, d.granularity) })
+  }
 
   const granButtons = (
     <div role="group" aria-label="Granularidad" className="flex items-center gap-1">
@@ -136,6 +137,7 @@ export function EvolutionCard() {
   )
 
   const weekendBands = rows.filter((r) => r.weekend)
+  const zoomed = scope.preset === 'custom'
 
   return (
     <ChartCard
@@ -199,23 +201,58 @@ export function EvolutionCard() {
           })}
         </div>
 
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div role="group" aria-label="Tipo de gráfica" className="flex items-center gap-1">
+            <span className="text-muted-foreground mr-1">Tipo</span>
+            {KINDS.map((k) => (
+              <button
+                key={k.key}
+                type="button"
+                aria-pressed={kind === k.key}
+                onClick={() => setKind(k.key)}
+                className={`rounded border px-2 py-0.5 ${kind === k.key ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              >
+                {k.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-muted-foreground flex items-center gap-2">
+            Arrastra sobre la gráfica para acercar un rango; todo el tablero se recalcula para esas fechas.
+            {zoomed && (
+              <button type="button" className="text-foreground underline" onClick={() => scope.setPreset('all')}>
+                Quitar zoom
+              </button>
+            )}
+          </span>
+        </div>
+
         {data.loading && !d ? (
           <EmptyChart>Cargando…</EmptyChart>
         ) : rows.length === 0 ? (
           <EmptyChart />
         ) : (
           <ResponsiveContainer width="100%" height={320}>
-            <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <ComposedChart
+              data={rows}
+              margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+              style={{ cursor: 'crosshair', userSelect: 'none' }}
+              onMouseDown={(s) => s?.activeLabel != null && setDrag({ a: String(s.activeLabel), b: String(s.activeLabel) })}
+              onMouseMove={(s) => drag && s?.activeLabel != null && setDrag({ a: drag.a, b: String(s.activeLabel) })}
+              onMouseUp={finishDrag}
+              onMouseLeave={() => setDrag(null)}
+            >
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="x" tick={{ fontSize: 11 }} minTickGap={16} />
               <YAxis tickFormatter={meta.money ? axisMoney : axisNumber} tick={{ fontSize: 11 }} width={56} />
               {weekendBands.map((r) => (
                 <ReferenceArea key={r.period} x1={r.x} x2={r.x} fill="#94a3b8" fillOpacity={0.12} ifOverflow="extendDomain" />
               ))}
+              {drag && drag.a !== drag.b && <ReferenceArea x1={drag.a} x2={drag.b} fill={COLOR.blue} fillOpacity={0.18} stroke={COLOR.blue} />}
               <Tooltip
                 content={({ active, payload }) => {
-                  const r = (active ? payload?.[0]?.payload : null) as Row | null
+                  const r = (active && !drag ? payload?.[0]?.payload : null) as Row | null
                   if (!r) return null
+                  const leaders: TopProduct[] = top.data?.buckets[r.period] ?? []
                   return (
                     <TipBox
                       title={`${r.period}${r.weekend ? ' (fin de semana)' : ''}`}
@@ -223,16 +260,20 @@ export function EvolutionCard() {
                         { label: meta.label, value: fmt(metric, r.cur), color: COLOR.blue },
                         ...(r.cmp != null ? [{ label: `Comparación (${r.cmpPeriod})`, value: fmt(metric, r.cmp), color: COLOR.neutral }] : []),
                         ...(r.rolling != null ? [{ label: `Media móvil ${d?.rolling?.window} d`, value: fmt(metric, r.rolling), color: COLOR.amber }] : []),
+                        ...(leaders.length ? [{ label: <span className="font-medium">Top {leaders.length} del período</span>, value: '' }] : []),
+                        ...leaders.map((p, i) => ({ label: `${i + 1}. ${p.sku}`, value: fmt(metric, p.value) })),
                       ]}
                     />
                   )
                 }}
               />
               <Legend />
-              <Bar dataKey="cur" name={meta.label} fill={COLOR.blue} radius={[3, 3, 0, 0]} />
-              {d?.comparison && <Line dataKey="cmp" name="Comparación" stroke={COLOR.neutral} strokeDasharray="5 4" dot={false} strokeWidth={2} connectNulls />}
+              {kind === 'bar' && <Bar dataKey="cur" name={meta.label} fill={COLOR.blue} radius={[3, 3, 0, 0]} isAnimationActive={false} />}
+              {kind === 'line' && <Line dataKey="cur" name={meta.label} stroke={COLOR.blue} strokeWidth={2.5} dot={rows.length <= 45} isAnimationActive={false} />}
+              {kind === 'area' && <Area dataKey="cur" name={meta.label} stroke={COLOR.blue} fill={COLOR.blue} fillOpacity={0.25} strokeWidth={2} isAnimationActive={false} />}
+              {d?.comparison && <Line dataKey="cmp" name="Comparación" stroke={COLOR.neutral} strokeDasharray="5 4" dot={false} strokeWidth={2} connectNulls isAnimationActive={false} />}
               {d?.rolling && (metric === 'gross_sales' || metric === 'net_profit') && d.granularity === 'day' && (
-                <Line dataKey="rolling" name={`Media móvil ${d.rolling.window} d`} stroke={COLOR.amber} dot={false} strokeWidth={2} connectNulls />
+                <Line dataKey="rolling" name={`Media móvil ${d.rolling.window} d`} stroke={COLOR.amber} dot={false} strokeWidth={2} connectNulls isAnimationActive={false} />
               )}
             </ComposedChart>
           </ResponsiveContainer>

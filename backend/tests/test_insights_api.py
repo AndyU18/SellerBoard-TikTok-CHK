@@ -140,6 +140,50 @@ async def test_filter_options_and_events(client):
     assert next(e for e in events["previous"] if e["key"] == "black_friday")["date"] == "2025-11-28"
 
 
+@pytest.mark.asyncio
+async def test_portfolio_ranks_products_with_pareto_share_and_family(client):
+    r = await client.get("/api/insights/portfolio?" + _q(start="2026-10-01", end="2026-11-30"))
+    assert r.status_code == 200
+    data = r.json()
+    rows = data["rows"]
+    assert [x["sku"] for x in rows] == ["GRN-100", "TOR-003"]  # 650 contra 400 en ventas
+    assert rows[0]["rank"] == 1 and rows[0]["share"] == round(650 / 1050, 4)
+    assert rows[1]["cumulative_share"] == 1.0
+    assert rows[0]["abc"] == "A" and rows[1]["abc"] in ("A", "B", "C")
+    assert {x["sku"]: x["family"] for x in rows} == {"GRN-100": "Otros", "TOR-003": "Victoria Cast Iron"}
+    assert {f["family"] for f in data["families"]} == {"Otros", "Victoria Cast Iron"}
+    assert data["comparison"] is None and all(x["growth"] is None for x in rows)
+
+
+@pytest.mark.asyncio
+async def test_portfolio_with_comparison_adds_growth_and_previous_rank(client):
+    r = await client.get(
+        "/api/insights/portfolio?"
+        + _q(start="2026-11-01", end="2026-11-30", compare="custom", cmp_start="2026-10-01", cmp_end="2026-10-31")
+    )
+    data = r.json()
+    by = {x["sku"]: x for x in data["rows"]}
+    assert by["GRN-100"]["prev_gross_sales"] == 500.0 and by["GRN-100"]["growth"] == -0.7  # 150 contra 500
+    assert by["TOR-003"]["prev_gross_sales"] is None and by["TOR-003"]["rank_prev"] is None  # no vendía en octubre
+    fam = {f["family"]: f for f in data["families"]}
+    assert fam["Otros"]["growth"] == -0.7
+
+
+@pytest.mark.asyncio
+async def test_top_products_per_bucket_for_the_tooltip(client):
+    r = await client.get("/api/insights/top-products?" + _q(start="2026-11-01", end="2026-11-14", n=1))
+    assert r.status_code == 200
+    buckets = r.json()["buckets"]
+    assert buckets["2026-11-02"] == [{"sku": "GRN-100", "name": buckets["2026-11-02"][0]["name"], "value": 150.0}]
+    assert buckets["2026-11-10"][0]["sku"] == "TOR-003" and buckets["2026-11-10"][0]["value"] == 300.0
+    assert "2026-11-05" not in buckets  # los días sin ventas no traen productos
+    both = (await client.get("/api/insights/top-products?" + _q(start="2026-11-01", end="2026-11-14", metric="units"))).json()
+    assert both["buckets"]["2026-11-10"][0]["value"] == 6.0
+    bad = await client.get("/api/insights/top-products?" + _q(start="2026-11-01", end="2026-11-14", metric="nope"))
+    assert bad.status_code == 422
+    assert (await client.get("/api/insights/top-products?" + _q(start="2026-11-01", end="2026-11-14", n=11))).status_code == 422
+
+
 VIEW = {
     "name": "Victoria · MTD vs mes anterior",
     "description": "Para la junta",

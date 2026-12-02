@@ -25,6 +25,7 @@ import {
   LogOut,
   Mail,
   Megaphone,
+  ChartPie,
   Rocket,
   Music2,
   Package,
@@ -96,6 +97,7 @@ import { loadTikTokTab, saveTikTokTab, TIKTOK_MENU, type TikTokTab } from '@/com
 import { SecurityHub } from '@/pages/SecurityHub'
 import { TikTokHub } from '@/pages/TikTokHub'
 import { TikTokAdsHub } from '@/pages/TikTokAdsHub'
+import { VisualAnalysis } from '@/pages/VisualAnalysis'
 import { WalmartHub } from '@/pages/WalmartHub'
 import { OrderProfit } from '@/pages/OrderProfit'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
@@ -137,6 +139,7 @@ type Page =
   | 'walmart'
   | 'tiktok'
   | 'tiktokAds'
+  | 'visual'
   | 'security'
   | 'actionCenter'
   | 'costRisk'
@@ -173,6 +176,7 @@ const NAV: NavItem[] = [
   { group: 'Canales', id: 'tiktok', label: 'TikTok', icon: <Music2 className={icon} />, permission: 'profit.view' },
   { group: 'Canales', id: 'tiktokAds', label: 'TikTok Ads', icon: <Rocket className={icon} />, permission: 'profit.view' },
   { group: 'Canales', id: 'walmart', label: 'Walmart', icon: <Store className={icon} />, permission: 'profit.view' },
+  { group: 'Resumen', id: 'visual', label: 'Análisis visual', icon: <ChartPie className={icon} />, permission: 'profit.view' },
   { group: 'Resumen', id: 'actionCenter', label: 'Centro de acciones', icon: <ListChecks className={icon} />, permission: 'profit.view' },
   { group: 'Resumen', id: 'alerts', label: 'Alertas', icon: <Bell className={icon} />, permission: 'profit.view' },
   { group: 'Resumen', id: 'assistant', label: 'Asistente', icon: <Sparkles className={icon} />, permission: 'profit.view' },
@@ -401,6 +405,7 @@ export default function App() {
           {current === 'export' && <ExportCenter />}
           {current === 'tiktokReport' && <TikTokMonthlyReport />}
           {current === 'tiktokAds' && <TikTokAdsHub />}
+          {current === 'visual' && <VisualAnalysis />}
           {current === 'users' && <Users />}
           {current === 'security' && <SecurityHub />}
           {current === 'pnl' && <Pnl />}

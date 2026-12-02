@@ -12,7 +12,7 @@ from typing import Any
 import polars as pl
 
 from app import time_intel as ti
-from app.profit import overall, summarize
+from app.profit import add_line_profit, overall, summarize
 
 METRICS = (
     "units", "gross_sales", "promo", "platform_fees", "shipping_cost", "refund_amount",
@@ -84,6 +84,114 @@ def rolling_series(df: pl.DataFrame, start: date, end: date, window: int) -> lis
         for i, d in enumerate(days)
         if d >= start
     ]
+
+
+TOP_METRICS = ("gross_sales", "net_profit", "units", "ad_spend")
+
+
+def top_by_bucket(
+    df: pl.DataFrame, start: date, end: date, granularity: ti.Granularity, metric: str, n: int = 3
+) -> dict[str, list[dict[str, Any]]]:
+    """Los `n` productos que más pesan en cada cubo de tiempo (para el tooltip: ¿qué causó ese pico o esa caída?).
+
+    Ordena por valor absoluto: una pérdida grande explica una caída igual que una venta grande explica un pico.
+    """
+    if metric not in TOP_METRICS:
+        raise ti.PeriodError(f"Métrica desconocida: {metric}")
+    window = clip(df, start, end)
+    if not window.height:
+        return {}
+    lines = add_line_profit(window)
+    grouped = (
+        add_period(lines, granularity)
+        .group_by(["period", "sku"])
+        .agg(pl.col(metric).sum().alias("value"), pl.col("product_name").drop_nulls().first().alias("name"))
+        .with_columns(pl.col("value").abs().alias("_weight"))
+        .sort(["period", "_weight"], descending=[False, True])
+    )
+    out: dict[str, list[dict[str, Any]]] = {}
+    for row in grouped.to_dicts():
+        bucket = out.setdefault(row["period"].isoformat(), [])
+        if len(bucket) < n and row["value"] != 0:
+            bucket.append({"sku": row["sku"], "name": row["name"], "value": round(float(row["value"]), 2)})
+    return out
+
+
+def _by_sku(df: pl.DataFrame, start: date, end: date) -> dict[str, dict[str, Any]]:
+    window = clip(df, start, end)
+    if not window.height:
+        return {}
+    names = window.group_by("sku").agg(pl.col("product_name").drop_nulls().first().alias("name"))
+    name_of = dict(zip(names["sku"].to_list(), names["name"].to_list(), strict=True))
+    rows = summarize(window, ["sku"]).to_dicts()
+    return {r["sku"]: {**r, "name": name_of.get(r["sku"])} for r in rows}
+
+
+def portfolio(df: pl.DataFrame, resolved: ti.Resolved) -> dict[str, Any]:
+    """Cartera por producto y por familia: ventas, utilidad, margen, peso acumulado (Pareto) y variación.
+
+    Con comparación, cada fila trae también el valor del período anterior y su posición en el ranking
+    (insumo de dispersiones, treemaps coloreados por crecimiento y gráficos de pendiente).
+    """
+    from app.tiktok_monthly_report import (
+        fam_of,  # import tardío: ese módulo importa gold
+    )
+
+    cur = _by_sku(df, resolved.start, resolved.end)
+    prev = _by_sku(df, resolved.cmp_start, resolved.cmp_end) if resolved.cmp_start and resolved.cmp_end else {}
+    ranked = sorted(cur.values(), key=lambda r: r["gross_sales"], reverse=True)
+    rank_prev = {r["sku"]: i + 1 for i, r in enumerate(sorted(prev.values(), key=lambda r: r["gross_sales"], reverse=True))}
+    total_sales = sum(r["gross_sales"] for r in ranked if r["gross_sales"] > 0)
+
+    rows: list[dict[str, Any]] = []
+    cumulative = 0.0
+    for i, r in enumerate(ranked):
+        share = r["gross_sales"] / total_sales if total_sales > 0 and r["gross_sales"] > 0 else 0.0
+        before = cumulative
+        cumulative += share
+        old = prev.get(r["sku"])
+        rows.append({
+            "sku": r["sku"], "name": r["name"], "family": fam_of(r["sku"], r["name"]),
+            "units": r["units"], "gross_sales": r["gross_sales"], "net_profit": r["net_profit"],
+            "margin": r["margin"], "share": round(share, 4), "cumulative_share": round(min(cumulative, 1.0), 4),
+            # Misma regla que el Pareto ABC: A si el acumulado ANTES de sumarlo no llega al 80 %.
+            "abc": "loss" if r["net_profit"] < 0 else "A" if before < 0.80 else "B" if before < 0.95 else "C",
+            "rank": i + 1, "rank_prev": rank_prev.get(r["sku"]),
+            "prev_gross_sales": old["gross_sales"] if old else None,
+            "prev_net_profit": old["net_profit"] if old else None,
+            "prev_units": old["units"] if old else None,
+            "growth": ti.pct_change(r["gross_sales"], old["gross_sales"]) if old else None,
+        })
+
+    families: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        f = families.setdefault(r["family"], {"family": r["family"], "products": 0, "units": 0, "gross_sales": 0.0, "net_profit": 0.0,
+                                              "prev_gross_sales": 0.0, "has_prev": False})
+        f["products"] += 1
+        f["units"] += r["units"]
+        f["gross_sales"] += r["gross_sales"]
+        f["net_profit"] += r["net_profit"]
+        if r["prev_gross_sales"] is not None:
+            f["prev_gross_sales"] += r["prev_gross_sales"]
+            f["has_prev"] = True
+    fam_rows = []
+    for f in sorted(families.values(), key=lambda x: x["gross_sales"], reverse=True):
+        has_prev = f.pop("has_prev")
+        fam_rows.append({
+            **f,
+            "gross_sales": round(f["gross_sales"], 2), "net_profit": round(f["net_profit"], 2),
+            "margin": round(f["net_profit"] / f["gross_sales"], 4) if f["gross_sales"] else None,
+            "prev_gross_sales": round(f["prev_gross_sales"], 2) if has_prev else None,
+            "growth": ti.pct_change(f["gross_sales"], f["prev_gross_sales"]) if has_prev else None,
+        })
+    return {
+        "current": {"start": resolved.start.isoformat(), "end": resolved.end.isoformat()},
+        "comparison": {"start": resolved.cmp_start.isoformat(), "end": resolved.cmp_end.isoformat()}
+        if resolved.cmp_start and resolved.cmp_end else None,
+        "rows": rows,
+        "families": fam_rows,
+        "pareto": {"a_products": sum(1 for r in rows if r["abc"] == "A"), "products": len(rows)},
+    }
 
 
 def build_comparison(

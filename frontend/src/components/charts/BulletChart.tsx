@@ -1,0 +1,71 @@
+/**
+ * Gráfico de bala (bullet): un solo vistazo al cumplimiento de una meta, ocupando una fila.
+ *  - Fondo: tres tramos de la meta (hasta 90 %, de 90 a 100 %, más de 100 %).
+ *  - Barra oscura: lo logrado hasta hoy.
+ *  - Marca ámbar: proyección al cierre al ritmo actual.
+ *  - Línea vertical negra: la meta.
+ */
+export type BulletStatus = 'on_track' | 'at_risk' | 'behind' | 'no_target'
+
+const STATUS: Record<BulletStatus, { label: string; className: string }> = {
+  on_track: { label: 'En camino', className: 'bg-green-100 text-green-800' },
+  at_risk: { label: 'En riesgo', className: 'bg-amber-100 text-amber-800' },
+  behind: { label: 'Atrasada', className: 'bg-red-100 text-red-800' },
+  no_target: { label: 'Sin meta', className: 'bg-slate-100 text-slate-700' },
+}
+
+export function BulletChart({
+  label,
+  sublabel,
+  actual,
+  projected,
+  target,
+  format,
+  status,
+}: {
+  label: string
+  sublabel?: string
+  actual: number
+  projected?: number | null
+  target: number
+  format: (v: number) => string
+  status?: BulletStatus
+}) {
+  const hasTarget = target > 0
+  // La escala llega hasta lo más alto entre la meta, lo logrado y la proyección (con aire para la etiqueta).
+  const max = Math.max(target * 1.25, actual, projected ?? 0, 1)
+  const at = (v: number) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`
+  const pct = hasTarget ? actual / target : null
+  const st = STATUS[status ?? (hasTarget ? 'on_track' : 'no_target')]
+
+  return (
+    <div className="space-y-1" role="img" aria-label={`${label}: ${format(actual)} de ${format(target)}${projected != null ? `, proyección ${format(projected)}` : ''}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+        <span className="font-medium">
+          {label}
+          {sublabel && <span className="text-muted-foreground ml-2 text-xs font-normal">{sublabel}</span>}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="tabular-nums">
+            {format(actual)} <span className="text-muted-foreground">/ {format(target)}</span>
+            {pct != null && <span className="ml-1 font-semibold">({(pct * 100).toFixed(0)}%)</span>}
+          </span>
+          {status && <span className={`rounded px-2 py-0.5 text-xs ${st.className}`}>{st.label}</span>}
+        </span>
+      </div>
+      <div className="relative h-6 overflow-hidden rounded bg-slate-100 dark:bg-slate-800">
+        {hasTarget && (
+          <>
+            <div className="absolute inset-y-0 left-0 bg-slate-300 dark:bg-slate-600" style={{ width: at(target * 0.9) }} />
+            <div className="absolute inset-y-0 bg-slate-200 dark:bg-slate-700" style={{ left: at(target * 0.9), width: `calc(${at(target)} - ${at(target * 0.9)})` }} />
+          </>
+        )}
+        <div className="absolute top-2 bottom-2 left-0 rounded-r bg-slate-800 dark:bg-slate-100" style={{ width: at(actual) }} />
+        {projected != null && (
+          <div className="absolute inset-y-0.5 w-1.5 -translate-x-1/2 rounded bg-amber-500" style={{ left: at(projected) }} title={`Proyección al cierre: ${format(projected)}`} />
+        )}
+        {hasTarget && <div className="absolute inset-y-0 w-0.5 bg-black dark:bg-white" style={{ left: at(target) }} title={`Meta: ${format(target)}`} />}
+      </div>
+    </div>
+  )
+}

@@ -129,6 +129,60 @@ export interface CompareParams {
   rolling?: Rolling
 }
 
+export type TopMetric = 'gross_sales' | 'net_profit' | 'units' | 'ad_spend'
+
+export interface TopProduct {
+  sku: string
+  name: string | null
+  value: number
+}
+
+export interface TopProducts {
+  granularity: Granularity
+  metric: TopMetric
+  /** Por primer día del cubo (YYYY-MM-DD): los productos que más pesan ese día, semana, mes o trimestre. */
+  buckets: Record<string, TopProduct[]>
+}
+
+export interface PortfolioRow {
+  sku: string
+  name: string | null
+  family: string
+  units: number
+  gross_sales: number
+  net_profit: number
+  margin: number | null
+  /** Peso de las ventas del producto y acumulado en orden descendente (curva 80/20). */
+  share: number
+  cumulative_share: number
+  abc: 'A' | 'B' | 'C' | 'loss'
+  rank: number
+  rank_prev: number | null
+  prev_gross_sales: number | null
+  prev_net_profit: number | null
+  prev_units: number | null
+  growth: number | null
+}
+
+export interface PortfolioFamily {
+  family: string
+  products: number
+  units: number
+  gross_sales: number
+  net_profit: number
+  margin: number | null
+  prev_gross_sales: number | null
+  growth: number | null
+}
+
+export interface Portfolio {
+  current: { start: string; end: string }
+  comparison: { start: string; end: string } | null
+  rows: PortfolioRow[]
+  families: PortfolioFamily[]
+  pareto: { a_products: number; products: number }
+}
+
 const send = <T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown) =>
   authFetch(`/api/insights${path}`, {
     method,
@@ -136,25 +190,29 @@ const send = <T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown
     body: body === undefined ? undefined : JSON.stringify(body),
   }).then((r) => (r.status === 204 ? (undefined as T) : parse<T>(r)))
 
+const periodQuery = (p: CompareParams, extra: Record<string, string | undefined> = {}) =>
+  query({
+    start: p.start,
+    end: p.end,
+    channel: p.channel,
+    account: p.account,
+    skus: p.skus,
+    family: p.family,
+    granularity: p.granularity,
+    compare: p.compare,
+    cmp_start: p.cmpStart,
+    cmp_end: p.cmpEnd,
+    event: p.event,
+    event_year: p.eventYear ? String(p.eventYear) : undefined,
+    rolling: p.rolling ? String(p.rolling) : undefined,
+    ...extra,
+  })
+
 export const insights = {
-  compare: (p: CompareParams) =>
-    authFetch(
-      `/api/insights/compare${query({
-        start: p.start,
-        end: p.end,
-        channel: p.channel,
-        account: p.account,
-        skus: p.skus,
-        family: p.family,
-        granularity: p.granularity,
-        compare: p.compare,
-        cmp_start: p.cmpStart,
-        cmp_end: p.cmpEnd,
-        event: p.event,
-        event_year: p.eventYear ? String(p.eventYear) : undefined,
-        rolling: p.rolling ? String(p.rolling) : undefined,
-      })}`,
-    ).then((r) => parse<Comparison>(r)),
+  compare: (p: CompareParams) => authFetch(`/api/insights/compare${periodQuery(p)}`).then((r) => parse<Comparison>(r)),
+  portfolio: (p: CompareParams) => authFetch(`/api/insights/portfolio${periodQuery(p)}`).then((r) => parse<Portfolio>(r)),
+  topProducts: (p: CompareParams, metric: TopMetric, n = 3) =>
+    authFetch(`/api/insights/top-products${periodQuery(p, { metric, n: String(n) })}`).then((r) => parse<TopProducts>(r)),
   filterOptions: () => authFetch('/api/insights/filter-options').then((r) => parse<FilterOptions>(r)),
   events: (year?: number) =>
     authFetch(`/api/insights/events${query({ year: year ? String(year) : undefined })}`).then((r) => parse<EventsResponse>(r)),

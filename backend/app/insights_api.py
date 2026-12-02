@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
+import polars as pl
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +28,7 @@ from app.auth import CurrentUser, require
 from app.config import settings
 from app.db import get_session
 from app.gold import load_gold_frame
-from app.insights import build_comparison, parse_list
+from app.insights import build_comparison, parse_list, portfolio, top_by_bucket
 from app.models import Channel, Product
 from app.report_templates import TemplateError
 from app.scope_views import (
@@ -51,45 +52,83 @@ def _today() -> date:
     return datetime.now(ZoneInfo(settings.report_timezone)).date()
 
 
+class PeriodQuery:
+    """Parámetros comunes de los endpoints de análisis: período, filtros de producto y cómo comparar."""
+
+    def __init__(
+        self,
+        start: date,
+        end: date,
+        channel: Channel | None = None,
+        account: str | None = None,
+        skus: str | None = None,
+        family: Literal["victoria", "navidad"] | None = None,
+        granularity: Literal["auto", "day", "week", "month", "quarter"] = "auto",
+        compare: ti.CompareMode = "none",
+        cmp_start: date | None = None,
+        cmp_end: date | None = None,
+        event: str | None = None,
+        event_year: Annotated[int | None, Query(ge=2020, le=2100)] = None,
+        rolling: Annotated[int | None, Query(description="Media móvil en días: 7, 28 o 90")] = None,
+    ) -> None:
+        self.channel, self.account, self.skus, self.family = channel, account, parse_list(skus), family
+        self.rolling = rolling
+        try:
+            self.resolved = ti.resolve(
+                start, end, compare, _today(), cmp_start=cmp_start, cmp_end=cmp_end, event=event, event_year=event_year
+            )
+            if rolling is not None and rolling not in ti.ROLLING_WINDOWS:
+                raise ti.PeriodError(f"La media móvil admite {', '.join(map(str, ti.ROLLING_WINDOWS))} días")
+        except ti.PeriodError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        if self.resolved.days > MAX_RANGE_DAYS or (self.resolved.cmp_days or 0) > MAX_RANGE_DAYS:
+            raise HTTPException(422, "El rango es demasiado largo (máximo 3 años por consulta)")
+        self.granularity: ti.Granularity = (
+            ti.auto_granularity(self.resolved.start, self.resolved.end) if granularity == "auto" else granularity
+        )
+
+    async def load(self, session: AsyncSession) -> pl.DataFrame:
+        """Una sola lectura que cubre los dos períodos y el arranque de la media móvil."""
+        r = self.resolved
+        first = min(d for d in (r.start, r.cmp_start) if d)
+        if self.rolling:
+            first = min(first, r.start - timedelta(days=self.rolling - 1))
+        last = max(d for d in (r.end, r.cmp_end) if d)
+        return await load_gold_frame(
+            session, start=first, end=last, channel=self.channel, account=self.account, skus=self.skus, family=self.family
+        )
+
+
+Period = Annotated[PeriodQuery, Depends()]
+
+
 @router.get("/compare")
-async def compare(
+async def compare(session: SessionDep, _user: Viewer, q: Period) -> dict:
+    return build_comparison(await q.load(session), q.resolved, q.granularity, q.rolling)
+
+
+@router.get("/portfolio")
+async def get_portfolio(session: SessionDep, _user: Viewer, q: Period) -> dict:
+    """Productos y familias con ventas, utilidad, margen, peso acumulado (Pareto) y variación contra el otro período."""
+    return portfolio(await q.load(session), q.resolved)
+
+
+@router.get("/top-products")
+async def top_products(
     session: SessionDep,
     _user: Viewer,
-    start: date,
-    end: date,
-    channel: Channel | None = None,
-    account: str | None = None,
-    skus: str | None = None,
-    family: Literal["victoria", "navidad"] | None = None,
-    granularity: Literal["auto", "day", "week", "month", "quarter"] = "auto",
-    compare: ti.CompareMode = "none",
-    cmp_start: date | None = None,
-    cmp_end: date | None = None,
-    event: str | None = None,
-    event_year: Annotated[int | None, Query(ge=2020, le=2100)] = None,
-    rolling: Annotated[int | None, Query(description="Media móvil en días: 7, 28 o 90")] = None,
+    q: Period,
+    metric: Literal["gross_sales", "net_profit", "units", "ad_spend"] = "gross_sales",
+    n: Annotated[int, Query(ge=1, le=10)] = 3,
 ) -> dict:
-    try:
-        resolved = ti.resolve(
-            start, end, compare, _today(), cmp_start=cmp_start, cmp_end=cmp_end, event=event, event_year=event_year
-        )
-        if rolling is not None and rolling not in ti.ROLLING_WINDOWS:
-            raise ti.PeriodError(f"La media móvil admite {', '.join(map(str, ti.ROLLING_WINDOWS))} días")
-    except ti.PeriodError as exc:
-        raise HTTPException(422, str(exc)) from exc
-    if resolved.days > MAX_RANGE_DAYS or (resolved.cmp_days or 0) > MAX_RANGE_DAYS:
-        raise HTTPException(422, "El rango es demasiado largo (máximo 3 años por consulta)")
-
-    chosen = ti.auto_granularity(resolved.start, resolved.end) if granularity == "auto" else granularity
-    # Una sola lectura que cubre los dos períodos y el arranque de la media móvil.
-    first = min(d for d in (resolved.start, resolved.cmp_start) if d)
-    if rolling:
-        first = min(first, resolved.start - timedelta(days=rolling - 1))
-    last = max(d for d in (resolved.end, resolved.cmp_end) if d)
-    df = await load_gold_frame(
-        session, start=first, end=last, channel=channel, account=account, skus=parse_list(skus), family=family
-    )
-    return build_comparison(df, resolved, chosen, rolling)
+    """Los productos que más pesan en cada cubo de tiempo, para el tooltip de la gráfica de evolución."""
+    df = await q.load(session)
+    r = q.resolved
+    return {
+        "granularity": q.granularity,
+        "metric": metric,
+        "buckets": top_by_bucket(df, r.start, r.end, q.granularity, metric, n),
+    }
 
 
 @router.get("/filter-options")
