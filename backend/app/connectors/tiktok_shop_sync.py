@@ -248,19 +248,34 @@ def _fetch_analytics(client: TikTokShopClient, w: Window, days: int) -> None:
             w.analytics_errors.append(f"{label}: {exc}")
 
 
-def fetch_window(client: TikTokShopClient, days: int) -> Window:
-    """Descarga órdenes, liquidaciones, devoluciones, muestras y ventas de afiliados de la ventana."""
-    end = datetime.now(UTC)
-    start = end - timedelta(days=days)
+def fetch_window(
+    client: TikTokShopClient,
+    days: int,
+    *,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    analytics: bool = True,
+    statements_tail: timedelta = timedelta(0),
+) -> Window:
+    """Descarga órdenes, liquidaciones, devoluciones, muestras y ventas de afiliados de la ventana.
+
+    Por omisión la ventana son los últimos `days` días. Para cargas históricas por tramos se pasan `start` y
+    `end` explícitos, `analytics=False` (tráfico, LIVE y videos solo existen para los últimos 60-90 días) y
+    `statements_tail`: las liquidaciones de un tramo suelen caer días después, así que se buscan hasta ahí
+    para que cada orden conserve sus comisiones reales.
+    """
+    end = end or datetime.now(UTC)
+    start = start or end - timedelta(days=days)
     w = Window()
     w.orders = list(client.iter_orders(start, end))
     w.returns = list(client.iter_returns(start, end))
     w.cancellations = list(client.iter_cancellations(start, end))
     w.applications = list(client.iter_sample_applications())
     w.affiliate_orders = list(client.iter_affiliate_orders(start, end))
-    _fetch_analytics(client, w, days)
+    if analytics:
+        _fetch_analytics(client, w, days)
     window = {o["id"] for o in w.orders}
-    w.statements = list(client.iter_statements(start, end))
+    w.statements = list(client.iter_statements(start, min(end + statements_tail, datetime.now(UTC))))
     for statement in w.statements:
         for tx in client.iter_statement_transactions(statement["id"]):
             w.fee_transactions.append({**tx, "statement_id": statement["id"]})
@@ -274,8 +289,22 @@ async def sync_tiktok_shop(
     client: TikTokShopClient,
     days: int = 30,
     account: str = DEFAULT_ACCOUNT,
+    *,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    historical: bool = False,
 ) -> SyncReport:
-    w = await asyncio.to_thread(fetch_window, client, days)
+    """`historical=True` (con `start`/`end`) carga un tramo del pasado: sin analítica y con cola de liquidaciones."""
+    w = await asyncio.to_thread(
+        lambda: fetch_window(
+            client,
+            days,
+            start=start,
+            end=end,
+            analytics=not historical,
+            statements_tail=timedelta(days=21) if historical else timedelta(0),
+        )
+    )
     frame, stats = build_order_lines(w.orders, w.transactions, account)
     imported = await import_orders(session, frame) if frame.height else ImportResult()
     stats["settlements"] = await upsert_settlements(

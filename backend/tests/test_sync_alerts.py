@@ -80,6 +80,53 @@ async def test_run_due_skips_recent_sources_and_runs_stale_ones(env, monkeypatch
 
 
 @pytest.mark.asyncio
+async def test_startup_run_forces_sources_and_covers_the_gap(env, monkeypatch):
+    _, maker = env
+    seen: list[int] = []
+
+    async def record(session, days):
+        seen.append(days)
+        return {"days": days, "stats": {}}
+
+    monkeypatch.setitem(sync_jobs.RUNNERS, "tiktok_shop", record)
+    monkeypatch.setattr(sync_jobs, "is_configured", lambda source: source == "tiktok_shop")
+
+    assert await sync_jobs.run_due(maker) == {"tiktok_shop": "ok"}
+    assert await sync_jobs.run_due(maker) == {}  # recién corrió: la vuelta normal espera el intervalo
+    # Una recarga de uvicorn justo después no repite la sincronización completa...
+    assert await sync_jobs.run_due(maker, force=True) == {}
+    # ...pero un arranque con la última corrida de hace rato sí sincroniza sin esperar las 6 horas.
+    soon = datetime.now(UTC) + sync_jobs.STARTUP_MIN_GAP + timedelta(minutes=1)
+    assert await sync_jobs.run_due(maker, now=soon, force=True) == {"tiktok_shop": "ok"}
+    assert seen == [sync_jobs.settings.auto_sync_days] * 2
+
+    # Backend apagado 40 días: al volver se relee todo el hueco (+2 días de traslape), con tope por fuente.
+    async with maker() as s:
+        for run in (await s.scalars(select(SyncRun))).all():
+            run.started_at = datetime.now(UTC) - timedelta(days=40)
+        await s.commit()
+    async with maker() as s:
+        assert await sync_jobs.catch_up_days(s, "tiktok_shop") == 42
+        for run in (await s.scalars(select(SyncRun))).all():
+            run.started_at = datetime.now(UTC) - timedelta(days=900)
+        await s.commit()
+    async with maker() as s:
+        assert await sync_jobs.catch_up_days(s, "tiktok_shop") == sync_jobs.CATCH_UP_CAP["tiktok_shop"]
+
+
+@pytest.mark.asyncio
+async def test_startup_run_never_overlaps_a_live_run(env):
+    _, maker = env
+    async with maker() as s:
+        s.add(SyncRun(job_type="walmart", status="running"))
+        await s.commit()
+    async with maker() as s:
+        assert not await sync_jobs.is_due(s, "walmart", force=True)
+        late = datetime.now(UTC) + sync_jobs.STALE_RUNNING + timedelta(minutes=1)
+        assert await sync_jobs.is_due(s, "walmart", now=late, force=True)  # solo si quedó colgada
+
+
+@pytest.mark.asyncio
 async def test_stuck_running_run_does_not_block_forever(env):
     _, maker = env
     async with maker() as s:

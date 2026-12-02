@@ -204,11 +204,11 @@ export function TikTokOrganicConnection() {
   const status = useAsync(() => tiktokOrganic.status(), [reload])
   const [auth, setAuth] = useState<OrganicAuthorizeUrl | null>(null)
   const [pasted, setPasted] = useState('')
-  const [busy, setBusy] = useState<'auth' | 'connect' | 'disconnect' | null>(null)
+  const [busy, setBusy] = useState<'auth' | 'connect' | 'disconnect' | 'sync' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const run = async (kind: 'auth' | 'connect' | 'disconnect', task: () => Promise<void>) => {
+  const run = async (kind: 'auth' | 'connect' | 'disconnect' | 'sync', task: () => Promise<void>) => {
     setBusy(kind)
     setError(null)
     setNotice(null)
@@ -254,6 +254,14 @@ export function TikTokOrganicConnection() {
     })
   }
 
+  const syncNow = () =>
+    run('sync', async () => {
+      const out = await tiktokOrganic.syncNow()
+      setReload((n) => n + 1)
+      const problems = out.problems.length ? ` Avisos: ${out.problems.join(' · ')}` : ''
+      setNotice(`Sincronizado: ${out.stats.accounts} cuenta(s), ${out.stats.videos} video(s).${problems}`)
+    })
+
   const s = status.data
   const hasAccounts = (s?.accounts.length ?? 0) > 0
 
@@ -262,6 +270,14 @@ export function TikTokOrganicConnection() {
       <ErrorAlert message={status.error} />
       {s && <StatusCard status={s} />}
       {s && <AccountsCard accounts={s.accounts} busy={busy !== null} onDisconnect={disconnect} />}
+      {s && hasAccounts && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" onClick={syncNow} disabled={busy !== null}>
+            <RefreshCw className="size-4" /> {busy === 'sync' ? 'Sincronizando…' : 'Sincronizar ahora'}
+          </Button>
+          <span className="text-muted-foreground text-xs">Lee el perfil y los videos de cada cuenta conectada (solo lectura).</span>
+        </div>
+      )}
 
       {s && (
         <Card>

@@ -135,8 +135,12 @@ aplicación:
    Esto llena el costo (COGS) de cada producto; sin costo, la utilidad aparece inflada.
 3. Opcional: **Importar** también acepta CSV de órdenes, publicidad, costos y etiquetas.
 
-**Sincronización automática:** al arrancar, el backend sincroniza cada 6 horas las plataformas que tengan
-credenciales. El estado de cada ejecución está en **Alertas → Sincronización automática**. Se apaga con
+**Sincronización automática:** a los ~90 segundos de arrancar, el backend sincroniza de inmediato todas las
+plataformas que tengan credenciales y luego repite cada 6 horas. Si estuvo apagado más tiempo que la ventana
+normal (14 días), relee todo el hueco desde la última corrida exitosa (hasta 365 días en TikTok Shop, 180 en
+TikTok Ads y Walmart), así no se pierden datos. Si la última corrida es de hace menos de 10 minutos (por ejemplo,
+una recarga de `uvicorn --reload`), no se repite. Para cargar el historial completo desde la primera venta:
+`uv run python -m app.tiktok_backfill` (desde `backend/`). El estado de cada ejecución está en **Alertas → Sincronización automática**. Se apaga con
 `CHK_AUTO_SYNC=false` y se ajusta con `CHK_AUTO_SYNC_INTERVAL_MINUTES` y `CHK_AUTO_SYNC_DAYS`.
 
 ## 5. Variables de entorno

@@ -81,6 +81,11 @@ export const tiktokOrganic = {
   authorizeUrl: () => authFetch(`${BASE}/authorize-url`).then((r) => parse<OrganicAuthorizeUrl>(r)),
   connect: (code: string, state: string) => send<OrganicStatus>('/connect', { code, state }),
   accounts: () => authFetch(`${BASE}/accounts`).then((r) => parse<OrganicAccountSummary[]>(r)),
+  /** Lee ahora el perfil y los videos de cada cuenta autorizada (POST /api/sync/tiktok-organic). */
+  syncNow: () =>
+    authFetch('/api/sync/tiktok-organic', { method: 'POST' }).then((r) =>
+      parse<{ stats: { accounts: number; account: number; videos: number; metrics: number }; problems: string[] }>(r),
+    ),
   /** Quita UNA cuenta (la que tiene ese open_id); las demás siguen conectadas. */
   disconnect: (openId: string) =>
     send<{ disconnected: boolean; had_tokens: boolean }>(`/disconnect?open_id=${encodeURIComponent(openId)}`),

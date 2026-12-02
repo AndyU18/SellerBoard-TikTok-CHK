@@ -313,8 +313,13 @@ def interval() -> timedelta:
     return timedelta(minutes=settings.auto_sync_interval_minutes)
 
 
-async def is_due(session: AsyncSession, source: str, now: datetime | None = None) -> bool:
-    """Toca sincronizar si no hay ejecución reciente (ni una en curso que siga viva)."""
+async def is_due(
+    session: AsyncSession, source: str, now: datetime | None = None, *, force: bool = False
+) -> bool:
+    """Toca sincronizar si no hay ejecución reciente (ni una en curso que siga viva).
+
+    `force=True` (al arrancar el backend) ignora el intervalo, pero nunca pisa una ejecución en curso que siga viva.
+    """
     now = now or datetime.now(UTC)
     run = (await last_runs(session)).get(source)
     if run is None:
@@ -322,22 +327,49 @@ async def is_due(session: AsyncSession, source: str, now: datetime | None = None
     started = _aware(run.started_at) or now
     if run.status == "running":
         return now - started > STALE_RUNNING
-    return now - started >= interval()
+    # El arranque se salta el intervalo, pero no si la última corrida es de hace minutos: `uvicorn --reload`
+    # reinicia el backend con cada cambio de código y no debe disparar una sincronización completa cada vez.
+    return now - started >= (STARTUP_MIN_GAP if force else interval())
+
+
+STARTUP_MIN_GAP = timedelta(minutes=10)
+
+# Máximo de días que cada fuente deja leer hacia atrás (los límites de sus endpoints manuales).
+CATCH_UP_CAP = {"tiktok_shop": 365, "tiktok_ads": 180, "walmart": 180}
+
+
+async def catch_up_days(session: AsyncSession, source: str, now: datetime | None = None) -> int:
+    """Días que hay que releer: la ventana normal, o más si la última corrida exitosa quedó más atrás.
+
+    Así, si el backend estuvo apagado una semana o un mes, al volver a arrancar se recupera todo ese hueco
+    (más 2 días de traslape por las órdenes que cambian de estado) sin pedir una carga manual.
+    """
+    now = now or datetime.now(UTC)
+    last = (await last_success(session)).get(source)
+    base = settings.auto_sync_days
+    if last is None:
+        return base
+    gap = (now - last).days + 2
+    return min(max(base, gap), CATCH_UP_CAP.get(source, base))
 
 
 async def run_due(
-    factory: async_sessionmaker[AsyncSession], now: datetime | None = None
+    factory: async_sessionmaker[AsyncSession], now: datetime | None = None, *, force: bool = False
 ) -> dict[str, str]:
-    """Sincroniza cada fuente configurada que toque. Un fallo no detiene a las demás."""
+    """Sincroniza cada fuente configurada que toque. Un fallo no detiene a las demás.
+
+    `force=True` es la corrida de arranque: todas las fuentes, sin esperar el intervalo.
+    """
     results: dict[str, str] = {}
     for source in SOURCES:
         if not is_configured(source):
             continue
         async with factory() as session:
-            if not await is_due(session, source, now):
+            if not await is_due(session, source, now, force=force):
                 continue
             try:
-                await run_source(session, source, settings.auto_sync_days, "schedule")
+                days = await catch_up_days(session, source, now)
+                await run_source(session, source, days, "schedule")
                 results[source] = "ok"
             except Exception as exc:  # noqa: BLE001 - queda registrado en sync_run
                 log.warning("Sincronización de %s falló: %s", source, exc)
@@ -348,9 +380,11 @@ async def run_due(
 async def auto_sync_loop(factory: async_sessionmaker[AsyncSession]) -> None:
     """Tarea de fondo: revisa periódicamente qué fuentes tocan. Se cancela al apagar el backend."""
     await asyncio.sleep(settings.auto_sync_start_delay_seconds)
+    first = True  # la primera vuelta (arranque) sincroniza todo y recupera lo que quedó sin leer mientras estuvo apagado
     while True:
         try:
-            done = await run_due(factory)
+            done = await run_due(factory, force=first)
+            first = False
             if done:
                 log.info("Sincronización automática: %s", done)
         except Exception:

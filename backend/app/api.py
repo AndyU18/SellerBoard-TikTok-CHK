@@ -19,6 +19,7 @@ from app.auth import require
 from app.config import settings
 from app.connectors.redo import RedoError
 from app.connectors.tiktok_ads import TikTokAdsError
+from app.connectors.tiktok_organic import TikTokOrganicError
 from app.connectors.tiktok_shop import TikTokShopError
 from app.connectors.walmart import WalmartError
 from app.costs import load_cost_history, set_product_cost
@@ -184,6 +185,15 @@ async def sync_tiktok_ads_spend(
     try:
         return await run_source(session, "tiktok_ads", days)
     except TikTokAdsError as exc:
+        raise HTTPException(502, {"problems": [str(exc)]}) from exc
+
+
+@router.post("/sync/tiktok-organic", dependencies=[Depends(require("sync.run", writes=True))])
+async def sync_tiktok_organic_now(session: SessionDep) -> dict:
+    """Foto de hoy del perfil y los videos de cada cuenta orgánica autorizada (solo lectura en TikTok)."""
+    try:
+        return await run_source(session, "tiktok_organic", 0)
+    except TikTokOrganicError as exc:
         raise HTTPException(502, {"problems": [str(exc)]}) from exc
 
 
