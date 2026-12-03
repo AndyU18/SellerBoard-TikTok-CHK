@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { CHIP, SELECT, TD, TH, formatMetric, lastDays } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext, type ReportDefinition, type ReportLevel, type ReportResponse, type SavedReport } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const LEVELS: { id: ReportLevel; label: string }[] = [
   { id: 'advertiser', label: 'Cuenta' },
@@ -93,12 +94,12 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Constructor de reportes</CardTitle>
+          <CardTitle className="text-base">{t('Constructor de reportes')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Nivel</span>
+              <span className="text-muted-foreground text-xs">{t('Nivel')}</span>
               <select className={SELECT} value={level} onChange={(e) => setLevel(e.target.value as ReportLevel)}>
                 {LEVELS.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -108,7 +109,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
               </select>
             </label>
             <div className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Periodo</span>
+              <span className="text-muted-foreground text-xs">{t('Periodo')}</span>
               <div className="flex flex-wrap gap-1">
                 {PRESETS.map((p) => (
                   <button
@@ -125,18 +126,18 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
                   </button>
                 ))}
                 <button type="button" aria-pressed={custom} className={`${CHIP} ${custom ? ACTIVE : ''}`} onClick={() => setCustom(!custom)}>
-                  Fechas
+                  {t('Fechas')}
                 </button>
               </div>
             </div>
             {custom && (
               <>
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground text-xs">Desde</span>
+                  <span className="text-muted-foreground text-xs">{t('Desde')}</span>
                   <Input type="date" value={range.start} onChange={(e) => setRange({ ...range, start: e.target.value })} />
                 </label>
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground text-xs">Hasta</span>
+                  <span className="text-muted-foreground text-xs">{t('Hasta')}</span>
                   <Input type="date" value={range.end} onChange={(e) => setRange({ ...range, end: e.target.value })} />
                 </label>
               </>
@@ -148,7 +149,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
           </div>
 
           <fieldset className="rounded-md border p-3">
-            <legend className="px-1 text-xs font-medium">Métricas</legend>
+            <legend className="px-1 text-xs font-medium">{t('Métricas')}</legend>
             <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
               {ctx.status.metrics.map((m) => (
                 <label key={m.id} className="flex items-center gap-2 text-sm">
@@ -158,7 +159,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
               ))}
             </div>
             <p className="text-muted-foreground mt-2 text-xs">
-              Las razones (CTR, CPC, CPM, costo por conversión) se recalculan desde las sumas, así filas y totales cuadran.
+              {t('Las razones (CTR, CPC, CPM, costo por conversión) se recalculan desde las sumas, así filas y totales cuadran.')}
             </p>
           </fieldset>
 
@@ -167,8 +168,8 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
             <Button type="button" onClick={run} disabled={invalid || running}>
               {running ? 'Generando…' : 'Generar reporte'}
             </Button>
-            <DownloadButton label="Descargar CSV" disabled={invalid} onDownload={() => tiktokAds.exportReport(ctx.advertiserId, definition, 'csv')} />
-            <DownloadButton label="Descargar Excel" disabled={invalid} onDownload={() => tiktokAds.exportReport(ctx.advertiserId, definition, 'xlsx')} />
+            <DownloadButton label={t('Descargar CSV')} disabled={invalid} onDownload={() => tiktokAds.exportReport(ctx.advertiserId, definition, 'csv')} />
+            <DownloadButton label={t('Descargar Excel')} disabled={invalid} onDownload={() => tiktokAds.exportReport(ctx.advertiserId, definition, 'xlsx')} />
           </div>
           <ErrorAlert message={error} />
         </CardContent>
@@ -183,7 +184,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
           </CardHeader>
           <CardContent>
             {result.rows.length === 0 ? (
-              <Callout tone="info">TikTok no devolvió filas para este nivel y periodo (la cuenta no tuvo entrega o aún no tiene campañas).</Callout>
+              <Callout tone="info">{t('TikTok no devolvió filas para este nivel y periodo (la cuenta no tuvo entrega o aún no tiene campañas).')}</Callout>
             ) : (
               <DataTable
                 maxHeight="max-h-[30rem]"
@@ -217,26 +218,26 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Reportes guardados</CardTitle>
+          <CardTitle className="text-base">{t('Reportes guardados')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Guardar la configuración actual como</span>
-              <Input className="w-64" maxLength={80} value={saveName} onChange={(e) => setSaveName(e.target.value)} placeholder="Ej. Semanal por campaña" />
+              <span className="text-muted-foreground text-xs">{t('Guardar la configuración actual como')}</span>
+              <Input className="w-64" maxLength={80} value={saveName} onChange={(e) => setSaveName(e.target.value)} placeholder={t('Ej. Semanal por campaña')} />
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
               Compartir con el equipo
             </label>
             <Button type="button" variant="outline" disabled={!saveName.trim() || metrics.length === 0} onClick={save}>
-              Guardar
+              {t('Guardar')}
             </Button>
           </div>
           {savedMessage && <Callout tone="info">{savedMessage}</Callout>}
           <ErrorAlert message={saved.error} />
           {(saved.data ?? []).length === 0 ? (
-            <p className="text-muted-foreground text-sm">Todavía no hay reportes guardados.</p>
+            <p className="text-muted-foreground text-sm">{t('Todavía no hay reportes guardados.')}</p>
           ) : (
             <ul className="divide-y rounded-md border text-sm">
               {saved.data?.map((r) => (
@@ -252,11 +253,11 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
                     </div>
                   </div>
                   <Button type="button" size="sm" variant="outline" onClick={() => apply(r)}>
-                    Aplicar
+                    {t('Aplicar')}
                   </Button>
                   {r.can_edit && (
                     <Button type="button" size="sm" variant="outline" onClick={() => remove(r)}>
-                      Borrar
+                      {t('Borrar')}
                     </Button>
                   )}
                 </li>

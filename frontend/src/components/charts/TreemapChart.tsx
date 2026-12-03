@@ -5,6 +5,7 @@ import { EmptyChart, heatColor, TipBox } from '@/components/charts/kit'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
+import { t } from '@/i18n'
 
 export type TreemapColor = 'margin' | 'growth'
 type Linked = ReturnType<typeof useLinked>
@@ -31,8 +32,8 @@ type Node = {
 function colorOf(margin: number | null, growth: number | null, by: TreemapColor): string {
   const v = by === 'margin' ? margin : growth
   if (v == null) return '#cbd5e1' // sin dato (p. ej. producto nuevo, sin período con qué comparar)
-  const t = by === 'margin' ? (v + 0.1) / 0.5 : (v + 0.5) / 1
-  return heatColor(Math.max(0, Math.min(1, t)))
+  const ratio = by === 'margin' ? (v + 0.1) / 0.5 : (v + 0.5) / 1
+  return heatColor(Math.max(0, Math.min(1, ratio)))
 }
 
 /** Lo que recharts entrega a cada celda (geometría + los campos del nodo) más lo que le inyectamos. */
@@ -135,7 +136,7 @@ export function TreemapChart({ rows, colorBy, height = 360 }: { rows: PortfolioR
     return [...byFamily.entries()].map(([family, children]) => ({ name: family, family, children }))
   }, [rows])
 
-  if (data.length === 0) return <EmptyChart>Sin ventas en este período.</EmptyChart>
+  if (data.length === 0) return <EmptyChart>{t('Sin ventas en este período.')}</EmptyChart>
 
   return (
     <ResponsiveContainer width="100%" height={height}>

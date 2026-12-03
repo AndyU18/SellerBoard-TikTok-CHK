@@ -17,6 +17,7 @@ import { ChartLinkProvider, useChartLink } from '@/lib/chartLink'
 import { count, isoDate, money } from '@/lib/format'
 import { insights } from '@/lib/insights'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const METRIC_LABEL: Record<GoalProgress['metric'], string> = { gross_sales: 'Ventas', net_profit: 'Utilidad neta', units: 'Unidades' }
 // Las metas son mensuales: siempre las del mes en curso, sin importar el período que se esté analizando.
@@ -27,21 +28,21 @@ function HighlightBar() {
   const link = useChartLink()
   const sel = link.selection
   if (!sel) {
-    return <p className="text-muted-foreground text-xs">Clic en una familia o producto de cualquier gráfica lo resalta en todas; doble clic filtra toda la pantalla.</p>
+    return <p className="text-muted-foreground text-xs">{t('Clic en una familia o producto de cualquier gráfica lo resalta en todas; doble clic filtra toda la pantalla.')}</p>
   }
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border bg-slate-50 px-3 py-1.5 text-sm dark:bg-slate-800">
       <span>
-        Resaltado:{' '}
+        {t('Resaltado:')}{' '}
         <strong>
-          {sel.dim === 'family' ? 'Familia' : 'Producto'} {sel.value}
+          {sel.dim === 'family' ? t('Familia') : t('Producto')} {sel.value}
         </strong>
       </span>
       <button type="button" className="text-xs underline" onClick={() => link.filter(sel)}>
-        Filtrar solo a este
+        {t('Filtrar solo a este')}
       </button>
       <button type="button" className="text-xs underline" onClick={link.clear}>
-        Quitar resalte
+        {t('Quitar resalte')}
       </button>
     </div>
   )
@@ -51,11 +52,11 @@ function Goals() {
   const goals = useAsync(() => analytics.goals(THIS_MONTH, 1), [])
   const list = goals.data?.goals ?? []
   return (
-    <ChartCard title="Metas del mes" subtitle={`Cumplimiento y proyección al cierre · faltan ${goals.data?.days_left ?? '…'} días`}>
+    <ChartCard title={t('Metas del mes')} subtitle={`Cumplimiento y proyección al cierre · faltan ${goals.data?.days_left ?? '…'} días`}>
       <div className="space-y-4">
         <ErrorAlert message={goals.error} />
         {list.length === 0 && !goals.loading && (
-          <p className="text-muted-foreground text-sm">Aún no hay metas este mes. Defínelas en «Pronóstico y metas» y aparecerán aquí.</p>
+          <p className="text-muted-foreground text-sm">{t('Aún no hay metas este mes. Defínelas en «Pronóstico y metas» y aparecerán aquí.')}</p>
         )}
         {list.map((g) => (
           <BulletChart
@@ -71,7 +72,7 @@ function Goals() {
         ))}
         {list.length > 0 && (
           <p className="text-muted-foreground text-xs">
-            Barra oscura: lo logrado · marca ámbar: proyección al cierre · línea negra: la meta · fondo: hasta 90 %, 90–100 % y más de la meta.
+            {t('Barra oscura: lo logrado · marca ámbar: proyección al cierre · línea negra: la meta · fondo: hasta 90 %, 90–100 % y más de la meta.')}
           </p>
         )}
       </div>
@@ -108,13 +109,13 @@ function Panels() {
       <ErrorAlert message={portfolio.error ?? totals.error} />
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Mapa del portafolio"
-          subtitle="Tamaño = ventas · color = margen o crecimiento · el borde grueso agrupa cada familia"
+          title={t('Mapa del portafolio')}
+          subtitle={t('Tamaño = ventas · color = margen o crecimiento · el borde grueso agrupa cada familia')}
           csv={csv}
           filename="portafolio"
           actions={
             <Segmented
-              label="Color del mapa"
+              label={t('Color del mapa')}
               value={hasComparison ? colorBy : 'margin'}
               options={[
                 { value: 'margin', label: 'Margen' },
@@ -125,18 +126,18 @@ function Panels() {
           }
         >
           <TreemapChart rows={rows} colorBy={hasComparison ? colorBy : 'margin'} />
-          {!hasComparison && <p className="text-muted-foreground mt-2 text-xs">Activa «Comparar» en la barra de filtros para colorear por crecimiento.</p>}
+          {!hasComparison && <p className="text-muted-foreground mt-2 text-xs">{t('Activa «Comparar» en la barra de filtros para colorear por crecimiento.')}</p>}
         </ChartCard>
 
-        <ChartCard title="Matriz volumen / margen" subtitle="Estrellas, tráfico, nicho y perros según las medianas del portafolio">
+        <ChartCard title={t('Matriz volumen / margen')} subtitle={t('Estrellas, tráfico, nicho y perros según las medianas del portafolio')}>
           <QuadrantChart rows={rows} />
         </ChartCard>
 
-        <ChartCard title="Pareto 80/20" subtitle="Qué productos sostienen la venta">
+        <ChartCard title={t('Pareto 80/20')} subtitle={t('Qué productos sostienen la venta')}>
           <ParetoCurve rows={rows} aProducts={p?.pareto.a_products ?? 0} />
         </ChartCard>
 
-        <ChartCard title="De la venta a la utilidad" subtitle="Cascada por concepto, contra el período de comparación si lo activas">
+        <ChartCard title={t('De la venta a la utilidad')} subtitle={t('Cascada por concepto, contra el período de comparación si lo activas')}>
           <WaterfallPlus current={totals.data?.current.totals ?? null} previous={totals.data?.comparison?.totals ?? null} />
         </ChartCard>
       </div>

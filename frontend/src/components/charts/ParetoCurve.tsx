@@ -4,6 +4,7 @@ import { axisMoney, axisPct, EmptyChart, TipBox } from '@/components/charts/kit'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
+import { t } from '@/i18n'
 
 const ABC_COLOR: Record<PortfolioRow['abc'], string> = { A: '#3b82f6', B: '#f59e0b', C: '#94a3b8', loss: '#ef4444' }
 const ABC_LABEL: Record<PortfolioRow['abc'], string> = {
@@ -21,7 +22,7 @@ const MAX_BARS = 40
 export function ParetoCurve({ rows, aProducts }: { rows: PortfolioRow[]; aProducts: number }) {
   const linked = useLinked()
   const sold = rows.filter((r) => r.gross_sales > 0)
-  if (sold.length === 0) return <EmptyChart>Sin ventas en este período.</EmptyChart>
+  if (sold.length === 0) return <EmptyChart>{t('Sin ventas en este período.')}</EmptyChart>
 
   const shown = sold.slice(0, MAX_BARS)
   const hidden = sold.length - shown.length
@@ -30,8 +31,8 @@ export function ParetoCurve({ rows, aProducts }: { rows: PortfolioRow[]; aProduc
   return (
     <div className="space-y-2">
       <p className="text-sm">
-        <strong>{aProducts}</strong> de {sold.length} productos ({percent(pctA)}) generan el 80 % de las ventas.
-        {pctA > 0.4 && <span className="text-muted-foreground"> Un portafolio parejo: no hay un grupo pequeño que concentre la venta.</span>}
+        {t('{{a}} de {{n}} productos ({{pct}}) generan el 80 % de las ventas.', { a: aProducts, n: sold.length, pct: percent(pctA) })}
+        {pctA > 0.4 && <span className="text-muted-foreground"> {t('Un portafolio parejo: no hay un grupo pequeño que concentre la venta.')}</span>}
       </p>
       <ResponsiveContainer width="100%" height={340}>
         <ComposedChart data={shown} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -80,10 +81,10 @@ export function ParetoCurve({ rows, aProducts }: { rows: PortfolioRow[]; aProduc
           </li>
         ))}
         <li className="flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-4 bg-slate-900" /> Ventas acumuladas
+          <span className="inline-block h-0.5 w-4 bg-slate-900" /> {t('Ventas acumuladas')}
         </li>
       </ul>
-      {hidden > 0 && <p className="text-muted-foreground text-xs">Se muestran los {MAX_BARS} productos con más ventas; otros {hidden} suman el resto de la curva.</p>}
+      {hidden > 0 && <p className="text-muted-foreground text-xs">{t('Se muestran los {{max}} productos con más ventas; otros {{hidden}} suman el resto de la curva.', { max: MAX_BARS, hidden })}</p>}
     </div>
   )
 }

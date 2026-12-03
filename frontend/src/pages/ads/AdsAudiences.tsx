@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { SELECT, TD, TH, formatInt } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const KIND_LABEL: Record<string, string> = { EMAIL_SHA256: 'Correos electrónicos', PHONE_SHA256: 'Teléfonos' }
 
@@ -57,7 +58,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
       {notice && <Callout tone="info">{notice}</Callout>}
       <ErrorAlert message={data.error} />
       <Problems list={data.data?.problems} />
-      {data.loading && <p className="text-muted-foreground text-sm">Cargando…</p>}
+      {data.loading && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
@@ -68,20 +69,20 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
         </CardHeader>
         <CardContent>
           {custom.length === 0 && !data.loading ? (
-            <p className="text-muted-foreground text-sm">Esta cuenta no tiene audiencias de clientes. Crea una abajo con tu lista de clientes.</p>
+            <p className="text-muted-foreground text-sm">{t('Esta cuenta no tiene audiencias de clientes. Crea una abajo con tu lista de clientes.')}</p>
           ) : (
             <DataTable
               head={
                 <>
                   <th className={TH}>
-                    <span className="sr-only">Elegir</span>
+                    <span className="sr-only">{t('Elegir')}</span>
                   </th>
-                  <th className={TH}>Nombre</th>
-                  <th className={TH}>Tipo</th>
-                  <th className={`${TH} text-right`}>Tamaño</th>
-                  <th className={TH}>Estado</th>
-                  <th className={TH}>Creada</th>
-                  <th className={TH}>Vence</th>
+                  <th className={TH}>{t('Nombre')}</th>
+                  <th className={TH}>{t('Tipo')}</th>
+                  <th className={`${TH} text-right`}>{t('Tamaño')}</th>
+                  <th className={TH}>{t('Estado')}</th>
+                  <th className={TH}>{t('Creada')}</th>
+                  <th className={TH}>{t('Vence')}</th>
                 </>
               }
             >
@@ -108,13 +109,13 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
                   <td className={`${TD} text-right tabular-nums`}>{formatInt(a.size)}</td>
                   <td className={TD}>
                     {a.valid === false ? (
-                      <Pill label="No válida" className={PILL.red} />
+                      <Pill label={t('No válida')} className={PILL.red} />
                     ) : a.expiring ? (
-                      <Pill label="Por vencer" className={PILL.amber} />
+                      <Pill label={t('Por vencer')} className={PILL.amber} />
                     ) : (
-                      <Pill label="Válida" className={PILL.green} />
+                      <Pill label={t('Válida')} className={PILL.green} />
                     )}
-                    {a.shared && <span className="text-muted-foreground ml-2 text-[10px]">compartida</span>}
+                    {a.shared && <span className="text-muted-foreground ml-2 text-[10px]">{t('compartida')}</span>}
                   </td>
                   <td className={TD}>{a.created_at?.slice(0, 10) ?? '—'}</td>
                   <td className={TD}>{a.expires_at?.slice(0, 10) ?? '—'}</td>
@@ -131,7 +132,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
         </CardHeader>
         <CardContent>
           {(data.data?.saved ?? []).length === 0 ? (
-            <p className="text-muted-foreground text-sm">Sin audiencias guardadas (segmentaciones por intereses, edad, etc.).</p>
+            <p className="text-muted-foreground text-sm">{t('Sin audiencias guardadas (segmentaciones por intereses, edad, etc.).')}</p>
           ) : (
             <ul className="divide-y rounded-md border text-sm">
               {data.data?.saved.map((s) => (
@@ -147,20 +148,20 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Crear audiencia desde una lista de clientes</CardTitle>
+          <CardTitle className="text-base">{t('Crear audiencia desde una lista de clientes')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <Callout tone="info">
             Pega correos o teléfonos (uno por línea). El servidor los normaliza y los convierte a SHA-256 antes de enviarlos;{' '}
-            <strong>nunca se guardan ni quedan en la bitácora</strong>. Úsala para prospección, retargeting o exclusiones.
+            <strong>{t('nunca se guardan ni quedan en la bitácora')}</strong>. Úsala para prospección, retargeting o exclusiones.
           </Callout>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Nombre</span>
+              <span className="text-muted-foreground text-xs">{t('Nombre')}</span>
               <Input className="w-64" maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Qué contiene la lista</span>
+              <span className="text-muted-foreground text-xs">{t('Qué contiene la lista')}</span>
               <select className={SELECT} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
                 {ctx.status.audience_kinds.map((k) => (
                   <option key={k} value={k}>
@@ -180,13 +181,13 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
             rows={6}
             spellCheck={false}
             autoComplete="off"
-            aria-label="Lista de clientes"
+            aria-label={t('Lista de clientes')}
             placeholder={form.kind === 'EMAIL_SHA256' ? 'cliente1@correo.com\ncliente2@correo.com' : '+1 555 010 9999\n555-010-8888'}
             className="bg-background w-full rounded-md border p-2 font-mono text-xs"
           />
           <div className="flex items-center gap-3">
             <Button type="button" disabled={!canCreate} onClick={() => setConfirm('create')}>
-              Revisar y crear
+              {t('Revisar y crear')}
             </Button>
             <span className="text-muted-foreground text-xs">{identifiers.length.toLocaleString('en-US')} identificadores</span>
           </div>
@@ -195,7 +196,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
 
       <ConfirmDialog
         open={confirm === 'create'}
-        title="Crear audiencia de clientes"
+        title={t('Crear audiencia de clientes')}
         lines={[
           { label: 'Nombre', value: form.name.trim() },
           { label: 'Tipo', value: KIND_LABEL[form.kind] ?? form.kind },
@@ -207,11 +208,11 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
       />
       <ConfirmDialog
         open={confirm === 'delete'}
-        title="Borrar audiencias"
+        title={t('Borrar audiencias')}
         danger
-        confirmLabel="Borrar en TikTok"
+        confirmLabel={t('Borrar en TikTok')}
         lines={[{ label: 'Audiencias', value: chosen.map((a) => a.name ?? a.id).join(', ') }]}
-        note="Borrar una audiencia es irreversible y deja sin público a los grupos de anuncios que la usan."
+        note={t('Borrar una audiencia es irreversible y deja sin público a los grupos de anuncios que la usan.')}
         onConfirm={remove}
         onClose={() => setConfirm(null)}
       />

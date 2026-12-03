@@ -6,6 +6,7 @@ import { SELECT } from '@/lib/adsFormat'
 import { insights, type SavedView } from '@/lib/insights'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 /** Vistas guardadas: combinaciones de filtros con nombre que se aplican de un clic y se pueden compartir. */
 export function ViewsMenu() {
@@ -34,10 +35,10 @@ export function ViewsMenu() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted-foreground text-xs font-medium uppercase">Vistas</span>
+      <span className="text-muted-foreground text-xs font-medium uppercase">{t('Vistas')}</span>
       <select
         className={SELECT}
-        aria-label="Vistas guardadas"
+        aria-label={t('Vistas guardadas')}
         value={selected}
         onChange={(e) => {
           setSelected(e.target.value)
@@ -54,7 +55,7 @@ export function ViewsMenu() {
         ))}
       </select>
       <Button type="button" variant="outline" size="sm" onClick={() => setSaving(!saving)}>
-        Guardar vista
+        {t('Guardar vista')}
       </Button>
       {current?.can_edit && (
         <>
@@ -70,7 +71,7 @@ export function ViewsMenu() {
               })
             }
           >
-            Actualizar
+            {t('Actualizar')}
           </Button>
           <Button
             type="button"
@@ -85,15 +86,15 @@ export function ViewsMenu() {
               })
             }
           >
-            Borrar
+            {t('Borrar')}
           </Button>
         </>
       )}
       {saving && (
         <span className="flex flex-wrap items-center gap-2">
-          <Input className="w-56" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre de la vista" aria-label="Nombre de la vista" />
+          <Input className="w-56" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Nombre de la vista')} aria-label={t('Nombre de la vista')} />
           <label className="flex items-center gap-1 text-xs">
-            <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} /> Compartir
+            <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} /> {t('Compartir')}
           </label>
           <Button
             type="button"
@@ -109,7 +110,7 @@ export function ViewsMenu() {
               })
             }
           >
-            Guardar
+            {t('Guardar')}
           </Button>
         </span>
       )}

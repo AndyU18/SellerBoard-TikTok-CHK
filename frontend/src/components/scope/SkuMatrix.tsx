@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
+import { t } from '@/i18n'
 
 type SortKey = 'rank' | 'sku' | 'family' | 'units' | 'gross_sales' | 'net_profit' | 'margin' | 'share' | 'growth'
 
@@ -83,14 +84,14 @@ export function SkuMatrix({ rows, hasComparison }: { rows: PortfolioRow[]; hasCo
 
   return (
     <ChartCard
-      title="Matriz de productos"
+      title={t('Matriz de productos')}
       subtitle={`${shown.length} de ${rows.length} producto(s) · ordena con los encabezados · descarga con el ícono`}
       csv={csv}
       filename="matriz-productos"
-      actions={<Input className="w-48" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar SKU, nombre o familia" aria-label="Buscar en la matriz" />}
+      actions={<Input className="w-48" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Buscar SKU, nombre o familia')} aria-label={t('Buscar en la matriz')} />}
     >
       {rows.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Sin productos con ventas en este período.</p>
+        <p className="text-muted-foreground text-sm">{t('Sin productos con ventas en este período.')}</p>
       ) : (
         <div className="max-h-[32rem] overflow-auto rounded-md border">
           <table className="w-full text-sm">
@@ -108,7 +109,7 @@ export function SkuMatrix({ rows, hasComparison }: { rows: PortfolioRow[]; hasCo
                     </button>
                   </th>
                 ))}
-                <th className="px-2 py-1.5 text-center text-xs font-medium">Clase</th>
+                <th className="px-2 py-1.5 text-center text-xs font-medium">{t('Clase')}</th>
               </tr>
             </thead>
             <tbody>

@@ -5,6 +5,7 @@ import { axisNumber, EmptyChart, TipBox } from '@/components/charts/kit'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
+import { t } from '@/i18n'
 
 export type Quadrant = 'stars' | 'traffic' | 'niche' | 'dogs'
 
@@ -83,7 +84,7 @@ export function QuadrantChart({ rows, height = 380 }: { rows: PortfolioRow[]; he
     }
   }, [rows])
 
-  if (points.length < 2) return <EmptyChart>Hacen falta al menos dos productos con ventas para armar la matriz.</EmptyChart>
+  if (points.length < 2) return <EmptyChart>{t('Hacen falta al menos dos productos con ventas para armar la matriz.')}</EmptyChart>
 
   return (
     <div className="space-y-2">
@@ -140,7 +141,7 @@ export function QuadrantChart({ rows, height = 380 }: { rows: PortfolioRow[]; he
         ))}
       </ul>
       <p className="text-muted-foreground text-xs">
-        Las líneas son las medianas: {Math.round(medUnits)} unidades y {percent(medMargin)} de margen.
+        {t('Las líneas son las medianas: {{units}} unidades y {{margin}} de margen.', { units: Math.round(medUnits), margin: percent(medMargin) })}
       </p>
     </div>
   )

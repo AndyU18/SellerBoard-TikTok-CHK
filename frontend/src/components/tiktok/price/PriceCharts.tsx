@@ -23,6 +23,7 @@ import { axisMoney, axisNumber, axisPct, blueScale, COLOR, EmptyChart, TipBox } 
 import { count, isoDate, money, percent } from '@/lib/format'
 import type { Granularity } from '@/lib/insights'
 import type { PriceChange, PriceHistory, PriceLevel, PricePoint } from '@/lib/priceHistory'
+import { msg, t } from '@/i18n'
 
 const DAY_MS = 86_400_000
 const parse = (iso: string) => new Date(`${iso}T00:00:00`)
@@ -106,7 +107,7 @@ export function PriceTimeline({ data, show, onZoom }: { data: PriceHistory; show
     }))
   }, [data.series, g])
 
-  if (data.stats.units === 0) return <EmptyChart>Este producto no tuvo ventas en el período.</EmptyChart>
+  if (data.stats.units === 0) return <EmptyChart>{t('Este producto no tuvo ventas en el período.')}</EmptyChart>
 
   function finish() {
     if (!drag) return
@@ -218,7 +219,7 @@ export function PriceUnitsScatter({ data }: { data: PriceHistory }) {
     [data.daily],
   )
   const line = useMemo(() => trend(points), [points])
-  if (points.length < 3) return <EmptyChart>Hacen falta al menos 3 días con ventas para ver la relación.</EmptyChart>
+  if (points.length < 3) return <EmptyChart>{t('Hacen falta al menos 3 días con ventas para ver la relación.')}</EmptyChart>
 
   const xs = points.map((p) => p.price)
   const lo = Math.min(...xs)
@@ -275,9 +276,13 @@ export function PriceUnitsScatter({ data }: { data: PriceHistory }) {
       </ResponsiveContainer>
       <p className="text-muted-foreground text-xs">
         {r == null
-          ? 'El precio casi no cambió, así que no hay relación que medir. '
-          : `Correlación precio–unidades: ${r.toFixed(2)} (${Math.abs(r) < 0.3 ? 'débil' : Math.abs(r) < 0.6 ? 'moderada' : 'fuerte'}; ${r < 0 ? 'a más precio, menos unidades' : 'a más precio, más unidades'}). `}
-        Es una asociación entre días, no una prueba de causa: una promoción de la plataforma o la temporada también mueven las unidades.
+          ? t('El precio casi no cambió, así que no hay relación que medir.')
+          : t('Correlación precio–unidades: {{r}} ({{strength}}; {{direction}}).', {
+              r: r.toFixed(2),
+              strength: t(Math.abs(r) < 0.3 ? 'débil' : Math.abs(r) < 0.6 ? 'moderada' : 'fuerte'),
+              direction: t(r < 0 ? 'a más precio, menos unidades' : 'a más precio, más unidades'),
+            })}{' '}
+        {t('Es una asociación entre días, no una prueba de causa: una promoción de la plataforma o la temporada también mueven las unidades.')}
       </p>
     </div>
   )
@@ -287,10 +292,10 @@ export function PriceUnitsScatter({ data }: { data: PriceHistory }) {
 type LevelMetric = 'units' | 'units_per_day' | 'revenue' | 'margin_on_cost'
 
 const LEVEL_METRICS: { value: LevelMetric; label: string }[] = [
-  { value: 'units', label: 'Unidades' },
-  { value: 'units_per_day', label: 'Unid. por día' },
-  { value: 'revenue', label: 'Ventas' },
-  { value: 'margin_on_cost', label: 'Margen s/ costo' },
+  { value: 'units', label: msg('Unidades') },
+  { value: 'units_per_day', label: msg('Unid. por día') },
+  { value: 'revenue', label: msg('Ventas') },
+  { value: 'margin_on_cost', label: msg('Margen s/ costo') },
 ]
 
 const fmtLevel = (m: LevelMetric, v: number | null | undefined) =>
@@ -300,14 +305,14 @@ const fmtLevel = (m: LevelMetric, v: number | null | undefined) =>
 export function PriceLevels({ data }: { data: PriceHistory }) {
   const [metric, setMetric] = useState<LevelMetric>('units')
   const rows = data.levels.rows
-  if (rows.length === 0) return <EmptyChart>Sin ventas en el período.</EmptyChart>
-  const available = LEVEL_METRICS.filter((m) => m.value !== 'margin_on_cost' || data.has_cost)
+  if (rows.length === 0) return <EmptyChart>{t('Sin ventas en el período.')}</EmptyChart>
+  const available = LEVEL_METRICS.filter((m) => m.value !== 'margin_on_cost' || data.has_cost).map((m) => ({ ...m, label: t(m.label) }))
   const chosen = available.some((m) => m.value === metric) ? metric : 'units'
   const best = data.levels.best[chosen]
 
   return (
     <div className="space-y-2">
-      <Segmented label="Métrica por nivel de precio" value={chosen} options={available} onChange={setMetric} />
+      <Segmented label={t('Métrica por nivel de precio')} value={chosen} options={available} onChange={setMetric} />
       <ResponsiveContainer width="100%" height={Math.max(220, rows.length * 34 + 40)}>
         <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 56, bottom: 0, left: 8 }}>
           <CartesianGrid strokeDasharray="3 3" horizontal={false} />
@@ -353,9 +358,9 @@ export function PriceLevels({ data }: { data: PriceHistory }) {
         </BarChart>
       </ResponsiveContainer>
       <p className="text-muted-foreground text-xs">
-        En verde, el nivel con más {LEVEL_METRICS.find((m) => m.value === chosen)?.label.toLowerCase()}.
-        {chosen === 'margin_on_cost' && ' El margen es sobre el costo del producto, antes de comisiones, envío y publicidad.'}
-        {chosen === 'units_per_day' && ' Un nivel con pocos días de ventas puede verse mejor o peor de lo que es: mira también cuántos días lo respaldan.'}
+        {t('En verde, el nivel con más {{what}}.', { what: (available.find((m) => m.value === chosen)?.label ?? '').toLowerCase() })}
+        {chosen === 'margin_on_cost' && ` ${t('El margen es sobre el costo del producto, antes de comisiones, envío y publicidad.')}`}
+        {chosen === 'units_per_day' && ` ${t('Un nivel con pocos días de ventas puede verse mejor o peor de lo que es: mira también cuántos días lo respaldan.')}`}
       </p>
     </div>
   )
@@ -369,7 +374,7 @@ export function DiscountDepth({ data }: { data: PriceHistory }) {
     () => data.series.map((p) => ({ x: label(p.period, g), period: p.period, discount: p.discount_pct, platform: p.platform_discount })),
     [data.series, g],
   )
-  if (!rows.some((r) => r.discount != null)) return <EmptyChart>No hay precio de lista para calcular descuentos.</EmptyChart>
+  if (!rows.some((r) => r.discount != null)) return <EmptyChart>{t('No hay precio de lista para calcular descuentos.')}</EmptyChart>
   return (
     <ResponsiveContainer width="100%" height={260}>
       <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -406,7 +411,7 @@ export function PriceHeat({ data }: { data: PriceHistory }) {
   const { heat } = data
   const cell = useMemo(() => new Map(heat.cells.map((c) => [`${c.period}|${c.low}`, c.units])), [heat.cells])
   const max = Math.max(1, ...heat.cells.map((c) => c.units))
-  if (heat.levels.length === 0) return <EmptyChart>Sin ventas en el período.</EmptyChart>
+  if (heat.levels.length === 0) return <EmptyChart>{t('Sin ventas en el período.')}</EmptyChart>
   const levels = [...heat.levels].reverse() // el precio más alto arriba, como en un eje
   const every = Math.max(1, Math.ceil(heat.periods.length / 14))
   const span = (low: number) => levelLabel({ low, high: Math.round((low + data.levels.step) * 100) / 100 })
@@ -450,7 +455,7 @@ export function PriceHeat({ data }: { data: PriceHistory }) {
 /** Cada cambio de precio detectado y cómo se movieron las unidades por día en la semana anterior y la siguiente. */
 export function ChangesTable({ changes, threshold }: { changes: PriceChange[]; threshold: number }) {
   if (changes.length === 0) {
-    return <p className="text-muted-foreground text-sm">No hubo cambios de precio de {(threshold * 100).toFixed(0)} % o más que se mantuvieran al menos dos días.</p>
+    return <p className="text-muted-foreground text-sm">{t('No hubo cambios de precio de {{pct}} % o más que se mantuvieran al menos dos días.', { pct: (threshold * 100).toFixed(0) })}</p>
   }
   return (
     <div className="space-y-2">
@@ -458,12 +463,12 @@ export function ChangesTable({ changes, threshold }: { changes: PriceChange[]; t
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-xs dark:bg-slate-800">
             <tr>
-              <th className="px-2 py-1.5 text-left font-medium">Fecha</th>
-              <th className="px-2 py-1.5 text-right font-medium">Precio</th>
-              <th className="px-2 py-1.5 text-right font-medium">Cambio</th>
-              <th className="px-2 py-1.5 text-right font-medium">Unid./día antes</th>
-              <th className="px-2 py-1.5 text-right font-medium">Unid./día después</th>
-              <th className="px-2 py-1.5 text-right font-medium">Variación</th>
+              <th className="px-2 py-1.5 text-left font-medium">{t('Fecha')}</th>
+              <th className="px-2 py-1.5 text-right font-medium">{t('Precio')}</th>
+              <th className="px-2 py-1.5 text-right font-medium">{t('Cambio')}</th>
+              <th className="px-2 py-1.5 text-right font-medium">{t('Unid./día antes')}</th>
+              <th className="px-2 py-1.5 text-right font-medium">{t('Unid./día después')}</th>
+              <th className="px-2 py-1.5 text-right font-medium">{t('Variación')}</th>
             </tr>
           </thead>
           <tbody>
@@ -487,8 +492,7 @@ export function ChangesTable({ changes, threshold }: { changes: PriceChange[]; t
         </table>
       </div>
       <p className="text-muted-foreground text-xs">
-        Se compara la semana anterior con la semana desde el cambio (solo días dentro del período elegido). Que las unidades suban o bajen después de un
-        cambio de precio no prueba que el precio fuera la causa.
+        {t('Se compara la semana anterior con la semana desde el cambio (solo días dentro del período elegido). Que las unidades suban o bajen después de un cambio de precio no prueba que el precio fuera la causa.')}
       </p>
     </div>
   )

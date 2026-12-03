@@ -19,6 +19,7 @@ import {
   type RuleInput,
 } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const ACTION_LABEL: Record<RuleAction, string> = {
   pause: 'Pausar',
@@ -145,7 +146,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
     <div className="space-y-4">
       <ReadOnlyNote canManage={ctx.status.can_manage} readOnly={ctx.status.read_only} />
       <Callout tone="info">
-        Las reglas <strong>no se ejecutan solas</strong>. Evalúas con los datos de ahora, revisas lo que propondrían y confirmas lo que quieres aplicar; el
+        Las reglas <strong>{t('no se ejecutan solas')}</strong>. Evalúas con los datos de ahora, revisas lo que propondrían y confirmas lo que quieres aplicar; el
         servidor vuelve a calcular cada cambio justo antes de enviarlo, respeta el tope de presupuesto y cada cambio queda en la bitácora.
       </Callout>
       <ErrorAlert message={rules.error} />
@@ -164,14 +165,13 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
               setFormError(null)
             }}
           >
-            Nueva regla
+            {t('Nueva regla')}
           </Button>
         </CardHeader>
         <CardContent className="space-y-3">
           {list.length === 0 && !rules.loading ? (
             <p className="text-muted-foreground text-sm">
-              Aún no hay reglas. Ejemplos útiles: «pausar un anuncio que gastó $20 sin conversiones en 3 días», «subir 20 % el presupuesto si el costo por
-              conversión es menor a $8».
+              {t('Aún no hay reglas. Ejemplos útiles: «pausar un anuncio que gastó $20 sin conversiones en 3 días», «subir 20 % el presupuesto si el costo por conversión es menor a $8».')}
             </p>
           ) : (
             <ul className="divide-y rounded-md border text-sm">
@@ -179,7 +179,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                 <li key={r.id} className="flex flex-wrap items-center gap-2 p-2">
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">
-                      {r.name} {!r.enabled && <Pill label="Apagada" className={PILL.slate} />}
+                      {r.name} {!r.enabled && <Pill label={t('Apagada')} className={PILL.slate} />}
                     </div>
                     <div className="text-muted-foreground text-xs">
                       {LEVEL_LABEL[r.level]} · últimos {r.lookback_days} día(s) · gasto mínimo {formatMoney(r.min_spend)} ·{' '}
@@ -202,10 +202,10 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                           setFormError(null)
                         }}
                       >
-                        Editar
+                        {t('Editar')}
                       </Button>
                       <Button type="button" size="sm" variant="outline" onClick={() => removeRule(r)}>
-                        Borrar
+                        {t('Borrar')}
                       </Button>
                     </>
                   )}
@@ -224,11 +224,11 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
           <CardContent className="space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground text-xs">Nombre</span>
+                <span className="text-muted-foreground text-xs">{t('Nombre')}</span>
                 <Input className="w-72" maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground text-xs">Aplica a</span>
+                <span className="text-muted-foreground text-xs">{t('Aplica a')}</span>
                 <select className={SELECT} value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value as Level })}>
                   {(['campaign', 'adgroup', 'ad'] as const).map((l) => (
                     <option key={l} value={l} disabled={l === 'ad' && form.action === 'budget_pct'}>
@@ -238,7 +238,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                 </select>
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground text-xs">Mirar los últimos (días)</span>
+                <span className="text-muted-foreground text-xs">{t('Mirar los últimos (días)')}</span>
                 <Input
                   className="w-24"
                   type="number"
@@ -249,7 +249,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground text-xs">Gasto mínimo para juzgar ($)</span>
+                <span className="text-muted-foreground text-xs">{t('Gasto mínimo para juzgar ($)')}</span>
                 <Input
                   className="w-28"
                   type="number"
@@ -262,10 +262,10 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
             </div>
 
             <fieldset className="space-y-2 rounded-md border p-3">
-              <legend className="px-1 text-xs font-medium">Condiciones (todas deben cumplirse)</legend>
+              <legend className="px-1 text-xs font-medium">{t('Condiciones (todas deben cumplirse)')}</legend>
               {form.conditions.map((c, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2">
-                  <select className={SELECT} aria-label="Métrica" value={c.metric} onChange={(e) => setCondition(i, { metric: e.target.value })}>
+                  <select className={SELECT} aria-label={t('Métrica')} value={c.metric} onChange={(e) => setCondition(i, { metric: e.target.value })}>
                     {ctx.status.metrics.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.label}
@@ -274,7 +274,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                   </select>
                   <select
                     className={SELECT}
-                    aria-label="Operador"
+                    aria-label={t('Operador')}
                     value={c.op}
                     onChange={(e) => setCondition(i, { op: e.target.value as RuleCondition['op'] })}
                   >
@@ -288,7 +288,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                     className="w-28"
                     type="number"
                     step="any"
-                    aria-label="Valor"
+                    aria-label={t('Valor')}
                     value={c.value}
                     onChange={(e) => setCondition(i, { value: Number(e.target.value) })}
                   />
@@ -297,7 +297,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                       type="button"
                       size="xs"
                       variant="outline"
-                      aria-label="Quitar condición"
+                      aria-label={t('Quitar condición')}
                       onClick={() => setForm({ ...form, conditions: form.conditions.filter((_, j) => j !== i) })}
                     >
                       ×
@@ -312,14 +312,14 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                   variant="outline"
                   onClick={() => setForm({ ...form, conditions: [...form.conditions, { metric: 'conversion', op: '<=', value: 0 }] })}
                 >
-                  + Condición
+                  {t('+ Condición')}
                 </Button>
               )}
             </fieldset>
 
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground text-xs">Entonces</span>
+                <span className="text-muted-foreground text-xs">{t('Entonces')}</span>
                 <select
                   className={SELECT}
                   value={form.action}
@@ -341,7 +341,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
               {form.action === 'budget_pct' && (
                 <>
                   <label className="flex flex-col gap-1 text-sm">
-                    <span className="text-muted-foreground text-xs">Cambio % (−50 a 50)</span>
+                    <span className="text-muted-foreground text-xs">{t('Cambio % (−50 a 50)')}</span>
                     <Input
                       className="w-28"
                       type="number"
@@ -352,7 +352,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                     />
                   </label>
                   <label className="flex flex-col gap-1 text-sm">
-                    <span className="text-muted-foreground text-xs">Tope al subir (opcional, $)</span>
+                    <span className="text-muted-foreground text-xs">{t('Tope al subir (opcional, $)')}</span>
                     <Input
                       className="w-32"
                       type="number"
@@ -371,10 +371,10 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
             {formError && <Callout tone="danger">{formError}</Callout>}
             <div className="flex gap-2">
               <Button type="button" disabled={!form.name.trim()} onClick={saveRule}>
-                Guardar regla
+                {t('Guardar regla')}
               </Button>
               <Button type="button" variant="outline" onClick={() => setForm(null)}>
-                Cancelar
+                {t('Cancelar')}
               </Button>
             </div>
           </CardContent>
@@ -384,7 +384,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">Evaluar ahora</CardTitle>
+          <CardTitle className="text-base">{t('Evaluar ahora')}</CardTitle>
           <Button type="button" onClick={evaluate} disabled={evaluating || list.length === 0}>
             {evaluating ? 'Evaluando…' : 'Evaluar reglas activas'}
           </Button>
@@ -399,7 +399,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                 {formatMoney(evaluation.budget_cap)}
               </p>
               {proposals.length === 0 ? (
-                <Callout tone="info">Ninguna regla propone cambios con los datos de ahora.</Callout>
+                <Callout tone="info">{t('Ninguna regla propone cambios con los datos de ahora.')}</Callout>
               ) : (
                 <>
                   <DataTable
@@ -407,14 +407,14 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
                     head={
                       <>
                         <th className={TH}>
-                          <span className="sr-only">Elegir</span>
+                          <span className="sr-only">{t('Elegir')}</span>
                         </th>
-                        <th className={TH}>Regla</th>
-                        <th className={TH}>Elemento</th>
-                        <th className={TH}>Acción</th>
-                        <th className={TH}>Cambio</th>
-                        <th className={TH}>Por qué</th>
-                        <th className={`${TH} text-right`}>Gasto</th>
+                        <th className={TH}>{t('Regla')}</th>
+                        <th className={TH}>{t('Elemento')}</th>
+                        <th className={TH}>{t('Acción')}</th>
+                        <th className={TH}>{t('Cambio')}</th>
+                        <th className={TH}>{t('Por qué')}</th>
+                        <th className={`${TH} text-right`}>{t('Gasto')}</th>
                       </>
                     }
                   >
@@ -476,10 +476,10 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
 
       <ConfirmDialog
         open={confirm}
-        title="Aplicar cambios de las reglas"
+        title={t('Aplicar cambios de las reglas')}
         danger
         lines={chosen.map((p) => ({ label: p.entity_name ?? p.entity_id, value: `${ACTION_LABEL[p.action]}: ${describe(p)}` }))}
-        note="El servidor vuelve a evaluar cada regla con datos frescos: solo se ejecuta lo que sigue cumpliéndose en este momento."
+        note={t('El servidor vuelve a evaluar cada regla con datos frescos: solo se ejecuta lo que sigue cumpliéndose en este momento.')}
         confirmLabel={`Aplicar ${chosen.length} cambio(s) en TikTok`}
         onConfirm={apply}
         onClose={() => setConfirm(false)}

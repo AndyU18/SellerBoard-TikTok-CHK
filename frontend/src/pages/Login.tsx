@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { authConfigured, supabase } from '@/lib/supabase'
+import { t } from '@/i18n'
+import { LanguageToggle } from '@/components/LanguageToggle'
 
 export function Login() {
   const [mode, setMode] = useState<'in' | 'up'>('in')
@@ -33,18 +35,19 @@ export function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
+    <div className="relative flex min-h-screen items-center justify-center bg-slate-100 p-6">
+      <LanguageToggle variant="light" className="absolute top-4 right-4" />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-xl">
-            CHK <span className="text-amber-500">Profit</span>
+            CHK <span className="text-amber-500">{t('Profit')}</span>
           </CardTitle>
-          <CardDescription>{mode === 'in' ? 'Inicia sesión para continuar' : 'Crea tu cuenta'}</CardDescription>
+          <CardDescription>{mode === 'in' ? t('Inicia sesión para continuar') : t('Crea tu cuenta')}</CardDescription>
         </CardHeader>
         <CardContent>
           {!authConfigured && (
             <p role="alert" className="mb-3 text-sm text-red-700">
-              Falta configurar VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en frontend/.env.local.
+              {t('Falta configurar VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en frontend/.env.local.')}
             </p>
           )}
           <form onSubmit={submit} className="space-y-3">
@@ -52,8 +55,8 @@ export function Login() {
               type="email"
               required
               autoComplete="email"
-              placeholder="correo@empresa.com"
-              aria-label="Correo"
+              placeholder={t('correo@empresa.com')}
+              aria-label={t('Correo')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -62,13 +65,13 @@ export function Login() {
               required
               minLength={8}
               autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-              placeholder="Contraseña (mínimo 8 caracteres)"
-              aria-label="Contraseña"
+              placeholder={t('Contraseña (mínimo 8 caracteres)')}
+              aria-label={t('Contraseña')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
             <Button type="submit" className="w-full" disabled={busy || !authConfigured}>
-              {busy ? 'Un momento…' : mode === 'in' ? 'Entrar' : 'Crear cuenta'}
+              {busy ? t('Un momento…') : mode === 'in' ? t('Entrar') : t('Crear cuenta')}
             </Button>
           </form>
           {error && (
@@ -90,7 +93,7 @@ export function Login() {
               setNotice('')
             }}
           >
-            {mode === 'in' ? '¿Primera vez? Crear cuenta' : 'Ya tengo cuenta'}
+            {mode === 'in' ? t('¿Primera vez? Crear cuenta') : t('Ya tengo cuenta')}
           </button>
         </CardContent>
       </Card>

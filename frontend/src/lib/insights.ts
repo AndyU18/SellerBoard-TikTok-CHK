@@ -1,5 +1,6 @@
 // Motor de períodos y filtros del tablero (backend: app/insights_api.py y app/time_intel.py). Solo lectura salvo las
 // vistas guardadas. Importado por lib/scope.tsx, components/scope/* y la tarjeta de evolución del Resumen.
+import { msg } from '@/i18n'
 import { authFetch, parse, query } from '@/lib/api'
 
 export type Granularity = 'day' | 'week' | 'month' | 'quarter'
@@ -9,17 +10,17 @@ export type Family = 'victoria' | 'navidad'
 export type Rolling = 0 | 7 | 28 | 90
 
 export const COMPARE_LABEL: Record<CompareMode, string> = {
-  none: 'Sin comparar',
-  previous: 'Período anterior (misma duración)',
-  like_for_like: 'Mes anterior, mismo tramo (like-for-like)',
-  yoy_weekday: 'Año anterior, mismo día de la semana',
-  yoy_calendar: 'Año anterior, mismas fechas',
-  custom: 'Otro rango a elegir…',
-  event: 'Evento (día 0 contra año anterior)…',
+  none: msg('Sin comparar'),
+  previous: msg('Período anterior (misma duración)'),
+  like_for_like: msg('Mes anterior, mismo tramo (like-for-like)'),
+  yoy_weekday: msg('Año anterior, mismo día de la semana'),
+  yoy_calendar: msg('Año anterior, mismas fechas'),
+  custom: msg('Otro rango a elegir…'),
+  event: msg('Evento (día 0 contra año anterior)…'),
 }
 
 export const GRANULARITY_LABEL: Record<Granularity, string> = { day: 'D', week: 'S', month: 'M', quarter: 'T' }
-export const GRANULARITY_NAME: Record<Granularity, string> = { day: 'Día', week: 'Semana', month: 'Mes', quarter: 'Trimestre' }
+export const GRANULARITY_NAME: Record<Granularity, string> = { day: msg('Día'), week: msg('Semana'), month: msg('Mes'), quarter: msg('Trimestre') }
 
 export interface SeriesPoint {
   period: string

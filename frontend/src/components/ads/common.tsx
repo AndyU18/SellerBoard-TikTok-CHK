@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Callout, Pill, PILL } from '@/components/analytics/ui'
 import { Button } from '@/components/ui/button'
 import type { FatigueState } from '@/lib/tiktokAds'
+import { t } from '@/i18n'
 
 export function StatusPill({ status }: { status: string | null | undefined }) {
-  if (status === 'ENABLE') return <Pill label="Activa" className={PILL.green} />
-  if (status === 'DISABLE') return <Pill label="Pausada" className={PILL.slate} />
+  if (status === 'ENABLE') return <Pill label={t('Activa')} className={PILL.green} />
+  if (status === 'DISABLE') return <Pill label={t('Pausada')} className={PILL.slate} />
   return <Pill label={status ?? '—'} className={PILL.slate} />
 }
 
@@ -28,7 +29,7 @@ export function Problems({ list }: { list: string[] | undefined }) {
   if (!list?.length) return null
   return (
     <Callout tone="warning">
-      <div className="font-medium">TikTok rechazó parte de la consulta:</div>
+      <div className="font-medium">{t('TikTok rechazó parte de la consulta:')}</div>
       <ul className="list-disc pl-5">
         {list.map((p) => (
           <li key={p}>{p}</li>
@@ -43,14 +44,14 @@ export function ReadOnlyNote({ canManage, readOnly }: { canManage: boolean; read
   if (readOnly) {
     return (
       <Callout tone="warning">
-        Las escrituras están congeladas en el servidor (<code>TTADS_READ_ONLY</code>): aquí solo se puede consultar.
+        Las escrituras están congeladas en el servidor (<code>{t('TTADS_READ_ONLY')}</code>): aquí solo se puede consultar.
       </Callout>
     )
   }
   if (!canManage) {
     return (
       <Callout tone="info">
-        Tu rol puede consultar, pero no modificar TikTok Ads. Pide el permiso <code>ads.manage</code> al Dueño si lo necesitas.
+        Tu rol puede consultar, pero no modificar TikTok Ads. Pide el permiso <code>{t('ads.manage')}</code> al Dueño si lo necesitas.
       </Callout>
     )
   }
@@ -124,7 +125,7 @@ function ConfirmBody({
     >
       <div role="dialog" aria-modal="true" aria-label={title} className="bg-background w-full max-w-lg space-y-4 rounded-lg border p-5 shadow-xl">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-muted-foreground text-sm">Esto modifica tu cuenta real de TikTok Ads y queda registrado en la bitácora.</p>
+        <p className="text-muted-foreground text-sm">{t('Esto modifica tu cuenta real de TikTok Ads y queda registrado en la bitácora.')}</p>
         <dl className="space-y-1 rounded-md border p-3 text-sm">
           {lines.map((l) => (
             <div key={l.label} className="flex justify-between gap-4">
@@ -141,7 +142,7 @@ function ConfirmBody({
         )}
         <div className="flex justify-end gap-2">
           <Button ref={cancelRef} type="button" variant="outline" onClick={onClose} disabled={busy}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button type="button" variant={danger ? 'destructive' : 'default'} onClick={run} disabled={busy}>
             {busy ? 'Enviando…' : confirmLabel}

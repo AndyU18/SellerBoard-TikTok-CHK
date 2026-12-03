@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { SELECT, TD, TH } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 /** Píxeles, conversiones personalizadas y envío de eventos de PRUEBA con la Events API. */
 export function AdsPixels({ ctx }: { ctx: AdsContext }) {
@@ -51,7 +52,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
       <ReadOnlyNote canManage={ctx.status.can_manage} readOnly={ctx.status.read_only} />
       <ErrorAlert message={data.error} />
       <Problems list={data.data?.problems} />
-      {data.loading && <p className="text-muted-foreground text-sm">Cargando…</p>}
+      {data.loading && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
 
       <Card>
         <CardHeader>
@@ -60,17 +61,17 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
         <CardContent>
           {pixels.length === 0 && !data.loading ? (
             <Callout tone="info">
-              Esta cuenta no tiene píxeles. Créalo en TikTok Ads Manager → Events (el pixel de TikTok Shop se conecta desde Seller Center) y aparecerá aquí.
+              {t('Esta cuenta no tiene píxeles. Créalo en TikTok Ads Manager → Events (el pixel de TikTok Shop se conecta desde Seller Center) y aparecerá aquí.')}
             </Callout>
           ) : (
             <DataTable
               head={
                 <>
-                  <th className={TH}>Píxel</th>
-                  <th className={TH}>Código</th>
-                  <th className={TH}>Estado</th>
-                  <th className={TH}>Eventos configurados</th>
-                  <th className={TH}>Creado</th>
+                  <th className={TH}>{t('Píxel')}</th>
+                  <th className={TH}>{t('Código')}</th>
+                  <th className={TH}>{t('Estado')}</th>
+                  <th className={TH}>{t('Eventos configurados')}</th>
+                  <th className={TH}>{t('Creado')}</th>
                 </>
               }
             >
@@ -99,7 +100,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
         </CardHeader>
         <CardContent>
           {(data.data?.custom_conversions ?? []).length === 0 ? (
-            <p className="text-muted-foreground text-sm">Sin conversiones personalizadas asociadas a los píxeles.</p>
+            <p className="text-muted-foreground text-sm">{t('Sin conversiones personalizadas asociadas a los píxeles.')}</p>
           ) : (
             <ul className="divide-y rounded-md border text-sm">
               {data.data?.custom_conversions.map((c, i) => (
@@ -114,17 +115,17 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Events API: enviar un evento de prueba</CardTitle>
+          <CardTitle className="text-base">{t('Events API: enviar un evento de prueba')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {notice && <Callout tone="info">{notice}</Callout>}
           <Callout tone="info">
-            Solo se envían eventos de <strong>prueba</strong>: necesitas el «código de evento de prueba» de Events Manager → Probar eventos, y el evento
+            Solo se envían eventos de <strong>{t('prueba')}</strong>: necesitas el «código de evento de prueba» de Events Manager → Probar eventos, y el evento
             aparece ahí sin tocar tus conversiones reales. El correo y el teléfono se convierten a SHA-256 en el servidor y no se guardan.
           </Callout>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Píxel</span>
+              <span className="text-muted-foreground text-xs">{t('Píxel')}</span>
               <select className={SELECT} value={pixelCode} onChange={(e) => setForm({ ...form, pixelCode: e.target.value })}>
                 {pixels
                   .filter((p) => p.code)
@@ -133,15 +134,15 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
                       {p.name ?? p.id} ({p.code})
                     </option>
                   ))}
-                {pixels.length === 0 && <option value="">Sin píxeles</option>}
+                {pixels.length === 0 && <option value="">{t('Sin píxeles')}</option>}
               </select>
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Código de prueba</span>
-              <Input className="w-40" value={form.testCode} onChange={(e) => setForm({ ...form, testCode: e.target.value })} placeholder="TEST12345" autoComplete="off" />
+              <span className="text-muted-foreground text-xs">{t('Código de prueba')}</span>
+              <Input className="w-40" value={form.testCode} onChange={(e) => setForm({ ...form, testCode: e.target.value })} placeholder={t('TEST12345')} autoComplete="off" />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Evento</span>
+              <span className="text-muted-foreground text-xs">{t('Evento')}</span>
               <select className={SELECT} value={form.event} onChange={(e) => setForm({ ...form, event: e.target.value })}>
                 {ctx.status.events.map((ev) => (
                   <option key={ev} value={ev}>
@@ -151,29 +152,29 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
               </select>
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Valor</span>
+              <span className="text-muted-foreground text-xs">{t('Valor')}</span>
               <Input className="w-28" type="number" min={0} step="0.01" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Moneda</span>
+              <span className="text-muted-foreground text-xs">{t('Moneda')}</span>
               <Input className="w-20" maxLength={3} value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} />
             </label>
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Correo del cliente (opcional)</span>
+              <span className="text-muted-foreground text-xs">{t('Correo del cliente (opcional)')}</span>
               <Input className="w-64" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Teléfono (opcional)</span>
+              <span className="text-muted-foreground text-xs">{t('Teléfono (opcional)')}</span>
               <Input className="w-44" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="off" />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">URL de la página (opcional)</span>
+              <span className="text-muted-foreground text-xs">{t('URL de la página (opcional)')}</span>
               <Input className="w-72" value={form.pageUrl} onChange={(e) => setForm({ ...form, pageUrl: e.target.value })} aria-invalid={!urlOk} />
             </label>
             <Button type="button" disabled={!ready} onClick={() => setConfirm(true)}>
-              Revisar y enviar
+              {t('Revisar y enviar')}
             </Button>
           </div>
         </CardContent>
@@ -181,7 +182,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
 
       <ConfirmDialog
         open={confirm}
-        title="Enviar evento de prueba"
+        title={t('Enviar evento de prueba')}
         lines={[
           { label: 'Píxel', value: pixelCode },
           { label: 'Código de prueba', value: form.testCode.trim() },
@@ -189,7 +190,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
           { label: 'Valor', value: form.value === '' ? '—' : `${form.value} ${form.currency}` },
           { label: 'Datos del cliente', value: form.email || form.phone ? 'Sí (se envían en SHA-256)' : 'No' },
         ]}
-        confirmLabel="Enviar evento de prueba"
+        confirmLabel={t('Enviar evento de prueba')}
         onConfirm={send}
         onClose={() => setConfirm(false)}
       />

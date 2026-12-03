@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import { ChannelScopeBar } from '@/components/ChannelScopeBar'
 import { PageHeader } from '@/components/PageHeader'
 import { TIKTOK_MENU, type TikTokTab } from '@/components/tiktok/tiktokMenu'
+import { msg, t } from '@/i18n'
 import { ForcedChannel } from '@/lib/scope'
 import { CreatorProfit } from '@/pages/CreatorProfit'
 import { Creatives } from '@/pages/Creatives'
@@ -105,10 +106,10 @@ const SCREENS: Record<TikTokTab, Screen> = {
 
 /** Texto del título según el grupo del menú: cada grupo es una parte distinta de TikTok. */
 const SPACE_TITLE: Record<string, string> = {
-  'TikTok orgánico': 'TikTok orgánico',
-  'TikTok Creator': 'TikTok Creator',
-  'Servicio al cliente': 'TikTok · Servicio al cliente',
-  'Mercado de creadores': 'TikTok · Mercado de creadores',
+  'TikTok orgánico': msg('TikTok orgánico'),
+  'TikTok Creator': msg('TikTok Creator'),
+  'Servicio al cliente': msg('TikTok · Servicio al cliente'),
+  'Mercado de creadores': msg('TikTok · Mercado de creadores'),
 }
 
 /**
@@ -117,7 +118,7 @@ const SPACE_TITLE: Record<string, string> = {
  * activa la elige el menú lateral (`tab`); aquí solo se dibuja.
  */
 export function TikTokHub({ tab, onTab }: { tab: TikTokTab; onTab: (tab: TikTokTab) => void }) {
-  const current = TIKTOK_MENU.find((t) => t.id === tab) ?? TIKTOK_MENU[0]
+  const current = TIKTOK_MENU.find((m) => m.id === tab) ?? TIKTOK_MENU[0]
   const Content = SCREENS[current.id]
   const space = SPACE_TITLE[current.group] ?? 'TikTok Shop'
   const organic = current.group === 'TikTok orgánico'
@@ -126,7 +127,7 @@ export function TikTokHub({ tab, onTab }: { tab: TikTokTab; onTab: (tab: TikTokT
   return (
     <ForcedChannel channel="tiktok_shop">
       <ChannelScopeBar channel="tiktok_shop" />
-      <PageHeader title={`${space} · ${current.label}`} showKpis={!!current.kpis} />
+      <PageHeader title={`${t(space)} · ${t(current.label)}`} showKpis={!!current.kpis} />
       {organic && current.id !== 'organicConnection' && <OrganicAccountPicker />}
       <main className="flex-1 p-6">
         {/* La cuenta elegida entra en la llave: al cambiarla la pantalla se vuelve a montar y recarga sus datos. */}

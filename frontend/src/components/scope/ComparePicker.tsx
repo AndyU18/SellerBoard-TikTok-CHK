@@ -3,6 +3,7 @@ import { SELECT } from '@/lib/adsFormat'
 import { COMPARE_LABEL, insights, type CompareMode, type Rolling } from '@/lib/insights'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const MODES = Object.keys(COMPARE_LABEL) as CompareMode[]
 const THIS_YEAR = new Date().getFullYear() // fuera del render: el año no cambia mientras la pantalla está abierta
@@ -15,28 +16,28 @@ export function ComparePicker() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted-foreground text-xs font-medium uppercase">Comparar</span>
+      <span className="text-muted-foreground text-xs font-medium uppercase">{t('Comparar')}</span>
       <select
         className={SELECT}
-        aria-label="Comparar contra"
+        aria-label={t('Comparar contra')}
         value={scope.compare}
         onChange={(e) => scope.update({ compare: e.target.value as CompareMode })}
       >
         {MODES.map((m) => (
           <option key={m} value={m}>
-            {COMPARE_LABEL[m]}
+            {t(COMPARE_LABEL[m])}
           </option>
         ))}
       </select>
       {scope.compare === 'custom' && (
         <>
-          <Input type="date" className="w-36" aria-label="Comparar desde" value={scope.cmpStart} onChange={(e) => scope.update({ cmpStart: e.target.value })} />
-          <Input type="date" className="w-36" aria-label="Comparar hasta" value={scope.cmpEnd} onChange={(e) => scope.update({ cmpEnd: e.target.value })} />
+          <Input type="date" className="w-36" aria-label={t('Comparar desde')} value={scope.cmpStart} onChange={(e) => scope.update({ cmpStart: e.target.value })} />
+          <Input type="date" className="w-36" aria-label={t('Comparar hasta')} value={scope.cmpEnd} onChange={(e) => scope.update({ cmpEnd: e.target.value })} />
         </>
       )}
       {scope.compare === 'event' && (
-        <select className={SELECT} aria-label="Evento" value={scope.event} onChange={(e) => scope.update({ event: e.target.value })}>
-          <option value="">Elige un evento…</option>
+        <select className={SELECT} aria-label={t('Evento')} value={scope.event} onChange={(e) => scope.update({ event: e.target.value })}>
+          <option value="">{t('Elige un evento…')}</option>
           {(events.data?.events ?? []).map((ev) => (
             <option key={ev.key} value={ev.key}>
               {ev.label} · {ev.date}
@@ -46,14 +47,14 @@ export function ComparePicker() {
       )}
       <select
         className={SELECT}
-        aria-label="Media móvil"
+        aria-label={t('Media móvil')}
         value={scope.rolling}
         onChange={(e) => scope.update({ rolling: Number(e.target.value) as Rolling })}
       >
-        <option value={0}>Sin media móvil</option>
-        <option value={7}>Media móvil 7 días</option>
-        <option value={28}>Media móvil 28 días</option>
-        <option value={90}>Media móvil 90 días</option>
+        <option value={0}>{t('Sin media móvil')}</option>
+        <option value={7}>{t('Media móvil 7 días')}</option>
+        <option value={28}>{t('Media móvil 28 días')}</option>
+        <option value={90}>{t('Media móvil 90 días')}</option>
       </select>
     </div>
   )

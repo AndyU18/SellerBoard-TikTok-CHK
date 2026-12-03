@@ -18,6 +18,7 @@ import { chartdata } from '@/lib/chartdata'
 import { count, money, neg, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 function Stat({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
@@ -43,7 +44,7 @@ function ProductList({ title, rows, empty }: { title: string; rows: ProfitRow[];
               <li key={r.sku} className="flex items-center justify-between gap-3 py-1.5">
                 <span className="min-w-0 truncate" title={r.product_name ?? r.sku}>
                   <span className="font-medium">{r.sku}</span>
-                  <span className="text-muted-foreground ml-2 text-xs">{count(r.units)} unid.</span>
+                  <span className="text-muted-foreground ml-2 text-xs">{t('{{n}} unid.', { n: count(r.units) })}</span>
                 </span>
                 <span className={`shrink-0 font-medium ${tone(r.net_profit)}`}>{money(r.net_profit)}</span>
               </li>
@@ -64,9 +65,9 @@ function SummaryCard({ title, row }: { title: ReactNode; row: ProfitRow }) {
       <CardContent className="space-y-3">
         <div className={`text-2xl font-semibold ${tone(row.net_profit)}`}>{money(row.net_profit)}</div>
         <div className="grid grid-cols-3 gap-2">
-          <Stat label="Unidades" value={count(row.units)} />
-          <Stat label="Utilidad / unid." value={money(row.unit_profit)} className={tone(row.unit_profit)} />
-          <Stat label="Margen" value={percent(row.margin)} className={tone(row.margin)} />
+          <Stat label={t('Unidades')} value={count(row.units)} />
+          <Stat label={t('Utilidad / unid.')} value={money(row.unit_profit)} className={tone(row.unit_profit)} />
+          <Stat label={t('Margen')} value={percent(row.margin)} className={tone(row.margin)} />
         </div>
       </CardContent>
     </Card>
@@ -173,10 +174,10 @@ export function Dashboard() {
   const scopedTotals = useMemo(() => {
     if (!active) return totals
     if (!scopedRows.length) return null
-    const t = { ...scopedRows[0] } as ProfitRow
-    for (const c of CONCEPTS) t[c.key] = sum(scopedRows, c.key)
-    t.units = sum(scopedRows, 'units')
-    return t
+    const tot = { ...scopedRows[0] } as ProfitRow
+    for (const c of CONCEPTS) tot[c.key] = sum(scopedRows, c.key)
+    tot.units = sum(scopedRows, 'units')
+    return tot
   }, [active, scopedRows, totals])
 
   const steps = useMemo<WaterfallStep[]>(() => {
@@ -217,9 +218,11 @@ export function Dashboard() {
 
       {noCost.length > 0 && (
         <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>La utilidad está inflada:</strong> {noCost.length} productos vendidos no tienen costo (COGS), el{' '}
-          {(totals?.gross_sales ?? 0) > 0 ? ((noCostSales / (totals?.gross_sales ?? 1)) * 100).toFixed(0) : 0}% de las ventas del
-          periodo. Complétalos en la sección Costos (COGS).
+          <strong>{t('La utilidad está inflada:')}</strong>{' '}
+          {t('{{n}} productos vendidos no tienen costo (COGS), el {{pct}}% de las ventas del periodo. Complétalos en la sección Costos (COGS).', {
+            n: noCost.length,
+            pct: (totals?.gross_sales ?? 0) > 0 ? ((noCostSales / (totals?.gross_sales ?? 1)) * 100).toFixed(0) : 0,
+          })}
         </div>
       )}
 
@@ -228,7 +231,7 @@ export function Dashboard() {
       <EvolutionCard />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {totals && <SummaryCard title="Total" row={totals} />}
+        {totals && <SummaryCard title={t('Total')} row={totals} />}
         {CHANNELS.map((c) => {
           const row = rows.find((r) => r.channel === c)
           return row ? <SummaryCard key={c} title={<ChannelBadge channel={c} />} row={row} /> : null
@@ -238,13 +241,13 @@ export function Dashboard() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <ChartCard
           title={`Evolución ${interval === 'day' ? 'diaria' : 'mensual'} — ${description}`}
-        subtitle="Barras: utilidad, publicidad y reembolsos. Líneas: ventas y unidades (eje derecho). Toca un período para ver su cascada abajo; toca la leyenda para ocultar series."
+        subtitle={t('Barras: utilidad, publicidad y reembolsos. Líneas: ventas y unidades (eje derecho). Toca un período para ver su cascada abajo; toca la leyenda para ocultar series.')}
         csv={comboCsv}
         filename="resumen-evolucion"
         actions={
           active ? (
             <button type="button" onClick={() => setPick(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100">
-              Período: {fmtPeriod(active)} · quitar
+              {t('Período: {{p}} · quitar', { p: fmtPeriod(active) })}
             </button>
           ) : undefined
         }
@@ -286,7 +289,7 @@ export function Dashboard() {
 
         <ChartCard title={conceptInfo ? `Detalle: ${conceptInfo.label} — ${description}` : 'Detalle del concepto'} csv={concept ? channelCsv : undefined} filename="resumen-detalle-concepto">
           {!conceptInfo || !scopedTotals ? (
-            <EmptyChart>Toca una barra de la cascada.</EmptyChart>
+            <EmptyChart>{t('Toca una barra de la cascada.')}</EmptyChart>
           ) : (
             <div className="space-y-3 text-sm">
               <div>
@@ -298,7 +301,7 @@ export function Dashboard() {
               <ul className="divide-y">
                 {scopedRows.map((r, i) => (
                   <li key={`${r.channel}${i}`} className="flex items-center justify-between gap-2 py-1.5">
-                    {r.channel ? <ChannelBadge channel={r.channel} /> : <span>Total</span>}
+                    {r.channel ? <ChannelBadge channel={r.channel} /> : <span>{t('Total')}</span>}
                     <span className="tabular-nums">
                       {money(r[conceptInfo.key])}
                       <span className="text-muted-foreground ml-2 text-xs">
@@ -315,11 +318,11 @@ export function Dashboard() {
 
       <ChartCard
         title={`Producto × mes — ${description}`}
-        subtitle="Mapa de calor por fila (rojo = mes más bajo del producto, verde = más alto) con la variación contra el mes anterior."
+        subtitle={t('Mapa de calor por fila (rojo = mes más bajo del producto, verde = más alto) con la variación contra el mes anterior.')}
         csv={heatCsv}
         filename={`resumen-producto-mes-${heat}`}
         actions={
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Métrica">
+          <div className="flex flex-wrap gap-1" role="group" aria-label={t('Métrica')}>
             {HEAT_METRICS.map((m) => (
               <button
                 key={m.key}
@@ -336,7 +339,7 @@ export function Dashboard() {
       >
         <ErrorAlert message={monthly.error} />
         {monthly.loading && !monthly.data ? (
-          <EmptyChart>Cargando…</EmptyChart>
+          <EmptyChart>{t('Cargando…')}</EmptyChart>
         ) : heatRows.length === 0 ? (
           !monthly.error && <EmptyChart />
         ) : (
@@ -345,8 +348,8 @@ export function Dashboard() {
       </ChartCard>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <ProductList title="Top 5 productos por utilidad" rows={topProducts} empty="Sin ventas en este periodo." />
-        <ProductList title="Productos con pérdida" rows={lossProducts} empty="Ningún producto pierde dinero en este periodo." />
+        <ProductList title={t('Top 5 productos por utilidad')} rows={topProducts} empty="Sin ventas en este periodo." />
+        <ProductList title={t('Productos con pérdida')} rows={lossProducts} empty="Ningún producto pierde dinero en este periodo." />
       </div>
 
       <ChartCard

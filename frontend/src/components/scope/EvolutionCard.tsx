@@ -17,19 +17,20 @@ import {
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { useCompareParams } from './useCompareParams'
+import { msg, t } from '@/i18n'
 
 type MetricKey = 'gross_sales' | 'net_profit' | 'units' | 'ad_spend'
 type Kind = 'bar' | 'line' | 'area'
 const METRICS: { key: MetricKey; label: string; money: boolean; costLike?: boolean }[] = [
-  { key: 'gross_sales', label: 'Ventas', money: true },
-  { key: 'net_profit', label: 'Utilidad neta', money: true },
-  { key: 'units', label: 'Unidades', money: false },
-  { key: 'ad_spend', label: 'Publicidad', money: true, costLike: true },
+  { key: 'gross_sales', label: msg('Ventas'), money: true },
+  { key: 'net_profit', label: msg('Utilidad neta'), money: true },
+  { key: 'units', label: msg('Unidades'), money: false },
+  { key: 'ad_spend', label: msg('Publicidad'), money: true, costLike: true },
 ]
 const KINDS: { key: Kind; label: string }[] = [
-  { key: 'bar', label: 'Barras' },
-  { key: 'line', label: 'Línea' },
-  { key: 'area', label: 'Área' },
+  { key: 'bar', label: msg('Barras') },
+  { key: 'line', label: msg('Línea') },
+  { key: 'area', label: msg('Área') },
 ]
 const GRAN_ORDER: Granularity[] = ['day', 'week', 'month', 'quarter']
 const DAY_MS = 86_400_000
@@ -104,7 +105,7 @@ export function EvolutionCard() {
   const d = data.data
   const rows = useMemo(() => (d ? buildRows(d, metric) : []), [d, metric])
   const meta = METRICS.find((m) => m.key === metric) ?? METRICS[0]
-  const csv: CsvRow[] = rows.map((r) => ({ periodo: r.period, [meta.label]: r.cur, comparacion_periodo: r.cmpPeriod, comparacion: r.cmp, media_movil: r.rolling }))
+  const csv: CsvRow[] = rows.map((r) => ({ periodo: r.period, [t(meta.label)]: r.cur, comparacion_periodo: r.cmpPeriod, comparacion: r.cmp, media_movil: r.rolling }))
 
   function finishDrag() {
     if (!drag || !d) return setDrag(null)
@@ -117,7 +118,7 @@ export function EvolutionCard() {
   }
 
   const granButtons = (
-    <div role="group" aria-label="Granularidad" className="flex items-center gap-1">
+    <div role="group" aria-label={t('Granularidad')} className="flex items-center gap-1">
       {(['auto', ...GRAN_ORDER] as GranularityChoice[]).map((g) => {
         const active = scope.granularity === g
         return (
@@ -125,11 +126,11 @@ export function EvolutionCard() {
             key={g}
             type="button"
             aria-pressed={active}
-            title={g === 'auto' ? `Automática (hoy: ${d ? GRANULARITY_NAME[d.auto_granularity] : '…'})` : GRANULARITY_NAME[g]}
+            title={g === 'auto' ? t('Automática (hoy: {{v}})', { v: d ? t(GRANULARITY_NAME[d.auto_granularity]) : '…' }) : t(GRANULARITY_NAME[g])}
             onClick={() => scope.update({ granularity: g })}
             className={`rounded border px-2 py-0.5 text-xs ${active ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
           >
-            {g === 'auto' ? 'Auto' : GRANULARITY_LABEL[g]}
+            {g === 'auto' ? t('Auto') : GRANULARITY_LABEL[g]}
           </button>
         )
       })}
@@ -141,10 +142,15 @@ export function EvolutionCard() {
 
   return (
     <ChartCard
-      title="Evolución"
+      title={t('Evolución')}
       subtitle={
         d
-          ? `${d.current.start} a ${d.current.end} · por ${GRANULARITY_NAME[d.granularity].toLowerCase()}${d.comparison ? ` · contra ${d.comparison.start} a ${d.comparison.end}` : ''}`
+          ? t('{{start}} a {{end}} · por {{g}}{{cmp}}', {
+              start: d.current.start,
+              end: d.current.end,
+              g: t(GRANULARITY_NAME[d.granularity]).toLowerCase(),
+              cmp: d.comparison ? t(' · contra {{start}} a {{end}}', { start: d.comparison.start, end: d.comparison.end }) : '',
+            })
           : undefined
       }
       csv={csv}
@@ -161,14 +167,20 @@ export function EvolutionCard() {
         {d?.comparison && <p className="text-muted-foreground text-xs">{d.note}</p>}
         {d?.normalized && (
           <Callout tone="info">
-            Los períodos duran distinto ({d.current.days} contra {d.comparison?.days} días): las variaciones se calculan sobre el{' '}
-            <strong>promedio diario</strong>, no sobre los totales.
+            {t('Los períodos duran distinto ({{a}} contra {{b}} días): las variaciones se calculan sobre el promedio diario, no sobre los totales.', {
+              a: d.current.days,
+              b: d.comparison?.days ?? 0,
+            })}
           </Callout>
         )}
         {d?.open_period && d.run_rate && (
           <p className="text-xs">
-            Período aún abierto ({d.run_rate.elapsed_days} de {d.run_rate.period_days} días). Al ritmo actual cerrarías con{' '}
-            <strong>{money(d.run_rate.gross_sales)}</strong> en ventas y <strong>{money(d.run_rate.net_profit)}</strong> de utilidad.
+            {t('Período aún abierto ({{done}} de {{total}} días). Al ritmo actual cerrarías con {{sales}} en ventas y {{profit}} de utilidad.', {
+              done: d.run_rate.elapsed_days,
+              total: d.run_rate.period_days,
+              sales: money(d.run_rate.gross_sales),
+              profit: money(d.run_rate.net_profit),
+            })}
           </p>
         )}
 
@@ -186,7 +198,7 @@ export function EvolutionCard() {
                 onClick={() => setMetric(m.key)}
                 className={`rounded-md border p-2 text-left ${metric === m.key ? 'border-slate-800 bg-slate-50 dark:bg-slate-800' : 'hover:bg-slate-50 dark:hover:bg-slate-800'}`}
               >
-                <div className="text-muted-foreground text-xs">{m.label}</div>
+                <div className="text-muted-foreground text-xs">{t(m.label)}</div>
                 <div className="text-lg font-semibold tabular-nums">{fmt(m.key, total)}</div>
                 <div className="flex items-center gap-2 text-xs">
                   {delta != null && (
@@ -194,7 +206,7 @@ export function EvolutionCard() {
                       {delta > 0 ? '▲' : delta < 0 ? '▼' : '●'} {(Math.abs(delta) * 100).toFixed(1)}%
                     </span>
                   )}
-                  {perDay != null && <span className="text-muted-foreground">{fmt(m.key, perDay)}/día</span>}
+                  {perDay != null && <span className="text-muted-foreground">{t('{{value}}/día', { value: fmt(m.key, perDay) })}</span>}
                 </div>
               </button>
             )
@@ -202,8 +214,8 @@ export function EvolutionCard() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div role="group" aria-label="Tipo de gráfica" className="flex items-center gap-1">
-            <span className="text-muted-foreground mr-1">Tipo</span>
+          <div role="group" aria-label={t('Tipo de gráfica')} className="flex items-center gap-1">
+            <span className="text-muted-foreground mr-1">{t('Tipo')}</span>
             {KINDS.map((k) => (
               <button
                 key={k.key}
@@ -212,22 +224,22 @@ export function EvolutionCard() {
                 onClick={() => setKind(k.key)}
                 className={`rounded border px-2 py-0.5 ${kind === k.key ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               >
-                {k.label}
+                {t(k.label)}
               </button>
             ))}
           </div>
           <span className="text-muted-foreground flex items-center gap-2">
-            Arrastra sobre la gráfica para acercar un rango; todo el tablero se recalcula para esas fechas.
+            {t('Arrastra sobre la gráfica para acercar un rango; todo el tablero se recalcula para esas fechas.')}
             {zoomed && (
               <button type="button" className="text-foreground underline" onClick={() => scope.setPreset('all')}>
-                Quitar zoom
+                {t('Quitar zoom')}
               </button>
             )}
           </span>
         </div>
 
         {data.loading && !d ? (
-          <EmptyChart>Cargando…</EmptyChart>
+          <EmptyChart>{t('Cargando…')}</EmptyChart>
         ) : rows.length === 0 ? (
           <EmptyChart />
         ) : (
@@ -257,10 +269,10 @@ export function EvolutionCard() {
                     <TipBox
                       title={`${r.period}${r.weekend ? ' (fin de semana)' : ''}`}
                       rows={[
-                        { label: meta.label, value: fmt(metric, r.cur), color: COLOR.blue },
+                        { label: t(meta.label), value: fmt(metric, r.cur), color: COLOR.blue },
                         ...(r.cmp != null ? [{ label: `Comparación (${r.cmpPeriod})`, value: fmt(metric, r.cmp), color: COLOR.neutral }] : []),
-                        ...(r.rolling != null ? [{ label: `Media móvil ${d?.rolling?.window} d`, value: fmt(metric, r.rolling), color: COLOR.amber }] : []),
-                        ...(leaders.length ? [{ label: <span className="font-medium">Top {leaders.length} del período</span>, value: '' }] : []),
+                        ...(r.rolling != null ? [{ label: `${t('Media móvil')} ${d?.rolling?.window} d`, value: fmt(metric, r.rolling), color: COLOR.amber }] : []),
+                        ...(leaders.length ? [{ label: <span className="font-medium">{t('Top {{n}} del período', { n: leaders.length })}</span>, value: '' }] : []),
                         ...leaders.map((p, i) => ({ label: `${i + 1}. ${p.sku}`, value: fmt(metric, p.value) })),
                       ]}
                     />
@@ -268,9 +280,9 @@ export function EvolutionCard() {
                 }}
               />
               <Legend />
-              {kind === 'bar' && <Bar dataKey="cur" name={meta.label} fill={COLOR.blue} radius={[3, 3, 0, 0]} isAnimationActive={false} />}
-              {kind === 'line' && <Line dataKey="cur" name={meta.label} stroke={COLOR.blue} strokeWidth={2.5} dot={rows.length <= 45} isAnimationActive={false} />}
-              {kind === 'area' && <Area dataKey="cur" name={meta.label} stroke={COLOR.blue} fill={COLOR.blue} fillOpacity={0.25} strokeWidth={2} isAnimationActive={false} />}
+              {kind === 'bar' && <Bar dataKey="cur" name={t(meta.label)} fill={COLOR.blue} radius={[3, 3, 0, 0]} isAnimationActive={false} />}
+              {kind === 'line' && <Line dataKey="cur" name={t(meta.label)} stroke={COLOR.blue} strokeWidth={2.5} dot={rows.length <= 45} isAnimationActive={false} />}
+              {kind === 'area' && <Area dataKey="cur" name={t(meta.label)} stroke={COLOR.blue} fill={COLOR.blue} fillOpacity={0.25} strokeWidth={2} isAnimationActive={false} />}
               {d?.comparison && <Line dataKey="cmp" name="Comparación" stroke={COLOR.neutral} strokeDasharray="5 4" dot={false} strokeWidth={2} connectNulls isAnimationActive={false} />}
               {d?.rolling && (metric === 'gross_sales' || metric === 'net_profit') && d.granularity === 'day' && (
                 <Line dataKey="rolling" name={`Media móvil ${d.rolling.window} d`} stroke={COLOR.amber} dot={false} strokeWidth={2} connectNulls isAnimationActive={false} />
@@ -278,7 +290,7 @@ export function EvolutionCard() {
             </ComposedChart>
           </ResponsiveContainer>
         )}
-        {d?.rolling && d.granularity !== 'day' && <p className="text-muted-foreground text-xs">La media móvil se dibuja solo con granularidad diaria (botón D).</p>}
+        {d?.rolling && d.granularity !== 'day' && <p className="text-muted-foreground text-xs">{t('La media móvil se dibuja solo con granularidad diaria (botón D).')}</p>}
       </div>
     </ChartCard>
   )

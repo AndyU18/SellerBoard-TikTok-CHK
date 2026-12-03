@@ -1,0 +1,30 @@
+import { getLang, LANGS, setLang, type Lang } from '@/i18n'
+
+/**
+ * Selector ES | EN. Cambia el idioma y avisa a la raíz (`onChange`) para que vuelva a montar la aplicación con los textos
+ * nuevos. Lo que el usuario filtró (canal, período, producto) se conserva porque vive en `localStorage`.
+ */
+export function LanguageToggle({ onChange, className = '', variant = 'dark' }: { onChange?: (lang: Lang) => void; className?: string; variant?: 'dark' | 'light' }) {
+  const palette =
+    variant === 'dark'
+      ? { box: 'border-slate-600', on: 'bg-white font-semibold text-slate-900', off: 'text-slate-300 hover:bg-slate-700/60' }
+      : { box: 'border-slate-300 bg-white', on: 'bg-slate-800 font-semibold text-white', off: 'text-slate-600 hover:bg-slate-100' }
+  const current = getLang()
+  return (
+    <div role="group" aria-label="Language / Idioma" className={`inline-flex overflow-hidden rounded-md border ${palette.box} text-xs ${className}`}>
+      {LANGS.map((l) => (
+        <button
+          key={l.code}
+          type="button"
+          lang={l.code}
+          aria-pressed={current === l.code}
+          title={l.name}
+          onClick={() => current !== l.code && onChange?.(setLang(l.code))}
+          className={`px-2 py-1 ${current === l.code ? palette.on : palette.off}`}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
+  )
+}

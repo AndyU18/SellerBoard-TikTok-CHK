@@ -10,18 +10,19 @@ import { CHANNEL_LABEL, CHANNELS, type Channel } from '@/lib/api'
 import { PRESETS, type Preset } from '@/lib/format'
 import type { Family } from '@/lib/insights'
 import { useScope, type ChannelFilter } from '@/lib/scope'
+import { t } from '@/i18n'
 
-const PERIOD_ITEMS = PRESETS.map((p) => ({ value: p.value, label: p.label }))
+const periodItems = () => PRESETS.map((p) => ({ value: p.value, label: t(p.label) }))
 
-const CHANNEL_ITEMS = [
-  { value: 'all', label: 'Todos los canales' },
+const channelItems = () => [
+  { value: 'all', label: t('Todos los canales') },
   ...CHANNELS.map((c) => ({ value: c, label: CHANNEL_LABEL[c] })),
 ]
 
-const FAMILY_ITEMS = [
-  { value: '__all__', label: 'Todas las familias' },
+const familyItems = () => [
+  { value: '__all__', label: t('Todas las familias') },
   { value: 'victoria', label: 'Victoria Cast Iron' },
-  { value: 'navidad', label: 'Navidad (XMAS)' },
+  { value: 'navidad', label: t('Navidad (XMAS)') },
 ]
 
 /**
@@ -33,7 +34,7 @@ export function ScopeBar() {
   const [more, setMore] = useState(false)
   const stores = scope.accounts.filter((a) => scope.channel === 'all' || a.channel === scope.channel)
   const storeItems = [
-    { value: '__all__', label: 'Todas las tiendas' },
+    { value: '__all__', label: t('Todas las tiendas') },
     ...stores.map((a) => ({
       value: a.name,
       label: scope.channel === 'all' ? `${CHANNEL_LABEL[a.channel]} · ${a.name}` : a.name,
@@ -46,13 +47,13 @@ export function ScopeBar() {
   return (
     <div className="sticky top-0 z-20 space-y-2 border-b bg-white px-6 py-2 text-sm dark:bg-slate-900">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-muted-foreground text-xs font-medium uppercase">Vista</span>
-        <Select items={CHANNEL_ITEMS} value={scope.channel} onValueChange={(v) => v && scope.setChannel(v as ChannelFilter)}>
-          <SelectTrigger className="w-48" aria-label="Canal">
+        <span className="text-muted-foreground text-xs font-medium uppercase">{t('Vista')}</span>
+        <Select items={channelItems()} value={scope.channel} onValueChange={(v) => v && scope.setChannel(v as ChannelFilter)}>
+          <SelectTrigger className="w-48" aria-label={t('Canal')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {CHANNEL_ITEMS.map((c) => (
+            {channelItems().map((c) => (
               <SelectItem key={c.value} value={c.value}>
                 {c.label}
               </SelectItem>
@@ -60,7 +61,7 @@ export function ScopeBar() {
           </SelectContent>
         </Select>
         <Select items={storeItems} value={scope.account || '__all__'} onValueChange={(v) => v && scope.setAccount(v === '__all__' ? '' : v)}>
-          <SelectTrigger className="w-60" aria-label="Tienda">
+          <SelectTrigger className="w-60" aria-label={t('Tienda')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -71,13 +72,13 @@ export function ScopeBar() {
             ))}
           </SelectContent>
         </Select>
-        <span className="text-muted-foreground ml-2 text-xs font-medium uppercase">Período</span>
-        <Select items={PERIOD_ITEMS} value={scope.preset} onValueChange={(v) => v && scope.setPreset(v as Preset)}>
-          <SelectTrigger className="w-52" aria-label="Período">
+        <span className="text-muted-foreground ml-2 text-xs font-medium uppercase">{t('Período')}</span>
+        <Select items={periodItems()} value={scope.preset} onValueChange={(v) => v && scope.setPreset(v as Preset)}>
+          <SelectTrigger className="w-52" aria-label={t('Período')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {PERIOD_ITEMS.map((p) => (
+            {periodItems().map((p) => (
               <SelectItem key={p.value} value={p.value}>
                 {p.label}
               </SelectItem>
@@ -86,22 +87,22 @@ export function ScopeBar() {
         </Select>
         {scope.preset === 'custom' && (
           <>
-            <Input type="date" className="w-36" aria-label="Desde" aria-invalid={badRange} value={scope.start} onChange={(e) => scope.update({ start: e.target.value })} />
-            <Input type="date" className="w-36" aria-label="Hasta" aria-invalid={badRange} value={scope.end} onChange={(e) => scope.update({ end: e.target.value })} />
-            {badRange && <span className="text-xs text-red-700">La fecha final es anterior a la inicial.</span>}
+            <Input type="date" className="w-36" aria-label={t('Desde')} aria-invalid={badRange} value={scope.start} onChange={(e) => scope.update({ start: e.target.value })} />
+            <Input type="date" className="w-36" aria-label={t('Hasta')} aria-invalid={badRange} value={scope.end} onChange={(e) => scope.update({ end: e.target.value })} />
+            {badRange && <span className="text-xs text-red-700">{t('La fecha final es anterior a la inicial.')}</span>}
           </>
         )}
-        <span className="text-muted-foreground ml-2 text-xs font-medium uppercase">Producto</span>
+        <span className="text-muted-foreground ml-2 text-xs font-medium uppercase">{t('Producto')}</span>
         <Select
-          items={FAMILY_ITEMS}
+          items={familyItems()}
           value={scope.family || '__all__'}
           onValueChange={(v) => v && scope.update({ family: v === '__all__' ? '' : (v as Family) })}
         >
-          <SelectTrigger className="w-48" aria-label="Familia">
+          <SelectTrigger className="w-48" aria-label={t('Familia')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {FAMILY_ITEMS.map((f) => (
+            {familyItems().map((f) => (
               <SelectItem key={f.value} value={f.value}>
                 {f.label}
               </SelectItem>
@@ -121,8 +122,7 @@ export function ScopeBar() {
       )}
       {productFilterOn && (
         <p className="text-muted-foreground text-xs">
-          La familia y los productos recortan los indicadores, el Resumen, el Pareto, Versus, Productos y el Análisis visual. El Estado de resultados y el
-          Flujo de caja son contables y no se reparten por producto; el estado de las órdenes tampoco.
+          {t('La familia y los productos recortan los indicadores, el Resumen, el Pareto, Versus, Productos y el Análisis visual. El Estado de resultados y el Flujo de caja son contables y no se reparten por producto; el estado de las órdenes tampoco.')}
         </p>
       )}
       <ActivePills />
@@ -137,10 +137,9 @@ export function ChannelOnlyNotice({ channels, what }: { channels: Channel[]; wha
   return (
     <div role="status" className="rounded-md border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800">
       <strong>
-        {what} solo tiene datos de {channels.map((c) => CHANNEL_LABEL[c]).join(', ')}.
+        {t('{{what}} solo tiene datos de {{channels}}.', { what: t(what), channels: channels.map((c) => CHANNEL_LABEL[c]).join(', ') })}
       </strong>{' '}
-      Para {CHANNEL_LABEL[scope.channel]} no hay información todavía; cambia a “Todos los canales” o a ese canal para
-      verla.
+      {t('Para {{channel}} no hay información todavía; cambia a “Todos los canales” o a ese canal para verla.', { channel: CHANNEL_LABEL[scope.channel] })}
     </div>
   )
 }

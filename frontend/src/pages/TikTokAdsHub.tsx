@@ -14,6 +14,7 @@ import { AdsLeads } from '@/pages/ads/AdsLeads'
 import { AdsOverview } from '@/pages/ads/AdsOverview'
 import { AdsPixels } from '@/pages/ads/AdsPixels'
 import { AdsReports } from '@/pages/ads/AdsReports'
+import { t } from '@/i18n'
 
 type TabId = 'overview' | 'campaigns' | 'reports' | 'audiences' | 'creatives' | 'pixels' | 'leads' | 'automation' | 'activity'
 
@@ -44,24 +45,23 @@ export function TikTokAdsHub() {
   const advertiserId = chosen || s?.advertisers[0]?.id || ''
   const advertiser = s?.advertisers.find((a) => a.id === advertiserId)
   const ctx: AdsContext | null = s && advertiserId ? { advertiserId, status: s, canWrite: s.can_manage && !s.read_only } : null
-  const Current = TABS.find((t) => t.id === tab)?.Screen
+  const Current = TABS.find((tb) => tb.id === tab)?.Screen
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">TikTok Ads</h1>
+        <h1 className="text-2xl font-semibold">{t('TikTok Ads')}</h1>
         <Hint>
-          Campañas, reportes, audiencias, creatividades, píxeles y leads de tu cuenta publicitaria (Marketing API de TikTok for Business). Lo que modifica
-          TikTok pide confirmación y queda en la bitácora.
+          {t('Campañas, reportes, audiencias, creatividades, píxeles y leads de tu cuenta publicitaria (Marketing API de TikTok for Business). Lo que modifica TikTok pide confirmación y queda en la bitácora.')}
         </Hint>
       </div>
       <ErrorAlert message={status.error} />
-      {status.loading && <p className="text-muted-foreground text-sm">Cargando…</p>}
+      {status.loading && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
 
       {s && !s.configured && (
         <Callout tone="warning">
-          TikTok Ads no está configurado en el servidor. Agrega <code>TTADS_ACCESS_TOKEN</code> y <code>TTADS_ADVERTISER_IDS</code> en{' '}
-          <code>backend/.env</code> y reinicia el backend.
+          TikTok Ads no está configurado en el servidor. Agrega <code>{t('TTADS_ACCESS_TOKEN')}</code> y <code>{t('TTADS_ADVERTISER_IDS')}</code> en{' '}
+          <code>{t('backend/.env')}</code> y reinicia el backend.
         </Callout>
       )}
 
@@ -70,7 +70,7 @@ export function TikTokAdsHub() {
           <div className="flex flex-wrap items-center gap-3">
             {s.advertisers.length > 1 ? (
               <label className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">Anunciante</span>
+                <span className="text-muted-foreground">{t('Anunciante')}</span>
                 <select className={SELECT} value={advertiserId} onChange={(e) => setChosen(e.target.value)}>
                   {s.advertisers.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -96,17 +96,17 @@ export function TikTokAdsHub() {
           {advertiser?.error && <Callout tone="danger">No se pudo leer la ficha del anunciante: {advertiser.error}</Callout>}
           {!ctx.canWrite && tab !== 'overview' && <ReadOnlyNote canManage={s.can_manage} readOnly={s.read_only} />}
 
-          <div className="flex flex-wrap gap-1 border-b pb-2" role="tablist" aria-label="Secciones de TikTok Ads">
-            {TABS.map((t) => (
+          <div className="flex flex-wrap gap-1 border-b pb-2" role="tablist" aria-label={t('Secciones de TikTok Ads')}>
+            {TABS.map((tb) => (
               <button
-                key={t.id}
+                key={tb.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
-                className={`${CHIP} ${tab === t.id ? ACTIVE : ''}`}
-                onClick={() => setTab(t.id)}
+                aria-selected={tab === tb.id}
+                className={`${CHIP} ${tab === tb.id ? ACTIVE : ''}`}
+                onClick={() => setTab(tb.id)}
               >
-                {t.label}
+                {tb.label}
               </button>
             ))}
           </div>

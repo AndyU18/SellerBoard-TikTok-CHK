@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { insights, type Family } from '@/lib/insights'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const FAMILY_LABEL: Record<Family, string> = { victoria: 'Victoria Cast Iron', navidad: 'Navidad (XMAS)' }
 const MAX_SHOWN = 200
@@ -28,21 +29,21 @@ export function SkuPicker({ value, family, onChange }: { value: string[]; family
   return (
     <div className="relative">
       <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Productos{value.length ? ` (${value.length})` : ''}
+        {t('Productos')}{value.length ? ` (${value.length})` : ''}
       </Button>
       {open && (
-        <div className="absolute z-30 mt-1 w-80 rounded-md border bg-white p-2 shadow-lg dark:bg-slate-900" role="dialog" aria-label="Elegir productos">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar SKU o nombre…" aria-label="Buscar producto" autoFocus />
+        <div className="absolute z-30 mt-1 w-80 rounded-md border bg-white p-2 shadow-lg dark:bg-slate-900" role="dialog" aria-label={t('Elegir productos')}>
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Buscar SKU o nombre…')} aria-label={t('Buscar producto')} autoFocus />
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
               {options.loading ? 'Cargando…' : `${visible.length} producto(s)${visible.length > MAX_SHOWN ? ` (se muestran ${MAX_SHOWN})` : ''}`}
             </span>
             <span className="flex gap-2">
               <button type="button" className="underline" onClick={() => onChange(Array.from(new Set([...value, ...visible.slice(0, MAX_SHOWN).map((s) => s.sku)])))}>
-                Elegir los visibles
+                {t('Elegir los visibles')}
               </button>
               <button type="button" className="underline" onClick={() => onChange([])}>
-                Limpiar
+                {t('Limpiar')}
               </button>
             </span>
           </div>
@@ -58,11 +59,11 @@ export function SkuPicker({ value, family, onChange }: { value: string[]; family
                 </label>
               </li>
             ))}
-            {!options.loading && visible.length === 0 && <li className="text-muted-foreground px-1 py-2 text-xs">Ningún producto coincide.</li>}
+            {!options.loading && visible.length === 0 && <li className="text-muted-foreground px-1 py-2 text-xs">{t('Ningún producto coincide.')}</li>}
           </ul>
           <div className="mt-2 flex justify-end">
             <Button type="button" size="sm" onClick={() => setOpen(false)}>
-              Listo
+              {t('Listo')}
             </Button>
           </div>
         </div>

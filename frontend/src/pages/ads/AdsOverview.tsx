@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CHIP, TD, TH, formatInt, formatMetric } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext, type HealthRow } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const RANGES = [7, 14, 30, 90]
 const COUNT_LABEL = { campaigns: 'Campañas', adgroups: 'Grupos de anuncios', ads: 'Anuncios' } as const
@@ -22,8 +23,8 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
 
   const kind = (id: string) => ctx.status.metrics.find((m) => m.id === id)?.kind
   const d = data.data
-  const t = d?.totals ?? {}
-  const empty = d && Object.values(t).every((v) => v === null)
+  const tot = d?.totals ?? {}
+  const empty = d && Object.values(tot).every((v) => v === null)
 
   async function probe() {
     setChecking(true)
@@ -40,7 +41,7 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-muted-foreground text-sm">Periodo:</span>
+        <span className="text-muted-foreground text-sm">{t('Periodo:')}</span>
         {RANGES.map((r) => (
           <button
             key={r}
@@ -59,18 +60,18 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
         )}
       </div>
       <ErrorAlert message={data.error} />
-      {data.loading && <p className="text-muted-foreground text-sm">Cargando…</p>}
+      {data.loading && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
       <Problems list={d?.problems} />
 
       {d && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <Kpi title="Gasto" value={formatMetric('money', t.spend)} />
-            <Kpi title="Impresiones" value={formatInt(t.impressions)} />
-            <Kpi title="Clics" value={formatInt(t.clicks)} hint={`CTR ${formatMetric(kind('ctr'), t.ctr)}`} />
-            <Kpi title="CPC" value={formatMetric('money', t.cpc)} />
-            <Kpi title="Conversiones" value={formatInt(t.conversion)} />
-            <Kpi title="Costo por conversión" value={formatMetric('money', t.cost_per_conversion)} />
+            <Kpi title={t('Gasto')} value={formatMetric('money', tot.spend)} />
+            <Kpi title={t('Impresiones')} value={formatInt(tot.impressions)} />
+            <Kpi title={t('Clics')} value={formatInt(tot.clicks)} hint={`CTR ${formatMetric(kind('ctr'), tot.ctr)}`} />
+            <Kpi title="CPC" value={formatMetric('money', tot.cpc)} />
+            <Kpi title={t('Conversiones')} value={formatInt(tot.conversion)} />
+            <Kpi title={t('Costo por conversión')} value={formatMetric('money', tot.cost_per_conversion)} />
           </div>
 
           {empty && (
@@ -101,7 +102,7 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
           {d.series.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Gasto y clics por día</CardTitle>
+                <CardTitle className="text-base">{t('Gasto y clics por día')}</CardTitle>
               </CardHeader>
               <CardContent className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
@@ -123,25 +124,25 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Cuenta publicitaria</CardTitle>
+                <CardTitle className="text-base">{t('Cuenta publicitaria')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1 text-sm">
                 {d.advertiser ? (
                   <>
                     <div>
-                      <span className="text-muted-foreground">Nombre: </span>
+                      <span className="text-muted-foreground">{t('Nombre:')} </span>
                       {String(d.advertiser.name ?? '—')}
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Estado: </span>
+                      <span className="text-muted-foreground">{t('Estado:')} </span>
                       {String(d.advertiser.status ?? '—')} · {String(d.advertiser.currency ?? '')} · {String(d.advertiser.timezone ?? '')}
                     </div>
                   </>
                 ) : (
-                  <p className="text-muted-foreground">No se pudo leer la ficha del anunciante.</p>
+                  <p className="text-muted-foreground">{t('No se pudo leer la ficha del anunciante.')}</p>
                 )}
                 <div>
-                  <span className="text-muted-foreground">Activos: </span>
+                  <span className="text-muted-foreground">{t('Activos:')} </span>
                   {d.assets.pixels} píxeles · {d.assets.audiences} audiencias · {d.assets.videos} videos
                 </div>
               </CardContent>
@@ -149,22 +150,22 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-base">Permisos de la API</CardTitle>
+                <CardTitle className="text-base">{t('Permisos de la API')}</CardTitle>
                 <Button type="button" variant="outline" size="sm" onClick={probe} disabled={checking}>
                   {checking ? 'Probando…' : 'Probar módulos'}
                 </Button>
               </CardHeader>
               <CardContent>
                 <ErrorAlert message={healthError} />
-                {!health && <p className="text-muted-foreground text-sm">Comprueba qué módulos de la Marketing API acepta tu token.</p>}
+                {!health && <p className="text-muted-foreground text-sm">{t('Comprueba qué módulos de la Marketing API acepta tu token.')}</p>}
                 {health && (
                   <DataTable
                     maxHeight="max-h-72"
                     head={
                       <>
-                        <th className={TH}>Módulo</th>
-                        <th className={TH}>Estado</th>
-                        <th className={TH}>Total</th>
+                        <th className={TH}>{t('Módulo')}</th>
+                        <th className={TH}>{t('Estado')}</th>
+                        <th className={TH}>{t('Total')}</th>
                       </>
                     }
                   >

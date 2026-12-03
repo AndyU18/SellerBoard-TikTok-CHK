@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { ACTION_LABEL, SELECT, TD, TH } from '@/lib/adsFormat'
 import { tiktokAds, type ActionLogRow, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const STATUS_PILL: Record<ActionLogRow['status'], { label: string; className: string }> = {
   ok: { label: 'Hecho', className: PILL.green },
@@ -39,35 +40,34 @@ export function AdsActivity({ ctx }: { ctx: AdsContext }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-muted-foreground text-xs">Mostrar</span>
+          <span className="text-muted-foreground text-xs">{t('Mostrar')}</span>
           <select className={SELECT} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
-            <option value="all">Todo</option>
-            <option value="ok">Hechos</option>
-            <option value="error">Rechazados por TikTok</option>
-            <option value="blocked">Bloqueados por la app</option>
+            <option value="all">{t('Todo')}</option>
+            <option value="ok">{t('Hechos')}</option>
+            <option value="error">{t('Rechazados por TikTok')}</option>
+            <option value="blocked">{t('Bloqueados por la app')}</option>
           </select>
         </label>
         <Button type="button" variant="outline" size="sm" onClick={() => setVersion((v) => v + 1)} disabled={data.loading}>
-          Actualizar
+          {t('Actualizar')}
         </Button>
       </div>
       <Callout tone="info">
-        Aquí queda cada intento de modificar TikTok Ads, sea manual o de una regla. «Bloqueado» significa que la app lo detuvo antes de enviarlo (tope de
-        presupuesto, escrituras congeladas, datos inválidos).
+        {t('Aquí queda cada intento de modificar TikTok Ads, sea manual o de una regla. «Bloqueado» significa que la app lo detuvo antes de enviarlo (tope de presupuesto, escrituras congeladas, datos inválidos).')}
       </Callout>
       <ErrorAlert message={data.error} />
-      {data.loading && <p className="text-muted-foreground text-sm">Cargando…</p>}
-      {data.data && rows.length === 0 && <p className="text-muted-foreground text-sm">Sin movimientos todavía.</p>}
+      {data.loading && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
+      {data.data && rows.length === 0 && <p className="text-muted-foreground text-sm">{t('Sin movimientos todavía.')}</p>}
       {rows.length > 0 && (
         <DataTable
           maxHeight="max-h-[34rem]"
           head={
             <>
-              <th className={TH}>Cuándo</th>
-              <th className={TH}>Quién</th>
-              <th className={TH}>Acción</th>
-              <th className={TH}>Detalle</th>
-              <th className={TH}>Resultado</th>
+              <th className={TH}>{t('Cuándo')}</th>
+              <th className={TH}>{t('Quién')}</th>
+              <th className={TH}>{t('Acción')}</th>
+              <th className={TH}>{t('Detalle')}</th>
+              <th className={TH}>{t('Resultado')}</th>
             </>
           }
         >
@@ -76,7 +76,7 @@ export function AdsActivity({ ctx }: { ctx: AdsContext }) {
               <td className={TD}>{r.at.replace('T', ' ').slice(0, 19)}</td>
               <td className={TD}>
                 {r.user ?? '—'}
-                {r.source === 'rule' && <span className="text-muted-foreground ml-2 text-[10px]">por regla</span>}
+                {r.source === 'rule' && <span className="text-muted-foreground ml-2 text-[10px]">{t('por regla')}</span>}
               </td>
               <td className={TD}>{ACTION_LABEL[r.action] ?? r.action}</td>
               <td className={`${TD} max-w-96 truncate`} title={summary(r)}>

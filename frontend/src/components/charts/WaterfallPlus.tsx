@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, Responsiv
 import { axisMoney, COLOR, EmptyChart, TipBox } from '@/components/charts/kit'
 import { money, percent } from '@/lib/format'
 import type { Totals } from '@/lib/insights'
+import { t } from '@/i18n'
 
 type Key = 'gross_sales' | 'promo' | 'platform_fees' | 'shipping_cost' | 'refund_amount' | 'ad_spend' | 'cogs' | 'allocated_expenses' | 'net_profit'
 
@@ -78,7 +79,7 @@ function build(cur: Totals, prev: Totals | null): Step[] {
 export function WaterfallPlus({ current, previous }: { current: Totals | null; previous: Totals | null }) {
   const [picked, setPicked] = useState<Key | null>(null)
   const steps = useMemo(() => (current ? build(current, previous) : []), [current, previous])
-  if (!current || current.gross_sales === 0) return <EmptyChart>Sin ventas en este período.</EmptyChart>
+  if (!current || current.gross_sales === 0) return <EmptyChart>{t('Sin ventas en este período.')}</EmptyChart>
   const detail = steps.find((s) => s.key === picked) ?? null
   const pick = (d: unknown) => {
     const key = (d as Step).key
@@ -158,11 +159,11 @@ export function WaterfallPlus({ current, previous }: { current: Totals | null; p
           {detail.prev != null && ` · antes ${money(detail.prev)}`}
           {detail.change != null && ` · ${detail.change > 0 ? '+' : ''}${(detail.change * 100).toFixed(1)}%`}
           <button type="button" className="ml-3 text-xs underline" onClick={() => setPicked(null)}>
-            Cerrar
+            {t('Cerrar')}
           </button>
         </div>
       ) : (
-        <p className="text-muted-foreground text-xs">Haz clic en una barra para ver su detalle.</p>
+        <p className="text-muted-foreground text-xs">{t('Haz clic en una barra para ver su detalle.')}</p>
       )}
     </div>
   )

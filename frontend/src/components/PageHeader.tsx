@@ -5,6 +5,7 @@ import { api, CHANNEL_LABEL, type Filters } from '@/lib/api'
 import { change, count, money, percent, PRESETS, previousRange } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 type Tone = 'good' | 'bad' | 'plain'
 
@@ -32,7 +33,7 @@ function Card({
       <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px]">
         {hint && <span>{hint}</span>}
         {delta != null && (
-          <span className={up === goodWhenUp ? 'text-emerald-600' : 'text-red-600'} title="Contra el período anterior">
+          <span className={up === goodWhenUp ? 'text-emerald-600' : 'text-red-600'} title={t('Contra el período anterior')}>
             {up ? '▲' : '▼'} {Math.abs(delta * 100).toFixed(1)}%
           </span>
         )}
@@ -85,15 +86,15 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
     scope.account,
   ])
 
-  const t = cur.data?.totals
+  const now = cur.data?.totals
   const p = before.data?.totals
-  const net = t ? t.gross_sales - t.promo : 0
+  const net = now ? now.gross_sales - now.promo : 0
   const d = (key: 'gross_sales' | 'units' | 'refund_amount' | 'ad_spend' | 'net_profit' | 'shipping_cost' | 'platform_fees' | 'cogs') =>
-    t && p ? change(t[key], p[key]) : null
-  const contribution = t ? net - t.platform_fees - t.shipping_cost - t.refund_amount - t.cogs : 0
+    now && p ? change(now[key], p[key]) : null
+  const contribution = now ? net - now.platform_fees - now.shipping_cost - now.refund_amount - now.cogs : 0
 
   return (
-    <section aria-label="Resumen de la vista" className="space-y-3 border-b bg-slate-50 px-6 py-4 dark:bg-slate-950">
+    <section aria-label={t('Resumen de la vista')} className="space-y-3 border-b bg-slate-50 px-6 py-4 dark:bg-slate-950">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">
           {title} <span className="text-muted-foreground font-normal">— {description}</span>
@@ -107,20 +108,20 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
       </div>
       {showKpis && open && (
         <>
-          {cur.error && <div className="text-xs text-red-700">No se pudieron cargar los indicadores: {cur.error}</div>}
-          {cur.loading && !t && <div className="text-muted-foreground text-xs">Calculando indicadores…</div>}
-          {t && (
+          {cur.error && <div className="text-xs text-red-700">{t('No se pudieron cargar los indicadores:')} {cur.error}</div>}
+          {cur.loading && !now && <div className="text-muted-foreground text-xs">{t('Calculando indicadores…')}</div>}
+          {now && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-              <Card title="Ventas netas" value={money(net)} delta={t && p ? change(net, p.gross_sales - p.promo) : null} hint={`Bruto ${money(t.gross_sales)} · Promo ${money(t.promo)}`} />
-              <Card title="Unidades" value={`${count(t.units)} u.`} delta={d('units')} hint={`Ticket prom. ${t.units ? money(net / t.units) : '—'} / u.`} />
-              <Card title="Reembolsos" value={money(-t.refund_amount)} tone="bad" delta={d('refund_amount')} goodWhenUp={false} hint={`${t.gross_sales ? percent(t.refund_amount / t.gross_sales) : '—'} de las ventas`} />
-              <Card title="Publicidad" value={money(-t.ad_spend)} tone="bad" delta={d('ad_spend')} goodWhenUp={false} hint={`TACOS ${t.tacos == null ? '—' : percent(t.tacos)}`} />
-              <Card title="Ganancia neta" value={money(t.net_profit)} tone={t.net_profit >= 0 ? 'good' : 'bad'} delta={d('net_profit')} hint={`Margen ${t.margin == null ? '—' : percent(t.margin)} · ROI ${t.roi == null ? '—' : percent(t.roi)}`} />
-              <Card title="Costos de envío" value={money(-t.shipping_cost)} tone="bad" delta={d('shipping_cost')} goodWhenUp={false} hint={`${t.units ? money(t.shipping_cost / t.units) : '—'} por unidad`} />
-              <Card title="Tarifas de la plataforma" value={money(-t.platform_fees)} tone="bad" delta={d('platform_fees')} goodWhenUp={false} hint={net ? `${percent(t.platform_fees / net)} de las ventas netas` : undefined} />
-              <Card title="Costo de mercancía (COGS)" value={money(-t.cogs)} tone="bad" delta={d('cogs')} goodWhenUp={false} hint="Costo por SKU" />
-              <Card title="Margen de contribución" value={money(contribution)} tone={contribution >= 0 ? 'good' : 'bad'} hint={`Margen bruto ${net ? percent(contribution / net) : '—'}`} />
-              <Card title="Por liquidar" value={pending.data ? money(pending.data.summary.pending) : '—'} hint={pending.data ? `Cobrado ${money(pending.data.summary.received)}` : 'Depósitos proyectados'} />
+              <Card title={t('Ventas netas')} value={money(net)} delta={now && p ? change(net, p.gross_sales - p.promo) : null} hint={`Bruto ${money(now.gross_sales)} · Promo ${money(now.promo)}`} />
+              <Card title={t('Unidades')} value={`${count(now.units)} u.`} delta={d('units')} hint={`Ticket prom. ${now.units ? money(net / now.units) : '—'} / u.`} />
+              <Card title={t('Reembolsos')} value={money(-now.refund_amount)} tone="bad" delta={d('refund_amount')} goodWhenUp={false} hint={`${now.gross_sales ? percent(now.refund_amount / now.gross_sales) : '—'} de las ventas`} />
+              <Card title={t('Publicidad')} value={money(-now.ad_spend)} tone="bad" delta={d('ad_spend')} goodWhenUp={false} hint={`TACOS ${now.tacos == null ? '—' : percent(now.tacos)}`} />
+              <Card title={t('Ganancia neta')} value={money(now.net_profit)} tone={now.net_profit >= 0 ? 'good' : 'bad'} delta={d('net_profit')} hint={`Margen ${now.margin == null ? '—' : percent(now.margin)} · ROI ${now.roi == null ? '—' : percent(now.roi)}`} />
+              <Card title={t('Costos de envío')} value={money(-now.shipping_cost)} tone="bad" delta={d('shipping_cost')} goodWhenUp={false} hint={`${now.units ? money(now.shipping_cost / now.units) : '—'} por unidad`} />
+              <Card title={t('Tarifas de la plataforma')} value={money(-now.platform_fees)} tone="bad" delta={d('platform_fees')} goodWhenUp={false} hint={net ? `${percent(now.platform_fees / net)} de las ventas netas` : undefined} />
+              <Card title={t('Costo de mercancía (COGS)')} value={money(-now.cogs)} tone="bad" delta={d('cogs')} goodWhenUp={false} hint={t('Costo por SKU')} />
+              <Card title={t('Margen de contribución')} value={money(contribution)} tone={contribution >= 0 ? 'good' : 'bad'} hint={`Margen bruto ${net ? percent(contribution / net) : '—'}`} />
+              <Card title={t('Por liquidar')} value={pending.data ? money(pending.data.summary.pending) : '—'} hint={pending.data ? `Cobrado ${money(pending.data.summary.received)}` : 'Depósitos proyectados'} />
             </div>
           )}
         </>

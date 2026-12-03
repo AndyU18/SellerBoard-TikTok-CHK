@@ -2,9 +2,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { CHANNEL_COLOR } from '@/lib/api'
 import { PRESETS, type Preset } from '@/lib/format'
 import { useScope } from '@/lib/scope'
+import { t } from '@/i18n'
 
 // Estas barras no tienen selectores de fecha: «Fechas a elegir…» solo existe en la barra global.
-const PERIOD_ITEMS = PRESETS.filter((p) => p.value !== 'custom').map((p) => ({ value: p.value, label: p.label }))
+const periodItems = () => PRESETS.filter((p) => p.value !== 'custom').map((p) => ({ value: p.value, label: t(p.label) }))
 
 /**
  * Barra de filtros del espacio Walmart: el canal está fijo (se ve, pero no se puede cambiar) y solo se elige
@@ -12,14 +13,14 @@ const PERIOD_ITEMS = PRESETS.filter((p) => p.value !== 'custom').map((p) => ({ v
  */
 export function WalmartScopeBar() {
   const scope = useScope()
-  const storeItems = [{ value: '__all__', label: 'Todas las tiendas de Walmart' }, ...scope.accounts.map((a) => ({ value: a.name, label: a.name }))]
+  const storeItems = [{ value: '__all__', label: t('Todas las tiendas de Walmart') }, ...scope.accounts.map((a) => ({ value: a.name, label: a.name }))]
 
   return (
     <div className="flex flex-wrap items-center gap-3 border-b bg-white px-6 py-2 text-sm dark:bg-slate-900">
-      <span className="text-muted-foreground text-xs font-medium uppercase">Vista</span>
+      <span className="text-muted-foreground text-xs font-medium uppercase">{t('Vista')}</span>
       <span
         className="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 font-medium"
-        title="En este espacio todo se ve filtrado a Walmart"
+        title={t('En este espacio todo se ve filtrado a Walmart')}
         style={{ borderColor: CHANNEL_COLOR.walmart, color: CHANNEL_COLOR.walmart }}
       >
         <span className="inline-block size-2 rounded-full" style={{ background: CHANNEL_COLOR.walmart }} />
@@ -27,7 +28,7 @@ export function WalmartScopeBar() {
       </span>
       {scope.accounts.length > 0 && (
         <Select items={storeItems} value={scope.account || '__all__'} onValueChange={(v) => v && scope.setAccount(v === '__all__' ? '' : v)}>
-          <SelectTrigger className="w-60" aria-label="Tienda de Walmart">
+          <SelectTrigger className="w-60" aria-label={t('Tienda de Walmart')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -39,13 +40,13 @@ export function WalmartScopeBar() {
           </SelectContent>
         </Select>
       )}
-      <span className="text-muted-foreground ml-2 text-xs font-medium uppercase">Período</span>
-      <Select items={PERIOD_ITEMS} value={scope.preset} onValueChange={(v) => v && scope.setPreset(v as Preset)}>
-        <SelectTrigger className="w-44" aria-label="Período">
+      <span className="text-muted-foreground ml-2 text-xs font-medium uppercase">{t('Período')}</span>
+      <Select items={periodItems()} value={scope.preset} onValueChange={(v) => v && scope.setPreset(v as Preset)}>
+        <SelectTrigger className="w-44" aria-label={t('Período')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {PERIOD_ITEMS.map((p) => (
+          {periodItems().map((p) => (
             <SelectItem key={p.value} value={p.value}>
               {p.label}
             </SelectItem>

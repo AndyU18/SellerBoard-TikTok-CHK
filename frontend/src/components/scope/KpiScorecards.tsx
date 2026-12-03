@@ -7,6 +7,7 @@ import { useCompareParams } from '@/components/scope/useCompareParams'
 import { analytics, type GoalProgress } from '@/lib/analytics'
 import { count, isoDate, money, percent } from '@/lib/format'
 import { insights, type Comparison, type SeriesPoint, type Totals } from '@/lib/insights'
+import { msg, t } from '@/i18n'
 import { useAsync } from '@/lib/useAsync'
 
 type Kind = 'money' | 'count' | 'percent'
@@ -20,12 +21,12 @@ interface Card {
 }
 
 const CARDS: Card[] = [
-  { key: 'net_profit', label: 'Utilidad neta', kind: 'money', goal: 'net_profit' },
-  { key: 'gross_sales', label: 'Ventas', kind: 'money', goal: 'gross_sales' },
-  { key: 'units', label: 'Unidades', kind: 'count', goal: 'units' },
-  { key: 'margin', label: 'Margen', kind: 'percent' },
-  { key: 'ad_spend', label: 'Publicidad', kind: 'money', costLike: true },
-  { key: 'refund_amount', label: 'Reembolsos', kind: 'money', costLike: true },
+  { key: 'net_profit', label: msg('Utilidad neta'), kind: 'money', goal: 'net_profit' },
+  { key: 'gross_sales', label: msg('Ventas'), kind: 'money', goal: 'gross_sales' },
+  { key: 'units', label: msg('Unidades'), kind: 'count', goal: 'units' },
+  { key: 'margin', label: msg('Margen'), kind: 'percent' },
+  { key: 'ad_spend', label: msg('Publicidad'), kind: 'money', costLike: true },
+  { key: 'refund_amount', label: msg('Reembolsos'), kind: 'money', costLike: true },
 ]
 
 // Fuera del render: el mes en curso no cambia mientras la pantalla está abierta.
@@ -90,20 +91,20 @@ export function KpiScorecards() {
           return (
             <div key={c.key} className="rounded-lg border bg-white p-3 dark:bg-slate-900">
               <div className="text-muted-foreground flex items-center justify-between text-xs">
-                <span>{c.label}</span>
+                <span>{t(c.label)}</span>
                 {delta && <span className={delta.good ? 'font-medium text-green-700' : 'font-medium text-red-700'}>{delta.text}</span>}
               </div>
               <div className={`text-2xl font-semibold tabular-nums ${v != null && v < 0 ? 'text-red-600' : ''}`}>{show(c.kind, v)}</div>
-              {d && c.kind !== 'percent' && d.per_day && <div className="text-muted-foreground text-xs">{show(c.kind, d.per_day.current[c.key])} / día</div>}
+              {d && c.kind !== 'percent' && d.per_day && <div className="text-muted-foreground text-xs">{t('{{value}} / día', { value: show(c.kind, d.per_day.current[c.key]) })}</div>}
               {goal && pct != null && (
-                <div className="mt-1" title={`Meta del mes: ${show(c.kind, goal.target)} · proyección ${show(c.kind, goal.projected)}`}>
+                <div className="mt-1" title={t('Meta del mes: {{goal}} · proyección {{projected}}', { goal: show(c.kind, goal.target), projected: show(c.kind, goal.projected) })}>
                   <div className="h-1.5 overflow-hidden rounded bg-slate-200 dark:bg-slate-700">
                     <div
                       className={`h-full ${goal.status === 'behind' ? 'bg-red-500' : goal.status === 'at_risk' ? 'bg-amber-500' : 'bg-green-500'}`}
                       style={{ width: `${Math.min(100, pct * 100)}%` }}
                     />
                   </div>
-                  <div className="text-muted-foreground mt-0.5 text-[11px]">{(pct * 100).toFixed(0)}% de la meta del mes</div>
+                  <div className="text-muted-foreground mt-0.5 text-[11px]">{t('{{pct}}% de la meta del mes', { pct: (pct * 100).toFixed(0) })}</div>
                 </div>
               )}
               {d && <Spark series={d.current.series} field={c.key} />}
@@ -113,8 +114,11 @@ export function KpiScorecards() {
       </div>
       {d?.comparison && (
         <p className="text-muted-foreground text-xs">
-          Variación contra {d.comparison.start} a {d.comparison.end}
-          {d.normalized ? ' (promedio diario, porque los períodos duran distinto)' : ''}.
+          {t('Variación contra {{start}} a {{end}}{{note}}.', {
+            start: d.comparison.start,
+            end: d.comparison.end,
+            note: d.normalized ? t(' (promedio diario, porque los períodos duran distinto)') : '',
+          })}
         </p>
       )}
     </div>
