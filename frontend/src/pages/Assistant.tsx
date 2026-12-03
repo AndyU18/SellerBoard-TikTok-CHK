@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { assistantApi, type ExplainComponent, type ExplainProduct, type WeeklyReport } from '@/lib/assistant'
 import { money, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const PERIODS = [7, 14, 30]
 const SUGGESTIONS = [
@@ -14,8 +15,9 @@ const SUGGESTIONS = [
   '¿Qué debo reponer primero?',
   '¿Cómo va mi flujo de caja?',
 ]
-const PRIVACY =
+const PRIVACY = msg(
   'Tus cifras (ventas, costos, SKU) se envían a Anthropic para responder; no se envían datos de clientes.'
+)
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${money(Math.abs(v))}`
 const toneOf = (v: number) => (v < 0 ? 'text-red-600 dark:text-red-400' : v > 0 ? 'text-green-600 dark:text-green-400' : '')
@@ -57,7 +59,7 @@ function EffectBars({ rows }: { rows: { key: string; label: string; sub?: string
       {rows.map((r) => (
         <li key={r.key} className="grid grid-cols-[minmax(0,9rem)_1fr_5.5rem] items-center gap-2 text-sm sm:grid-cols-[minmax(0,12rem)_1fr_6rem]">
           <span className="truncate" title={r.label}>
-            {r.label}
+            {t(r.label)}
             {r.sub && <span className="block truncate text-xs text-muted-foreground">{r.sub}</span>}
           </span>
           <span className="relative h-3 rounded bg-muted" aria-hidden>
@@ -85,33 +87,30 @@ function ExplainCard() {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-        <CardTitle>¿Por qué cambió la utilidad?</CardTitle>
-        <div className="flex gap-1" role="group" aria-label="Periodo a comparar">
+        <CardTitle>{t('¿Por qué cambió la utilidad?')}</CardTitle>
+        <div className="flex gap-1" role="group" aria-label={t('Periodo a comparar')}>
           {PERIODS.map((d) => (
             <Button key={d} size="sm" variant={d === days ? 'default' : 'outline'} onClick={() => setDays(d)}>
-              {d} días
-            </Button>
+              {t('{{d}} días', { d })}</Button>
           ))}
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
         {explain.error && <p className="text-sm text-red-600">{explain.error}</p>}
-        {explain.loading && !data && <p className="text-sm text-muted-foreground">Calculando…</p>}
+        {explain.loading && !data && <p className="text-sm text-muted-foreground">{t('Calculando…')}</p>}
         {data && (
           <>
             <div className="space-y-1">
               <p className="text-base font-medium">{data.headline}</p>
               <p className="text-xs text-muted-foreground">
-                {data.current.start} a {data.current.end} contra {data.previous.start} a {data.previous.end}. Cálculo
-                automático con tus datos, sin IA.
-              </p>
+                {t('{{start}} a {{end}} contra {{start2}} a {{end2}}. Cálculo automático con tus datos, sin IA.', { start: data.current.start, end: data.current.end, start2: data.previous.start, end2: data.previous.end })}</p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <Stat label="Utilidad actual" value={money(data.change.profit_current)} />
-              <Stat label="Utilidad previa" value={money(data.change.profit_previous)} />
+              <Stat label={t('Utilidad actual')} value={money(data.change.profit_current)} />
+              <Stat label={t('Utilidad previa')} value={money(data.change.profit_previous)} />
               <Stat
-                label="Cambio"
+                label={t('Cambio')}
                 value={signed(data.change.profit_delta)}
                 hint={data.change.profit_pct == null ? undefined : percent(data.change.profit_pct)}
                 tone={toneOf(data.change.profit_delta)}
@@ -120,14 +119,14 @@ function ExplainCard() {
 
             {components.length > 0 && (
               <section className="space-y-2">
-                <h3 className="text-sm font-semibold">Efecto de cada componente en la utilidad</h3>
+                <h3 className="text-sm font-semibold">{t('Efecto de cada componente en la utilidad')}</h3>
                 <EffectBars rows={components.map((c) => ({ key: c.key, label: c.label, value: c.effect }))} />
               </section>
             )}
 
             {data.products.length > 0 && (
               <section className="space-y-2">
-                <h3 className="text-sm font-semibold">Productos que más explican el cambio</h3>
+                <h3 className="text-sm font-semibold">{t('Productos que más explican el cambio')}</h3>
                 <EffectBars
                   rows={data.products.map((p) => ({
                     key: p.sku,
@@ -137,15 +136,14 @@ function ExplainCard() {
                   }))}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Volumen: cambio en unidades vendidas a la utilidad unitaria previa. Tasa: cambio en la utilidad por
-                  unidad de lo que se vendió ahora.
+                  {t('Volumen: cambio en unidades vendidas a la utilidad unitaria previa. Tasa: cambio en la utilidad por unidad de lo que se vendió ahora.')}
                 </p>
               </section>
             )}
 
             {data.channels.length > 1 && (
               <section className="space-y-2">
-                <h3 className="text-sm font-semibold">Por canal</h3>
+                <h3 className="text-sm font-semibold">{t('Por canal')}</h3>
                 <EffectBars rows={data.channels.map((c) => ({ key: c.channel, label: c.channel, value: c.delta }))} />
               </section>
             )}
@@ -212,9 +210,9 @@ function Chat({ configured, loadingStatus }: { configured: boolean; loadingStatu
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-        <CardTitle>Pregúntale al asistente</CardTitle>
+        <CardTitle>{t('Pregúntale al asistente')}</CardTitle>
         <label className="flex items-center gap-2 text-sm">
-          Datos de los últimos
+          {t('Datos de los últimos')}
           <select
             className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
             value={days}
@@ -223,8 +221,7 @@ function Chat({ configured, loadingStatus }: { configured: boolean; loadingStatu
           >
             {[7, 14, 30, 60, 90].map((d) => (
               <option key={d} value={d}>
-                {d} días
-              </option>
+                {t('{{d}} días', { d })}</option>
             ))}
           </select>
         </label>
@@ -232,11 +229,9 @@ function Chat({ configured, loadingStatus }: { configured: boolean; loadingStatu
       <CardContent className="space-y-4">
         {!configured && !loadingStatus && (
           <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-            <p className="font-medium">El asistente con IA está apagado.</p>
+            <p className="font-medium">{t('El asistente con IA está apagado.')}</p>
             <p>
-              Para activarlo, agrega <code>ANTHROPIC_API_KEY</code> (o <code>CHK_AI_API_KEY</code>) en{' '}
-              <code>backend/.env</code> y reinicia el backend. Mientras tanto, la explicación de arriba y el informe
-              automático siguen funcionando sin enviar nada fuera.
+              {t('Para activarlo, agrega ANTHROPIC_API_KEY (o CHK_AI_API_KEY) en backend/.env y reinicia el backend. Mientras tanto, la explicación de arriba y el informe automático siguen funcionando sin enviar nada fuera.')}
             </p>
           </div>
         )}
@@ -254,27 +249,27 @@ function Chat({ configured, loadingStatus }: { configured: boolean; loadingStatu
             value={question}
             maxLength={800}
             disabled={disabled}
-            placeholder="Escribe tu pregunta sobre ventas, utilidad, inventario o caja…"
-            aria-label="Pregunta para el asistente"
+            placeholder={t('Escribe tu pregunta sobre ventas, utilidad, inventario o caja…')}
+            aria-label={t('Pregunta para el asistente')}
             onChange={(e) => setQuestion(e.target.value)}
           />
           <Button type="submit" disabled={disabled || question.trim().length < 3}>
-            Preguntar
+            {t('Preguntar')}
           </Button>
         </form>
 
         {turn && (
           <div className="space-y-2" aria-live="polite">
-            <p className="text-sm font-medium">Tú: {turn.question}</p>
+            <p className="text-sm font-medium">{t('Tú: {{question}}', { question: turn.question })}</p>
             <div className="rounded-md border bg-muted/40 p-3">
-              {busy && <p className="text-sm text-muted-foreground">Pensando…</p>}
+              {busy && <p className="text-sm text-muted-foreground">{t('Pensando…')}</p>}
               {turn.error && <p className="text-sm text-red-600">{turn.error}</p>}
               {turn.answer && <RichText text={turn.answer} />}
             </div>
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground">{PRIVACY} Las respuestas pueden contener errores: verifica las cifras importantes.</p>
+        <p className="text-xs text-muted-foreground">{t(PRIVACY)} {t('Las respuestas pueden contener errores: verifica las cifras importantes.')}</p>
       </CardContent>
     </Card>
   )
@@ -300,24 +295,24 @@ function WeeklyCard({ configured }: { configured: boolean }) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-        <CardTitle>Informe semanal</CardTitle>
+        <CardTitle>{t('Informe semanal')}</CardTitle>
         <Button size="sm" onClick={() => void generate()} disabled={busy}>
-          {busy ? 'Generando…' : 'Generar informe semanal'}
+          {busy ? t('Generando…') : t('Generar informe semanal')}
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">
         {!report && !error && (
           <p className="text-sm text-muted-foreground">
             {configured
-              ? 'Redacta con IA un resumen de la semana. Tus cifras (sin datos de clientes) se envían a Anthropic.'
-              : 'Sin clave de IA se genera un informe automático con reglas, sin enviar nada fuera.'}
+              ? t('Redacta con IA un resumen de la semana. Tus cifras (sin datos de clientes) se envían a Anthropic.')
+              : t('Sin clave de IA se genera un informe automático con reglas, sin enviar nada fuera.')}
           </p>
         )}
         {error && <p className="text-sm text-red-600">{error}</p>}
         {report && (
           <>
             <p className="text-xs text-muted-foreground">
-              {report.ai ? `Redactado por IA (${report.model ?? 'modelo'}).` : 'Informe automático, sin IA.'}
+              {report.ai ? `Redactado por IA (${report.model ?? 'modelo'}).` : t('Informe automático, sin IA.')}
             </p>
             <RichText text={report.report} />
           </>
@@ -334,9 +329,9 @@ export function Assistant() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Asistente</h1>
+        <h1 className="text-2xl font-semibold">{t('Asistente')}</h1>
         <p className="text-sm text-muted-foreground">
-          La explicación de la utilidad es un cálculo de tus datos; las preguntas y el informe narrado usan IA.
+          {t('La explicación de la utilidad es un cálculo de tus datos; las preguntas y el informe narrado usan IA.')}
         </p>
       </div>
       <ExplainCard />

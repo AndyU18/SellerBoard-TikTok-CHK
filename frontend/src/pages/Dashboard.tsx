@@ -18,7 +18,7 @@ import { chartdata } from '@/lib/chartdata'
 import { count, money, neg, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 function Stat({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
@@ -78,15 +78,15 @@ type MoneyKey = 'gross_sales' | 'promo' | 'platform_fees' | 'shipping_cost' | 'r
 
 /** Conceptos de la cascada: cómo se llaman y de qué columna salen. */
 const CONCEPTS: { key: MoneyKey; label: string; cost: boolean }[] = [
-  { key: 'gross_sales', label: 'Ventas', cost: false },
-  { key: 'promo', label: 'Promociones', cost: true },
-  { key: 'platform_fees', label: 'Comisiones', cost: true },
-  { key: 'shipping_cost', label: 'Envío', cost: true },
-  { key: 'refund_amount', label: 'Reembolsos', cost: true },
-  { key: 'ad_spend', label: 'Publicidad', cost: true },
-  { key: 'cogs', label: 'Costo del producto', cost: true },
-  { key: 'allocated_expenses', label: 'Gastos asignados', cost: true },
-  { key: 'net_profit', label: 'Utilidad neta', cost: false },
+  { key: 'gross_sales', label: msg('Ventas'), cost: false },
+  { key: 'promo', label: msg('Promociones'), cost: true },
+  { key: 'platform_fees', label: msg('Comisiones'), cost: true },
+  { key: 'shipping_cost', label: msg('Envío'), cost: true },
+  { key: 'refund_amount', label: msg('Reembolsos'), cost: true },
+  { key: 'ad_spend', label: msg('Publicidad'), cost: true },
+  { key: 'cogs', label: msg('Costo del producto'), cost: true },
+  { key: 'allocated_expenses', label: msg('Gastos asignados'), cost: true },
+  { key: 'net_profit', label: msg('Utilidad neta'), cost: false },
 ]
 
 function sum(rows: ProfitRow[], key: MoneyKey | 'units'): number {
@@ -94,20 +94,20 @@ function sum(rows: ProfitRow[], key: MoneyKey | 'units'): number {
 }
 
 const HEAT_METRICS = [
-  { key: 'gross_sales', label: 'Ventas', fmt: money },
-  { key: 'units', label: 'Unidades', fmt: count },
-  { key: 'ad_spend', label: 'Publicidad', fmt: money },
-  { key: 'refund_amount', label: 'Reembolsos', fmt: money },
-  { key: 'net_profit', label: 'Utilidad', fmt: money },
+  { key: 'gross_sales', label: msg('Ventas'), fmt: money },
+  { key: 'units', label: msg('Unidades'), fmt: count },
+  { key: 'ad_spend', label: msg('Publicidad'), fmt: money },
+  { key: 'refund_amount', label: msg('Reembolsos'), fmt: money },
+  { key: 'net_profit', label: msg('Utilidad'), fmt: money },
 ] as const
 type HeatKey = (typeof HEAT_METRICS)[number]['key']
 
 const COMBO: ComboSeries[] = [
-  { key: 'net_profit', label: 'Utilidad neta', type: 'bar', color: '#10b981', format: money },
-  { key: 'ad_spend', label: 'Publicidad', type: 'bar', color: '#f59e0b', format: money },
-  { key: 'refund_amount', label: 'Reembolsos', type: 'bar', color: '#ef4444', format: money },
-  { key: 'gross_sales', label: 'Ventas', type: 'line', color: '#3b82f6', format: money },
-  { key: 'units', label: 'Unidades (eje derecho)', type: 'line', axis: 'right', color: '#8b5cf6', format: count },
+  { key: 'net_profit', label: msg('Utilidad neta'), type: 'bar', color: '#10b981', format: money },
+  { key: 'ad_spend', label: msg('Publicidad'), type: 'bar', color: '#f59e0b', format: money },
+  { key: 'refund_amount', label: msg('Reembolsos'), type: 'bar', color: '#ef4444', format: money },
+  { key: 'gross_sales', label: msg('Ventas'), type: 'line', color: '#3b82f6', format: money },
+  { key: 'units', label: msg('Unidades (eje derecho)'), type: 'line', axis: 'right', color: '#8b5cf6', format: count },
 ]
 
 export function Dashboard() {
@@ -240,7 +240,7 @@ export function Dashboard() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <ChartCard
-          title={`Evolución ${interval === 'day' ? 'diaria' : 'mensual'} — ${description}`}
+          title={t('Evolución {{v}} — {{description}}', { v: interval === 'day' ? 'diaria' : 'mensual', description })}
         subtitle={t('Barras: utilidad, publicidad y reembolsos. Líneas: ventas y unidades (eje derecho). Toca un período para ver su cascada abajo; toca la leyenda para ocultar series.')}
         csv={comboCsv}
         filename="resumen-evolucion"
@@ -253,7 +253,7 @@ export function Dashboard() {
         }
       >
         {combo.length === 0 ? (
-          <EmptyChart>{series.loading ? 'Cargando…' : 'Sin datos para este filtro.'}</EmptyChart>
+          <EmptyChart>{series.loading ? t('Cargando…') : t('Sin datos para este filtro.')}</EmptyChart>
         ) : (
           <ComboChart
             data={combo}
@@ -275,13 +275,13 @@ export function Dashboard() {
 
       <div className="grid gap-4 xl:grid-cols-[1fr_22rem]">
         <ChartCard
-          title={`De ventas a utilidad neta — ${description}`}
-          subtitle={`${active ? `Período ${fmtPeriod(active)}` : 'Todo el período'} · toca una barra para ver el detalle por canal`}
+          title={t('De ventas a utilidad neta — {{description}}', { description })}
+          subtitle={t('{{v}} · toca una barra para ver el detalle por canal', { v: active ? `Período ${fmtPeriod(active)}` : 'Todo el período' })}
           csv={steps.map((s) => ({ concepto: s.label, monto: s.value }))}
           filename="resumen-cascada"
         >
           {steps.length === 0 ? (
-            <EmptyChart>{byChannel.loading ? 'Cargando…' : 'Sin datos para este filtro.'}</EmptyChart>
+            <EmptyChart>{byChannel.loading ? t('Cargando…') : t('Sin datos para este filtro.')}</EmptyChart>
           ) : (
             <Waterfall steps={steps} onStepClick={(s) => setConcept(s.id as MoneyKey)} />
           )}
@@ -295,7 +295,7 @@ export function Dashboard() {
               <div>
                 <div className="text-2xl font-semibold tabular-nums">{money(scopedTotals[conceptInfo.key])}</div>
                 <div className="text-muted-foreground text-xs">
-                  {sales > 0 ? `${percent(scopedTotals[conceptInfo.key] / sales)} de las ventas` : 'Sin ventas en el período'}
+                  {sales > 0 ? `${percent(scopedTotals[conceptInfo.key] / sales)} de las ventas` : t('Sin ventas en el período')}
                 </div>
               </div>
               <ul className="divide-y">
@@ -317,7 +317,7 @@ export function Dashboard() {
       </div>
 
       <ChartCard
-        title={`Producto × mes — ${description}`}
+        title={t('Producto × mes — {{description}}', { description })}
         subtitle={t('Mapa de calor por fila (rojo = mes más bajo del producto, verde = más alto) con la variación contra el mes anterior.')}
         csv={heatCsv}
         filename={`resumen-producto-mes-${heat}`}
@@ -331,7 +331,7 @@ export function Dashboard() {
                 onClick={() => setHeat(m.key)}
                 className={`rounded border px-2 py-1 text-xs ${heat === m.key ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
               >
-                {m.label}
+                {t(m.label)}
               </button>
             ))}
           </div>
@@ -353,12 +353,12 @@ export function Dashboard() {
       </div>
 
       <ChartCard
-        title={`Utilidad neta por canal (${interval === 'day' ? 'diaria' : 'mensual'}) — ${description}`}
+        title={t('Utilidad neta por canal ({{v}}) — {{description}}', { v: interval === 'day' ? 'diaria' : 'mensual', description })}
         csv={channelChart.map((r) => ({ ...r }) as CsvRow)}
         filename="resumen-utilidad-por-canal"
       >
         {channelChart.length === 0 ? (
-          <EmptyChart>{series.loading ? 'Cargando…' : 'Sin datos para este filtro.'}</EmptyChart>
+          <EmptyChart>{series.loading ? t('Cargando…') : t('Sin datos para este filtro.')}</EmptyChart>
         ) : (
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={channelChart}>

@@ -113,7 +113,7 @@ export function Reconciliation() {
         <Callout tone="danger">
           <strong>
             {t('{{money}} en pagos fallidos y {{money2}} sin depositar tras {{v}} días.', { money: money(sm?.failed_payments ?? 0), money2: money(sm?.stuck_payments ?? 0), v: d?.settlements.stuck_days })}</strong>{' '}
-          Revisa la cuenta bancaria en el panel de cada plataforma.
+          {t('Revisa la cuenta bancaria en el panel de cada plataforma.')}
         </Callout>
       )}
 

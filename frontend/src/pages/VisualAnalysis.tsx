@@ -52,7 +52,7 @@ function Goals() {
   const goals = useAsync(() => analytics.goals(THIS_MONTH, 1), [])
   const list = goals.data?.goals ?? []
   return (
-    <ChartCard title={t('Metas del mes')} subtitle={`Cumplimiento y proyección al cierre · faltan ${goals.data?.days_left ?? '…'} días`}>
+    <ChartCard title={t('Metas del mes')} subtitle={t('Cumplimiento y proyección al cierre · faltan {{v}} días', { v: goals.data?.days_left ?? '…' })}>
       <div className="space-y-4">
         <ErrorAlert message={goals.error} />
         {list.length === 0 && !goals.loading && (
@@ -118,8 +118,8 @@ function Panels() {
               label={t('Color del mapa')}
               value={hasComparison ? colorBy : 'margin'}
               options={[
-                { value: 'margin', label: 'Margen' },
-                ...(hasComparison ? [{ value: 'growth' as const, label: 'Crecimiento' }] : []),
+                { value: 'margin', label: t('Margen') },
+                ...(hasComparison ? [{ value: 'growth' as const, label: t('Crecimiento') }] : []),
               ]}
               onChange={setColorBy}
             />

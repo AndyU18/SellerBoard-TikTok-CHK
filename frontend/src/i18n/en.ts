@@ -17,6 +17,7 @@ import tiktok2 from '@/i18n/en-tiktok2'
 import tiktok3 from '@/i18n/en-tiktok3'
 import walmart from '@/i18n/en-walmart'
 import components from '@/i18n/en-components'
+import alerts from '@/i18n/en-alerts'
 
 const en: Record<string, string> = {
   ...money,
@@ -29,6 +30,7 @@ const en: Record<string, string> = {
   ...tiktok3,
   ...walmart,
   ...components,
+  ...alerts,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',
