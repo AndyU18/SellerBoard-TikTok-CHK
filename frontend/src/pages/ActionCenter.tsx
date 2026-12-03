@@ -20,6 +20,7 @@ import {
 import { count, isoDate, money } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const DONE_WINDOW_DAYS = 7 // mismo criterio que el backend para "resueltas esta semana"
 const DAY_MS = 86_400_000
@@ -116,7 +117,7 @@ function KindChips({
           onClick={() => onSelect(selected === tt.kind ? null : tt.kind)}
           className={`rounded-full border px-3 py-1 text-sm ${selected === tt.kind ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
         >
-          {t(tt.label)} · {count(tt.count)} · {money(tt.impact_usd)}
+          {tb(tt.label)} · {count(tt.count)} · {money(tt.impact_usd)}
         </button>
       ))}
     </div>
@@ -137,7 +138,7 @@ function KindChart({
       title={t('Dinero en juego por área')}
       subtitle={t('Estimación a 30 días de las acciones abiertas. Clic en una barra para filtrar la lista.')}
       filename="acciones-dinero-por-area"
-      csv={totals.map((tt) => ({ area: tt.label, acciones: tt.count, dinero_en_juego: Math.round(tt.impact_usd * 100) / 100 }))}
+      csv={totals.map((tt) => ({ area: tb(tt.label), acciones: tt.count, dinero_en_juego: Math.round(tt.impact_usd * 100) / 100 }))}
     >
       {totals.length === 0 ? (
         <EmptyChart>{t('Sin acciones abiertas.')}</EmptyChart>
@@ -153,7 +154,7 @@ function KindChart({
                 const p = active ? (payload?.[0]?.payload as ActionKindTotal | undefined) : undefined
                 return p ? (
                   <TipBox
-                    title={p.label}
+                    title={tb(p.label)}
                     rows={[
                       { label: t('Dinero en juego'), value: money(p.impact_usd), color: COLOR.bad },
                       { label: t('Acciones abiertas'), value: count(p.count) },
@@ -269,11 +270,11 @@ function ActionCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-medium">{t(item.title)}</h3>
-              <Pill label={item.kind_label} className={PILL.slate} />
+              <h3 className="font-medium">{tb(item.title)}</h3>
+              <Pill label={tb(item.kind_label)} className={PILL.slate} />
               <Pill label={effort.label} className={effort.pill} />
             </div>
-            <p className="text-muted-foreground text-sm">{item.detail}</p>
+            <p className="text-muted-foreground text-sm">{tb(item.detail)}</p>
           </div>
           <div className="text-right">
             <div className="text-xl font-semibold tabular-nums">{money(item.impact_usd)}</div>
@@ -291,7 +292,7 @@ function ActionCard({
 
         <details className="text-xs">
           <summary className="text-muted-foreground hover:text-foreground cursor-pointer">{t('Cómo se calculó')}</summary>
-          <p className="text-muted-foreground mt-1">{item.impact_basis}</p>
+          <p className="text-muted-foreground mt-1">{tb(item.impact_basis)}</p>
         </details>
 
         {item.status === 'snoozed' && item.snoozed_until && (
@@ -445,7 +446,7 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
       {d && d.errors.length > 0 && (
         <Callout>
           <strong>{t('Algunas áreas no se pudieron calcular:')}</strong>{' '}
-          {d.errors.map((e) => e.label).join(', ')}{t('. Las demás acciones sí están al día.')}
+          {d.errors.map((e) => tb(e.label)).join(', ')}{t('. Las demás acciones sí están al día.')}
         </Callout>
       )}
       {data.loading && !d && <p className="text-muted-foreground text-sm">{t('Calculando acciones…')}</p>}

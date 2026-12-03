@@ -102,7 +102,8 @@ function usedKeys() {
 
 function translatedKeys() {
   const keys = new Set()
-  for (const f of readdirSync(join(SRC, 'i18n')).filter((n) => /^en[^.]*\.ts$/.test(n))) {
+  // en-templates.ts (moldes del backend para tb()) no es parte del diccionario de t(): no cuenta como «sobran».
+  for (const f of readdirSync(join(SRC, 'i18n')).filter((n) => /^en[^.]*\.ts$/.test(n) && n !== 'en-templates.ts')) {
     walk(ast(readFileSync(join(SRC, 'i18n', f), 'utf8')).program, (n) => {
       if (n.type === 'ObjectProperty') keys.add(n.key.type === 'StringLiteral' ? n.key.value : n.key.name)
     })

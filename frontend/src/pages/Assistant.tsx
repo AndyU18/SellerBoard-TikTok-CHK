@@ -7,6 +7,7 @@ import { assistantApi, type ExplainComponent, type ExplainProduct, type WeeklyRe
 import { money, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const PERIODS = [7, 14, 30]
 const SUGGESTIONS = [
@@ -96,12 +97,12 @@ function ExplainCard() {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        {explain.error && <p className="text-sm text-red-600">{explain.error}</p>}
+        {explain.error && <p className="text-sm text-red-600">{tb(explain.error)}</p>}
         {explain.loading && !data && <p className="text-sm text-muted-foreground">{t('Calculando…')}</p>}
         {data && (
           <>
             <div className="space-y-1">
-              <p className="text-base font-medium">{data.headline}</p>
+              <p className="text-base font-medium">{tb(data.headline)}</p>
               <p className="text-xs text-muted-foreground">
                 {t('{{start}} a {{end}} contra {{start2}} a {{end2}}. Cálculo automático con tus datos, sin IA.', { start: data.current.start, end: data.current.end, start2: data.previous.start, end2: data.previous.end })}</p>
             </div>
@@ -131,7 +132,7 @@ function ExplainCard() {
                   rows={data.products.map((p) => ({
                     key: p.sku,
                     label: productLabel(p),
-                    sub: `Volumen ${signed(p.volume_effect)} · Tasa ${signed(p.rate_effect)}`,
+                    sub: t('Volumen {{a}} · Tasa {{b}}', { a: signed(p.volume_effect), b: signed(p.rate_effect) }),
                     value: p.delta,
                   }))}
                 />
@@ -151,7 +152,7 @@ function ExplainCard() {
             {data.caveats.length > 0 && (
               <ul className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
                 {data.caveats.map((c) => (
-                  <li key={c}>• {c}</li>
+                  <li key={c}>• {tb(c)}</li>
                 ))}
               </ul>
             )}
@@ -263,7 +264,7 @@ function Chat({ configured, loadingStatus }: { configured: boolean; loadingStatu
             <p className="text-sm font-medium">{t('Tú: {{question}}', { question: turn.question })}</p>
             <div className="rounded-md border bg-muted/40 p-3">
               {busy && <p className="text-sm text-muted-foreground">{t('Pensando…')}</p>}
-              {turn.error && <p className="text-sm text-red-600">{turn.error}</p>}
+              {turn.error && <p className="text-sm text-red-600">{tb(turn.error)}</p>}
               {turn.answer && <RichText text={turn.answer} />}
             </div>
           </div>

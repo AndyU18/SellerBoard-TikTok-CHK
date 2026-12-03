@@ -736,6 +736,9 @@ const gaps: Record<string, string> = {
   '{{lead}} y {{part}} ({{reason}}).': '{{lead}} and {{part}} ({{reason}}).',
   'Margen bajo o negativo': 'Low or negative margin',
   'Al {{v}}': 'As of {{v}}',
+  'Críticas': 'Critical',
+  'Atenciones': 'Warnings',
+  'Volumen {{a}} · Tasa {{b}}': 'Volume {{a}} · Rate {{b}}',
 }
 
 export default gaps

@@ -8,6 +8,7 @@ import { api, type AlertSeverity } from '@/lib/api'
 import { loadAlerts } from '@/lib/alerts'
 import { useAsync } from '@/lib/useAsync'
 import { dl, t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const SEVERITY: Record<AlertSeverity, { label: string; box: string; badge: string }> = {
   critical: { label: t('Crítica'), box: 'border-red-300 bg-red-50', badge: 'bg-red-100 text-red-800' },
@@ -72,7 +73,7 @@ export function Alerts() {
               onClick={() => setOnly(s)}
               className={`rounded-md border px-3 py-1.5 text-sm ${only === s ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
             >
-              {s === 'all' ? t('Todas') : SEVERITY[s].label + 's'} ({n})
+              {s === 'all' ? t('Todas') : s === 'critical' ? t('Críticas') : t('Atenciones')} ({n})
             </button>
           )
         })}
@@ -90,9 +91,9 @@ export function Alerts() {
               <span className={`rounded px-2 py-0.5 text-xs ${SEVERITY[a.severity].badge}`}>{t(SEVERITY[a.severity].label)}</span>
               <span className="text-muted-foreground text-xs">{CATEGORY[a.category] ?? a.category}</span>
               {a.channel && <ChannelBadge channel={a.channel as never} />}
-              <strong>{t(a.title)}</strong>
+              <strong>{tb(a.title)}</strong>
             </div>
-            <p className="text-muted-foreground mt-1">{a.detail}</p>
+            <p className="text-muted-foreground mt-1">{tb(a.detail)}</p>
           </div>
         ))}
       </div>

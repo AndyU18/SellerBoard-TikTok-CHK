@@ -35,6 +35,22 @@ const backend: Record<string, string> = {
   'Enviar con tope': 'Send with a cap',
   'Pausar': 'Pause',
   'Cortar': 'Stop',
+  // order_profit.py — causas de pérdida (en minúsculas dentro de frases)
+  'costo del producto': 'product cost',
+  comisiones: 'fees',
+  envío: 'shipping',
+  reembolsos: 'refunds',
+  promociones: 'promotions',
+  'Costo del producto': 'Product cost',
+  Comisiones: 'Fees',
+  Promociones: 'Promotions',
+  // walmart_analytics.py — componentes de la calidad de listados
+  Oferta: 'Offer',
+  'Calificaciones y reseñas': 'Ratings and reviews',
+  Contenido: 'Content',
+  'Precio competitivo': 'Competitive price',
+  Transaccionabilidad: 'Transactability',
+  desconocido: 'unknown',
 }
 
 export default backend
