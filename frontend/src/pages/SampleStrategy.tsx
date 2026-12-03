@@ -20,6 +20,7 @@ import {
   type ScorePart,
 } from '@/lib/samplePolicy'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const REC_COLOR: Record<Recommendation, string> = {
   'Seguir enviando': COLOR.good,
@@ -95,7 +96,7 @@ function ScoreBreakdown({ row }: { row: SamplePolicyRow }) {
           {row.score_parts.map((p) => (
             <div key={p.key} className="space-y-1">
               <div className="flex justify-between text-xs">
-                <span>{p.label}</span>
+                <span>{t(p.label)}</span>
                 <span className="tabular-nums">
                   {p.points.toFixed(1)} / {p.weight}
                 </span>
@@ -106,10 +107,7 @@ function ScoreBreakdown({ row }: { row: SamplePolicyRow }) {
             </div>
           ))}
         </div>
-        <p className="text-muted-foreground text-xs">
-          Presupuesto sugerido: {row.suggested_samples} muestra(s) ({money(row.suggested_budget_usd)}). Primera muestra {row.first_sample}
-          {row.first_sale ? `, primera venta ${row.first_sale}` : ', sin ventas'}.
-        </p>
+        <p className="text-muted-foreground text-xs">{t('Presupuesto sugerido: {{suggested_samples}} muestra(s) ({{money}}). Primera muestra {{first_sample}}{{v}}.', { suggested_samples: row.suggested_samples, money: money(row.suggested_budget_usd), first_sample: row.first_sample, v: row.first_sale ? `, primera venta ${row.first_sale}` : ', sin ventas' })}</p>
       </CardContent>
     </Card>
   )
@@ -153,9 +151,9 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
 
   const curveData = useMemo(() => (d?.curve ?? []).map((p) => ({ ...p, cap_label: `${p.cap}` })), [d])
   const curveSeries: ComboSeries[] = [
-    { key: 'savings', label: 'Ahorro', type: 'bar', color: COLOR.good },
-    { key: 'lost_profit', label: 'Utilidad en riesgo', type: 'bar', color: COLOR.bad },
-    { key: 'false_positives', label: 'Falsos positivos', type: 'line', axis: 'right', color: COLOR.blue, format: (v) => count(v) },
+    { key: 'savings', label: t('Ahorro'), type: 'bar', color: COLOR.good },
+    { key: 'lost_profit', label: t('Utilidad en riesgo'), type: 'bar', color: COLOR.bad },
+    { key: 'false_positives', label: t('Falsos positivos'), type: 'line', axis: 'right', color: COLOR.blue, format: (v) => count(v) },
   ]
   const histData = useMemo(() => (d?.histogram ?? []).map((b) => ({ range: `${b.from}-${b.to}`, count: b.count })), [d])
 
@@ -171,8 +169,8 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
           z: Math.round(r.sales),
           group: r.recommendation,
           extra: [
-            { label: 'Puntuación', value: r.score.toFixed(0) },
-            { label: 'Recomendación', value: r.recommendation },
+            { label: t('Puntuación'), value: r.score.toFixed(0) },
+            { label: t('Recomendación'), value: r.recommendation },
           ],
         })),
     [rows],
@@ -207,19 +205,19 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
   }))
 
   const loadingText = data.loading ? 'Cargando…' : null
-  const empty = <EmptyChart>{loadingText ?? 'Ningún creador recibió muestras en este período.'}</EmptyChart>
+  const empty = <EmptyChart>{loadingText ?? t('Ningún creador recibió muestras en este período.')}</EmptyChart>
   const noData = !data.loading && !data.error && rows.length === 0
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Política de muestras</h1>
+          <h1 className="text-2xl font-semibold">{t('Política de muestras')}</h1>
           <p className="text-muted-foreground text-sm">{description}</p>
         </div>
         {onNavigate && (
           <Button variant="outline" onClick={() => onNavigate('creatorProfit')}>
-            Ver rentabilidad por creador
+            {t('Ver rentabilidad por creador')}
           </Button>
         )}
       </div>
@@ -228,7 +226,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-4 pt-4">
           <NumberField
-            label="Tope de muestras sin venta"
+            label={t('Tope de muestras sin venta')}
             value={maxSamples}
             min={LIMITS.maxSamples.min}
             max={LIMITS.maxSamples.max}
@@ -236,7 +234,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
             suffix="muestras"
           />
           <NumberField
-            label="Días máximos a la primera venta"
+            label={t('Días máximos a la primera venta')}
             value={maxDays}
             min={LIMITS.maxDays.min}
             max={LIMITS.maxDays.max}
@@ -251,30 +249,30 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
               setMaxDays(LIMITS.maxDays.default)
             }}
           >
-            Restablecer
+            {t('Restablecer')}
           </Button>
           <span className="text-muted-foreground text-xs sm:ml-auto">
-            {data.loading ? 'Recalculando…' : 'Se aplica al salir del campo o con Enter.'}
+            {data.loading ? t('Recalculando…') : t('Se aplica al salir del campo o con Enter.')}
           </span>
         </CardContent>
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Creadores con muestra" value={count(s?.creators)} hint={s ? `${money(s.sample_cost)} en muestras · ${count(s.never_sold_creators)} nunca vendieron` : undefined} />
+        <Kpi title={t('Creadores con muestra')} value={count(s?.creators)} hint={s ? `${money(s.sample_cost)} en muestras · ${count(s.never_sold_creators)} nunca vendieron` : undefined} />
         <Kpi
-          title="A pausar o cortar"
+          title={t('A pausar o cortar')}
           value={count(s?.to_pause)}
           className={s && s.to_pause > 0 ? 'text-red-600' : ''}
           hint={s ? `${s.recommendation_counts.Pausar} pausar · ${s.recommendation_counts.Cortar} cortar` : undefined}
         />
         <Kpi
-          title="Ahorro estimado"
+          title={t('Ahorro estimado')}
           value={money(s?.estimated_savings)}
           className="text-green-600"
           hint={s ? `Neto ${money(s.net_benefit)} tras la utilidad en riesgo` : undefined}
         />
         <Kpi
-          title="Falsos positivos"
+          title={t('Falsos positivos')}
           value={count(s?.false_positives)}
           className={s && s.false_positives > 0 ? 'text-amber-600' : ''}
           hint={s ? `${money(s.lost_sales)} en ventas en riesgo (cota superior)` : undefined}
@@ -283,12 +281,10 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
 
       {s && (
         <Callout tone="info">
-          Utilidad de afiliados: {money(s.profit_before_samples)} antes de muestras y{' '}
-          <strong className={tone(s.profit_after_samples)}>{money(s.profit_after_samples)}</strong> después. Con esta regla habría quedado en{' '}
-          <strong className={tone(s.profit_with_policy)}>{money(s.profit_with_policy)}</strong>.
+          {t('Utilidad de afiliados: {{before}} antes de muestras y {{after}} después. Con esta regla habría quedado en {{policy}}.', { before: money(s.profit_before_samples), after: money(s.profit_after_samples), policy: money(s.profit_with_policy) })}
         </Callout>
       )}
-      {noData && <Callout tone="info">No hay muestras enviadas a creadores en este período.</Callout>}
+      {noData && <Callout tone="info">{t('No hay muestras enviadas a creadores en este período.')}</Callout>}
       {d?.notes.map((n) => (
         <Callout key={n} tone="info">
           {n}
@@ -297,8 +293,8 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Ahorro vs tope de muestras"
-          subtitle={`Qué se habría ahorrado con cada tope (plazo fijo de ${maxDays} días). Clic en un tope para aplicarlo.`}
+          title={t('Ahorro vs tope de muestras')}
+          subtitle={t('Qué se habría ahorrado con cada tope (plazo fijo de {{maxDays}} días). Clic en un tope para aplicarlo.', { maxDays })}
           filename="muestras-curva-ahorro"
           csv={curveData.map((p) => ({ Tope: p.cap, Ahorro: p.savings, 'Utilidad en riesgo': p.lost_profit, 'Falsos positivos': p.false_positives, Neto: p.net_benefit }))}
         >
@@ -320,7 +316,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
         </ChartCard>
 
         <ChartCard
-          title="Distribución de puntuaciones"
+          title={t('Distribución de puntuaciones')}
           subtitle={s ? `Seguir enviando desde ${d?.thresholds.send_score}, con tope desde ${d?.thresholds.cap_score}.` : undefined}
           filename="muestras-histograma"
           csv={histData.map((b) => ({ Rango: b.range, Creadores: b.count }))}
@@ -331,7 +327,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
             <ComboChart
               data={histData}
               xKey="range"
-              series={[{ key: 'count', label: 'Creadores', type: 'bar', color: COLOR.blue, format: (v) => count(v) }]}
+              series={[{ key: 'count', label: t('Creadores'), type: 'bar', color: COLOR.blue, format: (v) => count(v) }]}
               leftFormat={(v) => count(v)}
             />
           )}
@@ -339,8 +335,8 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
       </div>
 
       <ChartCard
-        title="Costo de muestras vs utilidad"
-        subtitle="Tamaño = ventas, color = recomendación. Sobre la diagonal el creador ya pagó sus muestras (utilidad antes de muestras). Clic para ver su desglose."
+        title={t('Costo de muestras vs utilidad')}
+        subtitle={t('Tamaño = ventas, color = recomendación. Sobre la diagonal el creador ya pagó sus muestras (utilidad antes de muestras). Clic para ver su desglose.')}
         filename="muestras-burbujas"
         csv={bubble.map((b) => ({ Creador: b.label, Muestras: b.x, 'Utilidad antes de muestras': b.y, Ventas: b.z, Recomendación: b.group }))}
       >
@@ -364,22 +360,22 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
       <Card>
         <CardContent className="space-y-3 pt-4">
           <div className="flex flex-wrap items-center gap-3">
-            <Input className="h-9 w-full sm:w-64" placeholder="Buscar creador o contenido" value={text} onChange={(e) => setText(e.target.value)} aria-label="Buscar creador" />
+            <Input className="h-9 w-full sm:w-64" placeholder={t('Buscar creador o contenido')} value={text} onChange={(e) => setText(e.target.value)} aria-label={t('Buscar creador')} />
             <Segmented<Filter>
-              label="Recomendación"
+              label={t('Recomendación')}
               value={filter}
               onChange={setFilter}
               options={[
-                { value: 'all', label: 'Todos', count: rows.length },
+                { value: 'all', label: t('Todos'), count: rows.length },
                 ...RECOMMENDATIONS.map((r) => ({ value: r, label: r, count: s?.recommendation_counts[r] ?? 0 })),
               ]}
             />
             <span className="text-muted-foreground text-xs">
-              {count(filtered.length)} de {count(rows.length)}
+              {t('{{count}} de {{count2}}', { count: count(filtered.length), count2: count(rows.length) })}
             </span>
             <div className="sm:ml-auto">
               <Button variant="outline" disabled={csv.length === 0} onClick={() => downloadCsv('politica-muestras.csv', csv)}>
-                Descargar CSV
+                {t('Descargar CSV')}
               </Button>
             </div>
           </div>
@@ -395,17 +391,17 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
                   {th('profit_before_samples', 'Utilidad antes')}
                   {th('profit', 'Utilidad después')}
                   {th('days_to_first_sale', '1.ª venta')}
-                  <TableHead>Contenido</TableHead>
+                  <TableHead>{t('Contenido')}</TableHead>
                   {th('score', 'Puntuación')}
                   {th('recommendation', 'Recomendación', false)}
-                  <TableHead className="text-right">Presupuesto</TableHead>
+                  <TableHead className="text-right">{t('Presupuesto')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={12} className="text-muted-foreground py-10 text-center">
-                      {loadingText ?? 'Sin resultados.'}
+                      {loadingText ?? t('Sin resultados.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -422,7 +418,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
                     <TableCell className="text-right whitespace-nowrap">{money(r.sales)}</TableCell>
                     <TableCell className={`text-right whitespace-nowrap ${tone(r.profit_before_samples)}`}>{money(r.profit_before_samples)}</TableCell>
                     <TableCell className={`text-right font-medium whitespace-nowrap ${tone(r.profit)}`}>{money(r.profit)}</TableCell>
-                    <TableCell className="text-right whitespace-nowrap">{r.days_to_first_sale == null ? 'sin venta' : `${r.days_to_first_sale} d`}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">{r.days_to_first_sale == null ? t('sin venta') : `${r.days_to_first_sale} d`}</TableCell>
                     <TableCell>{r.content_type ?? '—'}</TableCell>
                     <TableCell>
                       <ScoreBar row={r} />
@@ -439,18 +435,13 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
             </Table>
           </div>
           {filtered.length > TABLE_ROWS_SHOWN && (
-            <p className="text-muted-foreground text-xs">Se muestran {TABLE_ROWS_SHOWN}; el CSV incluye todas las filas filtradas.</p>
+            <p className="text-muted-foreground text-xs">{t('Se muestran {{TABLE_ROWS_SHOWN}}; el CSV incluye todas las filas filtradas.', { TABLE_ROWS_SHOWN })}</p>
           )}
         </CardContent>
       </Card>
 
       {d && (
-        <Hint>
-          Puntuación 0-100: conversión {d.weights.conversion}, utilidad {d.weights.profit}, rapidez {d.weights.speed} y constancia {d.weights.consistency} puntos
-          (pasa el cursor por la barra o toca una fila para ver el desglose). La simulación re-juega el historial: una muestra se bloquea si el creador aún no
-          había vendido y ya recibió {d.params.max_samples_without_sale} muestras o pasaron {d.params.max_days_to_first_sale} días desde la primera. Un falso positivo es un
-          creador que vendió después de la primera muestra bloqueada.
-        </Hint>
+        <Hint>{t('Puntuación 0-100: conversión {{conversion}}, utilidad {{profit}}, rapidez {{speed}} y constancia {{consistency}} puntos (pasa el cursor por la barra o toca una fila para ver el desglose). La simulación re-juega el historial: una muestra se bloquea si el creador aún no había vendido y ya recibió {{max_samples_without_sale}} muestras o pasaron {{max_days_to_first_sale}} días desde la primera. Un falso positivo es un creador que vendió después de la primera muestra bloqueada.', { conversion: d.weights.conversion, profit: d.weights.profit, speed: d.weights.speed, consistency: d.weights.consistency, max_samples_without_sale: d.params.max_samples_without_sale, max_days_to_first_sale: d.params.max_days_to_first_sale })}</Hint>
       )}
     </div>
   )

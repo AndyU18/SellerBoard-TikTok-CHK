@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { formatCell, tiktokReportApi, type ChannelId, type ReportCatalog, type SkuOption } from '@/lib/tiktokMonthlyReport'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const MAX_VISIBLE = 60
 
@@ -49,13 +50,13 @@ export function SkuFilter({
       <div className="flex flex-wrap items-center gap-2">
         <Input
           className="h-8 w-56"
-          placeholder="Buscar SKU o producto…"
+          placeholder={t('Buscar SKU o producto…')}
           value={search}
-          aria-label="Buscar SKU"
+          aria-label={t('Buscar SKU')}
           onChange={(e) => setSearch(e.target.value)}
         />
         <span className="text-muted-foreground text-xs">
-          {selected.length ? `${selected.length} elegido(s)` : 'Todos los SKU'}
+          {selected.length ? `${selected.length} elegido(s)` : t('Todos los SKU')}
         </span>
         {selected.length > 0 && (
           <button
@@ -63,7 +64,7 @@ export function SkuFilter({
             className="text-xs text-blue-700 hover:underline dark:text-blue-300"
             onClick={() => onChange([])}
           >
-            Quitar filtro
+            {t('Quitar filtro')}
           </button>
         )}
       </div>
@@ -75,7 +76,7 @@ export function SkuFilter({
               type="button"
               onClick={() => toggle(s, false)}
               className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-900 hover:bg-blue-200 dark:bg-blue-900/40 dark:text-blue-100"
-              aria-label={`Quitar ${s}`}
+              aria-label={t('Quitar {{s}}', { s })}
             >
               {s} ×
             </button>
@@ -84,19 +85,19 @@ export function SkuFilter({
       )}
       {options.error && <p className="text-xs text-red-700">{options.error}</p>}
       {options.loading ? (
-        <p className="text-muted-foreground text-xs">Cargando SKU vendidos…</p>
+        <p className="text-muted-foreground text-xs">{t('Cargando SKU vendidos…')}</p>
       ) : (
         <div className="max-h-56 overflow-auto rounded border">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800">
               <tr className="text-left">
                 <th scope="col" className="w-6 px-2 py-1">
-                  <span className="sr-only">Elegir</span>
+                  <span className="sr-only">{t('Elegir')}</span>
                 </th>
                 <th scope="col" className="px-2 py-1">SKU</th>
-                <th scope="col" className="px-2 py-1">Producto</th>
-                <th scope="col" className="px-2 py-1">Familia</th>
-                <th scope="col" className="px-2 py-1 text-right">Órdenes</th>
+                <th scope="col" className="px-2 py-1">{t('Producto')}</th>
+                <th scope="col" className="px-2 py-1">{t('Familia')}</th>
+                <th scope="col" className="px-2 py-1 text-right">{t('Órdenes')}</th>
                 <th scope="col" className="px-2 py-1 text-right">GMV</th>
               </tr>
             </thead>
@@ -106,7 +107,7 @@ export function SkuFilter({
                   <td className="px-2 py-1">
                     <input
                       type="checkbox"
-                      aria-label={`Filtrar por ${o.sku}`}
+                      aria-label={t('Filtrar por {{sku}}', { sku: o.sku })}
                       checked={chosen.has(o.sku)}
                       onChange={(e) => toggle(o.sku, e.target.checked)}
                     />
@@ -123,7 +124,7 @@ export function SkuFilter({
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={6} className="text-muted-foreground px-2 py-2">
-                    Sin SKU vendidos que coincidan en esta ventana.
+                    {t('Sin SKU vendidos que coincidan en esta ventana.')}
                   </td>
                 </tr>
               )}
@@ -132,9 +133,7 @@ export function SkuFilter({
         </div>
       )}
       {missing.length > 0 && (
-        <p className="text-xs text-amber-800 dark:text-amber-200">
-          Sin ventas en esta ventana: {missing.join(', ')} (se mantienen en el filtro).
-        </p>
+        <p className="text-xs text-amber-800 dark:text-amber-200">{t('Sin ventas en esta ventana: {{join}} (se mantienen en el filtro).', { join: missing.join(', ') })}</p>
       )}
     </fieldset>
   )
@@ -160,18 +159,17 @@ export function ChannelFilter({
   }
   return (
     <fieldset className="space-y-2 rounded-md border p-3">
-      <legend className="px-1 text-xs font-medium">Canal de atribución</legend>
+      <legend className="px-1 text-xs font-medium">{t('Canal de atribución')}</legend>
       <div className="grid gap-1 sm:grid-cols-2">
         {cat.channels.map((c) => (
           <label key={c.id} className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={current.has(c.id)} onChange={(e) => set(c.id, e.target.checked)} />
-            {c.label}
+            {t(c.label)}
           </label>
         ))}
       </div>
       <p className="text-muted-foreground text-xs">
-        Se infiere por la tasa de comisión del afiliado. Una orden entra si alguno de sus afiliados está en los canales
-        marcados; sin afiliado cuenta como “sin creador”.
+        {t('Se infiere por la tasa de comisión del afiliado. Una orden entra si alguno de sus afiliados está en los canales marcados; sin afiliado cuenta como “sin creador”.')}
       </p>
     </fieldset>
   )

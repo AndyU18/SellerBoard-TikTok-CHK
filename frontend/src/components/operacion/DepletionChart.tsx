@@ -2,6 +2,7 @@ import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Too
 
 import { axisNumber, ChartCard, COLOR, EmptyChart, TipBox } from '@/components/charts/kit'
 import { count, isoDate } from '@/lib/format'
+import { t } from '@/i18n'
 
 const shortDate = (offset: number) => {
   const d = new Date()
@@ -39,7 +40,7 @@ export function DepletionChart({
   const depletesAt = cover != null && cover <= horizon ? Math.round(cover) : null
   return (
     <ChartCard
-      title="Proyección de agotamiento"
+      title={t('Proyección de agotamiento')}
       subtitle={
         cover == null
           ? `${name} (${sku}) no tiene ventas recientes: el stock no baja.`
@@ -49,7 +50,7 @@ export function DepletionChart({
       filename={`proyeccion-${sku}`}
     >
       {stock <= 0 && cover == null ? (
-        <EmptyChart>Sin existencias ni ventas para proyectar.</EmptyChart>
+        <EmptyChart>{t('Sin existencias ni ventas para proyectar.')}</EmptyChart>
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <AreaChart data={data} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}>
@@ -59,7 +60,7 @@ export function DepletionChart({
             <Tooltip
               content={({ active, payload }) => {
                 const p = active ? (payload?.[0]?.payload as { day: number; stock: number } | undefined) : undefined
-                return p ? <TipBox title={`${shortDate(p.day)} (día ${p.day})`} rows={[{ label: 'Stock proyectado', value: count(p.stock), color: COLOR.blue }]} /> : null
+                return p ? <TipBox title={t('{{shortDate}} (día {{day}})', { shortDate: shortDate(p.day), day: p.day })} rows={[{ label: t('Stock proyectado'), value: count(p.stock), color: COLOR.blue }]} /> : null
               }}
             />
             <Area type="linear" dataKey="stock" stroke={COLOR.blue} fill={COLOR.blue} fillOpacity={0.15} strokeWidth={2} />

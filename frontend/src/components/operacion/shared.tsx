@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import { ErrorAlert } from '@/components/analytics/ui'
 import { axisNumber, EmptyChart, PALETTE, TipBox } from '@/components/charts/kit'
 import type { AsyncState } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 /** Días del período global, para las APIs que reciben `days` (entre 7 y 365). */
 export function rangeDays(range: { start?: string; end?: string }): number {
@@ -24,7 +25,7 @@ export function periodLabel(period: string, granularity: 'week' | 'month'): stri
 /** Muestra error, carga o vacío; si hay datos, el contenido. */
 export function AsyncBody<T>({ state, empty, children }: { state: AsyncState<T>; empty?: boolean; children: ReactNode }) {
   if (state.error) return <ErrorAlert message={state.error} />
-  if (state.loading && !state.data) return <EmptyChart>Cargando…</EmptyChart>
+  if (state.loading && !state.data) return <EmptyChart>{t('Cargando…')}</EmptyChart>
   if (empty) return <EmptyChart />
   return <>{children}</>
 }
@@ -59,7 +60,7 @@ export function HBars({
           {legend.map((l) => (
             <span key={l.label} className="flex items-center gap-1.5">
               <span className="inline-block size-3 rounded-sm" style={{ background: l.color }} />
-              {l.label}
+              {t(l.label)}
             </span>
           ))}
         </div>
@@ -75,7 +76,7 @@ export function HBars({
               const p = active ? (payload?.[0]?.payload as HBarItem | undefined) : undefined
               if (!p) return null
               const rows = [{ label: valueLabel, value: format(p.value), color: p.color ?? PALETTE[0] }]
-              if (p.extra) rows.push({ label: 'Detalle', value: p.extra, color: '' })
+              if (p.extra) rows.push({ label: t('Detalle'), value: p.extra, color: '' })
               return <TipBox title={p.label} rows={rows} />
             }}
           />
@@ -149,8 +150,8 @@ export function ColorDonut({
                   <TipBox
                     title={p.label}
                     rows={[
-                      { label: 'Valor', value: format(p.value), color: p.color },
-                      { label: 'Parte', value: `${((p.value / total) * 100).toFixed(1)}%` },
+                      { label: t('Valor'), value: format(p.value), color: p.color },
+                      { label: t('Parte'), value: `${((p.value / total) * 100).toFixed(1)}%` },
                     ]}
                   />
                 ) : null
@@ -174,7 +175,7 @@ export function ColorDonut({
           >
             <span className="flex items-center gap-2">
               <span className="inline-block size-2.5 rounded-sm" style={{ background: s.color }} />
-              {s.label}
+              {t(s.label)}
             </span>
             <span className="tabular-nums">
               {format(s.value)} <span className="text-muted-foreground text-xs">({((s.value / total) * 100).toFixed(0)}%)</span>

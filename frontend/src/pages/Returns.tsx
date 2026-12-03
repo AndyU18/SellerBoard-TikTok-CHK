@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api, type Filters } from '@/lib/api'
 import { count, money, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const STATUS_LABEL: Record<string, string> = {
   RETURN_OR_REFUND_REQUEST_COMPLETE: 'Completada',
@@ -72,7 +73,7 @@ export function Returns() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Devoluciones y cancelaciones (RMA)</h1>
+        <h1 className="text-2xl font-semibold">{t('Devoluciones y cancelaciones (RMA)')}</h1>
       </div>
       <ChannelOnlyNotice channels={['tiktok_shop', 'walmart']} what="Devoluciones y cancelaciones" />
 
@@ -80,31 +81,31 @@ export function Returns() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Tasa de devolución"
+          title={t('Tasa de devolución')}
           value={percent(sm?.return_rate)}
-          hint={`${count(sm?.returned_units ?? 0)} de ${count(sm?.units_sold ?? 0)} unidades vendidas`}
+          hint={t('{{count}} de {{count2}} unidades vendidas', { count: count(sm?.returned_units ?? 0), count2: count(sm?.units_sold ?? 0) })}
         />
         <Kpi
-          title="Devoluciones"
+          title={t('Devoluciones')}
           value={count(sm?.returns ?? 0)}
-          hint={`${money(sm?.return_refund ?? 0)} reembolsados · ${count(sm?.returns_open ?? 0)} abiertas`}
+          hint={t('{{money}} reembolsados · {{count}} abiertas', { money: money(sm?.return_refund ?? 0), count: count(sm?.returns_open ?? 0) })}
         />
         <Kpi
-          title="Cancelaciones"
+          title={t('Cancelaciones')}
           value={count(sm?.cancellations ?? 0)}
-          hint={`${money(sm?.cancel_refund ?? 0)} en ventas canceladas`}
+          hint={t('{{money}} en ventas canceladas', { money: money(sm?.cancel_refund ?? 0) })}
         />
         <Kpi
-          title="Cancelaciones por el vendedor"
+          title={t('Cancelaciones por el vendedor')}
           value={count(sm?.seller_cancellations ?? 0)}
-          hint="falta de stock o no se pudo surtir"
+          hint={t('falta de stock o no se pudo surtir')}
           className={(sm?.seller_cancellations ?? 0) > 0 ? 'text-red-600' : ''}
         />
       </div>
 
       <ChartCard
-        title={`Tendencia de devoluciones (por ${gran === 'week' ? 'semana' : 'mes'})`}
-        subtitle="Devoluciones en barras y tasa de devolución en línea (eje derecho). Clic en un punto para filtrar los casos recientes."
+        title={t('Tendencia de devoluciones (por {{v}})', { v: gran === 'week' ? 'semana' : 'mes' })}
+        subtitle={t('Devoluciones en barras y tasa de devolución en línea (eje derecho). Clic en un punto para filtrar los casos recientes.')}
         csv={trendRows.map((r) => ({
           periodo: r.period,
           devoluciones: r.returns,
@@ -116,9 +117,7 @@ export function Returns() {
         filename="tendencia-devoluciones"
         actions={
           period && (
-            <button type="button" onClick={() => setPeriod(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">
-              Quitar filtro ({periodLabel(period, gran)})
-            </button>
+            <button type="button" onClick={() => setPeriod(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">{t('Quitar filtro ({{periodLabel}})', { periodLabel: periodLabel(period, gran) })}</button>
           )
         }
       >
@@ -130,9 +129,9 @@ export function Returns() {
             leftFormat={axisNumber}
             rightFormat={(v) => `${(v * 100).toFixed(1)}%`}
             series={[
-              { key: 'returns', label: 'Devoluciones', type: 'bar', color: COLOR.blue, format: count },
-              { key: 'returned_units', label: 'Unidades devueltas', type: 'bar', color: '#93c5fd', format: count },
-              { key: 'return_rate', label: 'Tasa de devolución', type: 'line', axis: 'right', color: COLOR.bad, format: (v) => percent(v) },
+              { key: 'returns', label: t('Devoluciones'), type: 'bar', color: COLOR.blue, format: count },
+              { key: 'returned_units', label: t('Unidades devueltas'), type: 'bar', color: '#93c5fd', format: count },
+              { key: 'return_rate', label: t('Tasa de devolución'), type: 'line', axis: 'right', color: COLOR.bad, format: (v) => percent(v) },
             ]}
             onPointClick={(row) => setPeriod((p) => (p === row.period ? null : String(row.period)))}
           />
@@ -141,13 +140,13 @@ export function Returns() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         {[
-          { title: 'Motivos de devolución', rows: returnReasons },
-          { title: 'Motivos de cancelación', rows: cancelReasons },
+          { title: t('Motivos de devolución'), rows: returnReasons },
+          { title: t('Motivos de cancelación'), rows: cancelReasons },
         ].map((block) => (
           <ChartCard
             key={block.title}
             title={block.title}
-            subtitle="Casos por motivo; al pasar el cursor se ve lo reembolsado."
+            subtitle={t('Casos por motivo; al pasar el cursor se ve lo reembolsado.')}
             csv={block.rows.map((r) => ({ motivo: r.reason, casos: r.cases, reembolsado: r.refund_total }))}
             filename={block.title}
           >
@@ -159,8 +158,8 @@ export function Returns() {
       </div>
 
       <ChartCard
-        title="Devoluciones por producto y período"
-        subtitle="Unidades devueltas de los productos con más devoluciones; el color va de rojo (poco) a verde (mucho) dentro de cada fila."
+        title={t('Devoluciones por producto y período')}
+        subtitle={t('Unidades devueltas de los productos con más devoluciones; el color va de rojo (poco) a verde (mucho) dentro de cada fila.')}
         csv={(matrix.data?.rows ?? []).map((r) => ({
           sku: r.sku,
           producto: r.product_name,
@@ -181,25 +180,25 @@ export function Returns() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Productos con más devoluciones</CardTitle>
+          <CardTitle>{t('Productos con más devoluciones')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Devueltas</TableHead>
-                <TableHead className="text-right">Vendidas</TableHead>
-                <TableHead className="text-right">Tasa</TableHead>
-                <TableHead className="text-right">Reembolsado</TableHead>
-                <TableHead className="text-right">Canceladas</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Devueltas')}</TableHead>
+                <TableHead className="text-right">{t('Vendidas')}</TableHead>
+                <TableHead className="text-right">{t('Tasa')}</TableHead>
+                <TableHead className="text-right">{t('Reembolsado')}</TableHead>
+                <TableHead className="text-right">{t('Canceladas')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {products.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground py-8 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin datos para este filtro.'}
+                    {data.loading ? t('Cargando…') : t('Sin datos para este filtro.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -229,26 +228,26 @@ export function Returns() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Casos recientes{period ? ` · ${periodLabel(period, gran)}` : ''}</CardTitle>
+          <CardTitle>{t('Casos recientes{{v}}', { v: period ? ` · ${periodLabel(period, gran)}` : '' })}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Motivo</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Inició</TableHead>
-                <TableHead>Orden</TableHead>
-                <TableHead className="text-right">Reembolso</TableHead>
+                <TableHead>{t('Fecha')}</TableHead>
+                <TableHead>{t('Tipo')}</TableHead>
+                <TableHead>{t('Motivo')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
+                <TableHead>{t('Inició')}</TableHead>
+                <TableHead>{t('Orden')}</TableHead>
+                <TableHead className="text-right">{t('Reembolso')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {recent.map((c) => (
                 <TableRow key={c.external_id}>
                   <TableCell>{c.case_date}</TableCell>
-                  <TableCell>{c.kind === 'return' ? 'Devolución' : 'Cancelación'}</TableCell>
+                  <TableCell>{c.kind === 'return' ? t('Devolución') : t('Cancelación')}</TableCell>
                   <TableCell>{c.reason ?? '—'}</TableCell>
                   <TableCell>{STATUS_LABEL[c.status ?? ''] ?? c.status ?? '—'}</TableCell>
                   <TableCell>{INITIATOR[c.initiated_by ?? ''] ?? '—'}</TableCell>
@@ -264,9 +263,7 @@ export function Returns() {
       <ReturnsCost />
 
       <p className="text-muted-foreground max-w-3xl text-xs">
-        TikTok Shop informa devoluciones y cancelaciones; Walmart, solo devoluciones. Las solicitudes que el comprador retiró no
-        cuentan. La tasa divide las unidades devueltas en el periodo entre las vendidas en el mismo periodo, así que
-        puede variar un poco si la devolución llega después.
+        {t('TikTok Shop informa devoluciones y cancelaciones; Walmart, solo devoluciones. Las solicitudes que el comprador retiró no cuentan. La tasa divide las unidades devueltas en el periodo entre las vendidas en el mismo periodo, así que puede variar un poco si la devolución llega después.')}
       </p>
     </div>
   )

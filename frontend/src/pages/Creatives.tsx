@@ -14,6 +14,7 @@ import { useScope } from '@/lib/scope'
 import { chartdataDinero, shortDate } from '@/lib/chartdata_dinero'
 import { count, money, percent, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const TYPE_LABEL: Record<string, string> = {
   VIDEO: 'Video',
@@ -104,7 +105,7 @@ export function Creatives() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Creativos y videos virales</h1>
+      <h1 className="text-2xl font-semibold">{t('Creativos y videos virales')}</h1>
 
       <ChannelOnlyNotice channels={['tiktok_shop']} what="Creativos y videos virales" />
 
@@ -113,45 +114,45 @@ export function Creatives() {
 
       {sm && sm.orders_pending > 0 && (
         <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>{count(sm.orders_pending)} órdenes de afiliado aún no se liquidan.</strong> Su utilidad no se puede
-          calcular todavía, así que la utilidad de los videos recientes aparece baja. Las ventas sí están completas.
+          <strong>{t('{{count}} órdenes de afiliado aún no se liquidan.', { count: count(sm.orders_pending) })}</strong>{' '}
+          {t('Su utilidad no se puede calcular todavía, así que la utilidad de los videos recientes aparece baja. Las ventas sí están completas.')}
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Ventas por creadores"
+          title={t('Ventas por creadores')}
           value={money(sm?.gmv ?? 0)}
-          hint={`${count(sm?.orders ?? 0)} órdenes · ${count(sm?.contents ?? 0)} contenidos · ${count(sm?.creators ?? 0)} creadores`}
+          hint={t('{{count}} órdenes · {{count2}} contenidos · {{count3}} creadores', { count: count(sm?.orders ?? 0), count2: count(sm?.contents ?? 0), count3: count(sm?.creators ?? 0) })}
         />
         <Kpi
-          title="Utilidad liquidada"
+          title={t('Utilidad liquidada')}
           value={money(sm?.profit ?? 0)}
-          hint={`comisiones de afiliado ya descontadas (${money(sm?.commission ?? 0)})`}
+          hint={t('comisiones de afiliado ya descontadas ({{money}})', { money: money(sm?.commission ?? 0) })}
           className={tone(sm?.profit)}
         />
         <Kpi
-          title="Concentración top 10"
+          title={t('Concentración top 10')}
           value={percent(sm?.top10_share)}
-          hint="de las ventas viene de los 10 mejores contenidos"
+          hint={t('de las ventas viene de los 10 mejores contenidos')}
         />
         <Kpi
-          title="Contenidos con pérdida"
+          title={t('Contenidos con pérdida')}
           value={count(sm?.losing_contents ?? 0)}
-          hint="utilidad negativa en lo ya liquidado"
+          hint={t('utilidad negativa en lo ya liquidado')}
           className={(sm?.losing_contents ?? 0) > 0 ? 'text-red-600' : ''}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Contenidos con más ventas"
-          subtitle="Barras = ventas (base de comisión); línea = vistas de los últimos 60 días (eje derecho, solo videos). Clic para ver su fila."
+          title={t('Contenidos con más ventas')}
+          subtitle={t('Barras = ventas (base de comisión); línea = vistas de los últimos 60 días (eje derecho, solo videos). Clic para ver su fila.')}
           csv={top.map((tt) => ({ contenido: tt.name, ventas: tt.gmv, ordenes: tt.orders, vistas: tt.views, utilidad: tt.profit }))}
           filename="creativos-top-ventas"
         >
           {top.length === 0 ? (
-            <EmptyChart>{data.loading ? 'Cargando…' : 'Sin ventas de creadores.'}</EmptyChart>
+            <EmptyChart>{data.loading ? t('Cargando…') : t('Sin ventas de creadores.')}</EmptyChart>
           ) : (
             <ComboChart
               data={top}
@@ -160,16 +161,16 @@ export function Creatives() {
               rightFormat={axisNumber}
               onPointClick={(r) => setFocus(String(r.key))}
               series={[
-                { key: 'gmv', label: 'Ventas', type: 'bar', color: '#3b82f6' },
-                { key: 'views', label: 'Vistas', type: 'line', axis: 'right', color: '#f59e0b', format: (v) => count(v) },
+                { key: 'gmv', label: t('Ventas'), type: 'bar', color: '#3b82f6' },
+                { key: 'views', label: t('Vistas'), type: 'line', axis: 'right', color: '#f59e0b', format: (v) => count(v) },
               ]}
             />
           )}
         </ChartCard>
 
         <ChartCard
-          title="Vistas vs ventas"
-          subtitle="Cada burbuja es un video con vistas registradas; tamaño = órdenes. Arriba a la izquierda convierte mucho con poco alcance."
+          title={t('Vistas vs ventas')}
+          subtitle={t('Cada burbuja es un video con vistas registradas; tamaño = órdenes. Arriba a la izquierda convierte mucho con poco alcance.')}
           csv={points.map((p) => ({ contenido: p.label, vistas: p.x, ventas: p.y, ordenes: p.z, tipo: p.group }))}
           filename="creativos-vistas-vs-ventas"
         >
@@ -187,21 +188,21 @@ export function Creatives() {
       </div>
 
       <ChartCard
-        title="Videos por semana"
-        subtitle="Mapa de calor de los 15 contenidos con más ventas, por semana de la orden. El color compara cada fila contra sí misma. Las vistas no se guardan por semana, por eso no aparecen aquí."
+        title={t('Videos por semana')}
+        subtitle={t('Mapa de calor de los 15 contenidos con más ventas, por semana de la orden. El color compara cada fila contra sí misma. Las vistas no se guardan por semana, por eso no aparecen aquí.')}
         csv={heat.rows.map((r) => Object.fromEntries([['contenido', r.label], ...heat.cols.map((c, i) => [c, r.values[i]])]))}
         filename="creativos-por-semana"
         actions={
           <Tabs value={metric} onValueChange={(v) => setMetric(v as 'gmv' | 'orders')}>
             <TabsList>
-              <TabsTrigger value="gmv">Ventas</TabsTrigger>
-              <TabsTrigger value="orders">Órdenes</TabsTrigger>
+              <TabsTrigger value="gmv">{t('Ventas')}</TabsTrigger>
+              <TabsTrigger value="orders">{t('Órdenes')}</TabsTrigger>
             </TabsList>
           </Tabs>
         }
       >
         {heat.rows.length === 0 ? (
-          <EmptyChart>{weekly.loading ? 'Cargando…' : 'Sin datos semanales.'}</EmptyChart>
+          <EmptyChart>{weekly.loading ? t('Cargando…') : t('Sin datos semanales.')}</EmptyChart>
         ) : (
           <HeatTable
             columns={heat.cols}
@@ -215,23 +216,23 @@ export function Creatives() {
 
       {focus && (
         <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-50">
-          Mostrando un solo contenido en la tabla · quitar filtro
+          {t('Mostrando un solo contenido en la tabla · quitar filtro')}
         </button>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle>Por tipo de contenido</CardTitle>
+          <CardTitle>{t('Por tipo de contenido')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tipo</TableHead>
-                <TableHead className="text-right">Contenidos</TableHead>
-                <TableHead className="text-right">Órdenes</TableHead>
-                <TableHead className="text-right">Ventas</TableHead>
-                <TableHead className="text-right">Utilidad</TableHead>
+                <TableHead>{t('Tipo')}</TableHead>
+                <TableHead className="text-right">{t('Contenidos')}</TableHead>
+                <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                <TableHead className="text-right">{t('Ventas')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -252,15 +253,15 @@ export function Creatives() {
       <div className="flex flex-wrap items-center gap-4">
         <Tabs value={type} onValueChange={setType}>
           <TabsList>
-            <TabsTrigger value="all">Todos</TabsTrigger>
-            <TabsTrigger value="VIDEO">Videos</TabsTrigger>
+            <TabsTrigger value="all">{t('Todos')}</TabsTrigger>
+            <TabsTrigger value="VIDEO">{t('Videos')}</TabsTrigger>
             <TabsTrigger value="LIVE">LIVE</TabsTrigger>
           </TabsList>
         </Tabs>
         <Tabs value={sort} onValueChange={(v) => setSort(v as Sort)}>
           <TabsList>
-            <TabsTrigger value="gmv">Ordenar por ventas</TabsTrigger>
-            <TabsTrigger value="profit">Ordenar por utilidad</TabsTrigger>
+            <TabsTrigger value="gmv">{t('Ordenar por ventas')}</TabsTrigger>
+            <TabsTrigger value="profit">{t('Ordenar por utilidad')}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -270,23 +271,23 @@ export function Creatives() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Contenido</TableHead>
-                <TableHead>Creador</TableHead>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Vistas</TableHead>
-                <TableHead className="text-right">Órdenes</TableHead>
-                <TableHead className="text-right">Ventas</TableHead>
-                <TableHead className="text-right">Comisión</TableHead>
-                <TableHead className="text-right">Utilidad</TableHead>
-                <TableHead className="text-right">Margen</TableHead>
-                <TableHead>Periodo</TableHead>
+                <TableHead>{t('Contenido')}</TableHead>
+                <TableHead>{t('Creador')}</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Vistas')}</TableHead>
+                <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                <TableHead className="text-right">{t('Ventas')}</TableHead>
+                <TableHead className="text-right">{t('Comisión')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad')}</TableHead>
+                <TableHead className="text-right">{t('Margen')}</TableHead>
+                <TableHead>{t('Periodo')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={10} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin ventas de creadores. Sincroniza TikTok Shop desde Importar.'}
+                    {data.loading ? t('Cargando…') : t('Sin ventas de creadores. Sincroniza TikTok Shop desde Importar.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -295,8 +296,7 @@ export function Creatives() {
                   <TableCell>
                     <div className="flex flex-col">
                       {c.url ? (
-                        <a href={c.url} target="_blank" rel="noreferrer" className="font-medium text-blue-700 hover:underline">
-                          Video …{c.content_id.slice(-6)}
+                        <a href={c.url} target="_blank" rel="noreferrer" className="font-medium text-blue-700 hover:underline">{t('Video …{{slice}}', { slice: c.content_id.slice(-6) })}
                         </a>
                       ) : (
                         <span className="font-medium">
@@ -309,7 +309,7 @@ export function Creatives() {
                     @{c.creator ?? '—'}
                     {c.sampled && (
                       <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800" title="Recibió una muestra tuya">
-                        muestra
+                        {t('muestra')}
                       </span>
                     )}
                   </TableCell>
@@ -328,9 +328,7 @@ export function Creatives() {
                     {count(c.orders)}
                     {c.orders_pending > 0 && (
                       <span className="text-muted-foreground text-xs" title="Órdenes aún sin liquidar">
-                        {' '}
-                        ({c.orders_pending} sin liquidar)
-                      </span>
+                        {t(' ({{orders_pending}} sin liquidar)', { orders_pending: c.orders_pending })}</span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">{money(c.gmv)}</TableCell>
@@ -348,10 +346,7 @@ export function Creatives() {
       </Card>
 
       <p className="text-muted-foreground max-w-3xl text-xs">
-        Cada venta de afiliado trae el video, LIVE o enlace que la originó. Si una orden viene de varios contenidos, su
-        utilidad se reparte según la base de comisión de cada uno. Ventas = base de comisión de TikTok. Las vistas y el
-        CTR son de los últimos 60 días y solo de los 300 videos con más ventas. No incluye gasto en anuncios (Spark
-        Ads): para eso hace falta autorizar TikTok Ads.
+        {t('Cada venta de afiliado trae el video, LIVE o enlace que la originó. Si una orden viene de varios contenidos, su utilidad se reparte según la base de comisión de cada uno. Ventas = base de comisión de TikTok. Las vistas y el CTR son de los últimos 60 días y solo de los 300 videos con más ventas. No incluye gasto en anuncios (Spark Ads): para eso hace falta autorizar TikTok Ads.')}
       </p>
     </div>
   )

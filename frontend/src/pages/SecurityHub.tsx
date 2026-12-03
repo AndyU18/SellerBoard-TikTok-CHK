@@ -5,6 +5,7 @@ import { SecurityCredentials } from '@/pages/security/SecurityCredentials'
 import { SecurityOverview } from '@/pages/security/SecurityOverview'
 import { SecurityRotation } from '@/pages/security/SecurityRotation'
 import { SecurityScopes } from '@/pages/security/SecurityScopes'
+import { msg, t } from '@/i18n'
 
 interface Tab {
   id: SecurityTabId
@@ -14,10 +15,10 @@ interface Tab {
 
 /** El orden del arreglo es el de la barra; los grupos se dibujan cuando cambia `group`. */
 const TABS: readonly Tab[] = [
-  { id: 'overview', label: 'Resumen', group: 'Estado' },
-  { id: 'scopes', label: 'Permisos', group: 'Revisar' },
-  { id: 'credentials', label: 'Credenciales', group: 'Revisar' },
-  { id: 'rotation', label: 'Rotación', group: 'Actuar' },
+  { id: 'overview', label: msg('Resumen'), group: 'Estado' },
+  { id: 'scopes', label: msg('Permisos'), group: 'Revisar' },
+  { id: 'credentials', label: msg('Credenciales'), group: 'Revisar' },
+  { id: 'rotation', label: msg('Rotación'), group: 'Actuar' },
 ]
 
 const STORAGE_KEY = 'chk.security.tab'
@@ -66,10 +67,10 @@ export function SecurityHub() {
   return (
     <>
       <div className="border-b bg-white px-6 pt-4 dark:bg-slate-900">
-        <h1 className="text-2xl font-semibold">Seguridad · {current.label}</h1>
-        <p className="text-muted-foreground text-xs">Credenciales y permisos de todas las plataformas conectadas. Nunca se muestran valores de claves ni tokens.</p>
+        <h1 className="text-2xl font-semibold">{t('Seguridad · {{label}}', { label: current.label })}</h1>
+        <p className="text-muted-foreground text-xs">{t('Credenciales y permisos de todas las plataformas conectadas. Nunca se muestran valores de claves ni tokens.')}</p>
       </div>
-      <nav aria-label="Secciones de Seguridad" className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b bg-white px-6 py-2 dark:bg-slate-900">
+      <nav aria-label={t('Secciones de Seguridad')} className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b bg-white px-6 py-2 dark:bg-slate-900">
         {TABS.map((tt, i) => (
           <div key={tt.id} className="flex items-center">
             {(i === 0 || TABS[i - 1].group !== tt.group) && (
@@ -81,7 +82,7 @@ export function SecurityHub() {
               aria-current={tt.id === tab ? 'page' : undefined}
               className={`rounded-md px-3 py-1.5 text-sm transition-colors ${tt.id === tab ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'}`}
             >
-              {tt.label}
+              {t(tt.label)}
             </button>
           </div>
         ))}

@@ -11,6 +11,7 @@ import { api, type Filters } from '@/lib/api'
 import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 type Metric = 'orders' | 'gross_sales'
 
@@ -71,31 +72,27 @@ export function Dayparting() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Dayparting: horas pico</h1>
+      <h1 className="text-2xl font-semibold">{t('Dayparting: horas pico')}</h1>
 
       <ErrorAlert message={data.error} />
 
       {coverage && missing > 0 && (
         <Callout tone="warning">
-          {count(missing)} de {count(coverage.total)} órdenes no tienen hora registrada (vienen de un CSV o se
-          sincronizaron antes de esta versión). Vuelve a sincronizar TikTok y Walmart desde Importar para completarlas.
-        </Callout>
+          {t('{{count}} de {{count2}} órdenes no tienen hora registrada (vienen de un CSV o se sincronizaron antes de esta versión). Vuelve a sincronizar TikTok y Walmart desde Importar para completarlas.', { count: count(missing), count2: count(coverage.total) })}</Callout>
       )}
 
       <Tabs value={metric} onValueChange={(v) => setMetric(v as Metric)}>
         <TabsList>
-          <TabsTrigger value="orders">Por órdenes</TabsTrigger>
-          <TabsTrigger value="gross_sales">Por ventas</TabsTrigger>
+          <TabsTrigger value="orders">{t('Por órdenes')}</TabsTrigger>
+          <TabsTrigger value="gross_sales">{t('Por ventas')}</TabsTrigger>
         </TabsList>
       </Tabs>
 
       {!empty && best.total > 0 && (
         <Callout tone="info">
-          <strong>
-            Mejor franja: {hourLabel(best.start)} a {hourLabel(best.start + WINDOW)}
+          <strong>{t('Mejor franja: {{hourLabel}} a {{hourLabel2}}', { hourLabel: hourLabel(best.start), hourLabel2: hourLabel(best.start + WINDOW) })}
           </strong>{' '}
-          con {fmt(best.total)} ({(best.share * 100).toFixed(0)}% de {isOrders ? 'las órdenes' : 'las ventas'} del período). Programa
-          publicaciones, lives y anuncios en esa franja.
+          {t('con {{total}} ({{share}}% de {{what}} del período). Programa publicaciones, lives y anuncios en esa franja.', { total: fmt(best.total), share: (best.share * 100).toFixed(0), what: isOrders ? t('las órdenes') : t('las ventas') })}
         </Callout>
       )}
 
@@ -103,23 +100,21 @@ export function Dayparting() {
         {(data.data?.best_hours ?? []).map((b, i) => (
           <Card key={b.hour}>
             <CardHeader>
-              <CardTitle className="text-sm font-medium">
-                #{i + 1} hora pico · {hourLabel(b.hour)}
+              <CardTitle className="text-sm font-medium">{t('#{{v}} hora pico · {{hourLabel}}', { v: i + 1, hourLabel: hourLabel(b.hour) })}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-semibold">{count(b.orders)} órdenes</div>
+              <div className="text-2xl font-semibold">{t('{{count}} órdenes', { count: count(b.orders) })}</div>
               <div className="text-muted-foreground text-xs">
-                {money(b.gross_sales)} en ventas · {count(b.units)} unidades
-              </div>
+                {t('{{money}} en ventas · {{count}} unidades', { money: money(b.gross_sales), count: count(b.units) })}</div>
             </CardContent>
           </Card>
         ))}
       </div>
 
       <ChartCard
-        title={`Mapa de calor día × hora (${isOrders ? 'órdenes' : 'ventas'})`}
-        subtitle={`Zona horaria ${data.data?.timezone ?? '—'}. Más oscuro = más ${isOrders ? 'órdenes' : 'ventas'}. Clic en una celda para ver esa hora por día.`}
+        title={t('Mapa de calor día × hora ({{v}})', { v: isOrders ? 'órdenes' : 'ventas' })}
+        subtitle={t('Zona horaria {{v}}. Más oscuro = más {{v2}}. Clic en una celda para ver esa hora por día.', { v: data.data?.timezone ?? '—', v2: isOrders ? 'órdenes' : 'ventas' })}
         csv={(data.data?.cells ?? []).map((c) => ({ dia: DAYS[c.weekday], hora: hourLabel(c.hour), ordenes: c.orders, unidades: c.units, ventas: c.gross_sales }))}
         filename="horas-pico-mapa"
       >
@@ -136,8 +131,8 @@ export function Dayparting() {
       </ChartCard>
 
       <ChartCard
-        title={`${label} por hora del día`}
-        subtitle="La línea es el promedio por hora; las barras que la superan son tus horas fuertes. Clic en una barra para ver el detalle por día."
+        title={t('{{label}} por hora del día', { label })}
+        subtitle={t('La línea es el promedio por hora; las barras que la superan son tus horas fuertes. Clic en una barra para ver el detalle por día.')}
         csv={hourly.map((x) => ({ hora: hourLabel(x.h), ordenes: x.orders, unidades: x.units, ventas: x.gross_sales }))}
         filename="horas-pico-por-hora"
       >
@@ -149,7 +144,7 @@ export function Dayparting() {
             leftFormat={isOrders ? axisNumber : axisMoney}
             series={[
               { key: 'value', label, type: 'bar', color: COLOR.blue, format: fmt },
-              { key: 'avg', label: 'Promedio por hora', type: 'line', color: COLOR.amber, format: fmt },
+              { key: 'avg', label: t('Promedio por hora'), type: 'line', color: COLOR.amber, format: fmt },
             ]}
             onPointClick={(row) => setPicked((p) => (p === Number(row.h) ? null : Number(row.h)))}
           />
@@ -158,13 +153,13 @@ export function Dayparting() {
 
       {picked != null && hourRow && (
         <ChartCard
-          title={`Detalle de las ${hourLabel(picked)}`}
-          subtitle={`${count(hourRow.orders)} órdenes · ${money(hourRow.gross_sales)} en ventas · ${count(hourRow.units)} unidades en todo el período.`}
+          title={t('Detalle de las {{hourLabel}}', { hourLabel: hourLabel(picked) })}
+          subtitle={t('{{count}} órdenes · {{money}} en ventas · {{count2}} unidades en todo el período.', { count: count(hourRow.orders), money: money(hourRow.gross_sales), count2: count(hourRow.units) })}
           csv={DAYS.map((d, i) => ({ dia: d, [isOrders ? 'ordenes' : 'ventas']: values[i][picked] }))}
           filename={`horas-pico-${picked}`}
           actions={
             <button type="button" onClick={() => setPicked(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">
-              Cerrar
+              {t('Cerrar')}
             </button>
           }
         >

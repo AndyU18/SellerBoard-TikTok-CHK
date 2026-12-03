@@ -16,6 +16,7 @@ import { count, money, percent } from '@/lib/format'
 import { insights } from '@/lib/insights'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 type CogsFilter = 'any' | 'with' | 'without'
 type GroupKey = 'none' | 'channel' | 'stock'
@@ -41,15 +42,15 @@ interface Row {
 }
 
 const COLUMNS: { id: ColId; label: string }[] = [
-  { id: 'channels', label: 'Canales' },
-  { id: 'cogs', label: 'COGS' },
-  { id: 'unit', label: 'Beneficio / unid.' },
-  { id: 'velocity', label: 'Velocidad (u/día)' },
-  { id: 'stock', label: 'Inventario' },
-  { id: 'sales', label: 'Ventas' },
-  { id: 'profit', label: 'Beneficio' },
-  { id: 'margin', label: 'Margen' },
-  { id: 'trend', label: 'Tendencia 12 sem.' },
+  { id: 'channels', label: msg('Canales') },
+  { id: 'cogs', label: msg('COGS') },
+  { id: 'unit', label: msg('Beneficio / unid.') },
+  { id: 'velocity', label: msg('Velocidad (u/día)') },
+  { id: 'stock', label: msg('Inventario') },
+  { id: 'sales', label: msg('Ventas') },
+  { id: 'profit', label: msg('Beneficio') },
+  { id: 'margin', label: msg('Margen') },
+  { id: 'trend', label: msg('Tendencia 12 sem.') },
 ]
 const STORAGE_KEY = 'chk.products.columns'
 const PAGE_SIZE = 25
@@ -339,8 +340,8 @@ export function Products() {
     setSaving(false)
     setNotice(
       failed.length
-        ? { kind: 'error', text: `No se pudo guardar el COGS de: ${failed.join(', ')}.` }
-        : { kind: 'ok', text: `${okIds.length} costo(s) guardado(s).` },
+        ? { kind: 'error', text: t('No se pudo guardar el COGS de: {{join}}.', { join: failed.join(', ') }) }
+        : { kind: 'ok', text: t('{{length}} costo(s) guardado(s).', { length: okIds.length }) },
     )
     if (okIds.length) setVersion((v) => v + 1)
   }
@@ -383,11 +384,10 @@ export function Products() {
 
   return (
     <div className="space-y-6 pb-20">
-      <h1 className="text-2xl font-semibold">Productos — {description}</h1>
+      <h1 className="text-2xl font-semibold">{t('Productos — {{description}}', { description })}</h1>
 
       {error && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          No se pudo cargar: {error}
+        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{error}}', { error })}
         </div>
       )}
       {notice && (
@@ -395,19 +395,19 @@ export function Products() {
           role={notice.kind === 'error' ? 'alert' : 'status'}
           className={`rounded-md border p-3 text-sm ${notice.kind === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-green-300 bg-green-50 text-green-900'}`}
         >
-          {notice.text}
+          {t(notice.text)}
         </div>
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard
-          title="Top 10 productos por beneficio"
-          subtitle="Beneficio neto del período; clic en una barra para filtrar la tabla"
+          title={t('Top 10 productos por beneficio')}
+          subtitle={t('Beneficio neto del período; clic en una barra para filtrar la tabla')}
           csv={top10.map((tt) => ({ sku: tt.sku, producto: tt.name, beneficio: tt.profit }))}
           filename="top-productos-beneficio"
         >
           {top10.length === 0 ? (
-            <EmptyChart>{loading ? 'Cargando…' : 'Sin ventas en este período.'}</EmptyChart>
+            <EmptyChart>{loading ? t('Cargando…') : t('Sin ventas en este período.')}</EmptyChart>
           ) : (
             <ResponsiveContainer width="100%" height={340}>
               <BarChart data={top10} layout="vertical" margin={{ left: 8, right: 16 }}>
@@ -418,7 +418,7 @@ export function Products() {
                   cursor={{ fill: 'rgba(148,163,184,0.15)' }}
                   content={({ active, payload }) => {
                     const p = active ? (payload?.[0]?.payload as (typeof top10)[number] | undefined) : undefined
-                    return p ? <TipBox title={p.name} rows={[{ label: 'Beneficio', value: money(p.profit) }]} /> : null
+                    return p ? <TipBox title={p.name} rows={[{ label: t('Beneficio'), value: money(p.profit) }]} /> : null
                   }}
                 />
                 <Bar dataKey="profit" cursor="pointer" onClick={(d: unknown) => pickProduct((d as { sku: string }).sku)}>
@@ -431,8 +431,8 @@ export function Products() {
           )}
         </ChartCard>
         <ChartCard
-          title="Ventas vs. margen"
-          subtitle="Cada burbuja es un producto (tamaño = unidades); clic para filtrar la tabla"
+          title={t('Ventas vs. margen')}
+          subtitle={t('Cada burbuja es un producto (tamaño = unidades); clic para filtrar la tabla')}
           csv={bubbles.map((b) => ({ sku: b.id, producto: b.label, ventas: b.x, margen: b.y, unidades: b.z }))}
           filename="ventas-vs-margen"
         >
@@ -458,12 +458,12 @@ export function Products() {
         }}
       >
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-muted-foreground">Buscar</span>
+          <span className="text-muted-foreground">{t('Buscar')}</span>
           <div className="relative">
             <Search className="text-muted-foreground absolute top-2 left-2 size-4" />
             <Input
-              placeholder="SKU o nombre"
-              aria-label="Buscar producto"
+              placeholder={t('SKU o nombre')}
+              aria-label={t('Buscar producto')}
               className="h-8 w-56 pl-8"
               value={draft.q}
               onChange={(e) => setDraft({ ...draft, q: e.target.value })}
@@ -473,15 +473,15 @@ export function Products() {
         <label className="flex flex-col gap-1 text-xs">
           <span className="text-muted-foreground">COGS</span>
           <select className={selectClass} value={draft.cogs} onChange={(e) => setDraft({ ...draft, cogs: e.target.value as CogsFilter })}>
-            <option value="any">Cualquiera</option>
-            <option value="with">Con costo</option>
-            <option value="without">Sin costo</option>
+            <option value="any">{t('Cualquiera')}</option>
+            <option value="with">{t('Con costo')}</option>
+            <option value="without">{t('Sin costo')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-muted-foreground">Se vende en</span>
+          <span className="text-muted-foreground">{t('Se vende en')}</span>
           <select className={selectClass} value={draft.channel} onChange={(e) => setDraft({ ...draft, channel: e.target.value as Channel | '' })}>
-            <option value="">Todos los canales</option>
+            <option value="">{t('Todos los canales')}</option>
             {(Object.keys(CHANNEL_LABEL) as Channel[]).map((c) => (
               <option key={c} value={c}>
                 {CHANNEL_LABEL[c]}
@@ -490,15 +490,15 @@ export function Products() {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-muted-foreground">Agrupar por</span>
+          <span className="text-muted-foreground">{t('Agrupar por')}</span>
           <select className={selectClass} value={draft.group} onChange={(e) => setDraft({ ...draft, group: e.target.value as GroupKey })}>
-            <option value="none">Sin agrupar</option>
-            <option value="channel">Canal</option>
-            <option value="stock">Estado del inventario</option>
+            <option value="none">{t('Sin agrupar')}</option>
+            <option value="channel">{t('Canal')}</option>
+            <option value="stock">{t('Estado del inventario')}</option>
           </select>
         </label>
         <Button type="submit" size="sm" className="h-8">
-          Filtrar
+          {t('Filtrar')}
         </Button>
         {applied.q && (
           <button
@@ -515,14 +515,14 @@ export function Products() {
         )}
         <div className="relative ml-auto">
           <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setShowCols((s) => !s)} aria-expanded={showCols}>
-            <Columns3 /> Columnas
+            <Columns3 /> {t('Columnas')}
           </Button>
           {showCols && (
             <div className="bg-popover absolute right-0 z-20 mt-1 w-52 rounded-lg border p-2 shadow-md">
               {COLUMNS.map((c) => (
                 <label key={c.id} className="flex items-center gap-2 px-1 py-1 text-sm">
                   <input type="checkbox" checked={cols.includes(c.id)} onChange={() => toggleCol(c.id)} />
-                  {c.label}
+                  {t(c.label)}
                 </label>
               ))}
             </div>
@@ -535,23 +535,23 @@ export function Products() {
           <table className="w-full caption-bottom text-sm">
             <thead className="border-b">
               <tr>
-                <Head id="product" label="Producto" />
-                {show('channels') && <Head id="channels" label="Canales" />}
+                <Head id="product" label={t('Producto')} />
+                {show('channels') && <Head id="channels" label={t('Canales')} />}
                 {show('cogs') && <Head id="cogs" label="COGS" right />}
-                {show('unit') && <Head id="unit" label="Beneficio / unid." right />}
-                {show('velocity') && <Head id="velocity" label="Velocidad (u/día)" right />}
-                {show('stock') && <Head id="stock" label="Inventario" right />}
-                {show('sales') && <Head id="sales" label="Ventas" right />}
-                {show('profit') && <Head id="profit" label="Beneficio" right />}
-                {show('margin') && <Head id="margin" label="Margen" right />}
-                {show('trend') && <Head id="trend" label="Tendencia 12 sem." />}
+                {show('unit') && <Head id="unit" label={t('Beneficio / unid.')} right />}
+                {show('velocity') && <Head id="velocity" label={t('Velocidad (u/día)')} right />}
+                {show('stock') && <Head id="stock" label={t('Inventario')} right />}
+                {show('sales') && <Head id="sales" label={t('Ventas')} right />}
+                {show('profit') && <Head id="profit" label={t('Beneficio')} right />}
+                {show('margin') && <Head id="margin" label={t('Margen')} right />}
+                {show('trend') && <Head id="trend" label={t('Tendencia 12 sem.')} />}
               </tr>
             </thead>
             <tbody>
               {visible.length === 0 && (
                 <tr>
                   <td colSpan={colSpan} className="text-muted-foreground py-10 text-center">
-                    {loading ? 'Cargando…' : 'No hay productos con este filtro.'}
+                    {loading ? t('Cargando…') : t('No hay productos con este filtro.')}
                   </td>
                 </tr>
               )}
@@ -565,7 +565,7 @@ export function Products() {
                     {newGroup && tt && (
                       <tr className="bg-muted/50">
                         <td colSpan={colSpan} className="px-3 py-1.5 text-xs font-semibold">
-                          {g} <span className="text-muted-foreground font-normal">— {tt.n} productos · ventas {money(tt.sales)} · beneficio {money(tt.profit)}</span>
+                          {g} <span className="text-muted-foreground font-normal">{t('— {{n}} productos · ventas {{money}} · beneficio {{money2}}', { n: tt.n, money: money(tt.sales), money2: money(tt.profit) })}</span>
                         </td>
                       </tr>
                     )}
@@ -604,7 +604,7 @@ export function Products() {
                               min={0}
                               step="0.01"
                               placeholder="0.00"
-                              aria-label={`COGS de ${r.sku}`}
+                              aria-label={t('COGS de {{sku}}', { sku: r.sku })}
                               className={`ml-auto h-8 w-24 text-right ${raw !== undefined && raw !== '' ? 'border-amber-400' : ''} ${!r.hasCost && raw === undefined ? 'bg-amber-50' : ''}`}
                               value={raw ?? (r.hasCost ? String(r.cogs) : '')}
                               onChange={(e) => setPending((p) => ({ ...p, [r.id as number]: e.target.value }))}
@@ -612,7 +612,7 @@ export function Products() {
                           ) : r.hasCost ? (
                             money(r.cogs)
                           ) : (
-                            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Sin costo</span>
+                            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{t('Sin costo')}</span>
                           )}
                         </td>
                       )}
@@ -654,15 +654,14 @@ export function Products() {
           </table>
           <div className="text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span>
-              {count(ordered.length)} filas · velocidad de ventas de los últimos {overview.data?.velocity_days ?? 30} días
-            </span>
+              {t('{{count}} filas · velocidad de ventas de los últimos {{v}} días', { count: count(ordered.length), v: overview.data?.velocity_days ?? 30 })}</span>
             <span className="flex items-center gap-2">
               <Button variant="outline" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
-                Anterior
+                {t('Anterior')}
               </Button>
-              Página {current + 1} de {pages}
+              {t('Página {{n}} de {{pages}}', { n: current + 1, pages })}
               <Button variant="outline" size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
-                Siguiente
+                {t('Siguiente')}
               </Button>
             </span>
           </div>
@@ -671,17 +670,17 @@ export function Products() {
 
       <div className="bg-background/95 fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-end gap-2 border-t px-4 py-2 backdrop-blur">
         <span className="text-muted-foreground mr-auto text-xs">
-          {dirty.length > 0 ? `${dirty.length} cambio(s) de COGS sin guardar` : 'Sin cambios pendientes'}
+          {dirty.length > 0 ? `${dirty.length} cambio(s) de COGS sin guardar` : t('Sin cambios pendientes')}
         </span>
         <Button variant="outline" size="sm" onClick={() => download(ordered.map((o) => o.r))} disabled={ordered.length === 0}>
-          <Download /> Exportar CSV
+          <Download /> {t('Exportar CSV')}
         </Button>
         <Button variant="outline" size="sm" onClick={reload} disabled={loading}>
-          <RefreshCw /> Recargar
+          <RefreshCw /> {t('Recargar')}
         </Button>
         {editable && (
           <Button size="sm" onClick={() => void saveAll()} disabled={dirty.length === 0 || saving}>
-            <Save /> {saving ? 'Guardando…' : `Guardar${dirty.length ? ` (${dirty.length})` : ''}`}
+            <Save /> {saving ? t('Guardando…') : `Guardar${dirty.length ? ` (${dirty.length})` : ''}`}
           </Button>
         )}
       </div>

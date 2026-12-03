@@ -12,6 +12,7 @@ import { analytics, type ReorderStatus } from '@/lib/analytics'
 import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const STATUS_COLOR: Record<ReorderStatus, string> = {
   late: '#ef4444',
@@ -24,12 +25,12 @@ const STATUS_COLOR: Record<ReorderStatus, string> = {
 const rowKey = (r: { account: string; sku: string }) => `${r.account}|${r.sku}`
 
 const STATUS: Record<ReorderStatus, { label: string; pill: string }> = {
-  late: { label: 'Pedir ya (llegarás tarde)', pill: PILL.red },
-  order_now: { label: 'Pedir ahora', pill: PILL.orange },
-  ok: { label: 'Bien', pill: PILL.green },
-  overstock: { label: 'Exceso', pill: PILL.amber },
-  dead: { label: 'Sin ventas', pill: PILL.slate },
-  no_demand: { label: 'Sin demanda ni stock', pill: PILL.slate },
+  late: { label: msg('Pedir ya (llegarás tarde)'), pill: PILL.red },
+  order_now: { label: msg('Pedir ahora'), pill: PILL.orange },
+  ok: { label: msg('Bien'), pill: PILL.green },
+  overstock: { label: msg('Exceso'), pill: PILL.amber },
+  dead: { label: msg('Sin ventas'), pill: PILL.slate },
+  no_demand: { label: msg('Sin demanda ni stock'), pill: PILL.slate },
 }
 
 export function Reorder() {
@@ -90,9 +91,9 @@ export function Reorder() {
   }))
   const healthy = Math.max(0, (sm?.capital_in_stock ?? 0) - (sm?.capital_excess ?? 0) - (sm?.capital_dead ?? 0))
   const capitalSlices = [
-    { id: 'ok', label: 'Stock sano', value: healthy, color: '#10b981' },
-    { id: 'overstock', label: 'Exceso', value: sm?.capital_excess ?? 0, color: '#f59e0b' },
-    { id: 'dead', label: 'Sin ventas', value: sm?.capital_dead ?? 0, color: '#ef4444' },
+    { id: 'ok', label: t('Stock sano'), value: healthy, color: '#10b981' },
+    { id: 'overstock', label: t('Exceso'), value: sm?.capital_excess ?? 0, color: '#f59e0b' },
+    { id: 'dead', label: t('Sin ventas'), value: sm?.capital_dead ?? 0, color: '#ef4444' },
   ]
   const pick = (id: string) => {
     const next = picked === id ? null : id
@@ -104,13 +105,13 @@ export function Reorder() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Reposición e inventario parado</h1>
+        <h1 className="text-2xl font-semibold">{t('Reposición e inventario parado')}</h1>
         <div className="flex flex-wrap items-end gap-4">
-          <NumberField label="Tiempo de entrega" value={lead} min={1} max={365} suffix="días" onCommit={setLead} />
-          <NumberField label="Colchón" value={safety} min={0} max={180} suffix="días" onCommit={setSafety} />
-          <NumberField label="Cubrir después" value={cover} min={7} max={365} suffix="días" onCommit={setCover} />
+          <NumberField label={t('Tiempo de entrega')} value={lead} min={1} max={365} suffix="días" onCommit={setLead} />
+          <NumberField label={t('Colchón')} value={safety} min={0} max={180} suffix="días" onCommit={setSafety} />
+          <NumberField label={t('Cubrir después')} value={cover} min={7} max={365} suffix="días" onCommit={setCover} />
           <NumberField
-            label="Temporada"
+            label={t('Temporada')}
             value={multiplier}
             min={0.1}
             max={10}
@@ -127,39 +128,37 @@ export function Reorder() {
       {(sm?.late ?? 0) > 0 && (
         <Callout tone="danger">
           <strong>
-            {count(sm?.late ?? 0)} productos se agotarán antes de que llegue un pedido hecho hoy
-          </strong>{' '}
-          (entrega de {lead} días). Pedir cuesta unos {money(sm?.order_cost ?? 0)} por {count(sm?.units_to_order ?? 0)}{' '}
-          unidades.
+            {t('{{count}} productos se agotarán antes de que llegue un pedido hecho hoy', { count: count(sm?.late ?? 0) })}</strong>{' '}
+          {t('(entrega de {{lead}} días). Pedir cuesta unos {{cost}} por {{units}} unidades.', { lead, cost: money(sm?.order_cost ?? 0), units: count(sm?.units_to_order ?? 0) })}
         </Callout>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Por pedir"
+          title={t('Por pedir')}
           value={count((sm?.late ?? 0) + (sm?.order_now ?? 0))}
-          hint={`${count(sm?.units_to_order ?? 0)} unidades · ${money(sm?.order_cost ?? 0)} a costo`}
+          hint={t('{{count}} unidades · {{money}} a costo', { count: count(sm?.units_to_order ?? 0), money: money(sm?.order_cost ?? 0) })}
           className={(sm?.late ?? 0) > 0 ? 'text-red-600' : ''}
         />
-        <Kpi title="Capital en inventario" value={money(sm?.capital_in_stock ?? 0)} hint="existencias al costo" />
+        <Kpi title={t('Capital en inventario')} value={money(sm?.capital_in_stock ?? 0)} hint={t('existencias al costo')} />
         <Kpi
-          title="Capital en exceso"
+          title={t('Capital en exceso')}
           value={money(sm?.capital_excess ?? 0)}
-          hint="más de lo que cubren la entrega, el colchón y los días a cubrir"
+          hint={t('más de lo que cubren la entrega, el colchón y los días a cubrir')}
           className={(sm?.capital_excess ?? 0) > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Capital sin ventas"
+          title={t('Capital sin ventas')}
           value={money(sm?.capital_dead ?? 0)}
-          hint={`${count(sm?.dead ?? 0)} productos con stock y 0 ventas`}
+          hint={t('{{count}} productos con stock y 0 ventas', { count: count(sm?.dead ?? 0) })}
           className={(sm?.capital_dead ?? 0) > 0 ? 'text-amber-600' : ''}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Días de inventario por SKU"
-          subtitle="Los que menos duran, primero. Clic en una barra para ver su proyección y filtrar la tabla."
+          title={t('Días de inventario por SKU')}
+          subtitle={t('Los que menos duran, primero. Clic en una barra para ver su proyección y filtrar la tabla.')}
           csv={coverRows.map((r) => ({ sku: r.sku, producto: r.product_name, tienda: r.account, disponible: r.avail_to_sell, venta_diaria: r.daily_units, dias_de_inventario: r.days_of_cover, pedir: r.order_qty, pedir_antes_del: r.order_by }))}
           filename="reposicion-dias-de-inventario"
         >
@@ -171,9 +170,9 @@ export function Reorder() {
               selected={selectedRow ? rowKey(selectedRow) : null}
               onBarClick={(b) => pick(b.id)}
               legend={[
-                { color: SEMAFORO.red, label: `Menos de ${lead} días (entrega)` },
-                { color: SEMAFORO.amber, label: `Menos de ${lead + safety} días (entrega + colchón)` },
-                { color: SEMAFORO.green, label: 'Alcanza' },
+                { color: SEMAFORO.red, label: t('Menos de {{lead}} días (entrega)', { lead }) },
+                { color: SEMAFORO.amber, label: t('Menos de {{v}} días (entrega + colchón)', { v: lead + safety }) },
+                { color: SEMAFORO.green, label: t('Alcanza') },
               ]}
             />
           </AsyncBody>
@@ -189,15 +188,15 @@ export function Reorder() {
             reorderPoint={selectedRow.reorder_point}
           />
         ) : (
-          <ChartCard title="Proyección de agotamiento" filename="proyeccion">
+          <ChartCard title={t('Proyección de agotamiento')} filename="proyeccion">
             <AsyncBody state={data} empty>
               {null}
             </AsyncBody>
           </ChartCard>
         )}
         <ChartCard
-          title="Productos por estado de reposición"
-          subtitle="Clic en una porción para filtrar la tabla."
+          title={t('Productos por estado de reposición')}
+          subtitle={t('Clic en una porción para filtrar la tabla.')}
           csv={statusSlices.map((s) => ({ estado: s.label, productos: s.value }))}
           filename="reposicion-por-estado"
         >
@@ -212,8 +211,8 @@ export function Reorder() {
           </AsyncBody>
         </ChartCard>
         <ChartCard
-          title="Capital inmovilizado"
-          subtitle="Existencias al costo: sano, en exceso y sin ventas."
+          title={t('Capital inmovilizado')}
+          subtitle={t('Existencias al costo: sano, en exceso y sin ventas.')}
           csv={capitalSlices.map((s) => ({ concepto: s.label, capital: Math.round(s.value * 100) / 100 }))}
           filename="capital-inmovilizado"
         >
@@ -231,22 +230,22 @@ export function Reorder() {
 
       <div className="flex flex-wrap items-end gap-4">
         <Input
-          placeholder="Buscar por SKU o nombre"
-          aria-label="Buscar producto"
+          placeholder={t('Buscar por SKU o nombre')}
+          aria-label={t('Buscar producto')}
           className="w-64"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <Segmented
-          label="Estado"
+          label={t('Estado')}
           value={status}
           options={[
-            { value: 'all', label: 'Todos' },
-            { value: 'late', label: 'Pedir ya', count: sm?.late },
-            { value: 'order_now', label: 'Pedir ahora', count: sm?.order_now },
-            { value: 'ok', label: 'Bien', count: sm?.ok },
-            { value: 'overstock', label: 'Exceso', count: sm?.overstock },
-            { value: 'dead', label: 'Sin ventas', count: sm?.dead },
+            { value: 'all', label: t('Todos') },
+            { value: 'late', label: t('Pedir ya'), count: sm?.late },
+            { value: 'order_now', label: t('Pedir ahora'), count: sm?.order_now },
+            { value: 'ok', label: t('Bien'), count: sm?.ok },
+            { value: 'overstock', label: t('Exceso'), count: sm?.overstock },
+            { value: 'dead', label: t('Sin ventas'), count: sm?.dead },
           ]}
           onChange={setStatus}
         />
@@ -257,21 +256,21 @@ export function Reorder() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Disponible</TableHead>
-                <TableHead className="text-right">Venta diaria</TableHead>
-                <TableHead className="text-right">Días de inventario</TableHead>
-                <TableHead className="text-right">Pedir</TableHead>
-                <TableHead>Pedir antes del</TableHead>
-                <TableHead className="text-right">Valor en stock</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
+                <TableHead className="text-right">{t('Disponible')}</TableHead>
+                <TableHead className="text-right">{t('Venta diaria')}</TableHead>
+                <TableHead className="text-right">{t('Días de inventario')}</TableHead>
+                <TableHead className="text-right">{t('Pedir')}</TableHead>
+                <TableHead>{t('Pedir antes del')}</TableHead>
+                <TableHead className="text-right">{t('Valor en stock')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={8} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin productos. Sincroniza Walmart desde Importar.'}
+                    {data.loading ? t('Cargando…') : t('Sin productos. Sincroniza Walmart desde Importar.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -284,14 +283,14 @@ export function Reorder() {
                         {r.sku} · {r.account}
                       </span>
                       {!r.has_cost && r.avail_to_sell > 0 && (
-                        <span className="text-xs text-amber-700">sin costo cargado</span>
+                        <span className="text-xs text-amber-700">{t('sin costo cargado')}</span>
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
                     <Pill label={STATUS[r.status].label} className={STATUS[r.status].pill} />
                     {r.status === 'late' && r.days_late > 0 && (
-                      <div className="text-muted-foreground mt-1 text-xs">{r.days_late} días tarde</div>
+                      <div className="text-muted-foreground mt-1 text-xs">{t('{{days_late}} días tarde', { days_late: r.days_late })}</div>
                     )}
                   </TableCell>
                   <TableCell className="text-right">{count(r.avail_to_sell)}</TableCell>
@@ -307,13 +306,7 @@ export function Reorder() {
         </CardContent>
       </Card>
 
-      <Hint>
-        Venta diaria = unidades de los últimos {data.data?.params.window_days ?? 30} días entre los días, por el factor
-        de temporada. Se pide cuando el inventario dura menos que el tiempo de entrega más el colchón, y la cantidad
-        cubre entrega + colchón + días a cubrir menos lo que ya tienes. El tiempo de entrega no viene en los reportes de
-        contenedores (solo la fecha de recepción), por eso es un ajuste manual; no se descuentan pedidos en tránsito.
-        Hoy las existencias solo se conocen en Walmart.
-      </Hint>
+      <Hint>{t('Venta diaria = unidades de los últimos {{v}} días entre los días, por el factor de temporada. Se pide cuando el inventario dura menos que el tiempo de entrega más el colchón, y la cantidad cubre entrega + colchón + días a cubrir menos lo que ya tienes. El tiempo de entrega no viene en los reportes de contenedores (solo la fecha de recepción), por eso es un ajuste manual; no se descuentan pedidos en tránsito. Hoy las existencias solo se conocen en Walmart.', { v: data.data?.params.window_days ?? 30 })}</Hint>
     </div>
   )
 }

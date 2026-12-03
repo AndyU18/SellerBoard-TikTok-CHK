@@ -23,6 +23,7 @@ import { CsvButton } from '@/pages/walmart/walmartUi'
 
 import { dateTime, EDIT_PERMISSION, LEVEL_BADGE, LEVEL_EXPLANATION, LEVEL_ORDER, NO_EDIT_PERMISSION_HINT, yesNo } from './securityFormat'
 import { BadgePill, LoadingNote, SecurityHeader } from './securityUi'
+import { t } from '@/i18n'
 
 const CAPTURE_CONFIRM =
   'Se renovará una vez el token del vendedor de TikTok Shop y se guardarán los NOMBRES de sus permisos (nunca el token). ¿Continuar?'
@@ -44,7 +45,7 @@ function LevelCards({ scopes }: { scopes: ScopeRow[] }) {
         return (
           <Card key={level}>
             <CardHeader>
-              <CardTitle className="text-sm font-medium">{LEVEL_BADGE[level].label}</CardTitle>
+              <CardTitle className="text-sm font-medium">{t(LEVEL_BADGE[level].label)}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className={`text-2xl font-semibold ${count > 0 || level === 'read' ? LEVEL_TEXT_TONE[level] : 'text-emerald-600'}`}>{count}</div>
@@ -58,16 +59,16 @@ function LevelCards({ scopes }: { scopes: ScopeRow[] }) {
 }
 
 function ScopeTable({ rows }: { rows: ScopeRow[] }) {
-  if (rows.length === 0) return <p className="text-muted-foreground text-sm">Ningún permiso coincide con los filtros.</p>
+  if (rows.length === 0) return <p className="text-muted-foreground text-sm">{t('Ningún permiso coincide con los filtros.')}</p>
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Permiso</TableHead>
-          <TableHead>Qué permite</TableHead>
-          <TableHead>Nivel</TableHead>
-          <TableHead>La app lo usa</TableHead>
-          <TableHead>Qué daño podría causar si se filtra</TableHead>
+          <TableHead>{t('Permiso')}</TableHead>
+          <TableHead>{t('Qué permite')}</TableHead>
+          <TableHead>{t('Nivel')}</TableHead>
+          <TableHead>{t('La app lo usa')}</TableHead>
+          <TableHead>{t('Qué daño podría causar si se filtra')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -76,8 +77,8 @@ function ScopeTable({ rows }: { rows: ScopeRow[] }) {
             <TableCell className="align-top">
               <code className="text-xs break-all">{s.scope}</code>
               <div className="mt-1 flex flex-wrap gap-1">
-                {!s.documented && <Pill label="Sin documentar" className={PILL.orange} />}
-                {s.documented && !s.confirmed && <Pill label="A verificar" className={PILL.slate} />}
+                {!s.documented && <Pill label={t('Sin documentar')} className={PILL.orange} />}
+                {s.documented && !s.confirmed && <Pill label={t('A verificar')} className={PILL.slate} />}
               </div>
             </TableCell>
             <TableCell className="align-top whitespace-normal">{s.allows}</TableCell>
@@ -117,15 +118,15 @@ function RemovableScopes({ rec, cannotRevoke }: { rec: ScopeRecommendation; cann
   return (
     <Card className="border-amber-300">
       <CardHeader>
-        <CardTitle className="text-base">Permisos que puedes quitar</CardTitle>
+        <CardTitle className="text-base">{t('Permisos que puedes quitar')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm">{rec.summary}</p>
-        <ScopeList title="Quitar ahora (escritura o eliminación)" names={rec.remove_now} />
-        <ScopeList title="Opcional (lectura que la app no usa)" names={rec.remove_optional} />
+        <ScopeList title={t('Quitar ahora (escritura o eliminación)')} names={rec.remove_now} />
+        <ScopeList title={t('Opcional (lectura que la app no usa)')} names={rec.remove_optional} />
         {rec.steps.length > 0 && (
           <div>
-            <div className="text-sm font-medium">Paso a paso en Partner Center</div>
+            <div className="text-sm font-medium">{t('Paso a paso en Partner Center')}</div>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
               {rec.steps.map((step) => (
                 <li key={step}>{step}</li>
@@ -134,7 +135,7 @@ function RemovableScopes({ rec, cannotRevoke }: { rec: ScopeRecommendation; cann
           </div>
         )}
         <Callout tone="warning">
-          <strong>La app NO puede quitar estos permisos sola.</strong> Se desmarcan a mano en el portal y después se reautoriza la tienda. {cannotRevoke}
+          <strong>{t('La app NO puede quitar estos permisos sola.')}</strong> {t('Se desmarcan a mano en el portal y después se reautoriza la tienda.')} {cannotRevoke}
         </Callout>
       </CardContent>
     </Card>
@@ -164,15 +165,13 @@ function CaptureControl({ canEdit, onDone }: { canEdit: boolean; onDone: () => v
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" onClick={capture} disabled={!canEdit || busy} title={canEdit ? undefined : NO_EDIT_PERMISSION_HINT}>
-          <RefreshCw className="size-4" aria-hidden="true" /> {busy ? 'Actualizando…' : 'Actualizar permisos del vendedor'}
+          <RefreshCw className="size-4" aria-hidden="true" /> {busy ? t('Actualizando…') : t('Actualizar permisos del vendedor')}
         </Button>
         {!canEdit && <span className="text-muted-foreground text-xs">{NO_EDIT_PERMISSION_HINT}</span>}
       </div>
-      {error && <Callout tone="danger">No se pudo actualizar: {error}</Callout>}
+      {error && <Callout tone="danger">{t('No se pudo actualizar: {{error}}', { error })}</Callout>}
       {result && (
-        <Callout tone="info">
-          Permisos actualizados: {result.granted} concedidos, {result.write} de escritura o eliminación ({result.delete} de eliminación), {result.unused_write} de escritura que la app no usa y {result.undocumented} sin documentar.
-        </Callout>
+        <Callout tone="info">{t('Permisos actualizados: {{granted}} concedidos, {{write}} de escritura o eliminación ({{delete}} de eliminación), {{unused_write}} de escritura que la app no usa y {{undocumented}} sin documentar.', { granted: result.granted, write: result.write, delete: result.delete, unused_write: result.unused_write, undocumented: result.undocumented })}</Callout>
       )}
     </div>
   )
@@ -183,7 +182,7 @@ function UnverifiedNotice({ platforms }: { platforms: PlatformScopes[] }) {
   if (declared.length === 0) return null
   return (
     <Callout tone="info">
-      <strong>No se pueden verificar por API:</strong> {declared.map((p) => p.label).join(', ')}. Sus permisos están declarados, no verificados: confirma en el portal de cada plataforma que las claves sean de solo lectura.
+      <strong>{t('No se pueden verificar por API:')}</strong> {declared.map((p) => p.label).join(', ')}{t('. Sus permisos están declarados, no verificados: confirma en el portal de cada plataforma que las claves sean de solo lectura.')}
     </Callout>
   )
 }
@@ -211,24 +210,24 @@ function PlatformDetail({ data, platform, canEdit, onCaptured }: { data: ScopesR
     <div className="space-y-4">
       <div className="text-muted-foreground text-sm">
         {platform.source === 'captured' && `Permisos leídos de la plataforma el ${dateTime(platform.captured_at)}.`}
-        {platform.source === 'declared' && 'Permisos declarados: la plataforma no informa los suyos, por eso no están verificados.'}
-        {platform.source === 'not_captured' && 'Aún no se capturaron los permisos concedidos.'}
+        {platform.source === 'declared' && t('Permisos declarados: la plataforma no informa los suyos, por eso no están verificados.')}
+        {platform.source === 'not_captured' && t('Aún no se capturaron los permisos concedidos.')}
       </div>
       {platform.source === 'not_captured' && <Callout tone="warning">{platform.recommendation.summary}</Callout>}
       {platform.capturable && <CaptureControl canEdit={canEdit} onDone={onCaptured} />}
       <LevelCards scopes={platform.scopes} />
       <RemovableScopes rec={platform.recommendation} cannotRevoke={data.cannot_revoke_from_app} />
       {platform.source !== 'not_captured' && !hasRemovable(platform.recommendation) && <Callout tone="info">{platform.recommendation.summary}</Callout>}
-      <ScopeList title="Permisos a revisar (sin documentar o por verificar)" names={platform.recommendation.review} />
+      <ScopeList title={t('Permisos a revisar (sin documentar o por verificar)')} names={platform.recommendation.review} />
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">Permisos de {platform.label}</CardTitle>
+          <CardTitle className="text-base">{t('Permisos de {{label}}', { label: platform.label })}</CardTitle>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="flex items-center gap-1.5">
-              <input type="checkbox" checked={onlyWrite} onChange={(e) => setOnlyWrite(e.target.checked)} /> Solo escritura
+              <input type="checkbox" checked={onlyWrite} onChange={(e) => setOnlyWrite(e.target.checked)} /> {t('Solo escritura')}
             </label>
             <label className="flex items-center gap-1.5">
-              <input type="checkbox" checked={onlyUnused} onChange={(e) => setOnlyUnused(e.target.checked)} /> Solo sobrantes
+              <input type="checkbox" checked={onlyUnused} onChange={(e) => setOnlyUnused(e.target.checked)} /> {t('Solo sobrantes')}
             </label>
             <CsvButton filename={`permisos-${platform.platform}.csv`} rows={csvRows(platform)} />
           </div>
@@ -254,8 +253,8 @@ export function SecurityScopes() {
   return (
     <div className="space-y-4">
       <SecurityHeader
-        title="Permisos de las plataformas"
-        note="Qué puede hacer cada token. Esta app solo lee: todo permiso de escritura o eliminación es riesgo sin beneficio."
+        title={t('Permisos de las plataformas')}
+        note={t('Qué puede hacer cada token. Esta app solo lee: todo permiso de escritura o eliminación es riesgo sin beneficio.')}
       />
       <ErrorAlert message={error} />
       {loading && !data && <LoadingNote />}
@@ -263,7 +262,7 @@ export function SecurityScopes() {
         <>
           <UnverifiedNotice platforms={data.platforms} />
           <Segmented
-            label="Plataforma"
+            label={t('Plataforma')}
             value={current?.platform ?? ''}
             onChange={setChosen}
             options={data.platforms.map((p) => ({ value: p.platform, label: platformLabel(p.platform), count: p.granted }))}

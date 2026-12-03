@@ -9,12 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { count, money } from '@/lib/format'
 import { skus, type QualityCheck, type QualitySeverity } from '@/lib/skus'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const SEVERITY: Record<QualitySeverity, { label: string; pill: string; border: string }> = {
-  critical: { label: 'Crítico', pill: PILL.red, border: 'border-l-red-500' },
-  warning: { label: 'Advertencia', pill: PILL.amber, border: 'border-l-amber-500' },
-  info: { label: 'Informativo', pill: PILL.blue, border: 'border-l-blue-500' },
-  ok: { label: 'En orden', pill: PILL.green, border: 'border-l-green-500' },
+  critical: { label: msg('Crítico'), pill: PILL.red, border: 'border-l-red-500' },
+  warning: { label: msg('Advertencia'), pill: PILL.amber, border: 'border-l-amber-500' },
+  info: { label: msg('Informativo'), pill: PILL.blue, border: 'border-l-blue-500' },
+  ok: { label: msg('En orden'), pill: PILL.green, border: 'border-l-green-500' },
 }
 
 const scoreColor = (score: number) =>
@@ -70,8 +71,8 @@ function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavig
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <ChartCard
-        title="Puntaje por área"
-        subtitle="100 menos las penalizaciones de cada área. Verde 90+, amarillo 70+, rojo menos."
+        title={t('Puntaje por área')}
+        subtitle={t('100 menos las penalizaciones de cada área. Verde 90+, amarillo 70+, rojo menos.')}
         filename="calidad-puntaje-por-area"
         csv={areas.map((a) => ({ area: a.area, puntaje: a.score, semaforo: lightLabel(a.score) }))}
       >
@@ -84,7 +85,7 @@ function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavig
               cursor={{ fill: 'rgba(148,163,184,0.15)' }}
               content={({ active, payload }) => {
                 const p = active ? (payload?.[0]?.payload as { area: string; score: number } | undefined) : undefined
-                return p ? <TipBox title={p.area} rows={[{ label: 'Puntaje', value: `${p.score} / 100`, color: lightColor(p.score) }, { label: 'Semáforo', value: lightLabel(p.score) }]} /> : null
+                return p ? <TipBox title={p.area} rows={[{ label: t('Puntaje'), value: `${p.score} / 100`, color: lightColor(p.score) }, { label: t('Semáforo'), value: lightLabel(p.score) }]} /> : null
               }}
             />
             <Bar dataKey="score" radius={[0, 3, 3, 0]}>
@@ -97,8 +98,8 @@ function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavig
       </ChartCard>
 
       <ChartCard
-        title="Problemas por gravedad"
-        subtitle="Número de revisiones con problemas, según su gravedad."
+        title={t('Problemas por gravedad')}
+        subtitle={t('Número de revisiones con problemas, según su gravedad.')}
         filename="calidad-problemas-por-gravedad"
         csv={bySeverity.map((s) => ({ gravedad: s.label, revisiones: s.value }))}
       >
@@ -106,14 +107,14 @@ function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavig
       </ChartCard>
 
       <ChartCard
-        title="SKU con más problemas"
-        subtitle="Clic en una barra para ir a la pantalla donde se corrige."
+        title={t('SKU con más problemas')}
+        subtitle={t('Clic en una barra para ir a la pantalla donde se corrige.')}
         filename="calidad-sku-con-problemas"
         className="lg:col-span-2"
         csv={skuRows.map((r) => ({ sku: r.sku, problemas: r.issues, revisiones: r.titles.join(' | ') }))}
       >
         {skuRows.length === 0 ? (
-          <EmptyChart>Ningún SKU con problemas detectados.</EmptyChart>
+          <EmptyChart>{t('Ningún SKU con problemas detectados.')}</EmptyChart>
         ) : (
           <ResponsiveContainer width="100%" height={Math.max(160, skuRows.length * 32)}>
             <BarChart data={skuRows} layout="vertical" margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
@@ -152,20 +153,20 @@ function CheckRow({ check, onNavigate }: { check: QualityCheck; onNavigate?: (pa
       <CardContent className="flex flex-wrap items-start justify-between gap-3 pt-4">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{check.title}</span>
+            <span className="font-medium">{t(check.title)}</span>
             <Pill label={s.label} className={s.pill} />
             {check.severity !== 'ok' && (
-              <span className="text-muted-foreground text-xs">{count(check.count)} afectados</span>
+              <span className="text-muted-foreground text-xs">{t('{{count}} afectados', { count: count(check.count) })}</span>
             )}
             {check.impact != null && check.impact > 0 && (
-              <span className="text-xs font-medium">{money(check.impact)} involucrados</span>
+              <span className="text-xs font-medium">{t('{{money}} involucrados', { money: money(check.impact) })}</span>
             )}
           </div>
           <p className="text-muted-foreground text-sm">{check.detail}</p>
         </div>
         {check.severity !== 'ok' && onNavigate && (
           <Button size="sm" variant="outline" onClick={() => onNavigate(check.action.page)}>
-            {check.action.label}
+            {t(check.action.label)}
           </Button>
         )}
       </CardContent>
@@ -181,22 +182,21 @@ export function DataQuality({ onNavigate }: { onNavigate?: (page: string) => voi
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Calidad de datos</h1>
+      <h1 className="text-2xl font-semibold">{t('Calidad de datos')}</h1>
       <Hint>
-        Revisiones automáticas de datos faltantes o mal unidos que distorsionan la utilidad. La puntuación resta 20
-        puntos por cada revisión crítica, 8 por advertencia y 2 por informativa.
+        {t('Revisiones automáticas de datos faltantes o mal unidos que distorsionan la utilidad. La puntuación resta 20 puntos por cada revisión crítica, 8 por advertencia y 2 por informativa.')}
       </Hint>
       <ErrorAlert message={data.error} />
-      {data.loading && !d && <p className="text-muted-foreground text-sm">Calculando…</p>}
+      {data.loading && !d && <p className="text-muted-foreground text-sm">{t('Calculando…')}</p>}
 
       {d && (
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-medium">Puntuación de calidad</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('Puntuación de calidad')}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center gap-6">
-              <div className={`text-6xl font-bold ${scoreColor(d.score)}`} aria-label={`Puntuación ${d.score} de 100`}>
+              <div className={`text-6xl font-bold ${scoreColor(d.score)}`} aria-label={t('Puntuación {{score}} de 100', { score: d.score })}>
                 {d.score}
                 <span className="text-muted-foreground text-2xl font-normal"> / 100</span>
               </div>
@@ -214,8 +214,8 @@ export function DataQuality({ onNavigate }: { onNavigate?: (page: string) => voi
           <QualityCharts checks={d.checks} onNavigate={onNavigate} />
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Requieren atención</h2>
-            {open.length === 0 && <p className="text-muted-foreground text-sm">Nada pendiente: todas las revisiones están en orden.</p>}
+            <h2 className="text-lg font-semibold">{t('Requieren atención')}</h2>
+            {open.length === 0 && <p className="text-muted-foreground text-sm">{t('Nada pendiente: todas las revisiones están en orden.')}</p>}
             {open.map((c) => (
               <CheckRow key={c.id} check={c} onNavigate={onNavigate} />
             ))}
@@ -223,7 +223,7 @@ export function DataQuality({ onNavigate }: { onNavigate?: (page: string) => voi
 
           {healthy.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-lg font-semibold">En orden</h2>
+              <h2 className="text-lg font-semibold">{t('En orden')}</h2>
               {healthy.map((c) => (
                 <CheckRow key={c.id} check={c} />
               ))}

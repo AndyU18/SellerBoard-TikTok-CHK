@@ -9,10 +9,16 @@
  */
 import money from '@/i18n/en-money'
 import profit from '@/i18n/en-profit'
+import ops from '@/i18n/en-ops'
+import creators from '@/i18n/en-creators'
+import catalog from '@/i18n/en-catalog'
 
 const en: Record<string, string> = {
   ...money,
   ...profit,
+  ...ops,
+  ...creators,
+  ...catalog,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',

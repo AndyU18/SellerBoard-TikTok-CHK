@@ -26,6 +26,7 @@ import {
   type TemplateConfig,
 } from '@/lib/tiktokMonthlyReport'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const CHIP = 'rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -120,17 +121,17 @@ function SectionPicker({
                   onChange={(e) => setSel({ ...sel, sections: toggle(sel.sections, s.id, e.target.checked) })}
                 />
                 <span className="font-medium">{s.sheet}</span>
-                <span className="text-muted-foreground hidden md:inline">{s.title}</span>
+                <span className="text-muted-foreground hidden md:inline">{t(s.title)}</span>
               </label>
-              {active.product && <ScopeBadge label="producto" scope={s.product_scope} />}
-              {active.channel && <ScopeBadge label="canal" scope={s.channel_scope} />}
+              {active.product && <ScopeBadge label={t('producto')} scope={s.product_scope} />}
+              {active.channel && <ScopeBadge label={t('canal')} scope={s.channel_scope} />}
               <button
                 type="button"
                 className="text-xs text-blue-700 hover:underline dark:text-blue-300"
                 aria-expanded={expanded}
                 onClick={() => setOpen(expanded ? null : s.id)}
               >
-                {picked}/{s.tables.length} tablas {expanded ? '▲' : '▼'}
+                {t('{{picked}}/{{length}} tablas {{v}}', { picked, length: s.tables.length, v: expanded ? '▲' : '▼' })}
               </button>
             </div>
             {expanded && (
@@ -151,7 +152,7 @@ function SectionPicker({
                 </div>
                 {s.id === 'S02' && (
                   <fieldset className="rounded-md border p-2">
-                    <legend className="px-1 text-xs font-medium">Métricas de la comparativa</legend>
+                    <legend className="px-1 text-xs font-medium">{t('Métricas de la comparativa')}</legend>
                     <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
                       {cat.metrics.map((m) => {
                         const misses =
@@ -166,11 +167,11 @@ function SectionPicker({
                               onChange={(e) => setSel({ ...sel, metrics: toggle(sel.metrics, m.id, e.target.checked) })}
                             />
                             <span>
-                              {m.label}
+                              {t(m.label)}
                               {misses > 0 && (
                                 <span className="text-amber-700">
                                   {' '}
-                                  ({misses === activeCount ? 'nivel tienda' : 'filtro parcial'})
+                                  ({misses === activeCount ? t('nivel tienda') : t('filtro parcial')})
                                 </span>
                               )}
                             </span>
@@ -194,8 +195,8 @@ function SheetPreview({ section }: { section: ReportSection }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline gap-2">
-        <h3 className="text-lg font-semibold">{section.title}</h3>
-        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{section.label}</span>
+        <h3 className="text-lg font-semibold">{t(section.title)}</h3>
+        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{t(section.label)}</span>
       </div>
       <ul className="space-y-1 text-xs">
         {section.notes.map((n, i) => (
@@ -211,7 +212,7 @@ function SheetPreview({ section }: { section: ReportSection }) {
           </li>
         ))}
       </ul>
-      {section.tables.length === 0 && <p className="text-muted-foreground text-sm">Sin tablas seleccionadas.</p>}
+      {section.tables.length === 0 && <p className="text-muted-foreground text-sm">{t('Sin tablas seleccionadas.')}</p>}
       {section.tables.map((tt) => {
         const cols = columnsOf(tt.rows)
         const total = tt.total_rows ?? tt.rows.length
@@ -224,7 +225,7 @@ function SheetPreview({ section }: { section: ReportSection }) {
               </span>
             </div>
             {tt.rows.length === 0 ? (
-              <p className="text-muted-foreground text-xs">(sin filas en el periodo)</p>
+              <p className="text-muted-foreground text-xs">{t('(sin filas en el periodo)')}</p>
             ) : (
               <div className="max-h-96 overflow-auto rounded-md border">
                 <table className="w-full text-xs">
@@ -269,22 +270,22 @@ function MetaPanel({ report }: { report: Report }) {
   return (
     <div className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
       <span>
-        <b>Ventana:</b> {m.window[0]} a {m.window[1]}
+        <b>{t('Ventana:')}</b> {t('{{a}} a {{b}}', { a: m.window[0], b: m.window[1] })}
       </span>
       <span>
-        <b>Comparación:</b> {m.previous_window[0]} a {m.previous_window[1]}
+        <b>{t('Comparación:')}</b> {t('{{a}} a {{b}}', { a: m.previous_window[0], b: m.previous_window[1] })}
       </span>
       <span>
-        <b>Órdenes cargadas:</b> {m.orders_loaded.toLocaleString('en-US')}
+        <b>{t('Órdenes cargadas:')}</b> {m.orders_loaded.toLocaleString('en-US')}
       </span>
       <span className="sm:col-span-2 lg:col-span-3">
-        <b>Filtros:</b> {m.filters?.length ? m.filters.join(' · ') : 'ninguno (tienda completa)'}
+        <b>{t('Filtros:')}</b> {m.filters?.length ? m.filters.join(' · ') : t('ninguno (tienda completa)')}
       </span>
       <span>
-        <b>Órdenes en la base:</b> {m.first_order_day ?? '—'} a {m.last_order_day ?? '—'}
+        <b>{t('Órdenes en la base:')}</b> {t('{{a}} a {{b}}', { a: m.first_order_day ?? '—', b: m.last_order_day ?? '—' })}
       </span>
       <span>
-        <b>Analytics hasta:</b> {m.last_analytics_day ?? '—'} · <b>Liquidación hasta:</b> {m.last_settlement_fee ?? '—'}
+        <b>{t('Analytics hasta:')}</b> {m.last_analytics_day ?? '—'} · <b>{t('Liquidación hasta:')}</b> {m.last_settlement_fee ?? '—'}
       </span>
     </div>
   )
@@ -408,17 +409,16 @@ export function TikTokMonthlyReport() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Reporte mensual de TikTok Shop</h1>
+        <h1 className="text-2xl font-semibold">{t('Reporte mensual de TikTok Shop')}</h1>
         <Hint>
-          Todos los datos de la guía de la presentación mensual, una hoja por diapositiva. Parte de una plantilla o elige
-          periodo, filtros y hojas; revisa la vista previa y descarga en Excel o CSV.
+          {t('Todos los datos de la guía de la presentación mensual, una hoja por diapositiva. Parte de una plantilla o elige periodo, filtros y hojas; revisa la vista previa y descarga en Excel o CSV.')}
         </Hint>
       </div>
       <ErrorAlert message={catalog.error} />
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Plantillas</CardTitle>
+          <CardTitle className="text-base">{t('Plantillas')}</CardTitle>
         </CardHeader>
         <CardContent>
           <TemplateBar
@@ -440,23 +440,23 @@ export function TikTokMonthlyReport() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Periodo y filtros</CardTitle>
+          <CardTitle className="text-base">{t('Periodo y filtros')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
             {!custom ? (
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground text-xs">Mes</span>
+                <span className="text-muted-foreground text-xs">{t('Mes')}</span>
                 <Input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
               </label>
             ) : (
               <>
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground text-xs">Desde</span>
+                  <span className="text-muted-foreground text-xs">{t('Desde')}</span>
                   <Input type="date" value={range.start} onChange={(e) => setRange({ ...range, start: e.target.value })} />
                 </label>
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground text-xs">Hasta</span>
+                  <span className="text-muted-foreground text-xs">{t('Hasta')}</span>
                   <Input type="date" value={range.end} onChange={(e) => setRange({ ...range, end: e.target.value })} />
                 </label>
               </>
@@ -469,43 +469,43 @@ export function TikTokMonthlyReport() {
                 setCustom(!custom)
               }}
             >
-              {custom ? 'Usar mes completo' : 'Rango personalizado'}
+              {custom ? t('Usar mes completo') : t('Rango personalizado')}
             </button>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Familia de producto</span>
+              <span className="text-muted-foreground text-xs">{t('Familia de producto')}</span>
               <select className={SELECT} value={family} onChange={(e) => setFamily(e.target.value as FamilyId | '')}>
-                <option value="">Todas (tienda completa)</option>
+                <option value="">{t('Todas (tienda completa)')}</option>
                 {cat?.families.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.label}
+                    {t(f.label)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={includeCancelled} onChange={(e) => setIncludeCancelled(e.target.checked)} />
-              Incluir canceladas (como Seller Center)
+              {t('Incluir canceladas (como Seller Center)')}
             </label>
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={compareCustom} onChange={(e) => setCompareCustom(e.target.checked)} />
-              Comparar contra otra ventana
+              {t('Comparar contra otra ventana')}
             </label>
             {compareCustom ? (
               <>
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground text-xs">Comparación desde</span>
+                  <span className="text-muted-foreground text-xs">{t('Comparación desde')}</span>
                   <Input type="date" value={prev.start} onChange={(e) => setPrev({ ...prev, start: e.target.value })} />
                 </label>
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground text-xs">hasta</span>
+                  <span className="text-muted-foreground text-xs">{t('hasta')}</span>
                   <Input type="date" value={prev.end} onChange={(e) => setPrev({ ...prev, end: e.target.value })} />
                 </label>
               </>
             ) : (
               <span className="text-muted-foreground text-xs">
-                Se compara contra el mes anterior (o la ventana del mismo largo justo antes).
+                {t('Se compara contra el mes anterior (o la ventana del mismo largo justo antes).')}
               </span>
             )}
           </div>
@@ -516,9 +516,7 @@ export function TikTokMonthlyReport() {
               className="text-sm text-blue-700 hover:underline dark:text-blue-300"
               aria-expanded={showAdvanced}
               onClick={() => setShowAdvanced(!showAdvanced)}
-            >
-              Filtros avanzados: SKU y canal{advancedCount > 0 ? ` (${advancedCount} activo/s)` : ''}{' '}
-              {showAdvanced ? '▲' : '▼'}
+            >{t('Filtros avanzados: SKU y canal{{v}} {{v2}}', { v: advancedCount > 0 ? ` (${advancedCount} activo/s)` : '', v2: showAdvanced ? '▲' : '▼' })}
             </button>
             {showAdvanced && cat && (
               <div className="mt-3 grid gap-3 lg:grid-cols-[2fr_1fr]">
@@ -530,10 +528,7 @@ export function TikTokMonthlyReport() {
 
           {(active.product || active.channel) && (
             <Callout tone="info">
-              Los filtros de producto y canal aplican a lo que tiene ese dato (órdenes, afiliados, muestras, P&amp;L). En
-              el P&amp;L, fees, comisiones y envío se cobran por orden completa: con filtro de SKU se prorratean por la
-              parte de la venta de los SKU elegidos. Analytics, campañas, videos, LIVE y pagos son nivel tienda; cada hoja
-              lo indica.
+              {t('Los filtros de producto y canal aplican a lo que tiene ese dato (órdenes, afiliados, muestras, P&L). En el P&L, fees, comisiones y envío se cobran por orden completa: con filtro de SKU se prorratean por la parte de la venta de los SKU elegidos. Analytics, campañas, videos, LIVE y pagos son nivel tienda; cada hoja lo indica.')}
             </Callout>
           )}
         </CardContent>
@@ -541,20 +536,20 @@ export function TikTokMonthlyReport() {
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">Hojas e indicadores</CardTitle>
+          <CardTitle className="text-base">{t('Hojas e indicadores')}</CardTitle>
           {cat && (
             <div className="flex flex-wrap gap-1">
               <button type="button" className={CHIP} onClick={() => setSel(fullSelection(cat))}>
-                Todo (presentación completa)
+                {t('Todo (presentación completa)')}
               </button>
               <button type="button" className={CHIP} onClick={() => setSel({ ...fullSelection(cat), sections: new Set() })}>
-                Ninguna hoja
+                {t('Ninguna hoja')}
               </button>
             </div>
           )}
         </CardHeader>
         <CardContent>
-          {catalog.loading && <p className="text-muted-foreground text-sm">Cargando catálogo…</p>}
+          {catalog.loading && <p className="text-muted-foreground text-sm">{t('Cargando catálogo…')}</p>}
           {cat && sel && <SectionPicker cat={cat} sel={sel} setSel={setSel} active={active} />}
         </CardContent>
       </Card>
@@ -567,16 +562,16 @@ export function TikTokMonthlyReport() {
 
       <div className="flex flex-wrap items-start gap-3">
         <Button type="button" disabled={blocked || loading} onClick={runPreview}>
-          {loading ? 'Generando…' : report ? 'Actualizar vista previa' : 'Generar vista previa'}
+          {loading ? t('Generando…') : report ? 'Actualizar vista previa' : 'Generar vista previa'}
         </Button>
         <DownloadButton
-          label="Descargar Excel"
+          label={t('Descargar Excel')}
           variant="default"
           disabled={blocked}
           onDownload={() => downloadReport(request as ReportRequest, 'xlsx')}
         />
         <DownloadButton
-          label="Descargar CSV (ZIP)"
+          label={t('Descargar CSV (ZIP)')}
           disabled={blocked}
           onDownload={() => downloadReport(request as ReportRequest, 'csv')}
         />
@@ -586,12 +581,12 @@ export function TikTokMonthlyReport() {
       {report && (
         <Card>
           <CardHeader className="space-y-2">
-            <CardTitle className="text-base">Vista previa ({PREVIEW_ROWS} filas por tabla)</CardTitle>
+            <CardTitle className="text-base">{t('Vista previa ({{PREVIEW_ROWS}} filas por tabla)', { PREVIEW_ROWS })}</CardTitle>
             <MetaPanel report={report} />
           </CardHeader>
           <CardContent className="space-y-4">
-            {stale && <Callout tone="warning">Cambiaste filtros u hojas: la vista previa ya no refleja la selección.</Callout>}
-            <div className="flex flex-wrap gap-1 border-b pb-2" role="tablist" aria-label="Hojas del reporte">
+            {stale && <Callout tone="warning">{t('Cambiaste filtros u hojas: la vista previa ya no refleja la selección.')}</Callout>}
+            <div className="flex flex-wrap gap-1 border-b pb-2" role="tablist" aria-label={t('Hojas del reporte')}>
               {report.sections.map((s) => {
                 const hasError = s.notes.some((n) => n.includes('ERROR'))
                 const isActive = current?.id === s.id
@@ -621,7 +616,7 @@ export function TikTokMonthlyReport() {
       {cat && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Datos que no exponen las APIs (se llenan a mano)</CardTitle>
+            <CardTitle className="text-base">{t('Datos que no exponen las APIs (se llenan a mano)')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
@@ -629,13 +624,13 @@ export function TikTokMonthlyReport() {
                 <thead>
                   <tr className="text-left">
                     <th scope="col" className="py-1 pr-3">
-                      Diapositiva
+                      {t('Diapositiva')}
                     </th>
                     <th scope="col" className="py-1 pr-3">
-                      Fuente
+                      {t('Fuente')}
                     </th>
                     <th scope="col" className="py-1">
-                      Qué falta
+                      {t('Qué falta')}
                     </th>
                   </tr>
                 </thead>

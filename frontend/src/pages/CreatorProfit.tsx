@@ -15,6 +15,7 @@ import { creatorProfit, LEVEL_LABEL, type CreatorProfitRow, type ProfitLevel, ty
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const VERDICT_COLOR: Record<Verdict, string> = {
   Renovar: COLOR.good,
@@ -55,7 +56,7 @@ function downloadCsv(name: string, rows: Record<string, string | number>[]) {
 function waterfallSteps(r: CreatorProfitRow): WaterfallStep[] {
   const neg = (id: string, label: string, v: number): WaterfallStep => ({ id, label, kind: 'delta', value: -v })
   return [
-    { id: 'sales', label: 'Ventas', kind: 'total', value: r.sales },
+    { id: 'sales', label: t('Ventas'), kind: 'total', value: r.sales },
     neg('promo', 'Promo', r.promo),
     neg('platform_fee', 'Plataforma', r.platform_fee),
     neg('commission', 'Afiliado', r.commission),
@@ -63,7 +64,7 @@ function waterfallSteps(r: CreatorProfitRow): WaterfallStep[] {
     neg('refunds', 'Reembolsos', r.refunds),
     neg('cogs', 'Producto', r.cogs),
     neg('sample_cost', 'Muestras', r.sample_cost),
-    { id: 'profit', label: 'Utilidad', kind: 'total', value: r.profit },
+    { id: 'profit', label: t('Utilidad'), kind: 'total', value: r.profit },
   ]
 }
 
@@ -106,8 +107,8 @@ export function CreatorProfit() {
               z: Math.round(r.sales),
               group: r.verdict,
               extra: [
-                { label: 'Utilidad real', value: money(r.profit) },
-                { label: 'Veredicto', value: r.verdict },
+                { label: t('Utilidad real'), value: money(r.profit) },
+                { label: t('Veredicto'), value: r.verdict },
               ],
             })),
     [rows, level],
@@ -160,19 +161,19 @@ export function CreatorProfit() {
     Veredicto: r.verdict,
   }))
 
-  const empty = <EmptyChart>{data.loading ? 'Cargando…' : `No hay ${label.toLowerCase()}s con ventas de afiliados en este período.`}</EmptyChart>
+  const empty = <EmptyChart>{data.loading ? t('Cargando…') : `No hay ${label.toLowerCase()}s con ventas de afiliados en este período.`}</EmptyChart>
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Rentabilidad real por {label.toLowerCase()}</h1>
+        <h1 className="text-2xl font-semibold">{t('Rentabilidad real por {{toLowerCase}}', { toLowerCase: label.toLowerCase() })}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
       </div>
       <ErrorAlert message={data.error} />
 
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
-          label="Nivel"
+          label={t('Nivel')}
           value={level}
           options={LEVEL_OPTIONS}
           onChange={(v) => {
@@ -181,25 +182,25 @@ export function CreatorProfit() {
             setStep(null)
           }}
         />
-        {data.loading && <span className="text-muted-foreground text-sm">Cargando…</span>}
+        {data.loading && <span className="text-muted-foreground text-sm">{t('Cargando…')}</span>}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Utilidad de afiliados"
+          title={t('Utilidad de afiliados')}
           value={money(s?.affiliate_profit)}
           className={tone(s?.affiliate_profit)}
           hint={s ? `Después de ${money(s.sample_cost)} en muestras` : undefined}
         />
-        <Kpi title="% de ventas por afiliados" value={pct1(s?.affiliate_share_of_sales)} hint={s ? `${money(s.affiliate_sales)} de ${money(s.total_sales)}` : undefined} />
+        <Kpi title={t('% de ventas por afiliados')} value={pct1(s?.affiliate_share_of_sales)} hint={s ? `${money(s.affiliate_sales)} de ${money(s.total_sales)}` : undefined} />
         <Kpi
-          title="Muestras sin retorno"
+          title={t('Muestras sin retorno')}
           value={money(s?.never_sold_cost)}
           className={s && s.never_sold_cost > 0 ? 'text-red-600' : ''}
           hint={s ? `${count(s.never_sold_creators)} creadores nunca vendieron` : undefined}
         />
         <Kpi
-          title="A renovar vs cortar"
+          title={t('A renovar vs cortar')}
           value={s ? `${s.verdict_counts.Renovar} / ${s.verdict_counts.Cortar}` : '—'}
           hint={s ? `${LEVEL_LABEL[level]}s · ${s.verdict_counts.Mantener} mantener, ${s.verdict_counts.Vigilar} vigilar` : undefined}
         />
@@ -207,8 +208,7 @@ export function CreatorProfit() {
 
       {s && s.affiliate_orders_pending > 0 && (
         <Callout tone="info">
-          {count(s.affiliate_orders_pending)} órdenes de afiliado aún no están en ventas: cuentan como órdenes pero no suman dinero.
-        </Callout>
+          {t('{{count}} órdenes de afiliado aún no están en ventas: cuentan como órdenes pero no suman dinero.', { count: count(s.affiliate_orders_pending) })}</Callout>
       )}
       {d?.notes.map((n) => (
         <Callout key={n} tone="info">
@@ -219,7 +219,7 @@ export function CreatorProfit() {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={chosen ? `De ventas a utilidad: ${SHORT(chosen.label, 40)}` : 'De ventas a utilidad'}
-          subtitle={`Elige ${label.toLowerCase()} en la tabla o en las barras. Clic en una barra para ver su peso sobre las ventas.`}
+          subtitle={t('Elige {{toLowerCase}} en la tabla o en las barras. Clic en una barra para ver su peso sobre las ventas.', { toLowerCase: label.toLowerCase() })}
           filename="rentabilidad-cascada"
           csv={chosen ? waterfallSteps(chosen).map((x) => ({ Concepto: x.label, Monto: x.value.toFixed(2) })) : undefined}
         >
@@ -228,7 +228,7 @@ export function CreatorProfit() {
               <Waterfall steps={waterfallSteps(chosen)} onStepClick={setStep} />
               {step && (
                 <p className="text-muted-foreground mt-2 text-sm">
-                  <strong>{step.label}</strong>: {money(step.value)}
+                  <strong>{t(step.label)}</strong>: {money(step.value)}
                   {chosen.sales > 0 && ` (${((Math.abs(step.value) / chosen.sales) * 100).toFixed(1)}% de las ventas)`}
                 </p>
               )}
@@ -239,13 +239,13 @@ export function CreatorProfit() {
         </ChartCard>
 
         <ChartCard
-          title="Costo de muestras vs utilidad"
-          subtitle="Tamaño = ventas, color = veredicto. Sobre la diagonal el creador ya pagó su muestra (utilidad antes de muestras)."
+          title={t('Costo de muestras vs utilidad')}
+          subtitle={t('Tamaño = ventas, color = veredicto. Sobre la diagonal el creador ya pagó su muestra (utilidad antes de muestras).')}
           filename="rentabilidad-burbujas"
           csv={bubble.map((b) => ({ Creador: b.label, Muestras: b.x, 'Utilidad antes de muestras': b.y, Ventas: b.z, Veredicto: b.group }))}
         >
           {level !== 'creator' ? (
-            <EmptyChart>Las muestras solo se pueden ligar a creadores. Cambia a «Creador».</EmptyChart>
+            <EmptyChart>{t('Las muestras solo se pueden ligar a creadores. Cambia a «Creador».')}</EmptyChart>
           ) : bubble.length === 0 ? (
             empty
           ) : (
@@ -263,19 +263,19 @@ export function CreatorProfit() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <ChartCard title={`Top 10 por utilidad`} subtitle="Clic en una barra para ver su cascada." filename="rentabilidad-top-utilidad" csv={top.map((r) => ({ [label]: r.label, Utilidad: r.profit.toFixed(2) }))}>
-          {top.length === 0 ? empty : <HBarChart rows={hbar(top)} series={[{ key: 'profit', label: 'Utilidad', color: COLOR.good }]} format={axisMoney} selectedId={chosen?.key} onRowClick={(r) => setSelected(r.id)} labelWidth={150} />}
+        <ChartCard title={t('Top 10 por utilidad')} subtitle={t('Clic en una barra para ver su cascada.')} filename="rentabilidad-top-utilidad" csv={top.map((r) => ({ [label]: r.label, Utilidad: r.profit.toFixed(2) }))}>
+          {top.length === 0 ? empty : <HBarChart rows={hbar(top)} series={[{ key: 'profit', label: t('Utilidad'), color: COLOR.good }]} format={axisMoney} selectedId={chosen?.key} onRowClick={(r) => setSelected(r.id)} labelWidth={150} />}
         </ChartCard>
-        <ChartCard title="Top 10 por pérdida" subtitle="Lo que más resta después de todos los costos." filename="rentabilidad-top-perdida" csv={worst.map((r) => ({ [label]: r.label, Utilidad: r.profit.toFixed(2) }))}>
+        <ChartCard title={t('Top 10 por pérdida')} subtitle={t('Lo que más resta después de todos los costos.')} filename="rentabilidad-top-perdida" csv={worst.map((r) => ({ [label]: r.label, Utilidad: r.profit.toFixed(2) }))}>
           {worst.length === 0 ? (
-            <EmptyChart>{data.loading ? 'Cargando…' : 'Nada pierde dinero en este período.'}</EmptyChart>
+            <EmptyChart>{data.loading ? t('Cargando…') : t('Nada pierde dinero en este período.')}</EmptyChart>
           ) : (
-            <HBarChart rows={hbar(worst)} series={[{ key: 'profit', label: 'Utilidad', color: COLOR.bad }]} format={axisMoney} selectedId={chosen?.key} onRowClick={(r) => setSelected(r.id)} labelWidth={150} />
+            <HBarChart rows={hbar(worst)} series={[{ key: 'profit', label: t('Utilidad'), color: COLOR.bad }]} format={axisMoney} selectedId={chosen?.key} onRowClick={(r) => setSelected(r.id)} labelWidth={150} />
           )}
         </ChartCard>
       </div>
 
-      <ChartCard title="Ventas por semana: top 15" subtitle={`Las ${WEEKS_SHOWN} semanas más recientes con datos (semana que empieza el lunes). Clic en una fila para ver su cascada.`} filename="rentabilidad-semanas">
+      <ChartCard title={t('Ventas por semana: top 15')} subtitle={t('Las {{WEEKS_SHOWN}} semanas más recientes con datos (semana que empieza el lunes). Clic en una fila para ver su cascada.', { WEEKS_SHOWN })} filename="rentabilidad-semanas">
         {heatRows.length === 0 ? (
           empty
         ) : (
@@ -286,11 +286,11 @@ export function CreatorProfit() {
       <Card>
         <CardContent className="space-y-3 pt-4">
           <div className="flex flex-wrap items-center gap-3">
-            <Input className="h-9 w-64" placeholder={`Buscar ${label.toLowerCase()} o creador`} value={text} onChange={(e) => setText(e.target.value)} />
-            <span className="text-muted-foreground text-xs">{count(filtered.length)} de {count(rows.length)}</span>
+            <Input className="h-9 w-64" placeholder={t('Buscar {{toLowerCase}} o creador', { toLowerCase: label.toLowerCase() })} value={text} onChange={(e) => setText(e.target.value)} />
+            <span className="text-muted-foreground text-xs">{t('{{count}} de {{count2}}', { count: count(filtered.length), count2: count(rows.length) })}</span>
             <div className="sm:ml-auto">
               <Button variant="outline" disabled={csv.length === 0} onClick={() => downloadCsv(`rentabilidad-${level}.csv`, csv)}>
-                Descargar CSV
+                {t('Descargar CSV')}
               </Button>
             </div>
           </div>
@@ -308,21 +308,21 @@ export function CreatorProfit() {
                   {th('margin', 'Margen')}
                   {th('roi', 'ROI muestra')}
                   {th('payback_orders', 'Pago en')}
-                  <TableHead>Veredicto</TableHead>
+                  <TableHead>{t('Veredicto')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={11} className="text-muted-foreground py-10 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin resultados.'}
+                      {data.loading ? t('Cargando…') : t('Sin resultados.')}
                     </TableCell>
                   </TableRow>
                 )}
                 {filtered.slice(0, 200).map((r) => (
                   <TableRow key={r.key} onClick={() => setSelected(r.key)} className={`cursor-pointer ${chosen?.key === r.key ? 'bg-slate-100' : ''}`}>
                     <TableCell className="max-w-[16rem]">
-                      <div className="truncate font-medium" title={r.label}>{r.label}</div>
+                      <div className="truncate font-medium" title={r.label}>{t(r.label)}</div>
                       {r.creator && level !== 'creator' && <div className="text-muted-foreground text-xs">@{r.creator}</div>}
                     </TableCell>
                     <TableCell className="text-right">{count(r.orders)}</TableCell>
@@ -342,16 +342,12 @@ export function CreatorProfit() {
               </TableBody>
             </Table>
           </div>
-          {filtered.length > 200 && <p className="text-muted-foreground text-xs">Se muestran 200; el CSV incluye todas las filas filtradas.</p>}
+          {filtered.length > 200 && <p className="text-muted-foreground text-xs">{t('Se muestran 200; el CSV incluye todas las filas filtradas.')}</p>}
         </CardContent>
       </Card>
 
       {d && (
-        <Hint>
-          Veredicto: con menos de {d.thresholds.min_orders} órdenes se vigila; con pérdida se corta; margen de {pct1(d.thresholds.renew_margin)} o más se
-          renueva y de {pct1(d.thresholds.keep_margin)} o más se mantiene. Sin ventas, la muestra se corta tras {d.thresholds.sample_grace_days} días.
-          La comisión del afiliado se separa de la comisión de la plataforma para no contarla dos veces.
-        </Hint>
+        <Hint>{t('Veredicto: con menos de {{min_orders}} órdenes se vigila; con pérdida se corta; margen de {{pct1}} o más se renueva y de {{pct12}} o más se mantiene. Sin ventas, la muestra se corta tras {{sample_grace_days}} días. La comisión del afiliado se separa de la comisión de la plataforma para no contarla dos veces.', { min_orders: d.thresholds.min_orders, pct1: pct1(d.thresholds.renew_margin), pct12: pct1(d.thresholds.keep_margin), sample_grace_days: d.thresholds.sample_grace_days })}</Hint>
       )}
     </div>
   )

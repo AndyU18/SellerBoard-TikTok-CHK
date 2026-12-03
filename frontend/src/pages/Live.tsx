@@ -13,6 +13,7 @@ import { useScope } from '@/lib/scope'
 import { chartdataDinero, shortDate, weekKey, type LiveSessionPoint } from '@/lib/chartdata_dinero'
 import { count, money, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))
@@ -104,7 +105,7 @@ export function Live() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">LIVE shopping</h1>
+      <h1 className="text-2xl font-semibold">{t('LIVE shopping')}</h1>
 
       <ChannelOnlyNotice channels={['tiktok_shop']} what="LIVE shopping" />
 
@@ -114,44 +115,42 @@ export function Live() {
       {sm && sm.sessions > 0 && sm.sessions_with_sales < sm.sessions / 2 && (
         <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           <strong>
-            {count(sm.sessions - sm.sessions_with_sales)} de {count(sm.sessions)} transmisiones no vendieron nada.
-          </strong>{' '}
-          El LIVE aporta muy poco frente a los videos (ver Embudo): la mayoría de las sesiones son de creadores con
-          audiencias pequeñas.
+            {t('{{count}} de {{count2}} transmisiones no vendieron nada.', { count: count(sm.sessions - sm.sessions_with_sales), count2: count(sm.sessions) })}</strong>{' '}
+          {t('El LIVE aporta muy poco frente a los videos (ver Embudo): la mayoría de las sesiones son de creadores con audiencias pequeñas.')}
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Ventas por LIVE"
+          title={t('Ventas por LIVE')}
           value={money(sm?.gmv ?? 0)}
-          hint={`${count(sm?.orders ?? 0)} órdenes · ${count(sm?.customers ?? 0)} compradores`}
+          hint={t('{{count}} órdenes · {{count2}} compradores', { count: count(sm?.orders ?? 0), count2: count(sm?.customers ?? 0) })}
         />
         <Kpi
-          title="Transmisiones"
+          title={t('Transmisiones')}
           value={count(sm?.sessions ?? 0)}
-          hint={`${count(sm?.sessions_with_sales ?? 0)} con ventas · duración prom. ${minutes(sm?.avg_duration_min)}`}
+          hint={t('{{count}} con ventas · duración prom. {{minutes}}', { count: count(sm?.sessions_with_sales ?? 0), minutes: minutes(sm?.avg_duration_min) })}
         />
         <Kpi
-          title="Ventas por hora en vivo"
+          title={t('Ventas por hora en vivo')}
           value={money(sm?.gmv_per_hour)}
-          hint={`${money(sm?.avg_gmv_per_session)} por transmisión en promedio`}
+          hint={t('{{money}} por transmisión en promedio', { money: money(sm?.avg_gmv_per_session) })}
         />
         <Kpi
-          title="Concentración top 5"
+          title={t('Concentración top 5')}
           value={percent(sm?.top5_share)}
-          hint="de las ventas vienen de las 5 mejores sesiones"
+          hint={t('de las ventas vienen de las 5 mejores sesiones')}
         />
       </div>
 
       <ChartCard
-        title="Ventas por transmisión LIVE en el tiempo"
-        subtitle={`Barras = ventas, línea = compradores (TikTok no entrega espectadores). ${series.byWeek ? 'Agrupado por semana.' : 'Agrupado por día.'} Clic para ver las transmisiones.`}
+        title={t('Ventas por transmisión LIVE en el tiempo')}
+        subtitle={t('Barras = ventas, línea = compradores (TikTok no entrega espectadores). {{v}} Clic para ver las transmisiones.', { v: series.byWeek ? 'Agrupado por semana.' : 'Agrupado por día.' })}
         csv={series.rows.map((r) => ({ periodo: r.bucket, transmisiones: r.sessions, ventas: r.gmv, ordenes: r.orders, compradores: r.customers }))}
         filename="live-ventas-en-el-tiempo"
       >
         {series.rows.length === 0 ? (
-          <EmptyChart>{all.loading ? 'Cargando…' : 'Sin transmisiones en este período.'}</EmptyChart>
+          <EmptyChart>{all.loading ? t('Cargando…') : t('Sin transmisiones en este período.')}</EmptyChart>
         ) : (
           <ComboChart
             data={series.rows.map((r) => ({ bucket: r.bucket, gmv: r.gmv, customers: r.customers }))}
@@ -160,32 +159,32 @@ export function Live() {
             rightFormat={axisNumber}
             onPointClick={(r) => {
               const row = series.rows.find((x) => x.bucket === r.bucket)
-              if (row) setDetail({ title: `Transmisiones ${series.byWeek ? 'de la semana del' : 'del'} ${shortDate(row.bucket)}`, rows: row.rows })
+              if (row) setDetail({ title: t('Transmisiones {{v}} {{shortDate}}', { v: series.byWeek ? 'de la semana del' : 'del', shortDate: shortDate(row.bucket) }), rows: row.rows })
             }}
             series={[
-              { key: 'gmv', label: 'Ventas', type: 'bar', color: '#3b82f6' },
-              { key: 'customers', label: 'Compradores', type: 'line', axis: 'right', color: '#f59e0b', format: (v) => count(v) },
+              { key: 'gmv', label: t('Ventas'), type: 'bar', color: '#3b82f6' },
+              { key: 'customers', label: t('Compradores'), type: 'line', axis: 'right', color: '#f59e0b', format: (v) => count(v) },
             ]}
           />
         )}
       </ChartCard>
 
       <ChartCard
-        title="Mejores franjas para transmitir"
-        subtitle={`Día × hora de inicio (hora de tu navegador).${bestSlots.length ? ` Mejores: ${bestSlots.map((b) => `${WEEKDAYS[b.d]} ${HOURS[b.h]}h (${money(b.gmv)})`).join(' · ')}.` : ''} Clic en una celda para ver sus transmisiones.`}
+        title={t('Mejores franjas para transmitir')}
+        subtitle={t('Día × hora de inicio (hora de tu navegador).{{v}} Clic en una celda para ver sus transmisiones.', { v: bestSlots.length ? ` Mejores: ${bestSlots.map((b) => `${WEEKDAYS[b.d]} ${HOURS[b.h]}h (${money(b.gmv)})`).join(' · ')}.` : '' })}
         csv={grid.flatMap((row, d) => row.map((c, h) => ({ dia: WEEKDAYS[d], hora: h, transmisiones: c.sessions, ventas: c.gmv })))}
         filename="live-franjas"
         actions={
           <Tabs value={heatMetric} onValueChange={(v) => setHeatMetric(v as 'gmv' | 'sessions')}>
             <TabsList>
-              <TabsTrigger value="gmv">Ventas</TabsTrigger>
-              <TabsTrigger value="sessions">Transmisiones</TabsTrigger>
+              <TabsTrigger value="gmv">{t('Ventas')}</TabsTrigger>
+              <TabsTrigger value="sessions">{t('Transmisiones')}</TabsTrigger>
             </TabsList>
           </Tabs>
         }
       >
         {sessions.length === 0 ? (
-          <EmptyChart>{all.loading ? 'Cargando…' : 'Sin transmisiones en este período.'}</EmptyChart>
+          <EmptyChart>{all.loading ? t('Cargando…') : t('Sin transmisiones en este período.')}</EmptyChart>
         ) : (
           <HeatGrid
             rowLabels={WEEKDAYS}
@@ -195,7 +194,7 @@ export function Live() {
             unit={heatMetric === 'gmv' ? '' : 'transmisiones'}
             onCellClick={(d, h) => {
               const c = grid[d][h]
-              if (c.rows.length) setDetail({ title: `Transmisiones del ${WEEKDAYS[d]} a las ${HOURS[h]}h`, rows: c.rows })
+              if (c.rows.length) setDetail({ title: t('Transmisiones del {{v}} a las {{v2}}h', { v: WEEKDAYS[d], v2: HOURS[h] }), rows: c.rows })
             }}
           />
         )}
@@ -204,21 +203,21 @@ export function Live() {
       {detail && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base">{detail.title}</CardTitle>
+            <CardTitle className="text-base">{t(detail.title)}</CardTitle>
             <button type="button" onClick={() => setDetail(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
-              Cerrar
+              {t('Cerrar')}
             </button>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Creador</TableHead>
-                  <TableHead>Inicio</TableHead>
-                  <TableHead className="text-right">Duración</TableHead>
-                  <TableHead className="text-right">Órdenes</TableHead>
-                  <TableHead className="text-right">Compradores</TableHead>
-                  <TableHead className="text-right">Ventas</TableHead>
+                  <TableHead>{t('Creador')}</TableHead>
+                  <TableHead>{t('Inicio')}</TableHead>
+                  <TableHead className="text-right">{t('Duración')}</TableHead>
+                  <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                  <TableHead className="text-right">{t('Compradores')}</TableHead>
+                  <TableHead className="text-right">{t('Ventas')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -241,26 +240,26 @@ export function Live() {
       <div className="grid gap-4 xl:grid-cols-[1fr_22rem]">
         <Card>
           <CardHeader>
-            <CardTitle>Mejores transmisiones</CardTitle>
+            <CardTitle>{t('Mejores transmisiones')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Creador</TableHead>
-                  <TableHead>Inicio</TableHead>
-                  <TableHead className="text-right">Duración</TableHead>
-                  <TableHead className="text-right">Órdenes</TableHead>
-                  <TableHead className="text-right">Ventas</TableHead>
-                  <TableHead className="text-right">Por hora</TableHead>
-                  <TableHead className="text-right">Clic a orden</TableHead>
+                  <TableHead>{t('Creador')}</TableHead>
+                  <TableHead>{t('Inicio')}</TableHead>
+                  <TableHead className="text-right">{t('Duración')}</TableHead>
+                  <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                  <TableHead className="text-right">{t('Ventas')}</TableHead>
+                  <TableHead className="text-right">{t('Por hora')}</TableHead>
+                  <TableHead className="text-right">{t('Clic a orden')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(data.data?.top_sessions ?? []).length === 0 && (
                   <TableRow>
                     <TableCell colSpan={7} className="text-muted-foreground py-10 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin transmisiones. Sincroniza TikTok Shop desde Importar.'}
+                      {data.loading ? t('Cargando…') : t('Sin transmisiones. Sincroniza TikTok Shop desde Importar.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -269,7 +268,7 @@ export function Live() {
                     <TableCell>
                       <div className="flex flex-col">
                         <span className="font-medium">@{s.username ?? '—'}</span>
-                        {s.title && <span className="text-muted-foreground max-w-48 truncate text-xs">{s.title}</span>}
+                        {s.title && <span className="text-muted-foreground max-w-48 truncate text-xs">{t(s.title)}</span>}
                       </div>
                     </TableCell>
                     <TableCell className="text-xs">{s.start_at.slice(0, 16).replace('T', ' ')}</TableCell>
@@ -287,7 +286,7 @@ export function Live() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Creadores con más ventas en LIVE</CardTitle>
+            <CardTitle>{t('Creadores con más ventas en LIVE')}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="divide-y text-sm">
@@ -295,7 +294,7 @@ export function Live() {
                 <li key={c.username} className="flex items-center justify-between gap-3 py-1.5">
                   <span className="min-w-0 truncate">
                     @{c.username}
-                    <span className="text-muted-foreground ml-2 text-xs">{count(c.sessions)} sesiones</span>
+                    <span className="text-muted-foreground ml-2 text-xs">{t('{{count}} sesiones', { count: count(c.sessions) })}</span>
                   </span>
                   <span className="shrink-0 font-medium">{money(c.gmv)}</span>
                 </li>
@@ -306,9 +305,7 @@ export function Live() {
       </div>
 
       <p className="text-muted-foreground max-w-3xl text-xs">
-        Incluye las transmisiones de tus creadores afiliados. TikTok entrega hasta 600 sesiones por sincronización,
-        ordenadas por ventas, y solo los últimos 90 días. No incluye espectadores ni gasto de promoción del LIVE
-        (para eso hace falta autorizar TikTok Ads). Las horas en vivo suman la duración de todas las sesiones.
+        {t('Incluye las transmisiones de tus creadores afiliados. TikTok entrega hasta 600 sesiones por sincronización, ordenadas por ventas, y solo los últimos 90 días. No incluye espectadores ni gasto de promoción del LIVE (para eso hace falta autorizar TikTok Ads). Las horas en vivo suman la duración de todas las sesiones.')}
       </p>
     </div>
   )

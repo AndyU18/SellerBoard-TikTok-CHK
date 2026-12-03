@@ -10,6 +10,7 @@ import { CsvButton, SearchBox } from '@/pages/walmart/walmartUi'
 
 import { dateOnly, expiryBadge, NO_VALUE, yesNo } from './securityFormat'
 import { BadgePill, GitPill, LoadingNote, SecurityHeader } from './securityUi'
+import { t } from '@/i18n'
 
 const COPIES_WARNING = 'Las copias y respaldos contienen secretos viejos: bórralos cuando rotes la credencial.'
 const BACKUP_WARNING = 'Los respaldos de la app incluyen archivos de credenciales: protégelos como si fueran las claves mismas.'
@@ -68,7 +69,7 @@ function CopiesCell({ item }: { item: CredentialItem }) {
       ))}
       {item.in_app_backup && (
         <li>
-          <Pill label="Incluido en el respaldo de la app" className={PILL.red} />
+          <Pill label={t('Incluido en el respaldo de la app')} className={PILL.red} />
         </li>
       )}
     </ul>
@@ -80,13 +81,13 @@ function CredentialTable({ items }: { items: CredentialItem[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Nombre</TableHead>
-          <TableHead>Tipo</TableHead>
-          <TableHead>Presente</TableHead>
-          <TableHead>Ubicación</TableHead>
-          <TableHead>Git</TableHead>
-          <TableHead>Vencimiento</TableHead>
-          <TableHead>Copias y respaldos</TableHead>
+          <TableHead>{t('Nombre')}</TableHead>
+          <TableHead>{t('Tipo')}</TableHead>
+          <TableHead>{t('Presente')}</TableHead>
+          <TableHead>{t('Ubicación')}</TableHead>
+          <TableHead>{t('Git')}</TableHead>
+          <TableHead>{t('Vencimiento')}</TableHead>
+          <TableHead>{t('Copias y respaldos')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -119,7 +120,7 @@ function PlatformCard({ platform }: { platform: PlatformCredentials }) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">{platform.label}</CardTitle>
+        <CardTitle className="text-base">{t(platform.label)}</CardTitle>
         <Pill label={platform.present ? 'Con credenciales' : 'Sin credenciales'} className={platform.present ? PILL.blue : PILL.slate} />
       </CardHeader>
       <CardContent className="space-y-3">
@@ -139,16 +140,16 @@ export function SecurityCredentials() {
   return (
     <div className="space-y-4">
       <SecurityHeader
-        title="Inventario de credenciales"
-        note="Dónde vive cada credencial, si git la ignora y cuándo vence. Aquí nunca se muestran los valores, solo sus nombres."
+        title={t('Inventario de credenciales')}
+        note={t('Dónde vive cada credencial, si git la ignora y cuándo vence. Aquí nunca se muestran los valores, solo sus nombres.')}
       >
-        <SearchBox value={search} onChange={setSearch} placeholder="Buscar credencial o plataforma" />
+        <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar credencial o plataforma')} />
         <CsvButton filename="credenciales-metadatos.csv" rows={csvRows(visible)} />
       </SecurityHeader>
       <ErrorAlert message={error} />
       {loading && !data && <LoadingNote />}
       {data?.backup_includes_credential_files && <Callout tone="danger">{BACKUP_WARNING}</Callout>}
-      {data && visible.length === 0 && <p className="text-muted-foreground text-sm">Ninguna credencial coincide con la búsqueda.</p>}
+      {data && visible.length === 0 && <p className="text-muted-foreground text-sm">{t('Ninguna credencial coincide con la búsqueda.')}</p>}
       {visible.map((p) => (
         <PlatformCard key={p.platform} platform={p} />
       ))}

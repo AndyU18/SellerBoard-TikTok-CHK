@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Callout, Pill } from '@/components/analytics/ui'
 
 import { gitBadge, NO_EDIT_PERMISSION_HINT, type Badge } from './securityFormat'
+import { t } from '@/i18n'
 
 /** Título de cada pantalla con una línea que explica qué se está viendo. */
 export function SecurityHeader({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {
@@ -20,7 +21,7 @@ export function SecurityHeader({ title, note, children }: { title: string; note?
 }
 
 export function LoadingNote() {
-  return <div className="text-muted-foreground text-sm">Cargando…</div>
+  return <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>
 }
 
 export function BadgePill({ badge }: { badge: Badge }) {
@@ -47,7 +48,7 @@ export function PortalLink({ href, children }: { href: string; children: ReactNo
     >
       {children}
       <ExternalLink className="size-3.5" aria-hidden="true" />
-      <span className="sr-only">(se abre en otra pestaña)</span>
+      <span className="sr-only">{t('(se abre en otra pestaña)')}</span>
     </a>
   )
 }

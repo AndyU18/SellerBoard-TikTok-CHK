@@ -9,20 +9,21 @@ import { useAuth } from '@/lib/auth'
 import { count, money, presetRange } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 function History({ productId }: { productId: number }) {
   const history = useAsync(() => api.cogsHistory(productId), [productId])
-  if (history.loading) return <p className="text-muted-foreground text-xs">Cargando historial…</p>
-  if (history.error) return <p className="text-xs text-red-700">No se pudo cargar el historial: {history.error}</p>
+  if (history.loading) return <p className="text-muted-foreground text-xs">{t('Cargando historial…')}</p>
+  if (history.error) return <p className="text-xs text-red-700">{t('No se pudo cargar el historial: {{error}}', { error: history.error })}</p>
   const rows = history.data ?? []
   if (rows.length === 0)
-    return <p className="text-muted-foreground text-xs">Este producto aún no tiene costos registrados.</p>
+    return <p className="text-muted-foreground text-xs">{t('Este producto aún no tiene costos registrados.')}</p>
   return (
     <ul className="text-xs">
       {rows.map((h) => (
         <li key={`${h.valid_from}-${h.component}`} className="flex gap-4">
           <span className="text-muted-foreground w-24">
-            {h.valid_from === '2000-01-01' ? 'Desde siempre' : h.valid_from}
+            {h.valid_from === '2000-01-01' ? t('Desde siempre') : h.valid_from}
           </span>
           <span className="font-medium">{money(h.amount)}</span>
         </li>
@@ -83,18 +84,16 @@ export function Costs() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Configuración de COGS por producto</h1>
+      <h1 className="text-2xl font-semibold">{t('Configuración de COGS por producto')}</h1>
 
       {missingSold.length > 0 ? (
         <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>{missingSold.length} productos vendidos sin costo</strong> ({money(missingSales)}
-          {totalSales > 0 && `, ${((missingSales / totalSales) * 100).toFixed(0)}% de las ventas`} en los últimos 90
-          días). Mientras no tengan costo, su utilidad aparece inflada.
+          <strong>{t('{{length}} productos vendidos sin costo', { length: missingSold.length })}</strong> {t('({{money}}{{pct}} en los últimos 90 días). Mientras no tengan costo, su utilidad aparece inflada.', { money: money(missingSales), pct: totalSales > 0 ? t(', {{p}}% de las ventas', { p: ((missingSales / totalSales) * 100).toFixed(0) }) : '' })}
         </div>
       ) : (
         sold.length > 0 && (
           <div role="status" className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900">
-            Todos los productos vendidos en los últimos 90 días tienen costo.
+            {t('Todos los productos vendidos en los últimos 90 días tienen costo.')}
           </div>
         )
       )}
@@ -112,33 +111,31 @@ export function Costs() {
 
       <div className="flex flex-wrap items-end gap-4">
         <Input
-          placeholder="Buscar por SKU o nombre"
-          aria-label="Buscar producto"
+          placeholder={t('Buscar por SKU o nombre')}
+          aria-label={t('Buscar producto')}
           className="w-64"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
-          Solo sin costo
+          {t('Solo sin costo')}
         </label>
         {editable && (
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Vigente desde (opcional)</span>
+            <span className="text-muted-foreground text-xs">{t('Vigente desde (opcional)')}</span>
             <Input type="date" className="w-44" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} />
           </label>
         )}
         {editable && (
           <Button variant="outline" size="sm" onClick={() => setValidFrom('')} disabled={!validFrom}>
-            Sin fecha
+            {t('Sin fecha')}
           </Button>
         )}
       </div>
       {editable && (
         <p className="text-muted-foreground max-w-3xl text-sm">
-          Sin fecha: el primer costo de un producto rige desde siempre y los cambios siguientes rigen desde hoy. Con
-          fecha, la utilidad se recalcula desde ese día. Para cargar muchos costos a la vez usa Importar → Costos
-          (COGS). Se guarda al salir del campo.
+          {t('Sin fecha: el primer costo de un producto rige desde siempre y los cambios siguientes rigen desde hoy. Con fecha, la utilidad se recalcula desde ese día. Para cargar muchos costos a la vez usa Importar → Costos (COGS). Se guarda al salir del campo.')}
         </p>
       )}
 
@@ -147,11 +144,11 @@ export function Costs() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Unid. (90 d)</TableHead>
-                <TableHead className="text-right">Ventas (90 d)</TableHead>
-                <TableHead className="text-right">COGS / unid.</TableHead>
-                <TableHead>Estado</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Unid. (90 d)')}</TableHead>
+                <TableHead className="text-right">{t('Ventas (90 d)')}</TableHead>
+                <TableHead className="text-right">{t('COGS / unid.')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -159,7 +156,7 @@ export function Costs() {
               {list.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground py-10 text-center">
-                    {products.loading ? 'Cargando…' : 'No hay productos con este filtro.'}
+                    {products.loading ? t('Cargando…') : t('No hay productos con este filtro.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -188,7 +185,7 @@ export function Costs() {
                         defaultValue={p.has_cost ? p.cogs_unit : ''}
                         placeholder="0.00"
                         className="ml-auto h-8 w-28 text-right"
-                        aria-label={`COGS de ${p.sku}`}
+                        aria-label={t('COGS de {{sku}}', { sku: p.sku })}
                         onBlur={(e) => {
                           if (e.target.value === '') return
                           const v = Number(e.target.value)
@@ -201,14 +198,14 @@ export function Costs() {
                   </TableCell>
                   <TableCell>
                     {p.has_cost ? (
-                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">Con costo</span>
+                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">{t('Con costo')}</span>
                     ) : (
-                      <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Sin costo</span>
+                      <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{t('Sin costo')}</span>
                     )}
                   </TableCell>
                   <TableCell>
                     <Button variant="ghost" size="sm" onClick={() => setOpen(open === p.id ? null : p.id)}>
-                      {open === p.id ? 'Ocultar historial' : 'Historial'}
+                      {open === p.id ? t('Ocultar historial') : t('Historial')}
                     </Button>
                   </TableCell>
                 </TableRow>

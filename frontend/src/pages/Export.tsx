@@ -9,6 +9,7 @@ import { downloadExport, exportsApi, type ExportItem, type ExportParam, type Exp
 import { isoDate } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const DEFAULT_DAYS: Record<string, number> = { pricing_floor: 60, reorder: 30, returns_cost: 90, inventory: 30 }
@@ -18,28 +19,28 @@ type Range = { start: string; end: string }
 /** Atajos de periodo para cerrar el mes o el año con el contador. */
 const RANGES: { label: string; make: () => Range }[] = [
   {
-    label: 'Mes anterior',
+    label: msg('Mes anterior'),
     make: () => {
       const n = new Date()
       return { start: isoDate(new Date(n.getFullYear(), n.getMonth() - 1, 1)), end: isoDate(new Date(n.getFullYear(), n.getMonth(), 0)) }
     },
   },
   {
-    label: 'Este mes',
+    label: msg('Este mes'),
     make: () => {
       const n = new Date()
       return { start: isoDate(new Date(n.getFullYear(), n.getMonth(), 1)), end: isoDate(n) }
     },
   },
   {
-    label: 'Este año',
+    label: msg('Este año'),
     make: () => {
       const n = new Date()
       return { start: isoDate(new Date(n.getFullYear(), 0, 1)), end: isoDate(n) }
     },
   },
   {
-    label: 'Año anterior',
+    label: msg('Año anterior'),
     make: () => {
       const y = new Date().getFullYear() - 1
       return { start: `${y}-01-01`, end: `${y}-12-31` }
@@ -84,17 +85,17 @@ function ExportCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{item.title}</CardTitle>
+        <CardTitle className="text-base">{t(item.title)}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-muted-foreground text-sm">{item.description}</p>
+        <p className="text-muted-foreground text-sm">{t(item.description)}</p>
         <p className="text-xs">
-          <span className="text-muted-foreground">Usa: </span>
-          {applied.length ? applied.join(', ') : 'sin filtros (datos al día de hoy)'}
+          <span className="text-muted-foreground">{t('Usa:')} </span>
+          {applied.length ? applied.join(', ') : t('sin filtros (datos al día de hoy)')}
         </p>
         {uses('days') && (
           <label className="flex w-40 flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Ventana (7 a 365 días)</span>
+            <span className="text-muted-foreground text-xs">{t('Ventana (7 a 365 días)')}</span>
             <Input
               type="number"
               min={7}
@@ -135,10 +136,9 @@ export function ExportCenter() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Exportar para el contador</h1>
+        <h1 className="text-2xl font-semibold">{t('Exportar para el contador')}</h1>
         <Hint>
-          Archivos listos para Excel (CSV con acentos correctos) y PDF para imprimir o enviar. El periodo y el canal
-          aplican a las exportaciones que los usan.
+          {t('Archivos listos para Excel (CSV con acentos correctos) y PDF para imprimir o enviar. El periodo y el canal aplican a las exportaciones que los usan.')}
         </Hint>
       </div>
       <ErrorAlert message={catalog.error} />
@@ -146,17 +146,17 @@ export function ExportCenter() {
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-4">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Desde</span>
+            <span className="text-muted-foreground text-xs">{t('Desde')}</span>
             <Input type="date" value={range.start} onChange={(e) => setRange({ ...range, start: e.target.value })} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Hasta</span>
+            <span className="text-muted-foreground text-xs">{t('Hasta')}</span>
             <Input type="date" value={range.end} onChange={(e) => setRange({ ...range, end: e.target.value })} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Canal</span>
+            <span className="text-muted-foreground text-xs">{t('Canal')}</span>
             <select className={SELECT} value={channel} onChange={(e) => setChannel(e.target.value as Channel | '')}>
-              <option value="">Todos</option>
+              <option value="">{t('Todos')}</option>
               {CHANNELS.map((c) => (
                 <option key={c} value={c}>
                   {CHANNEL_LABEL[c]}
@@ -164,7 +164,7 @@ export function ExportCenter() {
               ))}
             </select>
           </label>
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Atajos de periodo">
+          <div className="flex flex-wrap gap-1" role="group" aria-label={t('Atajos de periodo')}>
             {RANGES.map((r) => (
               <button
                 key={r.label}
@@ -172,7 +172,7 @@ export function ExportCenter() {
                 onClick={() => setRange(r.make())}
                 className="rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                {r.label}
+                {t(r.label)}
               </button>
             ))}
             <button
@@ -180,22 +180,22 @@ export function ExportCenter() {
               onClick={() => setRange({ start: '', end: '' })}
               className="rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
             >
-              Todo el historial
+              {t('Todo el historial')}
             </button>
           </div>
         </CardContent>
       </Card>
 
-      {rangeInvalid && <Callout tone="danger">La fecha inicial no puede ser posterior a la final.</Callout>}
+      {rangeInvalid && <Callout tone="danger">{t('La fecha inicial no puede ser posterior a la final.')}</Callout>}
       {scope.account && (
-        <Callout tone="info">Las exportaciones por tienda usan la tienda elegida arriba: {scope.account}.</Callout>
+        <Callout tone="info">{t('Las exportaciones por tienda usan la tienda elegida arriba: {{account}}.', { account: scope.account })}</Callout>
       )}
 
-      {catalog.loading && <p className="text-muted-foreground text-sm">Cargando exportaciones…</p>}
+      {catalog.loading && <p className="text-muted-foreground text-sm">{t('Cargando exportaciones…')}</p>}
 
       {pdfs.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-medium">Reportes en PDF</h2>
+          <h2 className="text-lg font-medium">{t('Reportes en PDF')}</h2>
           <div className="grid gap-4 lg:grid-cols-2">
             {pdfs.map((item) => (
               <ExportCard key={item.name} item={item} range={range} blocked={rangeInvalid} channel={channel} account={scope.account} />
@@ -206,7 +206,7 @@ export function ExportCenter() {
 
       {csvs.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-medium">Tablas en CSV</h2>
+          <h2 className="text-lg font-medium">{t('Tablas en CSV')}</h2>
           <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {csvs.map((item) => (
               <ExportCard key={item.name} item={item} range={range} blocked={rangeInvalid} channel={channel} account={scope.account} />

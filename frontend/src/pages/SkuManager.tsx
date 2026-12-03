@@ -9,6 +9,7 @@ import { api } from '@/lib/api'
 import { count, money } from '@/lib/format'
 import { skus, type DuplicateGroup, type MergeResult } from '@/lib/skus'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 interface Pending {
   source: string
@@ -42,32 +43,28 @@ function ConfirmMerge({
   }
 
   return (
-    <div role="alertdialog" aria-label="Confirmar fusión" className="space-y-3 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+    <div role="alertdialog" aria-label={t('Confirmar fusión')} className="space-y-3 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
       <p className="font-semibold">
-        ¿Fusionar <span className="font-mono">{pending.source}</span> dentro de{' '}
-        <span className="font-mono">{pending.target}</span>?
+        {t('¿Fusionar {{source}} dentro de {{target}}?', { source: pending.source, target: pending.target })}
       </p>
-      <p>Esta acción es irreversible. Se hará lo siguiente:</p>
+      <p>{t('Esta acción es irreversible. Se hará lo siguiente:')}</p>
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          Todas las ventas, listados por canal, gasto publicitario, devoluciones, muestras y afiliados de{' '}
-          <span className="font-mono">{pending.source}</span> pasan a <span className="font-mono">{pending.target}</span>{' '}
-          (si una orden tiene ambos SKU, se suman en una sola línea).
+          {t('Todas las ventas, listados por canal, gasto publicitario, devoluciones, muestras y afiliados de {{source}} pasan a {{target}} (si una orden tiene ambos SKU, se suman en una sola línea).', { source: pending.source, target: pending.target })}
         </li>
-        <li>Se conserva el costo de {pending.target}; del otro solo se copian las vigencias que no tenga.</li>
+        <li>{t('Se conserva el costo de {{target}}; del otro solo se copian las vigencias que no tenga.', { target: pending.target })}</li>
         <li>
-          <span className="font-mono">{pending.source}</span> se elimina como producto y queda como alias: las próximas
-          importaciones con ese SKU irán a <span className="font-mono">{pending.target}</span>.
+          {t('{{source}} se elimina como producto y queda como alias: las próximas importaciones con ese SKU irán a {{target}}.', { source: pending.source, target: pending.target })}
         </li>
-        <li>Se recalcula la utilidad histórica de todos los días (puede tardar unos segundos).</li>
+        <li>{t('Se recalcula la utilidad histórica de todos los días (puede tardar unos segundos).')}</li>
       </ul>
-      {error && <p className="font-medium">No se pudo fusionar: {error}</p>}
+      {error && <p className="font-medium">{t('No se pudo fusionar: {{error}}', { error })}</p>}
       <div className="flex gap-2">
         <Button variant="destructive" onClick={run} disabled={busy}>
-          {busy ? 'Fusionando…' : 'Sí, fusionar definitivamente'}
+          {busy ? t('Fusionando…') : t('Sí, fusionar definitivamente')}
         </Button>
         <Button variant="outline" onClick={onCancel} disabled={busy}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
       </div>
     </div>
@@ -82,22 +79,21 @@ function GroupCard({ group, onMerge }: { group: DuplicateGroup; onMerge: (p: Pen
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           <span className="font-mono">{group.members.map((m) => m.sku).join('  ·  ')}</span>
           <span className="text-muted-foreground text-sm font-normal">
-            {money(group.total_sales)} en {count(group.total_units)} unidades
-          </span>
+            {t('{{money}} en {{count}} unidades', { money: money(group.total_sales), count: count(group.total_units) })}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Maestro</TableHead>
+              <TableHead>{t('Maestro')}</TableHead>
               <TableHead>SKU</TableHead>
-              <TableHead>Nombre</TableHead>
-              <TableHead className="text-right">Unidades</TableHead>
-              <TableHead className="text-right">Ventas</TableHead>
-              <TableHead>Canales</TableHead>
-              <TableHead>Costo</TableHead>
-              <TableHead className="text-right">Listados</TableHead>
+              <TableHead>{t('Nombre')}</TableHead>
+              <TableHead className="text-right">{t('Unidades')}</TableHead>
+              <TableHead className="text-right">{t('Ventas')}</TableHead>
+              <TableHead>{t('Canales')}</TableHead>
+              <TableHead>{t('Costo')}</TableHead>
+              <TableHead className="text-right">{t('Listados')}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -108,11 +104,11 @@ function GroupCard({ group, onMerge }: { group: DuplicateGroup; onMerge: (p: Pen
                   <input
                     type="radio"
                     name={`target-${group.key}`}
-                    aria-label={`Usar ${m.sku} como maestro`}
+                    aria-label={t('Usar {{sku}} como maestro', { sku: m.sku })}
                     checked={target === m.sku}
                     onChange={() => setTarget(m.sku)}
                   />
-                  {m.suggested && <Pill label="Sugerido" className={`ml-2 ${PILL.green}`} />}
+                  {m.suggested && <Pill label={t('Sugerido')} className={`ml-2 ${PILL.green}`} />}
                 </TableCell>
                 <TableCell className="font-mono text-xs">{m.sku}</TableCell>
                 <TableCell className="max-w-xs truncate">{m.name ?? '—'}</TableCell>
@@ -125,8 +121,7 @@ function GroupCard({ group, onMerge }: { group: DuplicateGroup; onMerge: (p: Pen
                 <TableCell className="text-right">{count(m.listings)}</TableCell>
                 <TableCell className="text-right">
                   {m.sku !== target && (
-                    <Button size="sm" variant="outline" onClick={() => onMerge({ source: m.sku, target })}>
-                      Fusionar en {target}
+                    <Button size="sm" variant="outline" onClick={() => onMerge({ source: m.sku, target })}>{t('Fusionar en {{target}}', { target })}
                     </Button>
                   )}
                 </TableCell>
@@ -134,7 +129,7 @@ function GroupCard({ group, onMerge }: { group: DuplicateGroup; onMerge: (p: Pen
             ))}
           </TableBody>
         </Table>
-        <Hint>Elige con el círculo cuál SKU se conserva; los demás se fusionan en él.</Hint>
+        <Hint>{t('Elige con el círculo cuál SKU se conserva; los demás se fusionan en él.')}</Hint>
       </CardContent>
     </Card>
   )
@@ -157,7 +152,7 @@ function ManualMerge({ onMerge }: { onMerge: (p: Pending) => void }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Fusión manual</CardTitle>
+        <CardTitle>{t('Fusión manual')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <ErrorAlert message={products.error} />
@@ -170,15 +165,15 @@ function ManualMerge({ onMerge }: { onMerge: (p: Pending) => void }) {
         </datalist>
         <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
           <label className="space-y-1 text-sm">
-            <span className="font-medium">SKU que desaparece (origen)</span>
-            <Input list="sku-options" value={source} onChange={(e) => setSource(e.target.value.trim())} placeholder="Busca por SKU" />
+            <span className="font-medium">{t('SKU que desaparece (origen)')}</span>
+            <Input list="sku-options" value={source} onChange={(e) => setSource(e.target.value.trim())} placeholder={t('Busca por SKU')} />
           </label>
           <label className="space-y-1 text-sm">
-            <span className="font-medium">SKU que se conserva (destino)</span>
-            <Input list="sku-options" value={target} onChange={(e) => setTarget(e.target.value.trim())} placeholder="Busca por SKU" />
+            <span className="font-medium">{t('SKU que se conserva (destino)')}</span>
+            <Input list="sku-options" value={target} onChange={(e) => setTarget(e.target.value.trim())} placeholder={t('Busca por SKU')} />
           </label>
           <Button disabled={!ready} onClick={() => onMerge({ source, target })}>
-            Fusionar…
+            {t('Fusionar…')}
           </Button>
         </div>
         {problem && <p className="text-sm text-red-700">{problem}</p>}
@@ -219,35 +214,34 @@ function Aliases({ reload, onChanged }: { reload: number; onChanged: () => void 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Alias de SKU</CardTitle>
+        <CardTitle>{t('Alias de SKU')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 overflow-x-auto">
         <Hint>
-          Un alias es otro nombre de un producto: cuando una importación trae ese SKU, se asigna al producto maestro y no
-          se crea uno nuevo. Quitar un alias no deshace fusiones ya hechas.
+          {t('Un alias es otro nombre de un producto: cuando una importación trae ese SKU, se asigna al producto maestro y no se crea uno nuevo. Quitar un alias no deshace fusiones ya hechas.')}
         </Hint>
         <ErrorAlert message={aliases.error} />
         {error && <Callout tone="danger">{error}</Callout>}
         <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
           <label className="space-y-1 text-sm">
-            <span className="font-medium">Nuevo alias</span>
-            <Input value={alias} onChange={(e) => setAlias(e.target.value)} placeholder="SKU alterno" />
+            <span className="font-medium">{t('Nuevo alias')}</span>
+            <Input value={alias} onChange={(e) => setAlias(e.target.value)} placeholder={t('SKU alterno')} />
           </label>
           <label className="space-y-1 text-sm">
-            <span className="font-medium">Producto maestro</span>
-            <Input list="sku-options" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Busca por SKU" />
+            <span className="font-medium">{t('Producto maestro')}</span>
+            <Input list="sku-options" value={target} onChange={(e) => setTarget(e.target.value)} placeholder={t('Busca por SKU')} />
           </label>
           <Button disabled={!alias.trim() || !target.trim() || !products.data} onClick={add}>
-            Agregar alias
+            {t('Agregar alias')}
           </Button>
         </div>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Alias</TableHead>
-              <TableHead>Producto maestro</TableHead>
-              <TableHead>Nombre</TableHead>
-              <TableHead>Motivo</TableHead>
+              <TableHead>{t('Alias')}</TableHead>
+              <TableHead>{t('Producto maestro')}</TableHead>
+              <TableHead>{t('Nombre')}</TableHead>
+              <TableHead>{t('Motivo')}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -255,7 +249,7 @@ function Aliases({ reload, onChanged }: { reload: number; onChanged: () => void 
             {(aliases.data?.length ?? 0) === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                  {aliases.loading ? 'Cargando…' : 'Aún no hay alias. Se crean solos al fusionar SKU.'}
+                  {aliases.loading ? t('Cargando…') : t('Aún no hay alias. Se crean solos al fusionar SKU.')}
                 </TableCell>
               </TableRow>
             )}
@@ -267,7 +261,7 @@ function Aliases({ reload, onChanged }: { reload: number; onChanged: () => void 
                 <TableCell className="text-muted-foreground text-sm">{a.reason ?? '—'}</TableCell>
                 <TableCell className="text-right">
                   <Button size="sm" variant="ghost" onClick={() => remove(a.id)}>
-                    Quitar
+                    {t('Quitar')}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -294,31 +288,27 @@ export function SkuManager() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Gestor de SKU</h1>
+      <h1 className="text-2xl font-semibold">{t('Gestor de SKU')}</h1>
       <Hint>
-        Un mismo producto puede llegar con SKU distintos (&quot;XMAS8027&quot;, &quot;XMAS-8027&quot;, &quot;-1PK&quot;, sufijo E).
-        Fusionarlos junta sus ventas, costos y listados para que la utilidad sea correcta.
+        {t('Un mismo producto puede llegar con SKU distintos ("XMAS8027", "XMAS-8027", "-1PK", sufijo E). Fusionarlos junta sus ventas, costos y listados para que la utilidad sea correcta.')}
       </Hint>
 
       {done && (
         <Callout tone="info">
           <strong>
-            {done.source_sku} se fusionó en {done.target_sku}.
-          </strong>{' '}
-          {count(done.lines_moved)} líneas movidas, {count(done.lines_merged)} sumadas a una orden existente,{' '}
-          {count(done.listings_moved)} listados y {count(done.ad_rows_moved)} registros de publicidad trasladados.
-          Se recalcularon {count(done.gold_rows)} filas de utilidad.
+            {t('{{source_sku}} se fusionó en {{target_sku}}.', { source_sku: done.source_sku, target_sku: done.target_sku })}</strong>{' '}
+          {t('{{moved}} líneas movidas, {{merged}} sumadas a una orden existente, {{listings}} listados y {{ads}} registros de publicidad trasladados. Se recalcularon {{gold}} filas de utilidad.', { moved: count(done.lines_moved), merged: count(done.lines_merged), listings: count(done.listings_moved), ads: count(done.ad_rows_moved), gold: count(done.gold_rows) })}
         </Callout>
       )}
 
       {pending && <ConfirmMerge pending={pending} onCancel={() => setPending(null)} onDone={finished} />}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Duplicados sugeridos</h2>
+        <h2 className="text-lg font-semibold">{t('Duplicados sugeridos')}</h2>
         <ErrorAlert message={duplicates.error} />
-        {duplicates.loading && !duplicates.data && <p className="text-muted-foreground text-sm">Cargando…</p>}
+        {duplicates.loading && !duplicates.data && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
         {!duplicates.loading && !duplicates.error && groups.length === 0 && (
-          <Callout tone="info">No se detectaron SKU duplicados.</Callout>
+          <Callout tone="info">{t('No se detectaron SKU duplicados.')}</Callout>
         )}
         {groups.map((g) => (
           <GroupCard key={g.key} group={g} onMerge={setPending} />

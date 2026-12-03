@@ -6,14 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { isForbidden, usersApi, type RoleInfo, type UserRow, type UserStatus } from '@/lib/users'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm disabled:opacity-60 dark:bg-slate-900'
 const OWNER = 'owner'
 
 const STATUS: Record<UserStatus, { label: string; pill: string; explain: string }> = {
-  active: { label: 'Activo', pill: PILL.green, explain: 'Tiene acceso según su rol.' },
-  pending: { label: 'Pendiente', pill: PILL.amber, explain: 'Se registró pero aún no tiene rol: no puede ver datos.' },
-  disabled: { label: 'Desactivado', pill: PILL.red, explain: 'Sin acceso aunque tenga rol.' },
+  active: { label: msg('Activo'), pill: PILL.green, explain: 'Tiene acceso según su rol.' },
+  pending: { label: msg('Pendiente'), pill: PILL.amber, explain: 'Se registró pero aún no tiene rol: no puede ver datos.' },
+  disabled: { label: msg('Desactivado'), pill: PILL.red, explain: 'Sin acceso aunque tenga rol.' },
 }
 
 /** Cambio que espera confirmación del administrador. */
@@ -84,9 +85,9 @@ export function Users() {
   if (forbidden)
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Usuarios</h1>
+        <h1 className="text-2xl font-semibold">{t('Usuarios')}</h1>
         <Callout tone="warning">
-          No tienes permiso para ver los usuarios. Pídele al Dueño que te dé el acceso de administración.
+          {t('No tienes permiso para ver los usuarios. Pídele al Dueño que te dé el acceso de administración.')}
         </Callout>
       </div>
     )
@@ -94,54 +95,54 @@ export function Users() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Usuarios</h1>
+        <h1 className="text-2xl font-semibold">{t('Usuarios')}</h1>
         <Hint>
-          Quien se registra queda «Pendiente» hasta que le des un rol. Siempre debe quedar al menos un Dueño activo.
+          {t('Quien se registra queda «Pendiente» hasta que le des un rol. Siempre debe quedar al menos un Dueño activo.')}
         </Hint>
       </div>
       <ErrorAlert message={data.error} />
       {actionError && <Callout tone="danger">{actionError}</Callout>}
       {saved && <Callout tone="info">{saved}</Callout>}
-      {d && !canManage && <Callout tone="info">Puedes ver los usuarios pero no modificarlos.</Callout>}
+      {d && !canManage && <Callout tone="info">{t('Puedes ver los usuarios pero no modificarlos.')}</Callout>}
 
       {change && (
-        <div role="alertdialog" aria-label="Confirmar cambio" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="alertdialog" aria-label={t('Confirmar cambio')} className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           <p className="mb-2 font-medium">{d && describe(change, d.roles)}</p>
           <div className="flex gap-2">
             <Button type="button" disabled={saving} onClick={confirm}>
-              {saving ? 'Guardando…' : 'Confirmar'}
+              {saving ? t('Guardando…') : t('Confirmar')}
             </Button>
             <Button type="button" variant="outline" disabled={saving} onClick={() => setChange(null)}>
-              Cancelar
+              {t('Cancelar')}
             </Button>
           </div>
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-4">
-        <Kpi title="Activos" value={String(counts.active)} />
+        <Kpi title={t('Activos')} value={String(counts.active)} />
         <Kpi
-          title="Pendientes"
+          title={t('Pendientes')}
           value={String(counts.pending)}
-          hint="esperan un rol"
+          hint={t('esperan un rol')}
           className={counts.pending > 0 ? 'text-amber-600' : ''}
         />
-        <Kpi title="Desactivados" value={String(counts.disabled)} />
-        <Kpi title="Dueños activos" value={String(d?.active_owners ?? 0)} />
+        <Kpi title={t('Desactivados')} value={String(counts.disabled)} />
+        <Kpi title={t('Dueños activos')} value={String(d?.active_owners ?? 0)} />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Usuarios y roles</CardTitle>
+          <CardTitle>{t('Usuarios y roles')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Usuario</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Rol</TableHead>
-                <TableHead className="text-right">Acceso</TableHead>
+                <TableHead>{t('Usuario')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
+                <TableHead>{t('Rol')}</TableHead>
+                <TableHead className="text-right">{t('Acceso')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -154,7 +155,7 @@ export function Users() {
                     <TableCell>
                       <div className="font-medium">{u.full_name || u.email || u.id}</div>
                       {u.full_name && u.email && <div className="text-muted-foreground text-xs">{u.email}</div>}
-                      {u.id === d?.me.id && <span className="text-muted-foreground text-xs">(tú)</span>}
+                      {u.id === d?.me.id && <span className="text-muted-foreground text-xs">{t('(tú)')}</span>}
                     </TableCell>
                     <TableCell title={st.explain}>
                       <Pill label={st.label} className={st.pill} />
@@ -162,13 +163,13 @@ export function Users() {
                     <TableCell>
                       <select
                         className={SELECT}
-                        aria-label={`Rol de ${who(u)}`}
+                        aria-label={t('Rol de {{who}}', { who: who(u) })}
                         value={current}
                         disabled={lock !== null || saving}
                         title={lock ?? undefined}
                         onChange={(e) => setChange({ kind: 'role', user: u, role: e.target.value || null })}
                       >
-                        <option value="">Sin rol (pendiente)</option>
+                        <option value="">{t('Sin rol (pendiente)')}</option>
                         {(d?.roles ?? []).map((r) => (
                           <option key={r.code} value={r.code} disabled={r.code === OWNER && !d?.me.can_manage_owner}>
                             {r.name}
@@ -176,7 +177,7 @@ export function Users() {
                         ))}
                       </select>
                       {u.roles.length > 1 && (
-                        <div className="text-muted-foreground mt-1 text-xs">Tiene varios roles: {u.roles.join(', ')}</div>
+                        <div className="text-muted-foreground mt-1 text-xs">{t('Tiene varios roles: {{join}}', { join: u.roles.join(', ') })}</div>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
@@ -188,7 +189,7 @@ export function Users() {
                         title={u.id === d?.me.id ? 'No puedes desactivarte a ti mismo' : undefined}
                         onClick={() => setChange({ kind: 'active', user: u, isActive: !u.is_active })}
                       >
-                        {u.is_active ? 'Desactivar' : 'Reactivar'}
+                        {u.is_active ? t('Desactivar') : t('Reactivar')}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -197,7 +198,7 @@ export function Users() {
               {d && d.users.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground text-center">
-                    Aún no hay usuarios.
+                    {t('Aún no hay usuarios.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -208,13 +209,13 @@ export function Users() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Qué puede hacer cada rol</CardTitle>
+          <CardTitle>{t('Qué puede hacer cada rol')}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
           {(d?.roles ?? []).map((r) => (
             <div key={r.code} className="rounded-md border p-3">
               <div className="font-medium">{r.name}</div>
-              <div className="text-muted-foreground mt-1 text-xs">{r.permissions.join(', ') || 'Sin permisos'}</div>
+              <div className="text-muted-foreground mt-1 text-xs">{r.permissions.join(', ') || t('Sin permisos')}</div>
             </div>
           ))}
         </CardContent>

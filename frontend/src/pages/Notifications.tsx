@@ -11,41 +11,42 @@ import {
   type TestResult,
 } from '@/lib/notifications'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const CHANNELS: { key: NotificationChannel; label: string; vars: string[]; hint: string }[] = [
   {
     key: 'email',
-    label: 'Correo',
+    label: msg('Correo'),
     vars: ['CHK_SMTP_HOST', 'CHK_SMTP_PORT', 'CHK_SMTP_USER', 'CHK_SMTP_PASSWORD', 'CHK_SMTP_STARTTLS', 'CHK_SMTP_FROM', 'CHK_SMTP_TO'],
-    hint: 'Obligatorias: servidor, remitente y al menos un destinatario (CHK_SMTP_TO es una lista JSON).',
+    hint: msg('Obligatorias: servidor, remitente y al menos un destinatario (CHK_SMTP_TO es una lista JSON).'),
   },
   {
     key: 'slack',
-    label: 'Slack',
+    label: msg('Slack'),
     vars: ['CHK_SLACK_WEBHOOK_URL'],
-    hint: 'URL de un webhook entrante de Slack.',
+    hint: msg('URL de un webhook entrante de Slack.'),
   },
   {
     key: 'webhook',
-    label: 'Webhook (WhatsApp vía servicio externo)',
+    label: msg('Webhook (WhatsApp vía servicio externo)'),
     vars: ['CHK_DIGEST_WEBHOOK_URL'],
-    hint: 'Recibe un POST JSON; conéctalo a Twilio, Make o Zapier para enviarlo por WhatsApp.',
+    hint: msg('Recibe un POST JSON; conéctalo a Twilio, Make o Zapier para enviarlo por WhatsApp.'),
   },
 ]
 
 const KIND: Record<string, string> = { daily: 'Diario', weekly: 'Semanal', test: 'Prueba' }
 const CHANNEL_LABEL: Record<string, string> = { email: 'Correo', slack: 'Slack', webhook: 'Webhook' }
 const STATUS: Record<NotificationStatus, { label: string; badge: string }> = {
-  sent: { label: 'Enviado', badge: 'bg-green-100 text-green-800' },
-  failed: { label: 'Falló', badge: 'bg-red-100 text-red-800' },
-  skipped: { label: 'Omitido', badge: 'bg-slate-100 text-slate-700' },
+  sent: { label: msg('Enviado'), badge: 'bg-green-100 text-green-800' },
+  failed: { label: msg('Falló'), badge: 'bg-red-100 text-red-800' },
+  skipped: { label: msg('Omitido'), badge: 'bg-slate-100 text-slate-700' },
 }
 const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 
 const when = (iso: string) => new Date(iso).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })
 
 function StatusBadge({ status }: { status: NotificationStatus }) {
-  return <span className={`rounded px-2 py-0.5 text-xs ${STATUS[status].badge}`}>{STATUS[status].label}</span>
+  return <span className={`rounded px-2 py-0.5 text-xs ${STATUS[status].badge}`}>{t(STATUS[status].label)}</span>
 }
 
 export function Notifications() {
@@ -80,15 +81,14 @@ export function Notifications() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Notificaciones</h1>
+        <h1 className="text-2xl font-semibold">{t('Notificaciones')}</h1>
         <Button variant="outline" size="sm" onClick={() => setVersion((v) => v + 1)} disabled={status.loading}>
-          {status.loading ? 'Actualizando…' : 'Actualizar'}
+          {status.loading ? t('Actualizando…') : t('Actualizar')}
         </Button>
       </div>
 
       {status.error && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          No se pudo cargar: {status.error}
+        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{error}}', { error: status.error })}
         </div>
       )}
 
@@ -98,14 +98,12 @@ export function Notifications() {
         >
           {data.enabled ? (
             <>
-              Resumen automático <strong>activado</strong>: el diario sale a las {String(data.daily_hour).padStart(2, '0')}:00 (
-              {data.timezone}) y el semanal los {WEEKDAYS[data.weekly_weekday] ?? '—'}.
-              {!anyChannel && ' Pero no hay ningún canal configurado, así que no se envía nada.'}
+              {t('Resumen automático activado: el diario sale a las {{hour}}:00 ({{tz}}) y el semanal los {{day}}.', { hour: String(data.daily_hour).padStart(2, '0'), tz: data.timezone, day: WEEKDAYS[data.weekly_weekday] ?? '—' })}
+              {!anyChannel && t('Pero no hay ningún canal configurado, así que no se envía nada.')}
             </>
           ) : (
             <>
-              El resumen automático está <strong>apagado</strong>: no se envía nada a servicios externos. Para activarlo
-              define <code>CHK_DIGEST_ENABLED=true</code> y configura un canal.
+              {t('El resumen automático está apagado: no se envía nada a servicios externos. Para activarlo define CHK_DIGEST_ENABLED=true y configura un canal.')}
             </>
           )}
         </div>
@@ -113,7 +111,7 @@ export function Notifications() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Canales</CardTitle>
+          <CardTitle className="text-base">{t('Canales')}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           {CHANNELS.map((c) => {
@@ -121,11 +119,11 @@ export function Notifications() {
             return (
               <div key={c.key} className="space-y-2 rounded-md border p-3 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{c.label}</span>
+                  <span className="font-medium">{t(c.label)}</span>
                   <span
                     className={`rounded px-2 py-0.5 text-xs ${on ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700'}`}
                   >
-                    {on ? 'Configurado' : 'Sin configurar'}
+                    {on ? t('Configurado') : t('Sin configurar')}
                   </span>
                 </div>
                 {c.key === 'email' && on && data && (
@@ -133,7 +131,7 @@ export function Notifications() {
                     {data.email_recipients} {data.email_recipients === 1 ? 'destinatario' : 'destinatarios'}
                   </p>
                 )}
-                <p className="text-slate-600">{c.hint}</p>
+                <p className="text-slate-600">{t(c.hint)}</p>
                 <p className="break-words font-mono text-xs text-slate-500">{c.vars.join(' · ')}</p>
               </div>
             )
@@ -143,7 +141,7 @@ export function Notifications() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Vista previa (no se envía)</CardTitle>
+          <CardTitle className="text-base">{t('Vista previa (no se envía)')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex gap-2">
@@ -153,21 +151,20 @@ export function Notifications() {
                 onClick={() => setPeriod(p)}
                 className={`rounded-md border px-3 py-1.5 text-sm ${period === p ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
               >
-                {p === 'daily' ? 'Diario' : 'Semanal'}
+                {p === 'daily' ? t('Diario') : t('Semanal')}
               </button>
             ))}
           </div>
           {preview.error && (
-            <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-              No se pudo generar: {preview.error}
+            <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo generar: {{error}}', { error: preview.error })}
             </div>
           )}
           {preview.loading ? (
-            <p className="text-sm text-slate-500">Generando…</p>
+            <p className="text-sm text-slate-500">{t('Generando…')}</p>
           ) : (
             preview.data && (
               <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-3 text-sm dark:bg-slate-900">
-                {preview.data.text}
+                {t(preview.data.text)}
               </pre>
             )
           )}
@@ -176,7 +173,7 @@ export function Notifications() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Enviar prueba</CardTitle>
+          <CardTitle className="text-base">{t('Enviar prueba')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <label className="flex items-start gap-2">
@@ -186,12 +183,12 @@ export function Notifications() {
               checked={confirmed}
               onChange={(e) => setConfirmed(e.target.checked)}
             />
-            <span>Entiendo que se enviarán cifras del negocio a los canales configurados</span>
+            <span>{t('Entiendo que se enviarán cifras del negocio a los canales configurados')}</span>
           </label>
           <Button onClick={sendTest} disabled={!confirmed || sending || !anyChannel}>
-            {sending ? 'Enviando…' : 'Enviar prueba'}
+            {sending ? t('Enviando…') : t('Enviar prueba')}
           </Button>
-          {data && !anyChannel && <p className="text-slate-600">Configura al menos un canal para poder enviar una prueba.</p>}
+          {data && !anyChannel && <p className="text-slate-600">{t('Configura al menos un canal para poder enviar una prueba.')}</p>}
           {sendError && (
             <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800">
               {sendError}
@@ -213,20 +210,20 @@ export function Notifications() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Registro de envíos (últimos 20)</CardTitle>
+          <CardTitle className="text-base">{t('Registro de envíos (últimos 20)')}</CardTitle>
         </CardHeader>
         <CardContent>
           {data && data.log.length === 0 ? (
-            <p className="text-sm text-slate-500">Todavía no se ha enviado nada.</p>
+            <p className="text-sm text-slate-500">{t('Todavía no se ha enviado nada.')}</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Canal</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>Detalle</TableHead>
+                  <TableHead>{t('Fecha')}</TableHead>
+                  <TableHead>{t('Tipo')}</TableHead>
+                  <TableHead>{t('Canal')}</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
+                  <TableHead>{t('Detalle')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

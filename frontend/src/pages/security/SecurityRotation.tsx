@@ -10,6 +10,7 @@ import { useAsync } from '@/lib/useAsync'
 
 import { dateTime, EDIT_PERMISSION, NO_VALUE } from './securityFormat'
 import { LoadingNote, PortalLink, ReadOnlyNotice, SecurityHeader } from './securityUi'
+import { t } from '@/i18n'
 
 const NOTE_MAX_LENGTH = 500
 const NOTE_PLACEHOLDER = 'Nota opcional (por ejemplo, "regenerada el lunes"). No escribas claves aquí.'
@@ -29,13 +30,12 @@ function ProgressBar({ done, total }: { done: number; total: number }) {
     <div className="space-y-1">
       <div className="flex justify-between text-sm">
         <span className="font-medium">
-          {done} de {total} plataformas rotadas
-        </span>
+          {t('{{done}} de {{total}} plataformas rotadas', { done, total })}</span>
         <span className="text-muted-foreground tabular-nums">{percent}%</span>
       </div>
       <div
         role="progressbar"
-        aria-label="Plataformas rotadas"
+        aria-label={t('Plataformas rotadas')}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
@@ -48,8 +48,8 @@ function ProgressBar({ done, total }: { done: number; total: number }) {
 }
 
 function RotationStatus({ row }: { row: RotationRow }) {
-  if (!row.rotated) return <Pill label="Pendiente" className={PILL.red} />
-  return <Pill label="Rotada" className={PILL.green} />
+  if (!row.rotated) return <Pill label={t('Pendiente')} className={PILL.red} />
+  return <Pill label={t('Rotada')} className={PILL.green} />
 }
 
 interface CardActions {
@@ -81,7 +81,7 @@ function RotationCard({ row, actions }: { row: RotationRow; actions: CardActions
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="flex items-center gap-2 text-base">
           {row.rotated ? <CheckCircle2 className="size-5 text-emerald-600" aria-hidden="true" /> : <Circle className="text-muted-foreground size-5" aria-hidden="true" />}
-          {row.label}
+          {t(row.label)}
         </CardTitle>
         <RotationStatus row={row} />
       </CardHeader>
@@ -89,19 +89,19 @@ function RotationCard({ row, actions }: { row: RotationRow; actions: CardActions
         <p className="text-muted-foreground">{row.exposed_in_chat ? EXPOSED_REASON : PRESENT_REASON}</p>
         {row.rotated && (
           <div>
-            Rotada el {dateTime(row.rotated_at)} por {row.rotated_by_email ?? NO_VALUE}.
-            {row.note && <span className="text-muted-foreground"> Nota: {row.note}</span>}
+            {t('Rotada el {{date}} por {{who}}.', { date: dateTime(row.rotated_at), who: row.rotated_by_email ?? NO_VALUE })}
+            {row.note && <span className="text-muted-foreground">{t(' Nota: {{note}}', { note: row.note })}</span>}
           </div>
         )}
         <div>
-          <div className="font-medium">Pasos para rotarla</div>
+          <div className="font-medium">{t('Pasos para rotarla')}</div>
           <ol className="mt-1 list-decimal space-y-1 pl-5">
             {row.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
         </div>
-        <PortalLink href={row.portal_url}>Abrir el portal de {row.label}</PortalLink>
+        <PortalLink href={row.portal_url}>{t('Abrir el portal de {{label}}', { label: row.label })}</PortalLink>
         <div className="flex flex-wrap items-end gap-2">
           {!row.rotated && (
             <input
@@ -111,18 +111,18 @@ function RotationCard({ row, actions }: { row: RotationRow; actions: CardActions
               maxLength={NOTE_MAX_LENGTH}
               disabled={!canEdit || busy}
               autoComplete="off"
-              aria-label={`Nota de rotación de ${row.label}`}
+              aria-label={t('Nota de rotación de {{label}}', { label: row.label })}
               placeholder={NOTE_PLACEHOLDER}
               className="h-9 min-w-0 flex-1 rounded-md border px-3 text-sm disabled:opacity-50"
             />
           )}
           {row.rotated ? (
             <Button type="button" variant="outline" size="sm" onClick={reopen} disabled={!canEdit || busy}>
-              Reabrir
+              {t('Reabrir')}
             </Button>
           ) : (
             <Button type="button" size="sm" onClick={mark} disabled={!canEdit || busy}>
-              {busy ? 'Guardando…' : 'Marcar como rotada'}
+              {busy ? t('Guardando…') : t('Marcar como rotada')}
             </Button>
           )}
         </div>
@@ -177,8 +177,8 @@ export function SecurityRotation() {
   return (
     <div className="space-y-4">
       <SecurityHeader
-        title="Rotación de credenciales"
-        note="Cambiar una clave es la forma de cerrar una filtración: la clave vieja deja de servir. Sigue los pasos de cada plataforma y márcala como rotada."
+        title={t('Rotación de credenciales')}
+        note={t('Cambiar una clave es la forma de cerrar una filtración: la clave vieja deja de servir. Sigue los pasos de cada plataforma y márcala como rotada.')}
       />
       <ErrorAlert message={error} />
       {loading && !data && <LoadingNote />}
@@ -187,7 +187,7 @@ export function SecurityRotation() {
       {data && (
         <>
           <ProgressBar done={done} total={rows.length} />
-          {rows.length === 0 && <Callout tone="info">No hay plataformas con credenciales por rotar.</Callout>}
+          {rows.length === 0 && <Callout tone="info">{t('No hay plataformas con credenciales por rotar.')}</Callout>}
           {rows.map((row) => (
             <RotationCard key={row.platform} row={row} actions={actions} />
           ))}

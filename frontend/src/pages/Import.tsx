@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { api, ApiError, type ImportResult } from '@/lib/api'
+import { t } from '@/i18n'
 
 interface UploaderProps {
   kind: 'orders' | 'ad-spend' | 'cogs' | 'shipping-labels'
@@ -42,31 +43,27 @@ function Uploader({ kind, title, description, columns }: UploaderProps) {
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-muted-foreground text-xs">
-          Columnas: <code>{columns}</code>
+          {t('Columnas:')} <code>{columns}</code>
         </p>
         <input
           ref={input}
           type="file"
           accept=".csv,.xlsx,.xls"
-          aria-label={`Archivo de ${title}`}
+          aria-label={t('Archivo de {{title}}', { title })}
           className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-transparent file:px-3 file:py-1.5"
         />
         <Button onClick={submit} disabled={busy}>
           <Upload className="size-4" />
-          {busy ? 'Importando…' : 'Importar'}
+          {busy ? t('Importando…') : t('Importar')}
         </Button>
         {result && (
           <p role="status" className="text-sm text-green-700">
-            Listo: {result.inserted} nuevas, {result.updated} actualizadas
-            {result.accounts_created > 0 && `, ${result.accounts_created} cuentas creadas`}
-            {result.products_created > 0 && `, ${result.products_created} productos creados`}.
+            {t('Listo: {{inserted}} nuevas, {{updated}} actualizadas', { inserted: result.inserted, updated: result.updated })}
+            {result.accounts_created > 0 && t(', {{n}} cuentas creadas', { n: result.accounts_created })}
+            {result.products_created > 0 && t(', {{n}} productos creados', { n: result.products_created })}.
             {result.matched_orders !== undefined && (
               <>
-                {' '}
-                {result.matched_orders} órdenes cruzadas con tus ventas; {result.unmatched_orders} aún sin orden en la
-                base (no sincronizadas o de otro canal).
-                {result.stats && result.stats.unassigned_charges > 0 &&
-                  ` ${result.stats.unassigned_charges} cargos sin orden ($${result.stats.unassigned_total}) no se atribuyen a un producto.`}
+                {t(' {{matched_orders}} órdenes cruzadas con tus ventas; {{unmatched_orders}} aún sin orden en la base (no sincronizadas o de otro canal).{{v}}', { matched_orders: result.matched_orders, unmatched_orders: result.unmatched_orders, v: result.stats && result.stats.unassigned_charges > 0 ? t(' {{n}} cargos sin orden (${{total}}) no se atribuyen a un producto.', { n: result.stats.unassigned_charges, total: result.stats.unassigned_total }) : '' })}
               </>
             )}
           </p>
@@ -108,12 +105,12 @@ function TikTokSync() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>TikTok Shop</CardTitle>
-        <CardDescription>Trae directo de la API las órdenes liquidadas de los últimos 30 días.</CardDescription>
+        <CardTitle>{t('TikTok Shop')}</CardTitle>
+        <CardDescription>{t('Trae directo de la API las órdenes liquidadas de los últimos 30 días.')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <Button onClick={run} disabled={busy}>
-          {busy ? 'Sincronizando…' : 'Sincronizar ahora'}
+          {busy ? t('Sincronizando…') : t('Sincronizar ahora')}
         </Button>
         {message && (
           <p role="status" className="text-sm text-green-700">
@@ -158,14 +155,14 @@ function RedoSync() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Redo (etiquetas)</CardTitle>
+        <CardTitle>{t('Redo (etiquetas)')}</CardTitle>
         <CardDescription>
-          Trae directo de Redo el costo real de cada etiqueta (solo lectura). Reemplaza subir el CSV.
+          {t('Trae directo de Redo el costo real de cada etiqueta (solo lectura). Reemplaza subir el CSV.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <Button onClick={run} disabled={busy}>
-          {busy ? 'Sincronizando…' : 'Sincronizar ahora'}
+          {busy ? t('Sincronizando…') : t('Sincronizar ahora')}
         </Button>
         {message && (
           <p role="status" className="text-sm text-green-700">
@@ -207,14 +204,14 @@ function WalmartSync() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Walmart</CardTitle>
+        <CardTitle>{t('Walmart')}</CardTitle>
         <CardDescription>
-          Trae de la API las órdenes de los últimos 30 días y las liquidaciones (comisión real y etiquetas).
+          {t('Trae de la API las órdenes de los últimos 30 días y las liquidaciones (comisión real y etiquetas).')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <Button onClick={run} disabled={busy}>
-          {busy ? 'Sincronizando…' : 'Sincronizar ahora'}
+          {busy ? t('Sincronizando…') : t('Sincronizar ahora')}
         </Button>
         {message && (
           <p role="status" className="text-sm text-green-700">
@@ -234,34 +231,33 @@ function WalmartSync() {
 export function Import() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Importar</h1>
+      <h1 className="text-2xl font-semibold">{t('Importar')}</h1>
       <p className="text-muted-foreground max-w-2xl text-sm">
-        Sube reportes en CSV o Excel. Volver a subir el mismo archivo actualiza los datos sin duplicarlos.
-        Los canales válidos son amazon, tiktok_shop, walmart y shopify.
+        {t('Sube reportes en CSV o Excel. Volver a subir el mismo archivo actualiza los datos sin duplicarlos. Los canales válidos son amazon, tiktok_shop, walmart y shopify.')}
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         <Uploader
           kind="orders"
-          title="Órdenes"
-          description="Ventas, comisiones, envío y reembolsos por orden y SKU."
+          title={t('Órdenes')}
+          description={t('Ventas, comisiones, envío y reembolsos por orden y SKU.')}
           columns="date, channel, account, order_id, sku, units, sales, fees, shipping, refunds"
         />
         <Uploader
           kind="ad-spend"
-          title="Publicidad"
-          description="Gasto diario de Amazon Ads, TikTok Ads o Walmart Connect."
+          title={t('Publicidad')}
+          description={t('Gasto diario de Amazon Ads, TikTok Ads o Walmart Connect.')}
           columns="date, channel, account, sku (opcional), spend"
         />
         <Uploader
           kind="cogs"
-          title="Costos (COGS)"
-          description="Costo unitario por SKU. Actualiza los existentes y crea los que falten."
+          title={t('Costos (COGS)')}
+          description={t('Costo unitario por SKU. Actualiza los existentes y crea los que falten.')}
           columns="sku, cogs_unit (o cost), product_name (opcional)"
         />
         <Uploader
           kind="shipping-labels"
-          title="Etiquetas de envío (Redo)"
-          description="Costo real de cada etiqueta, cruzado por número de orden y repartido entre los productos de la orden."
+          title={t('Etiquetas de envío (Redo)')}
+          description={t('Costo real de cada etiqueta, cruzado por número de orden y repartido entre los productos de la orden.')}
           columns="billing-transactions.csv de Redo: Created at, Type, Category, Order, Amount"
         />
         <TikTokSync />

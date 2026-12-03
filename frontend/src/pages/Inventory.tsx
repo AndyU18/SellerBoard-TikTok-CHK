@@ -12,6 +12,7 @@ import { api, type Filters, type StockStatus } from '@/lib/api'
 import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const STATUS_COLOR: Record<StockStatus, string> = {
   ok: '#10b981',
@@ -24,12 +25,12 @@ const STATUS_COLOR: Record<StockStatus, string> = {
 const rowKey = (r: { account: string; sku: string }) => `${r.account}|${r.sku}`
 
 const STATUS: Record<StockStatus, { label: string; badge: string }> = {
-  out_of_stock: { label: 'Agotado y vendiéndose', badge: 'bg-red-100 text-red-800' },
-  unpublished: { label: 'Sin publicar', badge: 'bg-amber-100 text-amber-800' },
-  low: { label: 'Por agotarse', badge: 'bg-orange-100 text-orange-800' },
-  no_stock: { label: 'Sin existencias', badge: 'bg-slate-100 text-slate-700' },
-  no_sales: { label: 'Sin ventas', badge: 'bg-slate-100 text-slate-700' },
-  ok: { label: 'Bien', badge: 'bg-green-100 text-green-800' },
+  out_of_stock: { label: msg('Agotado y vendiéndose'), badge: 'bg-red-100 text-red-800' },
+  unpublished: { label: msg('Sin publicar'), badge: 'bg-amber-100 text-amber-800' },
+  low: { label: msg('Por agotarse'), badge: 'bg-orange-100 text-orange-800' },
+  no_stock: { label: msg('Sin existencias'), badge: 'bg-slate-100 text-slate-700' },
+  no_sales: { label: msg('Sin ventas'), badge: 'bg-slate-100 text-slate-700' },
+  ok: { label: msg('Bien'), badge: 'bg-green-100 text-green-800' },
 }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {
@@ -108,48 +109,48 @@ export function Inventory() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Inventario y publicaciones</h1>
+      <h1 className="text-2xl font-semibold">{t('Inventario y publicaciones')}</h1>
       <ChannelOnlyNotice channels={['walmart']} what="El inventario" />
 
       <ErrorAlert message={data.error} />
 
       {(sm?.out_of_stock ?? 0) > 0 && (
         <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          <strong>{count(sm?.out_of_stock ?? 0)} productos agotados que se estaban vendiendo.</strong> Cada día sin
-          existencias dejas de vender cerca de {money(sm?.daily_sales_at_risk ?? 0)}.
+          <strong>{t('{{count}} productos agotados que se estaban vendiendo.', { count: count(sm?.out_of_stock ?? 0) })}</strong>{' '}
+          {t('Cada día sin existencias dejas de vender cerca de {{money}}.', { money: money(sm?.daily_sales_at_risk ?? 0) })}
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Agotados"
+          title={t('Agotados')}
           value={count(sm?.out_of_stock ?? 0)}
-          hint="con ventas recientes y 0 existencias"
+          hint={t('con ventas recientes y 0 existencias')}
           className={(sm?.out_of_stock ?? 0) > 0 ? 'text-red-600' : ''}
         />
         <Kpi
-          title="Por agotarse"
+          title={t('Por agotarse')}
           value={count(sm?.low ?? 0)}
-          hint={`menos de ${data.data?.low_cover_days ?? 14} días de inventario`}
+          hint={t('menos de {{v}} días de inventario', { v: data.data?.low_cover_days ?? 14 })}
           className={(sm?.low ?? 0) > 0 ? 'text-orange-600' : ''}
         />
         <Kpi
-          title="Sin publicar"
+          title={t('Sin publicar')}
           value={count(sm?.unpublished ?? 0)}
-          hint="no se pueden comprar; revisa el motivo"
+          hint={t('no se pueden comprar; revisa el motivo')}
           className={(sm?.unpublished ?? 0) > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Inventario a precio de venta"
+          title={t('Inventario a precio de venta')}
           value={money(sm?.stock_retail_value ?? 0)}
-          hint={`${count(sm?.units_in_stock ?? 0)} unidades · ${count(sm?.no_sales ?? 0)} productos con stock sin ventas`}
+          hint={t('{{count}} unidades · {{count2}} productos con stock sin ventas', { count: count(sm?.units_in_stock ?? 0), count2: count(sm?.no_sales ?? 0) })}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Días de inventario por SKU"
-          subtitle="Los que menos duran, primero. Clic en una barra para ver su proyección y filtrar la tabla."
+          title={t('Días de inventario por SKU')}
+          subtitle={t('Los que menos duran, primero. Clic en una barra para ver su proyección y filtrar la tabla.')}
           csv={coverRows.map((r) => ({ sku: r.sku, producto: r.product_name, tienda: r.account, disponible: r.avail_to_sell, dias_de_inventario: r.days_of_cover, estado: STATUS[r.status].label }))}
           filename="dias-de-inventario"
         >
@@ -161,9 +162,9 @@ export function Inventory() {
               selected={selectedRow ? rowKey(selectedRow) : null}
               onBarClick={(b) => pick(b.id)}
               legend={[
-                { color: SEMAFORO.red, label: `Menos de ${low} días` },
-                { color: SEMAFORO.amber, label: `${low} a ${low * 2} días` },
-                { color: SEMAFORO.green, label: `Más de ${low * 2} días` },
+                { color: SEMAFORO.red, label: t('Menos de {{low}} días', { low }) },
+                { color: SEMAFORO.amber, label: t('{{low}} a {{v}} días', { low, v: low * 2 }) },
+                { color: SEMAFORO.green, label: t('Más de {{v}} días', { v: low * 2 }) },
               ]}
             />
           </AsyncBody>
@@ -177,15 +178,15 @@ export function Inventory() {
             reorderPoint={selectedRow.daily_units * low}
           />
         ) : (
-          <ChartCard title="Proyección de agotamiento" filename="proyeccion">
+          <ChartCard title={t('Proyección de agotamiento')} filename="proyeccion">
             <AsyncBody state={data} empty>
               {null}
             </AsyncBody>
           </ChartCard>
         )}
         <ChartCard
-          title="Productos por estado"
-          subtitle="Clic en una porción para filtrar la tabla."
+          title={t('Productos por estado')}
+          subtitle={t('Clic en una porción para filtrar la tabla.')}
           csv={statusSlices.map((s) => ({ estado: s.label, productos: s.value }))}
           filename="productos-por-estado"
         >
@@ -194,8 +195,8 @@ export function Inventory() {
           </AsyncBody>
         </ChartCard>
         <ChartCard
-          title="Capital inmovilizado por estado"
-          subtitle="Existencias a precio de venta; el rojo y el gris son dinero parado o en riesgo."
+          title={t('Capital inmovilizado por estado')}
+          subtitle={t('Existencias a precio de venta; el rojo y el gris son dinero parado o en riesgo.')}
           csv={valueSlices.map((s) => ({ estado: s.label, valor_a_precio_de_venta: Math.round(s.value * 100) / 100 }))}
           filename="capital-por-estado"
         >
@@ -207,8 +208,8 @@ export function Inventory() {
 
       <div className="flex flex-wrap items-end gap-4">
         <Input
-          placeholder="Buscar por SKU o nombre"
-          aria-label="Buscar producto"
+          placeholder={t('Buscar por SKU o nombre')}
+          aria-label={t('Buscar producto')}
           className="w-64"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -220,7 +221,7 @@ export function Inventory() {
               onClick={() => setOnly(s)}
               className={`rounded-md border px-3 py-1.5 text-sm ${only === s ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
             >
-              {s === 'all' ? 'Todos' : STATUS[s].label}
+              {s === 'all' ? t('Todos') : STATUS[s].label}
             </button>
           ))}
         </div>
@@ -231,19 +232,19 @@ export function Inventory() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Disponible</TableHead>
-                <TableHead className="text-right">Vendidas ({data.data?.days ?? 30} d)</TableHead>
-                <TableHead className="text-right">Días de inventario</TableHead>
-                <TableHead className="text-right">Precio</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
+                <TableHead className="text-right">{t('Disponible')}</TableHead>
+                <TableHead className="text-right">{t('Vendidas ({{v}} d)', { v: data.data?.days ?? 30 })}</TableHead>
+                <TableHead className="text-right">{t('Días de inventario')}</TableHead>
+                <TableHead className="text-right">{t('Precio')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin productos. Sincroniza Walmart desde Importar.'}
+                    {data.loading ? t('Cargando…') : t('Sin productos. Sincroniza Walmart desde Importar.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -259,14 +260,14 @@ export function Inventory() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className={`rounded px-2 py-0.5 text-xs ${STATUS[r.status].badge}`}>{STATUS[r.status].label}</span>
+                    <span className={`rounded px-2 py-0.5 text-xs ${STATUS[r.status].badge}`}>{t(STATUS[r.status].label)}</span>
                     {r.published_status && r.status === 'unpublished' && (
                       <div className="text-muted-foreground mt-1 text-xs">{r.published_status}</div>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
                     {r.avail_to_sell == null ? '—' : count(r.avail_to_sell)}
-                    {(r.reserved ?? 0) > 0 && <span className="text-muted-foreground text-xs"> (+{r.reserved} reserv.)</span>}
+                    {(r.reserved ?? 0) > 0 && <span className="text-muted-foreground text-xs">{t(' (+{{reserved}} reserv.)', { reserved: r.reserved })}</span>}
                   </TableCell>
                   <TableCell className="text-right">{count(r.units_sold)}</TableCell>
                   <TableCell className="text-right">{r.days_of_cover == null ? '—' : `${r.days_of_cover.toFixed(0)} d`}</TableCell>
@@ -279,9 +280,7 @@ export function Inventory() {
       </Card>
 
       <p className="text-muted-foreground max-w-3xl text-xs">
-        Existencias y estado de publicación vienen de Walmart; las ventas, de tus órdenes. Los días de inventario son
-        las existencias entre el ritmo de venta diario del periodo. Un producto “Sin publicar” con motivo de sistema
-        suele necesitar corrección en el Seller Center, aunque tenga unidades disponibles.
+        {t('Existencias y estado de publicación vienen de Walmart; las ventas, de tus órdenes. Los días de inventario son las existencias entre el ritmo de venta diario del periodo. Un producto “Sin publicar” con motivo de sistema suele necesitar corrección en el Seller Center, aunque tenga unidades disponibles.')}
       </p>
     </div>
   )

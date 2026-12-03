@@ -12,6 +12,7 @@ import { api, type Filters } from '@/lib/api'
 import { useScope } from '@/lib/scope'
 import { count, money, percent, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const STATUS_LABEL: Record<string, string> = {
   COMPLETED: 'Completada',
@@ -85,8 +86,8 @@ export function Samples() {
         z: Math.max(1, c.affiliate_orders),
         group: c.affiliate_orders === 0 ? 'none' : c.net >= 0 ? 'paid' : 'partial',
         extra: [
-          { label: 'Ventas (base)', value: money(c.affiliate_gmv) },
-          { label: 'Neto', value: money(c.net) },
+          { label: t('Ventas (base)'), value: money(c.affiliate_gmv) },
+          { label: t('Neto'), value: money(c.net) },
         ],
       })),
     [all],
@@ -94,7 +95,7 @@ export function Samples() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Muestras a creadores (ROI de gifting)</h1>
+      <h1 className="text-2xl font-semibold">{t('Muestras a creadores (ROI de gifting)')}</h1>
 
       <ChannelOnlyNotice channels={['tiktok_shop']} what="Las muestras a creadores" />
 
@@ -102,88 +103,85 @@ export function Samples() {
 
       {sm && sm.cost_not_in_profit > 0 && (
         <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>{money(sm.cost_not_in_profit)} de muestras no están en tu utilidad.</strong> Las órdenes de muestra
-          valen $0 y TikTok no las liquida, así que su costo (producto y etiqueta) no entra al estado de resultados.
+          <strong>{t('{{money}} de muestras no están en tu utilidad.', { money: money(sm.cost_not_in_profit) })}</strong>{' '}
+          {t('Las órdenes de muestra valen $0 y TikTok no las liquida, así que su costo (producto y etiqueta) no entra al estado de resultados.')}
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Costo de las muestras"
+          title={t('Costo de las muestras')}
           value={money(sm?.sample_cost ?? 0)}
-          hint={`${count(sm?.sample_orders ?? 0)} envíos · ${count(sm?.sample_units ?? 0)} unidades`}
+          hint={t('{{count}} envíos · {{count2}} unidades', { count: count(sm?.sample_orders ?? 0), count2: count(sm?.sample_units ?? 0) })}
         />
         <Kpi
-          title="Utilidad de sus ventas"
+          title={t('Utilidad de sus ventas')}
           value={money(sm?.affiliate_profit ?? 0)}
-          hint="órdenes de afiliado desde su primera muestra"
+          hint={t('órdenes de afiliado desde su primera muestra')}
           className={tone(sm?.affiliate_profit)}
         />
         <Kpi
-          title="Resultado neto"
+          title={t('Resultado neto')}
           value={money(sm?.net ?? 0)}
-          hint={`ROI ${percent(sm?.roi)}`}
+          hint={t('ROI {{percent}}', { percent: percent(sm?.roi) })}
           className={tone(sm?.net)}
         />
         <Kpi
-          title="Creadores sin ventas"
+          title={t('Creadores sin ventas')}
           value={`${count(sm?.creators_without_sales ?? 0)} de ${count(sm?.creators ?? 0)}`}
-          hint="recibieron muestra y no han vendido"
+          hint={t('recibieron muestra y no han vendido')}
           className={(sm?.creators_without_sales ?? 0) > 0 ? 'text-red-600' : ''}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Costo de muestras vs ventas generadas"
-          subtitle="Por mes de la primera muestra de cada creador: barras = costo enviado, línea = ventas (base de comisión) que esos creadores han generado. Clic en un mes para filtrar la tabla."
+          title={t('Costo de muestras vs ventas generadas')}
+          subtitle={t('Por mes de la primera muestra de cada creador: barras = costo enviado, línea = ventas (base de comisión) que esos creadores han generado. Clic en un mes para filtrar la tabla.')}
           csv={cohorts.map((c) => ({ mes: c.month, creadores: c.creators, costo_muestras: c.cost, ventas: c.gmv, utilidad: c.profit }))}
           filename="muestras-costo-vs-ventas"
           actions={
             month ? (
               <button type="button" onClick={() => setMonth(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
-                {month} · quitar
-              </button>
+                {t('{{month}} · quitar', { month })}</button>
             ) : null
           }
         >
           {cohorts.length === 0 ? (
-            <EmptyChart>{data.loading ? 'Cargando…' : 'Sin muestras en este período.'}</EmptyChart>
+            <EmptyChart>{data.loading ? t('Cargando…') : t('Sin muestras en este período.')}</EmptyChart>
           ) : (
             <ComboChart
               data={cohorts}
               xKey="month"
               onPointClick={(r) => setMonth(String(r.month))}
               series={[
-                { key: 'cost', label: 'Costo de muestras', type: 'bar', color: '#ef4444' },
-                { key: 'gmv', label: 'Ventas generadas', type: 'line', color: '#10b981' },
+                { key: 'cost', label: t('Costo de muestras'), type: 'bar', color: '#ef4444' },
+                { key: 'gmv', label: t('Ventas generadas'), type: 'line', color: '#10b981' },
               ]}
             />
           )}
         </ChartCard>
 
         <ChartCard
-          title="Costo de muestras vs utilidad por creador"
-          subtitle="Tamaño = órdenes. Sobre la diagonal el creador ya cubrió su muestra. Clic en una burbuja para ver su fila."
+          title={t('Costo de muestras vs utilidad por creador')}
+          subtitle={t('Tamaño = órdenes. Sobre la diagonal el creador ya cubrió su muestra. Clic en una burbuja para ver su fila.')}
           csv={all.map((c) => ({ creador: c.creator, costo_muestras: c.sample_cost, ordenes: c.affiliate_orders, ventas: c.affiliate_gmv, utilidad: c.affiliate_profit, neto: c.net }))}
           filename="muestras-por-creador"
           actions={
             focus ? (
-              <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
-                @{focus} · quitar
-              </button>
+              <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">{t('@{{focus}} · quitar', { focus })}</button>
             ) : null
           }
         >
           {all.length === 0 ? (
-            <EmptyChart>{data.loading ? 'Cargando…' : 'Sin muestras en este período.'}</EmptyChart>
+            <EmptyChart>{data.loading ? t('Cargando…') : t('Sin muestras en este período.')}</EmptyChart>
           ) : (
             <BreakEvenBubble
               points={points}
               groups={{
-                paid: { label: 'Ya cubrió su muestra', color: '#10b981' },
-                partial: { label: 'Vende pero no cubre', color: '#f59e0b' },
-                none: { label: 'Sin ventas', color: '#ef4444' },
+                paid: { label: t('Ya cubrió su muestra'), color: '#10b981' },
+                partial: { label: t('Vende pero no cubre'), color: '#f59e0b' },
+                none: { label: t('Sin ventas'), color: '#ef4444' },
               }}
               xLabel="Costo de muestras"
               yLabel="Utilidad generada"
@@ -197,7 +195,7 @@ export function Samples() {
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={onlyNoSales} onChange={(e) => setOnlyNoSales(e.target.checked)} />
-        Solo creadores sin ventas
+        {t('Solo creadores sin ventas')}
       </label>
 
       <Card>
@@ -205,14 +203,14 @@ export function Samples() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Creador</TableHead>
-                <TableHead className="text-right">Muestras</TableHead>
-                <TableHead className="text-right">Costo</TableHead>
-                <TableHead className="text-right">Órdenes</TableHead>
-                <TableHead className="text-right">Ventas (base)</TableHead>
-                <TableHead className="text-right">Comisión</TableHead>
-                <TableHead className="text-right">Utilidad</TableHead>
-                <TableHead className="text-right">Neto</TableHead>
+                <TableHead>{t('Creador')}</TableHead>
+                <TableHead className="text-right">{t('Muestras')}</TableHead>
+                <TableHead className="text-right">{t('Costo')}</TableHead>
+                <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                <TableHead className="text-right">{t('Ventas (base)')}</TableHead>
+                <TableHead className="text-right">{t('Comisión')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad')}</TableHead>
+                <TableHead className="text-right">{t('Neto')}</TableHead>
                 <TableHead className="text-right">ROI</TableHead>
               </TableRow>
             </TableHeader>
@@ -220,7 +218,7 @@ export function Samples() {
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={9} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin muestras en este periodo. Sincroniza TikTok Shop desde Importar.'}
+                    {data.loading ? t('Cargando…') : t('Sin muestras en este periodo. Sincroniza TikTok Shop desde Importar.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -229,7 +227,7 @@ export function Samples() {
                   <TableCell>
                     <div className="flex flex-col">
                       <span className="font-medium">@{c.creator}</span>
-                      <span className="text-muted-foreground text-xs">desde {c.first_sample ?? '—'}</span>
+                      <span className="text-muted-foreground text-xs">{t('desde {{v}}', { v: c.first_sample ?? '—' })}</span>
                     </div>
                   </TableCell>
                   <TableCell className="text-right">{count(c.sample_orders)}</TableCell>
@@ -237,7 +235,7 @@ export function Samples() {
                   <TableCell className="text-right">
                     {count(c.affiliate_orders)}
                     {c.orders_pending > 0 && (
-                      <span className="text-muted-foreground text-xs" title="Órdenes aún sin liquidar: su utilidad no se puede calcular">
+                      <span className="text-muted-foreground text-xs" title={t('Órdenes aún sin liquidar: su utilidad no se puede calcular')}>
                         {' '}
                         (+{c.orders_pending})
                       </span>
@@ -257,7 +255,7 @@ export function Samples() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Embudo de solicitudes de muestra</CardTitle>
+          <CardTitle>{t('Embudo de solicitudes de muestra')}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="divide-y text-sm">
@@ -274,10 +272,7 @@ export function Samples() {
       <CreatorDecisions />
 
       <p className="text-muted-foreground max-w-3xl text-xs">
-        Costo de la muestra = costo del producto + etiqueta de envío. Utilidad del creador = utilidad neta de sus
-        órdenes de afiliado desde su primera muestra; la comisión ya está descontada en esa utilidad. Entre paréntesis,
-        las órdenes que aún no se liquidan (se suman cuando TikTok las liquide). Los productos sin costo registrado
-        cuentan como $0, así que el costo real de las muestras es mayor al mostrado.
+        {t('Costo de la muestra = costo del producto + etiqueta de envío. Utilidad del creador = utilidad neta de sus órdenes de afiliado desde su primera muestra; la comisión ya está descontada en esa utilidad. Entre paréntesis, las órdenes que aún no se liquidan (se suman cuando TikTok las liquide). Los productos sin costo registrado cuentan como $0, así que el costo real de las muestras es mayor al mostrado.')}
       </p>
     </div>
   )
