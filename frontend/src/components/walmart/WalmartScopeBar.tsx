@@ -3,7 +3,8 @@ import { CHANNEL_COLOR } from '@/lib/api'
 import { PRESETS, type Preset } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 
-const PERIOD_ITEMS = PRESETS.map((p) => ({ value: p.value, label: p.label }))
+// Estas barras no tienen selectores de fecha: «Fechas a elegir…» solo existe en la barra global.
+const PERIOD_ITEMS = PRESETS.filter((p) => p.value !== 'custom').map((p) => ({ value: p.value, label: p.label }))
 
 /**
  * Barra de filtros del espacio Walmart: el canal está fijo (se ve, pero no se puede cambiar) y solo se elige

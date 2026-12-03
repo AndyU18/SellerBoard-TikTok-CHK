@@ -31,6 +31,9 @@ from app.gold import load_gold_frame
 from app.insights import build_comparison, parse_list, portfolio, top_by_bucket
 from app.models import Channel, Product
 from app.order_status import order_status_breakdown
+from app.price_history import DEFAULT_THRESHOLD
+from app.price_history import build as build_price_history
+from app.price_history import list_skus as price_skus
 from app.report_templates import TemplateError
 from app.scope_views import (
     ViewIn,
@@ -146,6 +149,38 @@ async def order_status(
     if (end - start).days + 1 > MAX_RANGE_DAYS:
         raise HTTPException(422, "El rango es demasiado largo (máximo 3 años por consulta)")
     return await order_status_breakdown(session, start, end, account)
+
+
+def _price_range(start: date, end: date) -> None:
+    if end < start:
+        raise HTTPException(422, "La fecha final no puede ser anterior a la inicial")
+    if (end - start).days + 1 > MAX_RANGE_DAYS:
+        raise HTTPException(422, "El rango es demasiado largo (máximo 3 años por consulta)")
+
+
+@router.get("/price-history/skus")
+async def price_history_skus(session: SessionDep, _user: Viewer, start: date, end: date, account: str | None = None) -> list[dict]:
+    """Productos de TikTok Shop vendidos en el período (con unidades y rango de precio), para el selector."""
+    _price_range(start, end)
+    return await price_skus(session, start, end, account)
+
+
+@router.get("/price-history")
+async def price_history(
+    session: SessionDep,
+    _user: Viewer,
+    sku: Annotated[str, Query(min_length=1, max_length=80)],
+    start: date,
+    end: date,
+    account: str | None = None,
+    granularity: Literal["auto", "day", "week", "month", "quarter"] = "auto",
+    step: Annotated[float | None, Query(gt=0, le=500, description="Ancho de cada nivel de precio en dólares")] = None,
+    threshold: Annotated[float, Query(ge=0.01, le=0.5, description="Cambio mínimo de precio que cuenta (0.03 = 3 %)")] = DEFAULT_THRESHOLD,
+) -> dict:
+    """A cuánto se vendió un producto de TikTok Shop, cuándo, y qué pasó con las unidades (desde la foto de órdenes)."""
+    _price_range(start, end)
+    chosen = ti.auto_granularity(start, end) if granularity == "auto" else granularity
+    return await build_price_history(session, sku, start, end, account, chosen, step, threshold)
 
 
 @router.get("/filter-options")

@@ -18,6 +18,7 @@ export type TikTokTab =
   | 'reconciliation'
   | 'productPerformance'
   | 'skuPerformance'
+  | 'priceHistory'
   | 'catalog'
   | 'promotions'
   | 'coupons'
@@ -67,6 +68,7 @@ export const TIKTOK_MENU: TikTokMenuItem[] = [
 
   { id: 'productPerformance', label: 'Rendimiento por producto', group: 'Catálogo y ventas', kpis: true },
   { id: 'skuPerformance', label: 'Rendimiento por SKU', group: 'Catálogo y ventas', kpis: true },
+  { id: 'priceHistory', label: 'Historial de precios', group: 'Catálogo y ventas' },
   { id: 'catalog', label: 'Catálogo (imágenes)', group: 'Catálogo y ventas' },
   { id: 'promotions', label: 'Promociones', group: 'Catálogo y ventas' },
   { id: 'coupons', label: 'Cupones', group: 'Catálogo y ventas' },

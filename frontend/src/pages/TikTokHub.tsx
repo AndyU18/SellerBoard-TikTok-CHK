@@ -44,6 +44,7 @@ import { TikTokOrganicVsShop } from '@/pages/tiktok/TikTokOrganicVsShop'
 import { TikTokOverview } from '@/pages/tiktok/TikTokOverview'
 import { TikTokPackages } from '@/pages/tiktok/TikTokPackages'
 import { TikTokPayments } from '@/pages/tiktok/TikTokPayments'
+import { TikTokPriceHistory } from '@/pages/tiktok/TikTokPriceHistory'
 import { TikTokProductPerformance } from '@/pages/tiktok/TikTokProductPerformance'
 import { TikTokPromotions } from '@/pages/tiktok/TikTokPromotions'
 import { TikTokSkuPerformance } from '@/pages/tiktok/TikTokSkuPerformance'
@@ -63,6 +64,7 @@ const SCREENS: Record<TikTokTab, Screen> = {
   warehouses: TikTokWarehouses,
   productPerformance: TikTokProductPerformance,
   skuPerformance: TikTokSkuPerformance,
+  priceHistory: TikTokPriceHistory,
   catalog: TikTokCatalog,
   promotions: TikTokPromotions,
   coupons: TikTokCoupons,
