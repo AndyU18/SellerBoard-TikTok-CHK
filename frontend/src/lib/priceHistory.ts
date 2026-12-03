@@ -69,9 +69,26 @@ export interface PriceStats {
   avg_discount_pct?: number | null
 }
 
+/** paid = neto de todo descuento (lo registrado); own = tu precio, antes del descuento de TikTok. */
+export type PriceBasis = 'paid' | 'own'
+/** Qué unidades con promoción se dejan fuera: ninguna, las con descuento de TikTok o las con cualquier descuento. */
+export type PromoFilter = 'all' | 'no_platform' | 'none'
+
+export interface PromoInfo {
+  filter: PromoFilter
+  excluded_units: number
+  platform_promo_units: number
+  seller_promo_units: number
+  units_before_filter: number
+  /** Impuesto sobre el subtotal de las órdenes del producto. Es informativo: el impuesto nunca está en el precio. */
+  tax_rate: number | null
+}
+
 export interface PriceHistory {
   sku: string
   name: string | null
+  basis: PriceBasis
+  promo: PromoInfo
   start: string
   end: string
   granularity: Granularity
@@ -106,6 +123,8 @@ export interface PriceHistoryParams {
   granularity?: 'auto' | Granularity
   step?: number
   threshold?: number
+  basis?: PriceBasis
+  promo?: PromoFilter
 }
 
 export const priceHistory = {
@@ -121,6 +140,8 @@ export const priceHistory = {
         granularity: p.granularity,
         step: p.step ? String(p.step) : undefined,
         threshold: p.threshold ? String(p.threshold) : undefined,
+        basis: p.basis,
+        promo: p.promo,
       })}`,
     ).then((r) => parse<PriceHistory>(r)),
 }

@@ -17,7 +17,7 @@ import statistics
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,6 +26,8 @@ from app import time_intel as ti
 from app.costs import load_cost_history
 from app.models import Account, OrderSnapshot, Product
 
+Basis = Literal["paid", "own"]
+PromoFilter = Literal["all", "no_platform", "none"]
 NOT_A_SALE = ("CANCELLED", "UNPAID")
 DEFAULT_THRESHOLD = 0.03  # un cambio de precio cuenta desde el 3 %
 CHANGE_WINDOW_DAYS = 7  # días antes y después de un cambio para ver las unidades por día
@@ -49,6 +51,10 @@ class Loaded:
     units: list[Unit]
     free_units: int  # unidades de $0 que se dejaron fuera
     product_id: int | None
+    excluded_by_promo: int = 0  # unidades que el filtro de promociones dejó fuera
+    platform_promo_units: int = 0  # unidades con descuento de la plataforma (antes del filtro)
+    seller_promo_units: int = 0  # unidades con descuento del vendedor (antes del filtro)
+    tax_rate: float | None = None  # impuesto / subtotal de las órdenes del producto (informativo)
 
 
 def _num(value: Any) -> float:
@@ -59,9 +65,12 @@ def _num(value: Any) -> float:
 
 
 # --------------------------------------------------------------------------------------- lectura
-async def _rows(session: AsyncSession, start: date, end: date, account: str | None) -> list[tuple[date, list]]:
+async def _rows(
+    session: AsyncSession, start: date, end: date, account: str | None
+) -> list[tuple[date, list, float, float]]:
+    """(fecha, unidades de la orden, impuesto, subtotal) de cada orden real del período."""
     stmt = (
-        select(OrderSnapshot.order_date, OrderSnapshot.items)
+        select(OrderSnapshot.order_date, OrderSnapshot.items, OrderSnapshot.tax, OrderSnapshot.sub_total)
         .join(Account, Account.id == OrderSnapshot.account_id)
         .where(
             OrderSnapshot.order_date >= start,
@@ -72,14 +81,29 @@ async def _rows(session: AsyncSession, start: date, end: date, account: str | No
     )
     if account:
         stmt = stmt.where(Account.name == account)
-    return [(day, items or []) for day, items in (await session.execute(stmt)).all()]
+    return [(day, items or [], _num(tax), _num(sub)) for day, items, tax, sub in (await session.execute(stmt)).all()]
 
 
-async def load_units(session: AsyncSession, sku: str, start: date, end: date, account: str | None) -> Loaded:
+async def load_units(
+    session: AsyncSession, sku: str, start: date, end: date, account: str | None,
+    basis: Basis = "paid", promo: PromoFilter = "all",
+) -> Loaded:
+    """Unidades vendidas de un SKU con el precio que pide `basis` y sin las que excluye `promo`.
+
+    El `sale_price` de TikTok ya viene NETO de todos los descuentos (lista − descuento del vendedor − descuento de la
+    plataforma) y SIN impuesto (el impuesto va aparte en la orden), así que aquí no hay que restar impuestos:
+      * basis="paid": lo que se registró como precio de venta (neto de todo descuento).
+      * basis="own":  tu precio, antes del descuento de la plataforma (sale_price + descuento de plataforma = lista −
+                      tu descuento). Es el precio que realmente decides; los cupones de TikTok no lo mueven.
+    `promo` deja fuera unidades que tuvieron promoción: "no_platform" las que llevaron descuento de la plataforma y
+    "none" las que llevaron cualquier descuento (el «precio limpio»).
+    """
     units: list[Unit] = []
-    free = 0
+    free = excluded = platform_promo = seller_promo = 0
+    tax_sum = sub_sum = 0.0
     name: str | None = None
-    for day, items in await _rows(session, start, end, account):
+    for day, items, tax, sub in await _rows(session, start, end, account):
+        counted = False
         for it in items:
             if it.get("seller_sku") != sku:
                 continue
@@ -88,17 +112,28 @@ async def load_units(session: AsyncSession, sku: str, start: date, end: date, ac
             if sale <= 0:
                 free += 1
                 continue
-            units.append(
-                Unit(day, sale, _num(it.get("original_price")), _num(it.get("seller_discount")), _num(it.get("platform_discount")))
-            )
+            seller, platform = _num(it.get("seller_discount")), _num(it.get("platform_discount"))
+            platform_promo += platform > 0
+            seller_promo += seller > 0
+            if not counted:  # el impuesto es de la orden: se suma una sola vez aunque traiga varias unidades
+                tax_sum, sub_sum, counted = tax_sum + tax, sub_sum + sub, True
+            if (promo == "no_platform" and platform > 0) or (promo == "none" and (platform > 0 or seller > 0)):
+                excluded += 1
+                continue
+            price = sale + platform if basis == "own" else sale
+            units.append(Unit(day, price, _num(it.get("original_price")), seller, platform))
     product = await session.scalar(select(Product).where(Product.sku == sku))
-    return Loaded(product.name if product and product.name else name, units, free, product.id if product else None)
+    return Loaded(
+        product.name if product and product.name else name, units, free, product.id if product else None,
+        excluded_by_promo=excluded, platform_promo_units=platform_promo, seller_promo_units=seller_promo,
+        tax_rate=round(tax_sum / sub_sum, 4) if sub_sum > 0 else None,
+    )
 
 
 async def list_skus(session: AsyncSession, start: date, end: date, account: str | None) -> list[dict[str, Any]]:
     """Productos vendidos en el período, para el selector: unidades y rango de precio de cada uno."""
     acc: dict[str, dict[str, Any]] = {}
-    for _day, items in await _rows(session, start, end, account):
+    for _day, items, _tax, _sub in await _rows(session, start, end, account):
         for it in items:
             sku, sale = it.get("seller_sku"), _num(it.get("sale_price"))
             if not sku or sale <= 0:
@@ -309,15 +344,25 @@ async def cost_by_day(session: AsyncSession, product_id: int | None, units: list
 
 async def build(
     session: AsyncSession, sku: str, start: date, end: date, account: str | None, granularity: ti.Granularity,
-    step: float | None, threshold: float,
+    step: float | None, threshold: float, basis: Basis = "paid", promo: PromoFilter = "all",
 ) -> dict[str, Any]:
-    loaded = await load_units(session, sku, start, end, account)
+    loaded = await load_units(session, sku, start, end, account, basis, promo)
     units = loaded.units
     costs = await cost_by_day(session, loaded.product_id, units)
     lv = levels(units, costs, step)
     return {
         "sku": sku, "name": loaded.name, "start": start.isoformat(), "end": end.isoformat(), "granularity": granularity,
         "has_cost": costs is not None,
+        # Qué precio se está viendo y cuánto lo tocaron las promociones: el impuesto nunca está en el precio.
+        "basis": basis,
+        "promo": {
+            "filter": promo,
+            "excluded_units": loaded.excluded_by_promo,
+            "platform_promo_units": loaded.platform_promo_units,
+            "seller_promo_units": loaded.seller_promo_units,
+            "units_before_filter": len(units) + loaded.excluded_by_promo,
+            "tax_rate": loaded.tax_rate,
+        },
         "stats": stats(units, loaded.free_units),
         "series": series(units, start, end, granularity),
         "levels": lv,

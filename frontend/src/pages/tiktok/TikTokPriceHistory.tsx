@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input'
 import { SELECT } from '@/lib/adsFormat'
 import { count, money, percent } from '@/lib/format'
 import type { GranularityChoice } from '@/lib/insights'
-import { priceHistory, type PriceHistory } from '@/lib/priceHistory'
+import { priceHistory, type PriceBasis, type PriceHistory, type PromoFilter } from '@/lib/priceHistory'
 import { useAsync } from '@/lib/useAsync'
 
 const GRANULARITY_OPTIONS: { value: GranularityChoice; label: string }[] = [
@@ -43,6 +43,31 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
       <div className="text-muted-foreground text-xs">{label}</div>
       <div className="text-xl font-semibold tabular-nums">{value}</div>
       {hint && <div className="text-muted-foreground text-xs">{hint}</div>}
+    </div>
+  )
+}
+
+/** Cuánto pesan las promociones en lo que se está viendo y qué precio es, para no leer la gráfica a ciegas. */
+function PromoNote({ d }: { d: PriceHistory }) {
+  const p = d.promo
+  const total = p.units_before_filter
+  if (total === 0) return null
+  const platform = p.platform_promo_units
+  const seller = p.seller_promo_units
+  return (
+    <div className="rounded-md border bg-slate-50 p-3 text-sm dark:bg-slate-800" role="note">
+      <strong>{d.basis === 'own' ? 'Tu precio' : 'Precio registrado'}:</strong>{' '}
+      {d.basis === 'own'
+        ? 'lo registrado más el descuento de TikTok, es decir, el precio de lista menos tus propios descuentos. Los cupones y campañas de TikTok no lo mueven.'
+        : 'ya neto de todos los descuentos, incluidos los cupones y campañas de TikTok, que tú no decides.'}{' '}
+      De las {count(total)} unidades, {count(platform)} ({percent(platform / total)}) llevaron descuento de TikTok y {count(seller)} ({percent(seller / total)}) descuento tuyo.
+      {p.excluded_units > 0 && (
+        <>
+          {' '}
+          <strong>Se dejaron fuera {count(p.excluded_units)} por el filtro de promociones.</strong>
+        </>
+      )}
+      {p.tax_rate != null && ` El impuesto fue de ${percent(p.tax_rate)} sobre el subtotal y no está incluido en ningún precio.`}
     </div>
   )
 }
@@ -84,6 +109,9 @@ export function TikTokPriceHistory() {
   const [granularity, setGranularity] = useState<GranularityChoice>('auto')
   const [step, setStep] = useState(0)
   const [threshold, setThreshold] = useState(0.03)
+  // Por defecto el precio que tú decides (antes del cupón de TikTok): es el que sirve para coordinar precios.
+  const [basis, setBasis] = useState<PriceBasis>('own')
+  const [promo, setPromo] = useState<PromoFilter>('all')
   const [show, setShow] = useState<TimelineShow>({ avg: true, list: true, band: true, units: true, changes: true, rolling: false })
 
   // El acercamiento solo vale dentro del período con el que se hizo: si la barra cambia de período, vuelve el original.
@@ -100,8 +128,8 @@ export function TikTokPriceHistory() {
   const sku = list.some((s) => s.sku === chosen) ? chosen : (list[0]?.sku ?? '')
 
   const data = useAsync(
-    () => (sku ? priceHistory.get({ sku, start, end, account: params.account, granularity, step: step || undefined, threshold }) : Promise.resolve(null)),
-    [sku, start, end, params.account, granularity, step, threshold],
+    () => (sku ? priceHistory.get({ sku, start, end, account: params.account, granularity, step: step || undefined, threshold, basis, promo }) : Promise.resolve(null)),
+    [sku, start, end, params.account, granularity, step, threshold, basis, promo],
   )
   const d = data.data
   const picked = list.find((s) => s.sku === sku)
@@ -122,7 +150,8 @@ export function TikTokPriceHistory() {
     <div className="space-y-4">
       <Hint>
         A cuánto se vendió cada producto y cuándo, con las unidades de cada fecha. Usa todas las órdenes reales de TikTok Shop (también las aún no liquidadas;
-        sin canceladas, sin pagar ni muestras). Las unidades de $0 (regalos o piezas de paquete) se dejan fuera de los promedios.
+        sin canceladas, sin pagar ni muestras). Las unidades de $0 (regalos o piezas de paquete) se dejan fuera de los promedios. Los precios son{' '}
+        <strong>antes de impuestos</strong>: TikTok registra el impuesto aparte, así que no hay nada que descontar.
       </Hint>
 
       <div className="space-y-3 rounded-lg border bg-white p-3 dark:bg-slate-900">
@@ -155,6 +184,21 @@ export function TikTokPriceHistory() {
             <span className="text-muted-foreground text-xs">Granularidad</span>
             <Segmented label="Granularidad" value={granularity} options={GRANULARITY_OPTIONS} onChange={setGranularity} />
           </div>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-muted-foreground text-xs">Precio que se muestra</span>
+            <select className={SELECT} aria-label="Base del precio" value={basis} onChange={(e) => setBasis(e.target.value as PriceBasis)}>
+              <option value="own">Tu precio (antes del cupón de TikTok)</option>
+              <option value="paid">Registrado (neto de todo descuento)</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-muted-foreground text-xs">Promociones</span>
+            <select className={SELECT} aria-label="Promociones" value={promo} onChange={(e) => setPromo(e.target.value as PromoFilter)}>
+              <option value="all">Todas las unidades</option>
+              <option value="no_platform">Sin descuento de TikTok</option>
+              <option value="none">Sin ningún descuento (precio limpio)</option>
+            </select>
+          </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-muted-foreground text-xs">Nivel de precio</span>
             <select className={SELECT} aria-label="Ancho del nivel de precio" value={step} onChange={(e) => setStep(Number(e.target.value))}>
@@ -195,6 +239,7 @@ export function TikTokPriceHistory() {
 
       {d && (
         <>
+          <PromoNote d={d} />
           {d.stats.units > 0 && (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <Stat label="Precio pagado medio" value={money(d.stats.avg_price)} hint={`Mediana ${money(d.stats.median_price)}`} />

@@ -176,11 +176,16 @@ async def price_history(
     granularity: Literal["auto", "day", "week", "month", "quarter"] = "auto",
     step: Annotated[float | None, Query(gt=0, le=500, description="Ancho de cada nivel de precio en dólares")] = None,
     threshold: Annotated[float, Query(ge=0.01, le=0.5, description="Cambio mínimo de precio que cuenta (0.03 = 3 %)")] = DEFAULT_THRESHOLD,
+    basis: Annotated[Literal["paid", "own"], Query(description="paid = neto de todo descuento; own = tu precio, antes del descuento de TikTok")] = "paid",
+    promo: Annotated[Literal["all", "no_platform", "none"], Query(description="Qué unidades con promoción se dejan fuera")] = "all",
 ) -> dict:
-    """A cuánto se vendió un producto de TikTok Shop, cuándo, y qué pasó con las unidades (desde la foto de órdenes)."""
+    """A cuánto se vendió un producto de TikTok Shop, cuándo, y qué pasó con las unidades (desde la foto de órdenes).
+
+    El precio nunca incluye impuesto (TikTok lo registra aparte). `basis` y `promo` controlan el efecto de las promociones.
+    """
     _price_range(start, end)
     chosen = ti.auto_granularity(start, end) if granularity == "auto" else granularity
-    return await build_price_history(session, sku, start, end, account, chosen, step, threshold)
+    return await build_price_history(session, sku, start, end, account, chosen, step, threshold, basis, promo)
 
 
 @router.get("/filter-options")

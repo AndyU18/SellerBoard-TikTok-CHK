@@ -131,6 +131,10 @@ async def client():
             order(6, [line("OTRO-1", 99.0)]),  # otro producto
             order(8, [line("TOR-003", 40.0)], account=other),  # otra tienda
         ]
+        # Una orden con una unidad sin promoción y otra con descuento de la plataforma, con impuesto aparte (5 %).
+        promo_order = order(11, [line("PROMO-1", 20.0, 20.0, 0.0), line("PROMO-1", 15.0, 20.0, 5.0)])
+        promo_order.tax, promo_order.sub_total = Decimal("1.75"), Decimal(35)
+        rows.append(promo_order)
         s.add_all(rows)
         await s.commit()
 
@@ -191,9 +195,33 @@ async def test_history_of_an_unsold_product_is_empty_not_an_error(client):
 @pytest.mark.asyncio
 async def test_sku_selector_lists_only_real_sales_sorted_by_units(client):
     rows = (await client.get(f"/api/insights/price-history/skus?{Q}")).json()
-    assert [r["sku"] for r in rows] == ["TOR-003", "OTRO-1"]
+    assert [r["sku"] for r in rows] == ["TOR-003", "PROMO-1", "OTRO-1"]
     assert rows[0]["units"] == 37 and rows[0]["min_price"] == 25.0 and rows[0]["max_price"] == 40.0
-    assert rows[1]["units"] == 1 and rows[1]["avg_price"] == 99.0
+    assert rows[2]["units"] == 1 and rows[2]["avg_price"] == 99.0
+
+
+@pytest.mark.asyncio
+async def test_price_basis_removes_the_platform_coupon_and_never_includes_tax(client):
+    paid = (await client.get(f"/api/insights/price-history?sku=PROMO-1&{Q}")).json()
+    assert paid["basis"] == "paid" and paid["stats"]["min_price"] == 15.0 and paid["stats"]["max_price"] == 20.0
+    own = (await client.get(f"/api/insights/price-history?sku=PROMO-1&{Q}&basis=own")).json()
+    # Tu precio = lo registrado + el descuento de TikTok: las dos unidades quedan a $20, el precio que tú pusiste.
+    assert own["basis"] == "own" and own["stats"]["min_price"] == 20.0 and own["stats"]["max_price"] == 20.0
+    assert own["stats"]["avg_price"] == 20.0 and own["promo"]["platform_promo_units"] == 1
+    # El impuesto va aparte: solo se informa (1.75 sobre 35 = 5 %), nunca entra al precio.
+    assert paid["promo"]["tax_rate"] == 0.05 and paid["stats"]["revenue"] == 35.0
+
+
+@pytest.mark.asyncio
+async def test_promo_filter_leaves_out_discounted_units_and_says_how_many(client):
+    clean = (await client.get(f"/api/insights/price-history?sku=PROMO-1&{Q}&promo=no_platform")).json()
+    assert clean["stats"]["units"] == 1 and clean["stats"]["avg_price"] == 20.0
+    assert clean["promo"]["excluded_units"] == 1 and clean["promo"]["units_before_filter"] == 2
+    none = (await client.get(f"/api/insights/price-history?sku=TOR-003&{Q}&promo=none")).json()
+    assert none["stats"]["units"] == 0 and none["promo"]["excluded_units"] == 37  # todas llevaron descuento de plataforma
+    assert none["changes"] == [] and none["levels"]["rows"] == []  # sin unidades no se inventa nada
+    assert (await client.get(f"/api/insights/price-history?sku=TOR-003&{Q}&promo=raro")).status_code == 422
+    assert (await client.get(f"/api/insights/price-history?sku=TOR-003&{Q}&basis=raro")).status_code == 422
 
 
 @pytest.mark.asyncio
