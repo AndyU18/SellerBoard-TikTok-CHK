@@ -13,6 +13,7 @@ import { redo } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const PAGE = 50
 
@@ -43,7 +44,7 @@ export function RedoCharges() {
   const d = data.data
   const rows = d?.rows ?? []
   const total = d?.total ?? 0
-  const slices = (d?.by_subtype ?? []).map((x) => ({ id: x.subtype, label: x.label, value: x.amount }))
+  const slices = (d?.by_subtype ?? []).map((x) => ({ id: x.subtype, label: tb(x.label), value: x.amount }))
   const pages = Math.max(1, Math.ceil(total / PAGE))
 
   const apply = <T,>(set: (v: T) => void) => (v: T) => {
@@ -81,7 +82,7 @@ export function RedoCharges() {
               <option value="">{t('Todos')}</option>
               {(d?.subtypes ?? []).map((s) => (
                 <option key={s.value} value={s.value}>
-                  {t(s.label)}
+                  {tb(s.label)}
                 </option>
               ))}
             </select>
@@ -184,7 +185,7 @@ export function RedoCharges() {
                   <TableCell className="whitespace-nowrap">{r.created_at.slice(0, 10)}</TableCell>
                   <TableCell className="font-mono text-xs">{r.order ?? '—'}</TableCell>
                   <TableCell>
-                    {t(r.label)}
+                    {tb(r.label)}
                     {!r.is_cost && <span className="text-muted-foreground ml-1 text-xs">{t('(no es costo)')}</span>}
                   </TableCell>
                   <TableCell className={`text-right whitespace-nowrap ${r.amount < 0 ? 'text-green-700' : ''}`}>

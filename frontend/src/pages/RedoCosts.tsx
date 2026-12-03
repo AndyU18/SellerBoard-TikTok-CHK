@@ -14,6 +14,7 @@ import { daysFromPreset, redo, type RedoCostBucket, type RedoOrderRow, type Redo
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const ORIGIN_LABEL: Record<RedoOrigin, { label: string; pill: string }> = {
   tiktok_shop: { label: t('TikTok Shop'), pill: PILL.green },
@@ -73,7 +74,7 @@ function OrdersTable({ rows, empty, focus }: { rows: RedoOrderRow[]; empty: stri
             <TableCell>
               <Pill label={ORIGIN_LABEL[o.channel]?.label ?? o.channel} className={ORIGIN_LABEL[o.channel]?.pill ?? PILL.slate} />
             </TableCell>
-            <TableCell>{o.state ?? '—'}</TableCell>
+            <TableCell>{o.state ? tb(o.state) : '—'}</TableCell>
             <TableCell>{o.date}</TableCell>
             <TableCell className="text-right">
               {count(o.labels)}
@@ -198,7 +199,7 @@ export function RedoCosts() {
         subtitle={t('Barras: costo total. Línea (eje derecho): costo promedio por orden.')}
         filename="redo-por-canal"
         csv={channels.map((c) => ({
-          Canal: c.name,
+          Canal: tb(c.name),
           Ordenes: c.orders,
           Costo: c.cost,
           'Costo promedio': c.avg_cost,
@@ -314,7 +315,7 @@ export function RedoCosts() {
                       className={on ? 'bg-blue-100' : pricey(s) ? 'bg-red-50' : ''}
                       onClick={() => setSelState(on ? null : s.key)}
                     >
-                      <TableCell className={on ? 'font-semibold' : ''}>{s.key}</TableCell>
+                      <TableCell className={on ? 'font-semibold' : ''}>{tb(s.key)}</TableCell>
                       <TableCell className="text-right">{count(s.orders)}</TableCell>
                       <TableCell className="text-right">{money(s.cost)}</TableCell>
                       <TableCell className={`text-right ${pricey(s) ? 'font-medium text-red-700' : ''}`}>
@@ -339,8 +340,8 @@ export function RedoCosts() {
             empty(t('Sin órdenes con costo en este período.'))
           ) : (
             <ComboChart
-              data={d?.distribution ?? []}
-              xKey="bucket"
+              data={(d?.distribution ?? []).map((b) => ({ ...b, label: tb(b.bucket) }))}
+              xKey="label"
               leftFormat={(v) => String(v)}
               series={[{ key: 'orders', label: t('Órdenes'), type: 'bar', color: '#2563eb', format: (v) => t('{{count}} órdenes', { count: count(v) }) }]}
               onPointClick={(row) => setBucket((b) => (b === row.bucket ? null : String(row.bucket)))}

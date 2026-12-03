@@ -739,6 +739,8 @@ const gaps: Record<string, string> = {
   'Críticas': 'Critical',
   'Atenciones': 'Warnings',
   'Volumen {{a}} · Tasa {{b}}': 'Volume {{a}} · Rate {{b}}',
+  ' · {{v}} % vs. ritmo actual': ' · {{v}} % vs. current pace',
+  'rango {{low}} – {{high}}{{change}}': 'range {{low}} – {{high}}{{change}}',
 }
 
 export default gaps

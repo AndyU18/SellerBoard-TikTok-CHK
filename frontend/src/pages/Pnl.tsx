@@ -17,6 +17,7 @@ import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 type MoneyKey = Exclude<keyof PnlRow, 'margin'>
 
@@ -140,7 +141,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
             >
               {(categories.data ?? []).map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {tb(c.name)}
                 </option>
               ))}
             </select>
@@ -239,7 +240,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
               {(expenses.data ?? []).map((e) => (
                 <TableRow key={e.id}>
                   <TableCell className="font-medium">{t(e.description)}</TableCell>
-                  <TableCell>{e.category ?? '—'}</TableCell>
+                  <TableCell>{e.category ? tb(e.category) : '—'}</TableCell>
                   <TableCell>{RECURRENCE[e.recurrence]}</TableCell>
                   <TableCell>
                     {e.start_date} → {e.end_date ?? t('sin fin')}
@@ -493,7 +494,7 @@ export function Pnl() {
                     <TableRow key={m.month}>
                       <TableCell>{m.month.slice(0, 7)}</TableCell>
                       <TableCell className="text-sm">
-                        {m.expenses_by_category.map((c) => `${c.category}: ${money(c.amount)}`).join(' · ')}
+                        {m.expenses_by_category.map((c) => `${tb(c.category)}: ${money(c.amount)}`).join(' · ')}
                       </TableCell>
                     </TableRow>
                   ))}

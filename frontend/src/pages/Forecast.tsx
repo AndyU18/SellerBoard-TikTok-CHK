@@ -169,7 +169,7 @@ export function Forecast() {
   }
 
   const changeText = (v: number | null | undefined) =>
-    v == null ? '' : ` · ${v >= 0 ? '+' : ''}${(v * 100).toFixed(0)} % vs. ritmo actual`
+    v == null ? '' : t(' · {{v}} % vs. ritmo actual', { v: `${v >= 0 ? '+' : ''}${(v * 100).toFixed(0)}` })
 
   return (
     <div className="space-y-6">
@@ -206,7 +206,7 @@ export function Forecast() {
             title={t('{{label}} esperadas ({{horizon}} d)', { label: METRIC[k].label, horizon })}
             value={tt ? METRIC[k].format(tt[k].forecast) : '—'}
             hint={
-              tt ? `rango ${METRIC[k].format(tt[k].low)} – ${METRIC[k].format(tt[k].high)}${changeText(tt[k].change)}` : undefined
+              tt ? t('rango {{low}} – {{high}}{{change}}', { low: METRIC[k].format(tt[k].low), high: METRIC[k].format(tt[k].high), change: changeText(tt[k].change) }) : undefined
             }
             className={k === 'net_profit' ? tone(tt?.[k].forecast) : ''}
           />

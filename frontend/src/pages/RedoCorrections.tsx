@@ -13,6 +13,7 @@ import { daysFromPreset, redo, type RedoSkuCorrection } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 type SortKey = 'sku' | 'shipped_orders' | 'orders_with_correction' | 'correction_rate' | 'correction_amount' | 'avg_correction' | 'correction_pct_of_labels'
 
@@ -253,7 +254,7 @@ export function RedoCorrections() {
                       {r.flag && <Pill label={t('Revisar medidas')} className={PILL.red} />}
                     </div>
                     {r.name && <div className="text-muted-foreground max-w-xs truncate text-xs">{r.name}</div>}
-                    {r.flag && r.suggestion && <div className="max-w-xs text-xs whitespace-normal text-red-700">{r.suggestion}</div>}
+                    {r.flag && r.suggestion && <div className="max-w-xs text-xs whitespace-normal text-red-700">{tb(r.suggestion)}</div>}
                   </TableCell>
                   <TableCell className="text-right">{count(r.shipped_orders)}</TableCell>
                   <TableCell className="text-right">{count(r.orders_with_correction)}</TableCell>

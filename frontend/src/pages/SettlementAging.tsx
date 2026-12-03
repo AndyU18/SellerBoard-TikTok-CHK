@@ -10,6 +10,7 @@ import { useScope } from '@/lib/scope'
 import { settlementAging, type AgingBucket, type AgingOrder, type SettlementDifference } from '@/lib/settlementAging'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 /** Cuántas de las órdenes más viejas se piden al servidor (la tabla y su CSV trabajan sobre ellas). */
 const OLDEST_LIMIT = 200
@@ -104,11 +105,11 @@ function OrdersTable({ rows }: { rows: AgingOrder[] }) {
             <TableRow key={`${o.origin}-${o.order_id}`}>
               <TableCell className="font-mono text-xs">{o.order_id}</TableCell>
               <TableCell>
-                <Pill label={o.origin_label} className={o.origin === 'affiliate' ? PILL.blue : PILL.slate} />
+                <Pill label={tb(o.origin_label)} className={o.origin === 'affiliate' ? PILL.blue : PILL.slate} />
                 {o.creator && <span className="text-muted-foreground ml-2 text-xs">{o.creator}</span>}
               </TableCell>
               <TableCell className="text-xs whitespace-nowrap">
-                {o.anchor_date} <span className="text-muted-foreground">({o.anchor_kind})</span>
+                {o.anchor_date} <span className="text-muted-foreground">({tb(o.anchor_kind)})</span>
               </TableCell>
               <TableCell className="text-right">
                 <Pill label={`${o.age_days} d`} className={!o.overdue ? PILL.green : o.age_days >= SEVERE_FROM_DAYS ? PILL.red : PILL.amber} />
