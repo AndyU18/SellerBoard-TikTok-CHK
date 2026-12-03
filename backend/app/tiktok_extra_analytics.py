@@ -488,19 +488,43 @@ def promotion_roi(
     }
 
 
-async def _daily_units(
-    session: AsyncSession, product_ids: set[int] | None, start: date, end: date
-) -> dict[date, tuple[float, float]]:
-    """Unidades y ventas por día de las líneas de orden de TikTok (de los productos dados, o de toda la tienda)."""
-    q = (
-        select(OrderLine.order_date, func.sum(OrderLine.units), func.sum(OrderLine.gross_sales))
-        .join(Account, Account.id == OrderLine.account_id)
-        .where(Account.channel_code == CHANNEL, OrderLine.order_date >= start, OrderLine.order_date <= end)
-        .group_by(OrderLine.order_date)
-    )
-    if product_ids is not None:
-        q = q.where(OrderLine.product_id.in_(product_ids))
-    return {d: (_f(u), _f(s)) for d, u, s in (await session.execute(q)).all()}
+class DailyUnits:
+    """Unidades y ventas por día de las líneas de orden de TikTok, cargadas con UNA consulta.
+
+    Antes se consultaba una vez por actividad (decenas de viajes a la base); ahora se agrupa por día y producto y cada
+    actividad toma su porción en memoria: de sus productos, o de toda la tienda.
+    """
+
+    def __init__(self, rows: list[tuple[date, int | None, float, float]]) -> None:
+        self._total: dict[date, tuple[float, float]] = {}
+        self._by_product: dict[int, dict[date, tuple[float, float]]] = defaultdict(dict)
+        for day, product_id, units, sales in rows:
+            u, s = self._total.get(day, (0.0, 0.0))
+            self._total[day] = (u + units, s + sales)
+            if product_id is not None:
+                self._by_product[product_id][day] = (units, sales)
+
+    @classmethod
+    async def load(cls, session: AsyncSession, start: date, end: date) -> DailyUnits:
+        q = (
+            select(OrderLine.order_date, OrderLine.product_id, func.sum(OrderLine.units), func.sum(OrderLine.gross_sales))
+            .join(Account, Account.id == OrderLine.account_id)
+            .where(Account.channel_code == CHANNEL, OrderLine.order_date >= start, OrderLine.order_date <= end)
+            .group_by(OrderLine.order_date, OrderLine.product_id)
+        )
+        return cls([(d, p, _f(u), _f(s)) for d, p, u, s in (await session.execute(q)).all()])
+
+    def slice(self, product_ids: set[int] | None, start: date, end: date) -> dict[date, tuple[float, float]]:
+        """Serie diaria dentro de [start, end] de los productos dados (o de toda la tienda si es None)."""
+        if product_ids is None:
+            source = self._total
+        else:
+            source = {}
+            for pid in product_ids:
+                for day, (u, s) in self._by_product.get(pid, {}).items():
+                    cu, cs = source.get(day, (0.0, 0.0))
+                    source[day] = (cu + u, cs + s)
+        return {d: v for d, v in source.items() if start <= d <= end}
 
 
 async def promotions(session: AsyncSession, days: int, now: datetime | None = None) -> dict[str, Any]:
@@ -522,15 +546,21 @@ async def promotions(session: AsyncSession, days: int, now: datetime | None = No
     titles = await _titles(session)
     cross = await build_crosswalk(session, since, today)
 
+    shown = acts[:MAX_ROWS]
+    spans = {a.activity_id: _span(a.begin_at, a.end_at, today) for a in shown}
+    starts = [s[0] for s in spans.values() if s is not None]
+    # Una sola lectura de ventas diarias para todas las actividades (ver `DailyUnits`).
+    units = await DailyUnits.load(session, min(starts) - timedelta(days=PROMO_BASELINE_DAYS), today) if starts else DailyUnits([])
+
     rows: list[dict[str, Any]] = []
-    for a in acts[:MAX_ROWS]:
-        span = _span(a.begin_at, a.end_at, today)
+    for a in shown:
+        span = spans[a.activity_id]
         products = links.get(a.activity_id, [])
         masters = {cross.sku_to_master[s] for p in products for s in cross.skus_by_product.get(p.product_id, []) if s in cross.sku_to_master}
         shop_wide = not products
         roi = None
         if span is not None and (masters or shop_wide):
-            daily = await _daily_units(session, None if shop_wide else masters, span[0] - timedelta(days=PROMO_BASELINE_DAYS), span[1])
+            daily = units.slice(None if shop_wide else masters, span[0] - timedelta(days=PROMO_BASELINE_DAYS), span[1])
             roi = promotion_roi(daily, span)
         rows.append(
             {

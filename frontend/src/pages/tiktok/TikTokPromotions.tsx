@@ -18,7 +18,7 @@ import { compareValues } from '@/pages/walmart/walmartSort'
 import { PromoDetail } from './PromoDetail'
 import { PromoGantt } from './PromoGantt'
 import { promoGroup, statusStyle } from './promoStatus'
-import { average, humanize, NO_VALUE, parsePercent, shortDate, toMs } from './tiktokFormat'
+import { average, discountText, humanize, NO_VALUE, parsePercent, shortDate, toMs } from './tiktokFormat'
 import { t } from '@/i18n'
 
 const TOP_RANKING = 12
@@ -64,7 +64,7 @@ function csvRows(rows: PromoActivity[]): CsvRow[] {
     inicio: a.begin_at,
     fin: a.end_at,
     productos: a.product_count,
-    descuento: a.discount,
+    descuento: discountText(a.discount),
     unidades_dia_durante: a.roi?.units_per_day_during,
     unidades_dia_antes: a.roi?.units_per_day_before,
     aumento_unidades: a.roi?.uplift == null ? '' : a.roi.uplift.toFixed(4),

@@ -1,6 +1,7 @@
 import i18next from 'i18next'
 
 import en from '@/i18n/en'
+import { beginLangTransition, resumeLangTransition } from '@/i18n/langTransition'
 
 /**
  * Idiomas de la interfaz. El español es el idioma de origen: el TEXTO en español es la clave, así que una frase que
@@ -65,11 +66,13 @@ export function setLang(lang: Lang): Lang {
   document.documentElement.lang = lang
   listeners.forEach((fn) => fn())
   // Recarga: las constantes de módulo evalúan `t(...)` al cargar, así que solo un arranque nuevo las deja en el idioma elegido.
-  window.location.reload()
+  // Con un velo que se atenúa y se retira al arrancar, para que no se sienta como un reinicio (ver `langTransition`).
+  beginLangTransition(lang, () => window.location.reload())
   return lang
 }
 
 document.documentElement.lang = getLang()
+resumeLangTransition()
 
 /** Traduce una frase en español. En español (o sin traducción) devuelve el mismo texto, con las variables aplicadas. */
 export function t(text: string, vars?: Record<string, string | number | null | undefined>): string {

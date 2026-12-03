@@ -7,7 +7,7 @@ import { count, money } from '@/lib/format'
 import type { PromoActivity } from '@/lib/tiktokPromos'
 
 import { statusStyle } from './promoStatus'
-import { dateRange, humanize, NO_VALUE } from './tiktokFormat'
+import { dateRange, discountText, humanize, NO_VALUE } from './tiktokFormat'
 import { t } from '@/i18n'
 
 const OBSERVATIONAL_NOTE =
@@ -83,7 +83,7 @@ export function PromoDetail({ activity, onClose }: { activity: PromoActivity; on
                       {p.title ?? p.product_id}
                     </TableCell>
                     <TableCell className="text-right">{money(p.activity_price)}</TableCell>
-                    <TableCell>{p.discount ?? NO_VALUE}</TableCell>
+                    <TableCell>{discountText(p.discount) ?? NO_VALUE}</TableCell>
                     <TableCell className="text-right">{p.quantity_limit == null ? t('Sin límite') : count(p.quantity_limit)}</TableCell>
                   </TableRow>
                 ))}

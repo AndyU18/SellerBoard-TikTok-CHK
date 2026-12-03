@@ -54,6 +54,8 @@ import {
   Warehouse,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { loadSession, saveSession } from '@/lib/persistedState'
 
 import { Button } from '@/components/ui/button'
 import { LanguageToggle } from '@/components/LanguageToggle'
@@ -226,6 +228,9 @@ const NAV: NavItem[] = [
   { group: t('Administración'), id: 'users', label: t('Usuarios'), icon: <UsersIcon className={icon} />, permission: 'users.view' },
 ]
 
+/** Identificadores válidos de pantalla (para validar lo que se recuerda). */
+const NAV_IDS = NAV.map((n) => n.id) as Page[]
+
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
 const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'tiktokAds']
 
@@ -252,10 +257,15 @@ function Centered({ children }: { children: ReactNode }) {
 
 export default function App() {
   const { session, me, accessError, can, signOut } = useAuth()
-  const [page, setPage] = useState<Page>('dashboard')
+  // La pantalla abierta se recuerda entre recargas (p. ej. al cambiar de idioma): no se vuelve al Dashboard.
+  const [page, setPageState] = useState<Page>(() => loadSession<Page>('page', NAV_IDS, 'dashboard'))
+  const setPage = (next: Page) => {
+    setPageState(next)
+    saveSession('page', next)
+  }
   // Menú desplegable de TikTok: qué sección está abierta y si la lista está expandida.
   const [tiktokTab, setTiktokTab] = useState<TikTokTab>(loadTikTokTab)
-  const [tiktokOpen, setTiktokOpen] = useState(false)
+  const [tiktokOpen, setTiktokOpen] = useState(page === 'tiktok')
   const openTikTok = (tab: TikTokTab) => {
     setTiktokTab(tab)
     saveTikTokTab(tab)
@@ -395,6 +405,7 @@ export default function App() {
           />
         )}
         {/* El espacio Walmart trae su propia barra, encabezado y pestañas (todo filtrado a Walmart). */}
+        <ErrorBoundary key={`${current}:${tiktokTab}`}>
         {current === 'walmart' && <WalmartHub />}
         {/* TikTok: sus secciones están en la lista desplegable del menú lateral; todo se ve filtrado a TikTok Shop. */}
         {current === 'tiktok' && <TikTokHub tab={tiktokTab} onTab={openTikTok} />}
@@ -448,6 +459,7 @@ export default function App() {
           {current === 'costs' && <Costs />}
           {current === 'import' && <Import />}
         </main>
+        </ErrorBoundary>
       </div>
     </div>
     </ScopeProvider>

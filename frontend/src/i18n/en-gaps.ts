@@ -758,6 +758,10 @@ const gaps: Record<string, string> = {
   "Paquetes creados": "Packages created",
   "Paquetes creados en cada período, por estado actual.": "Packages created in each period, by current status.",
   "Cargas enviadas": "Feeds sent",
+  "Esta pantalla tuvo un problema y no pudo mostrarse.": "This screen ran into a problem and could not be displayed.",
+  "Reintentar": "Try again",
+  "Recargar la página": "Reload the page",
+  "Envío gratis": "Free shipping",
 }
 
 export default gaps

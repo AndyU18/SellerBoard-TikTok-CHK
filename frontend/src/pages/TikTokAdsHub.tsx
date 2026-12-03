@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { usePersistedState } from '@/lib/persistedState'
+
 import { ReadOnlyNote } from '@/components/ads/common'
 import { Callout, ErrorAlert, Hint, Pill, PILL } from '@/components/analytics/ui'
 import { CHIP, SELECT } from '@/lib/adsFormat'
@@ -37,9 +39,11 @@ const ACTIVE = 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dar
  * píxeles y eventos, leads y automatización. Leer exige `profit.view`; modificar exige `ads.manage` y siempre
  * pasa por un cuadro de confirmación que muestra qué cambia.
  */
+const TAB_IDS = TABS.map((tb) => tb.id)
+
 export function TikTokAdsHub() {
   const status = useAsync(() => tiktokAds.status(), [])
-  const [tab, setTab] = useState<TabId>('overview')
+  const [tab, setTab] = usePersistedState<TabId>('adsTab', TAB_IDS, 'overview')
   const [chosen, setChosen] = useState<string>('')
   const s = status.data
   const advertiserId = chosen || s?.advertisers[0]?.id || ''

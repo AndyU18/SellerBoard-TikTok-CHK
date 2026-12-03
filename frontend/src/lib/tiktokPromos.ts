@@ -8,6 +8,9 @@ const BASE = '/api/tiktok'
 // --- promociones -------------------------------------------------------------------------------------
 
 /** Unidades por día durante la actividad contra los días previos (comparación observacional). */
+/** TikTok manda el descuento como texto ("20% off"), vacío, o —en envíos gratis— como un objeto de configuración. */
+export type PromoDiscount = string | Record<string, unknown> | null
+
 export interface PromoRoi {
   days_running: number
   units_per_day_during: number
@@ -24,7 +27,7 @@ export interface PromoProduct {
   product_id: string
   title: string | null
   activity_price: number | null
-  discount: string | null
+  discount: PromoDiscount
   quantity_limit: number | null
 }
 
@@ -40,7 +43,7 @@ export interface PromoActivity {
   begin_at: string | null
   end_at: string | null
   product_count: number | null
-  discount: string | null
+  discount: PromoDiscount
   products: PromoProduct[]
   roi: PromoRoi | null
   roi_scope: PromoRoiScope

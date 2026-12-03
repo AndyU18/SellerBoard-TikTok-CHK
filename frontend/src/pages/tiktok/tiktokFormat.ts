@@ -1,4 +1,5 @@
-import { dl } from '@/i18n'
+import { dl, t } from '@/i18n'
+import type { PromoDiscount } from '@/lib/tiktokPromos'
 // Formatos compartidos por las pantallas de TikTok Shop (promociones, cupones, paquetes).
 export const NO_VALUE = '—'
 
@@ -27,9 +28,16 @@ export function toMs(iso: string | null | undefined): number | null {
   return Number.isNaN(tt) ? null : tt
 }
 
-/** Toma el primer porcentaje de un texto ("20% off", "Descuento 15 %") como fracción (0.2); null si no hay. */
-export function parsePercent(text: string | null | undefined): number | null {
-  const match = text?.match(/(\d+(?:[.,]\d+)?)\s*%/)
+/** Descuento de una promoción como texto legible; un objeto de envío gratis se muestra como tal y lo demás queda vacío. */
+export function discountText(discount: PromoDiscount | undefined): string | null {
+  if (typeof discount === 'string') return discount.trim() || null
+  if (discount && typeof discount === 'object' && 'shipping_discount' in discount) return t('Envío gratis')
+  return null
+}
+
+/** Toma el primer porcentaje de un descuento ("20% off", "Descuento 15 %") como fracción (0.2); null si no hay. */
+export function parsePercent(discount: PromoDiscount | undefined): number | null {
+  const match = discountText(discount)?.match(/(\d+(?:[.,]\d+)?)\s*%/)
   return match ? Number(match[1].replace(',', '.')) / 100 : null
 }
 

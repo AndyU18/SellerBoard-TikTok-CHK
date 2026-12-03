@@ -278,6 +278,19 @@ def test_promotion_roi_compares_against_baseline_and_handles_no_baseline():
     assert analytics.promotion_roi({start: (2.0, 20.0)}, (start, start))["uplift"] is None  # sin línea base: no se inventa
 
 
+def test_daily_units_slices_by_product_or_whole_shop_from_one_read():
+    d1, d2, d3 = date(2026, 11, 1), date(2026, 11, 2), date(2026, 11, 3)
+    units = analytics.DailyUnits([(d1, 7, 2.0, 20.0), (d1, 8, 1.0, 10.0), (d2, 7, 4.0, 40.0), (d3, None, 5.0, 50.0)])
+    # Un producto: solo sus días, dentro de la ventana.
+    assert units.slice({7}, d1, d2) == {d1: (2.0, 20.0), d2: (4.0, 40.0)}
+    assert units.slice({7}, d2, d3) == {d2: (4.0, 40.0)}
+    # Varios productos del mismo día se suman.
+    assert units.slice({7, 8}, d1, d1) == {d1: (3.0, 30.0)}
+    # Toda la tienda incluye también las líneas sin producto.
+    assert units.slice(None, d1, d3) == {d1: (3.0, 30.0), d2: (4.0, 40.0), d3: (5.0, 50.0)}
+    assert analytics.DailyUnits([]).slice(None, d1, d3) == {}
+
+
 # --- fetch / sincronización --------------------------------------------------------------------------
 
 
