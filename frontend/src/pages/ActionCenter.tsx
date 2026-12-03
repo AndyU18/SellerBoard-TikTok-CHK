@@ -19,23 +19,24 @@ import {
 } from '@/lib/actions'
 import { count, isoDate, money } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const DONE_WINDOW_DAYS = 7 // mismo criterio que el backend para "resueltas esta semana"
 const DAY_MS = 86_400_000
 const MAX_NOTE = 500
 
 const EFFORT: Record<ActionEffort, { label: string; pill: string }> = {
-  low: { label: 'Esfuerzo bajo', pill: PILL.green },
-  medium: { label: 'Esfuerzo medio', pill: PILL.amber },
-  high: { label: 'Esfuerzo alto', pill: PILL.red },
+  low: { label: msg('Esfuerzo bajo'), pill: PILL.green },
+  medium: { label: msg('Esfuerzo medio'), pill: PILL.amber },
+  high: { label: msg('Esfuerzo alto'), pill: PILL.red },
 }
 
 type Tab = ActionStatus
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'open', label: 'Abiertas' },
-  { value: 'snoozed', label: 'Pospuestas' },
-  { value: 'done', label: 'Hechas' },
-  { value: 'dismissed', label: 'Descartadas' },
+  { value: 'open', label: msg('Abiertas') },
+  { value: 'snoozed', label: msg('Pospuestas') },
+  { value: 'done', label: msg('Hechas') },
+  { value: 'dismissed', label: msg('Descartadas') },
 ]
 
 const EMPTY_TEXT: Record<Tab, string> = {
@@ -98,14 +99,14 @@ function KindChips({
   onSelect: (kind: string | null) => void
 }) {
   return (
-    <div role="group" aria-label="Filtrar por área" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t('Filtrar por área')} className="flex flex-wrap gap-2">
       <button
         type="button"
         aria-pressed={selected === null}
         onClick={() => onSelect(null)}
         className={`rounded-full border px-3 py-1 text-sm ${selected === null ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
       >
-        Todas
+        {t('Todas')}
       </button>
       {totals.map((tt) => (
         <button
@@ -115,7 +116,7 @@ function KindChips({
           onClick={() => onSelect(selected === tt.kind ? null : tt.kind)}
           className={`rounded-full border px-3 py-1 text-sm ${selected === tt.kind ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
         >
-          {tt.label} · {count(tt.count)} · {money(tt.impact_usd)}
+          {t(tt.label)} · {count(tt.count)} · {money(tt.impact_usd)}
         </button>
       ))}
     </div>
@@ -133,13 +134,13 @@ function KindChart({
 }) {
   return (
     <ChartCard
-      title="Dinero en juego por área"
-      subtitle="Estimación a 30 días de las acciones abiertas. Clic en una barra para filtrar la lista."
+      title={t('Dinero en juego por área')}
+      subtitle={t('Estimación a 30 días de las acciones abiertas. Clic en una barra para filtrar la lista.')}
       filename="acciones-dinero-por-area"
       csv={totals.map((tt) => ({ area: tt.label, acciones: tt.count, dinero_en_juego: Math.round(tt.impact_usd * 100) / 100 }))}
     >
       {totals.length === 0 ? (
-        <EmptyChart>Sin acciones abiertas.</EmptyChart>
+        <EmptyChart>{t('Sin acciones abiertas.')}</EmptyChart>
       ) : (
         <ResponsiveContainer width="100%" height={Math.max(160, totals.length * 40)}>
           <BarChart data={totals} layout="vertical" margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
@@ -154,8 +155,8 @@ function KindChart({
                   <TipBox
                     title={p.label}
                     rows={[
-                      { label: 'Dinero en juego', value: money(p.impact_usd), color: COLOR.bad },
-                      { label: 'Acciones abiertas', value: count(p.count) },
+                      { label: t('Dinero en juego'), value: money(p.impact_usd), color: COLOR.bad },
+                      { label: t('Acciones abiertas'), value: count(p.count) },
                     ]}
                   />
                 ) : null
@@ -199,8 +200,8 @@ function StatusComposer({
   return (
     <div className="bg-muted/40 space-y-3 rounded-md border p-3" role="group" aria-label={label}>
       {status === 'snoozed' && (
-        <div role="group" aria-label="Posponer por" className="flex flex-wrap items-center gap-1">
-          <span className="text-muted-foreground mr-1 text-xs">Posponer</span>
+        <div role="group" aria-label={t('Posponer por')} className="flex flex-wrap items-center gap-1">
+          <span className="text-muted-foreground mr-1 text-xs">{t('Posponer')}</span>
           {SNOOZE_OPTIONS.map((d) => (
             <button
               key={d}
@@ -209,20 +210,19 @@ function StatusComposer({
               onClick={() => setDays(d)}
               className={`rounded-md border px-2.5 py-1 text-xs ${days === d ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
             >
-              {d} días
-            </button>
+              {t('{{d}} días', { d })}</button>
           ))}
         </div>
       )}
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted-foreground text-xs">Nota (opcional)</span>
+        <span className="text-muted-foreground text-xs">{t('Nota (opcional)')}</span>
         <textarea
           value={note}
           maxLength={MAX_NOTE}
           rows={2}
           onChange={(e) => setNote(e.target.value)}
           className="border-input bg-background w-full rounded-md border px-2 py-1.5 text-sm"
-          placeholder="Qué se hizo o por qué"
+          placeholder={t('Qué se hizo o por qué')}
         />
       </label>
       <div className="flex gap-2">
@@ -231,10 +231,10 @@ function StatusComposer({
           disabled={busy}
           onClick={() => onConfirm({ status, note: note.trim() || undefined, snooze_days: status === 'snoozed' ? days : undefined })}
         >
-          Confirmar
+          {t('Confirmar')}
         </Button>
         <Button size="sm" variant="ghost" onClick={onCancel}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
       </div>
     </div>
@@ -269,7 +269,7 @@ function ActionCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-medium">{item.title}</h3>
+              <h3 className="font-medium">{t(item.title)}</h3>
               <Pill label={item.kind_label} className={PILL.slate} />
               <Pill label={effort.label} className={effort.pill} />
             </div>
@@ -277,29 +277,29 @@ function ActionCard({
           </div>
           <div className="text-right">
             <div className="text-xl font-semibold tabular-nums">{money(item.impact_usd)}</div>
-            <div className="text-muted-foreground text-xs">estimado</div>
+            <div className="text-muted-foreground text-xs">{t('estimado')}</div>
           </div>
         </div>
 
         <div
           className="h-1.5 overflow-hidden rounded-full bg-slate-100"
           role="img"
-          aria-label={`Impacto relativo: ${width}% de la acción más grande`}
+          aria-label={t('Impacto relativo: {{width}}% de la acción más grande', { width })}
         >
           <div className="h-full rounded-full bg-red-400" style={{ width: `${width}%` }} />
         </div>
 
         <details className="text-xs">
-          <summary className="text-muted-foreground hover:text-foreground cursor-pointer">Cómo se calculó</summary>
+          <summary className="text-muted-foreground hover:text-foreground cursor-pointer">{t('Cómo se calculó')}</summary>
           <p className="text-muted-foreground mt-1">{item.impact_basis}</p>
         </details>
 
         {item.status === 'snoozed' && item.snoozed_until && (
-          <p className="text-xs text-amber-700">Pospuesta hasta el {item.snoozed_until}.</p>
+          <p className="text-xs text-amber-700">{t('Pospuesta hasta el {{snoozed_until}}.', { snoozed_until: item.snoozed_until })}</p>
         )}
-        {item.status !== 'open' && item.note && <p className="text-xs italic">Nota: {item.note}</p>}
+        {item.status !== 'open' && item.note && <p className="text-xs italic">{t('Nota: {{note}}', { note: item.note })}</p>}
         {item.status !== 'open' && item.updated_by && (
-          <p className="text-muted-foreground text-xs">Por {item.updated_by}</p>
+          <p className="text-muted-foreground text-xs">{t('Por {{updated_by}}', { updated_by: item.updated_by })}</p>
         )}
 
         {composing ? (
@@ -308,24 +308,24 @@ function ActionCard({
           <div className="flex flex-wrap gap-2">
             {onNavigate && (
               <Button size="sm" variant="outline" onClick={() => onNavigate(item.target)}>
-                Ir a la pantalla
+                {t('Ir a la pantalla')}
               </Button>
             )}
             {item.status === 'open' ? (
               <>
                 <Button size="sm" disabled={busy} onClick={() => setComposing('done')}>
-                  Hecha
+                  {t('Hecha')}
                 </Button>
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => setComposing('snoozed')}>
-                  Posponer
+                  {t('Posponer')}
                 </Button>
                 <Button size="sm" variant="ghost" disabled={busy} onClick={() => setComposing('dismissed')}>
-                  Descartar
+                  {t('Descartar')}
                 </Button>
               </>
             ) : (
               <Button size="sm" variant="outline" disabled={busy} onClick={() => onChange(item.key, { status: 'open' })}>
-                Reabrir
+                {t('Reabrir')}
               </Button>
             )}
           </div>
@@ -335,9 +335,9 @@ function ActionCard({
   )
 }
 
-function TabBar({ value, counts, onChange }: { value: Tab; counts: Record<Tab, number>; onChange: (t: Tab) => void }) {
+function TabBar({ value, counts, onChange }: { value: Tab; counts: Record<Tab, number>; onChange: (tab: Tab) => void }) {
   return (
-    <div role="tablist" aria-label="Estado de las acciones" className="flex flex-wrap gap-1">
+    <div role="tablist" aria-label={t('Estado de las acciones')} className="flex flex-wrap gap-1">
       {TABS.map((tt) => (
         <button
           key={tt.value}
@@ -347,7 +347,7 @@ function TabBar({ value, counts, onChange }: { value: Tab; counts: Record<Tab, n
           onClick={() => onChange(tt.value)}
           className={`rounded-md border px-3 py-1.5 text-sm ${value === tt.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
         >
-          {tt.label} <span className="opacity-70">({counts[tt.value]})</span>
+          {t(tt.label)} <span className="opacity-70">({counts[tt.value]})</span>
         </button>
       ))}
     </div>
@@ -425,16 +425,15 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Centro de acciones</h1>
+          <h1 className="text-2xl font-semibold">{t('Centro de acciones')}</h1>
           <p className="text-muted-foreground text-sm">{description}</p>
         </div>
         <Button size="sm" variant="outline" onClick={refresh} disabled={data.loading}>
-          <RefreshCw className={data.loading ? 'animate-spin' : ''} /> Actualizar
+          <RefreshCw className={data.loading ? 'animate-spin' : ''} /> {t('Actualizar')}
         </Button>
       </div>
       <Hint>
-        Lo que conviene hacer ahora, ordenado por dinero en juego. Los importes son estimaciones a 30 días (cada acción
-        explica cómo se calculó) y las acciones cubren todo el negocio, sin importar los filtros de arriba.
+        {t('Lo que conviene hacer ahora, ordenado por dinero en juego. Los importes son estimaciones a 30 días (cada acción explica cómo se calculó) y las acciones cubren todo el negocio, sin importar los filtros de arriba.')}
       </Hint>
 
       <ErrorAlert message={data.error} />
@@ -445,24 +444,24 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
       )}
       {d && d.errors.length > 0 && (
         <Callout>
-          <strong>Algunas áreas no se pudieron calcular:</strong>{' '}
-          {d.errors.map((e) => e.label).join(', ')}. Las demás acciones sí están al día.
+          <strong>{t('Algunas áreas no se pudieron calcular:')}</strong>{' '}
+          {d.errors.map((e) => e.label).join(', ')}{t('. Las demás acciones sí están al día.')}
         </Callout>
       )}
-      {data.loading && !d && <p className="text-muted-foreground text-sm">Calculando acciones…</p>}
+      {data.loading && !d && <p className="text-muted-foreground text-sm">{t('Calculando acciones…')}</p>}
 
       {d && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi title="Acciones abiertas" value={count(byStatus.open.length)} />
-            <Kpi title="Dinero en juego" value={money(sumImpact(byStatus.open))} hint="Estimado a 30 días" className="text-red-600" />
+            <Kpi title={t('Acciones abiertas')} value={count(byStatus.open.length)} />
+            <Kpi title={t('Dinero en juego')} value={money(sumImpact(byStatus.open))} hint={t('Estimado a 30 días')} className="text-red-600" />
             <Kpi
-              title="Resueltas esta semana"
+              title={t('Resueltas esta semana')}
               value={count(doneThisWeek.length)}
-              hint={`${money(sumImpact(doneThisWeek))} de impacto`}
+              hint={t('{{money}} de impacto', { money: money(sumImpact(doneThisWeek)) })}
               className="text-emerald-600"
             />
-            <Kpi title="Pospuestas" value={count(byStatus.snoozed.length)} hint={`${money(sumImpact(byStatus.snoozed))} en espera`} />
+            <Kpi title={t('Pospuestas')} value={count(byStatus.snoozed.length)} hint={t('{{money}} en espera', { money: money(sumImpact(byStatus.snoozed)) })} />
           </div>
 
           <KindChips totals={totals} selected={kind} onSelect={setKind} />
@@ -473,7 +472,7 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
             <div role="tabpanel" aria-label={TABS.find((tt) => tt.value === tab)?.label} className="space-y-3">
               {visible.length === 0 ? (
                 <p className="text-muted-foreground rounded-md border border-dashed p-6 text-center text-sm">
-                  {kind && byStatus[tab].length > 0 ? 'Ninguna acción de esta área en esta pestaña.' : EMPTY_TEXT[tab]}
+                  {kind && byStatus[tab].length > 0 ? t('Ninguna acción de esta área en esta pestaña.') : EMPTY_TEXT[tab]}
                 </p>
               ) : (
                 visible.map((item) => (

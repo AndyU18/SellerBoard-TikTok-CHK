@@ -15,14 +15,15 @@ import { count, money, tone } from '@/lib/format'
 import { rangeDays } from '@/lib/periodDays'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const STATUS: Record<FloorStatus, { label: string; pill: string }> = {
-  loss: { label: 'Pierde dinero', pill: PILL.red },
-  below_target: { label: 'Bajo la meta', pill: PILL.amber },
-  ok: { label: 'En la meta', pill: PILL.green },
-  headroom: { label: 'Margen de sobra', pill: PILL.blue },
-  no_cost: { label: 'Sin costo', pill: PILL.slate },
-  insufficient: { label: 'Pocas ventas', pill: PILL.slate },
+  loss: { label: msg('Pierde dinero'), pill: PILL.red },
+  below_target: { label: msg('Bajo la meta'), pill: PILL.amber },
+  ok: { label: msg('En la meta'), pill: PILL.green },
+  headroom: { label: msg('Margen de sobra'), pill: PILL.blue },
+  no_cost: { label: msg('Sin costo'), pill: PILL.slate },
+  insufficient: { label: msg('Pocas ventas'), pill: PILL.slate },
 }
 
 export function Pricing() {
@@ -103,13 +104,13 @@ export function Pricing() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Precios</h1>
-          <p className="text-muted-foreground text-xs">Período del filtro de arriba: últimos {days} días.</p>
+          <h1 className="text-2xl font-semibold">{t('Precios')}</h1>
+          <p className="text-muted-foreground text-xs">{t('Período del filtro de arriba: últimos {{days}} días.', { days })}</p>
         </div>
         <div className="flex flex-wrap items-end gap-4">
           {tab === 'floor' && (
             <NumberField
-              label="Margen meta"
+              label={t('Margen meta')}
               value={Math.round(margin * 100)}
               min={0}
               max={80}
@@ -121,11 +122,11 @@ export function Pricing() {
       </div>
 
       <Segmented
-        label="Sección"
+        label={t('Sección')}
         value={tab}
         options={[
-          { value: 'floor', label: 'Piso rentable por producto' },
-          { value: 'parity', label: 'Paridad entre canales' },
+          { value: 'floor', label: t('Piso rentable por producto') },
+          { value: 'parity', label: t('Paridad entre canales') },
         ]}
         onChange={setTab}
       />
@@ -135,40 +136,40 @@ export function Pricing() {
           <ErrorAlert message={floor.error} />
           {(sm?.loss ?? 0) > 0 && (
             <Callout tone="danger">
-              <strong>{count(sm?.loss ?? 0)} productos se venden por debajo de su precio de equilibrio.</strong> Cada
+              <strong>{t('{{count}} productos se venden por debajo de su precio de equilibrio.', { count: count(sm?.loss ?? 0) })}</strong> Cada
               unidad que venden pierde dinero con las comisiones, el envío y el costo de los últimos {days} días.
             </Callout>
           )}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <Kpi
-              title="Pierden dinero"
+              title={t('Pierden dinero')}
               value={count(sm?.loss ?? 0)}
-              hint="precio cobrado menor al equilibrio"
+              hint={t('precio cobrado menor al equilibrio')}
               className={(sm?.loss ?? 0) > 0 ? 'text-red-600' : ''}
             />
             <Kpi
-              title="Bajo la meta"
+              title={t('Bajo la meta')}
               value={count(sm?.below_target ?? 0)}
-              hint={`ganan menos de ${Math.round(margin * 100)}%`}
+              hint={t('ganan menos de {{round}}%', { round: Math.round(margin * 100) })}
             />
-            <Kpi title="Margen de sobra" value={count(sm?.headroom ?? 0)} hint="pueden bajar precio o subir descuento" />
+            <Kpi title={t('Margen de sobra')} value={count(sm?.headroom ?? 0)} hint={t('pueden bajar precio o subir descuento')} />
             <Kpi
-              title="Utilidad que dejas de ganar"
+              title={t('Utilidad que dejas de ganar')}
               value={money(sm?.profit_gap_total ?? 0)}
-              hint="si todos llegaran a la meta, con las unidades vendidas"
+              hint={t('si todos llegaran a la meta, con las unidades vendidas')}
               className={(sm?.profit_gap_total ?? 0) > 0 ? 'text-amber-600' : ''}
             />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Precio cobrado vs. margen por producto"
-              subtitle={`Tamaño = ventas, color = canal. La línea marca el margen meta (${Math.round(margin * 100)} %). Clic en una burbuja para ver el detalle.`}
+              title={t('Precio cobrado vs. margen por producto')}
+              subtitle={t('Tamaño = ventas, color = canal. La línea marca el margen meta ({{round}} %). Clic en una burbuja para ver el detalle.', { round: Math.round(margin * 100) })}
               filename="precio-vs-margen"
               csv={bubbles.map((b) => ({ producto: b.label, precio_cobrado: b.x, margen: b.y, ventas: b.z }))}
             >
               {floor.loading && !floor.data ? (
-                <EmptyChart>Cargando…</EmptyChart>
+                <EmptyChart>{t('Cargando…')}</EmptyChart>
               ) : (
                 <BubbleChart
                   points={bubbles}
@@ -184,17 +185,17 @@ export function Pricing() {
               )}
             </ChartCard>
             <ChartCard
-              title="Brecha entre precio cobrado y precio mínimo"
-              subtitle="Por unidad: verde = sobra sobre el equilibrio, rojo = se vende por debajo. Clic en una barra para ver el detalle."
+              title={t('Brecha entre precio cobrado y precio mínimo')}
+              subtitle={t('Por unidad: verde = sobra sobre el equilibrio, rojo = se vende por debajo. Clic en una barra para ver el detalle.')}
               filename="brecha-precio-minimo"
               csv={gaps.map((g) => ({ producto: g.label, brecha_por_unidad: g.gap }))}
             >
               {floor.loading && !floor.data ? (
-                <EmptyChart>Cargando…</EmptyChart>
+                <EmptyChart>{t('Cargando…')}</EmptyChart>
               ) : (
                 <HBarChart
                   rows={gaps}
-                  series={[{ key: 'gap', label: 'Precio cobrado − equilibrio' }]}
+                  series={[{ key: 'gap', label: t('Precio cobrado − equilibrio') }]}
                   format={money}
                   refLine={0}
                   rowColor={(r) => (Number(r.gap) < 0 ? COLOR.bad : COLOR.good)}
@@ -215,18 +216,18 @@ export function Pricing() {
                     <Pill label={STATUS[picked.status].label} className={STATUS[picked.status].pill} />
                   </div>
                   <button type="button" className="text-muted-foreground text-xs underline" onClick={() => setSelected(null)}>
-                    Cerrar
+                    {t('Cerrar')}
                   </button>
                 </div>
                 <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-4">
-                  <span>Precio de lista: <strong>{money(picked.list_price)}</strong></span>
-                  <span>Precio cobrado: <strong>{money(picked.realized_price)}</strong></span>
-                  <span>Equilibrio: <strong>{money(picked.break_even_price)}</strong></span>
-                  <span>Precio meta: <strong>{money(picked.target_price)}</strong></span>
-                  <span>Costo unitario: <strong>{money(picked.cogs_unit)}</strong></span>
-                  <span>Envío por unidad: <strong>{money(picked.shipping_unit)}</strong></span>
-                  <span>Comisión: <strong>{pct1(picked.fee_rate)}</strong></span>
-                  <span>Utilidad por unidad: <strong className={tone(picked.unit_profit)}>{money(picked.unit_profit)}</strong></span>
+                  <span>{t('Precio de lista:')} <strong>{money(picked.list_price)}</strong></span>
+                  <span>{t('Precio cobrado:')} <strong>{money(picked.realized_price)}</strong></span>
+                  <span>{t('Equilibrio:')} <strong>{money(picked.break_even_price)}</strong></span>
+                  <span>{t('Precio meta:')} <strong>{money(picked.target_price)}</strong></span>
+                  <span>{t('Costo unitario:')} <strong>{money(picked.cogs_unit)}</strong></span>
+                  <span>{t('Envío por unidad:')} <strong>{money(picked.shipping_unit)}</strong></span>
+                  <span>{t('Comisión:')} <strong>{pct1(picked.fee_rate)}</strong></span>
+                  <span>{t('Utilidad por unidad:')} <strong className={tone(picked.unit_profit)}>{money(picked.unit_profit)}</strong></span>
                 </div>
               </CardContent>
             </Card>
@@ -234,21 +235,21 @@ export function Pricing() {
 
           <div className="flex flex-wrap items-end gap-4">
             <Input
-              placeholder="Buscar por SKU o nombre"
-              aria-label="Buscar producto"
+              placeholder={t('Buscar por SKU o nombre')}
+              aria-label={t('Buscar producto')}
               className="w-64"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
             <Segmented
-              label="Estado"
+              label={t('Estado')}
               value={status}
               options={[
-                { value: 'all', label: 'Todos' },
-                { value: 'loss', label: 'Pierden', count: sm?.loss },
-                { value: 'below_target', label: 'Bajo la meta', count: sm?.below_target },
-                { value: 'ok', label: 'En la meta', count: sm?.ok },
-                { value: 'headroom', label: 'Margen de sobra', count: sm?.headroom },
+                { value: 'all', label: t('Todos') },
+                { value: 'loss', label: t('Pierden'), count: sm?.loss },
+                { value: 'below_target', label: t('Bajo la meta'), count: sm?.below_target },
+                { value: 'ok', label: t('En la meta'), count: sm?.ok },
+                { value: 'headroom', label: t('Margen de sobra'), count: sm?.headroom },
               ]}
               onChange={setStatus}
             />
@@ -259,22 +260,22 @@ export function Pricing() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Producto</TableHead>
-                    <TableHead className="text-right">Unid.</TableHead>
-                    <TableHead className="text-right">Precio cobrado</TableHead>
-                    <TableHead className="text-right">Equilibrio</TableHead>
-                    <TableHead className="text-right">Precio meta</TableHead>
-                    <TableHead className="text-right">Lista sugerida</TableHead>
-                    <TableHead className="text-right">Descuento máx.</TableHead>
-                    <TableHead className="text-right">Margen</TableHead>
-                    <TableHead>Estado</TableHead>
+                    <TableHead>{t('Producto')}</TableHead>
+                    <TableHead className="text-right">{t('Unid.')}</TableHead>
+                    <TableHead className="text-right">{t('Precio cobrado')}</TableHead>
+                    <TableHead className="text-right">{t('Equilibrio')}</TableHead>
+                    <TableHead className="text-right">{t('Precio meta')}</TableHead>
+                    <TableHead className="text-right">{t('Lista sugerida')}</TableHead>
+                    <TableHead className="text-right">{t('Descuento máx.')}</TableHead>
+                    <TableHead className="text-right">{t('Margen')}</TableHead>
+                    <TableHead>{t('Estado')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={9} className="text-muted-foreground py-10 text-center">
-                        {floor.loading ? 'Cargando…' : 'Sin productos con este filtro.'}
+                        {floor.loading ? t('Cargando…') : t('Sin productos con este filtro.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -306,13 +307,7 @@ export function Pricing() {
               </Table>
             </CardContent>
           </Card>
-          <Hint>
-            Precio cobrado = lo que realmente paga el cliente después de tus promociones. Equilibrio = precio con el que
-            no ganas ni pierdes, con la comisión, los reembolsos, el envío y el costo reales de los últimos {days} días.
-            Precio meta = el que deja el margen elegido. Lista sugerida = precio de lista que lo logra manteniendo tu
-            promoción actual. Descuento máximo = cuánto puedes bajar la lista antes de llegar al equilibrio. Sin costo
-            cargado o con menos de 3 unidades no se calcula un veredicto.
-          </Hint>
+          <Hint>{t('Precio cobrado = lo que realmente paga el cliente después de tus promociones. Equilibrio = precio con el que no ganas ni pierdes, con la comisión, los reembolsos, el envío y el costo reales de los últimos {{days}} días. Precio meta = el que deja el margen elegido. Lista sugerida = precio de lista que lo logra manteniendo tu promoción actual. Descuento máximo = cuánto puedes bajar la lista antes de llegar al equilibrio. Sin costo cargado o con menos de 3 unidades no se calcula un veredicto.', { days })}</Hint>
         </>
       )}
 
@@ -320,22 +315,21 @@ export function Pricing() {
         <>
           <ErrorAlert message={parity.error} />
           <Callout tone="info">
-            La paridad compara el mismo producto entre canales (se unen variantes como <code>-1PK</code>), así que ignora
-            el filtro de canal de arriba.
+            {t('La paridad compara el mismo producto entre canales (se unen variantes como -1PK), así que ignora el filtro de canal de arriba.')}
           </Callout>
           <div className="grid gap-4 md:grid-cols-2">
-            <Kpi title="Productos en 2 canales o más" value={count(parity.data?.summary.products ?? 0)} />
+            <Kpi title={t('Productos en 2 canales o más')} value={count(parity.data?.summary.products ?? 0)} />
             <Kpi
-              title="Con brecha de precio (10 % o más)"
+              title={t('Con brecha de precio (10 % o más)')}
               value={count(parity.data?.summary.with_gap ?? 0)}
-              hint="mismo producto, precio muy distinto"
+              hint={t('mismo producto, precio muy distinto')}
               className={(parity.data?.summary.with_gap ?? 0) > 0 ? 'text-amber-600' : ''}
             />
           </div>
 
           <ChartCard
-            title="Precio cobrado por canal (mismo producto)"
-            subtitle="Los 12 productos con mayor brecha. Apaga canales con la leyenda."
+            title={t('Precio cobrado por canal (mismo producto)')}
+            subtitle={t('Los 12 productos con mayor brecha. Apaga canales con la leyenda.')}
             filename="paridad-precios"
             csv={(parity.data?.rows ?? []).flatMap((r) =>
               r.channels.map((c) => ({
@@ -348,7 +342,7 @@ export function Pricing() {
             )}
           >
             {parity.loading && !parity.data ? (
-              <EmptyChart>Cargando…</EmptyChart>
+              <EmptyChart>{t('Cargando…')}</EmptyChart>
             ) : (
               <ComboChart data={parityRows} xKey="name" series={paritySeries} leftFormat={axisMoney} height={300} />
             )}
@@ -358,18 +352,18 @@ export function Pricing() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Producto</TableHead>
-                    <TableHead>Precio por canal</TableHead>
-                    <TableHead>Utilidad por unidad</TableHead>
-                    <TableHead className="text-right">Brecha</TableHead>
-                    <TableHead>Conviene vender en</TableHead>
+                    <TableHead>{t('Producto')}</TableHead>
+                    <TableHead>{t('Precio por canal')}</TableHead>
+                    <TableHead>{t('Utilidad por unidad')}</TableHead>
+                    <TableHead className="text-right">{t('Brecha')}</TableHead>
+                    <TableHead>{t('Conviene vender en')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {(parity.data?.rows.length ?? 0) === 0 && (
                     <TableRow>
                       <TableCell colSpan={5} className="text-muted-foreground py-10 text-center">
-                        {parity.loading ? 'Cargando…' : 'Ningún producto se vende todavía en dos canales.'}
+                        {parity.loading ? t('Cargando…') : t('Ningún producto se vende todavía en dos canales.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -379,7 +373,7 @@ export function Pricing() {
                         <div className="flex min-w-48 flex-col">
                           <span className="font-medium">{r.product_name ?? r.base_sku}</span>
                           <span className="text-muted-foreground text-xs">{r.base_sku}</span>
-                          {!r.complete_costs && <span className="text-xs text-amber-700">falta costo en algún canal</span>}
+                          {!r.complete_costs && <span className="text-xs text-amber-700">{t('falta costo en algún canal')}</span>}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -387,7 +381,7 @@ export function Pricing() {
                           {r.channels.map((c) => (
                             <span key={c.channel}>
                               {CHANNEL_LABEL[c.channel]}: <strong>{money(c.realized_price)}</strong>
-                              <span className="text-muted-foreground"> · {count(c.units)} unid.</span>
+                              <span className="text-muted-foreground">{t(' · {{count}} unid.', { count: count(c.units) })}</span>
                             </span>
                           ))}
                         </div>
@@ -412,8 +406,7 @@ export function Pricing() {
             </CardContent>
           </Card>
           <Hint>
-            Brecha = diferencia entre el precio más alto y el más bajo que realmente se cobró. “Conviene vender en” es
-            el canal con más utilidad por unidad en este periodo; no considera inventario disponible por canal.
+            {t('Brecha = diferencia entre el precio más alto y el más bajo que realmente se cobró. “Conviene vender en” es el canal con más utilidad por unidad en este periodo; no considera inventario disponible por canal.')}
           </Hint>
         </>
       )}

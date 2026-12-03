@@ -11,12 +11,13 @@ import { api, type AbcClass, type Filters, type ParetoRow } from '@/lib/api'
 import { count, money, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const CLASS_INFO: Record<AbcClass, { label: string; hint: string; badge: string }> = {
-  A: { label: 'Clase A', hint: 'hasta el 80% del total', badge: 'bg-green-100 text-green-800' },
-  B: { label: 'Clase B', hint: 'del 80% al 95%', badge: 'bg-amber-100 text-amber-800' },
-  C: { label: 'Clase C', hint: 'el 5% restante', badge: 'bg-slate-100 text-slate-700' },
-  loss: { label: 'Pierden dinero', hint: 'utilidad negativa', badge: 'bg-red-100 text-red-800' },
+  A: { label: msg('Clase A'), hint: msg('hasta el 80% del total'), badge: 'bg-green-100 text-green-800' },
+  B: { label: msg('Clase B'), hint: msg('del 80% al 95%'), badge: 'bg-amber-100 text-amber-800' },
+  C: { label: msg('Clase C'), hint: msg('el 5% restante'), badge: 'bg-slate-100 text-slate-700' },
+  loss: { label: msg('Pierden dinero'), hint: msg('utilidad negativa'), badge: 'bg-red-100 text-red-800' },
 }
 const ORDER: AbcClass[] = ['A', 'B', 'C', 'loss']
 const CHART_LIMIT = 25
@@ -35,7 +36,7 @@ function ParetoCurve({ data, label, onPick }: { data: CurveRow[]; label: string;
     })
   const items = [
     { key: 'value', label, color: '#3b82f6', bar: true },
-    { key: 'cumulative', label: 'Acumulado %', color: '#0f172a', bar: false },
+    { key: 'cumulative', label: t('Acumulado %'), color: '#0f172a', bar: false },
   ]
   return (
     <div>
@@ -52,14 +53,14 @@ function ParetoCurve({ data, label, onPick }: { data: CurveRow[]; label: string;
               className={`inline-block size-3 ${i.bar ? 'rounded-sm' : 'rounded-full border-2 bg-white'}`}
               style={i.bar ? { background: i.color } : { borderColor: i.color }}
             />
-            {i.label}
+            {t(i.label)}
           </button>
         ))}
         <span className="text-muted-foreground flex items-center gap-1.5">
-          <span className="inline-block w-4 border-t-2 border-dashed border-green-600" /> 80% (clase A)
+          <span className="inline-block w-4 border-t-2 border-dashed border-green-600" /> {t('80% (clase A)')}
         </span>
         <span className="text-muted-foreground flex items-center gap-1.5">
-          <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" /> 95% (clase B)
+          <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" /> {t('95% (clase B)')}
         </span>
       </div>
       <ResponsiveContainer width="100%" height={340}>
@@ -76,7 +77,7 @@ function ParetoCurve({ data, label, onPick }: { data: CurveRow[]; label: string;
                   title={`${d.name} (${d.sku})`}
                   rows={[
                     { label, value: money(d.value), color: '#3b82f6' },
-                    { label: 'Acumulado', value: `${d.cumulative.toFixed(1)}%`, color: '#0f172a' },
+                    { label: t('Acumulado'), value: `${d.cumulative.toFixed(1)}%`, color: '#0f172a' },
                   ]}
                 />
               ) : null
@@ -150,12 +151,12 @@ export function Pareto() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Rendimiento de productos (Pareto ABC)</h1>
+      <h1 className="text-2xl font-semibold">{t('Rendimiento de productos (Pareto ABC)')}</h1>
 
       <Tabs value={metric} onValueChange={(v) => setMetric(v as 'profit' | 'sales')}>
         <TabsList>
-          <TabsTrigger value="profit">Por utilidad neta</TabsTrigger>
-          <TabsTrigger value="sales">Por ventas</TabsTrigger>
+          <TabsTrigger value="profit">{t('Por utilidad neta')}</TabsTrigger>
+          <TabsTrigger value="sales">{t('Por ventas')}</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -169,12 +170,12 @@ export function Pareto() {
             <Card key={c}>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                  <span className={`rounded px-2 py-0.5 text-xs ${CLASS_INFO[c].badge}`}>{CLASS_INFO[c].label}</span>
-                  <span className="text-muted-foreground text-xs font-normal">{CLASS_INFO[c].hint}</span>
+                  <span className={`rounded px-2 py-0.5 text-xs ${CLASS_INFO[c].badge}`}>{t(CLASS_INFO[c].label)}</span>
+                  <span className="text-muted-foreground text-xs font-normal">{t(CLASS_INFO[c].hint)}</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-semibold">{s?.products ?? 0} productos</div>
+                <div className="text-2xl font-semibold">{t('{{v}} productos', { v: s?.products ?? 0 })}</div>
                 <div className={`text-sm ${tone(s?.value)}`}>
                   {money(s?.value ?? 0)}
                   {c !== 'loss' && total > 0 && ` · ${percent((s?.value ?? 0) / total)} del total`}
@@ -186,26 +187,26 @@ export function Pareto() {
       </div>
 
       <ChartCard
-        title={`Curva de Pareto (top ${Math.min(CHART_LIMIT, chartRows.length)} por ${metric === 'profit' ? 'utilidad' : 'ventas'})`}
-        subtitle="Barras: valor por producto. Línea: porcentaje acumulado (eje derecho). Toca una barra para ver el producto."
+        title={t('Curva de Pareto (top {{min}} por {{v}})', { min: Math.min(CHART_LIMIT, chartRows.length), v: metric === 'profit' ? 'utilidad' : 'ventas' })}
+        subtitle={t('Barras: valor por producto. Línea: porcentaje acumulado (eje derecho). Toca una barra para ver el producto.')}
         csv={curve.map((r) => ({ sku: r.sku, producto: r.name, [metricLabel]: r.value, 'acumulado_%': Number(r.cumulative.toFixed(2)) }))}
         filename="pareto-curva"
       >
         {curve.length === 0 ? (
-          <EmptyChart>{data.loading ? 'Cargando…' : 'Sin datos para este filtro.'}</EmptyChart>
+          <EmptyChart>{data.loading ? t('Cargando…') : t('Sin datos para este filtro.')}</EmptyChart>
         ) : (
           <ParetoCurve data={curve} label={metricLabel} onPick={setSelected} />
         )}
       </ChartCard>
 
       <ChartCard
-        title="Volumen vs margen"
-        subtitle="Cada burbuja es un producto: unidades vendidas (horizontal), margen (vertical), tamaño = ventas, color = clase ABC. Toca una burbuja para ver el producto."
+        title={t('Volumen vs margen')}
+        subtitle={t('Cada burbuja es un producto: unidades vendidas (horizontal), margen (vertical), tamaño = ventas, color = clase ABC. Toca una burbuja para ver el producto.')}
         csv={bubbles.map((b) => ({ sku: b.id, producto: b.label, unidades: b.x, margen: b.y, ventas: b.z, clase: b.group }))}
         filename="pareto-volumen-margen"
       >
         {bubbles.length === 0 ? (
-          <EmptyChart>{data.loading ? 'Cargando…' : 'Sin datos para este filtro.'}</EmptyChart>
+          <EmptyChart>{data.loading ? t('Cargando…') : t('Sin datos para este filtro.')}</EmptyChart>
         ) : (
           <BubbleChart
             points={bubbles}
@@ -227,16 +228,16 @@ export function Pareto() {
             <div>
               <div className="font-medium">{picked.product_name ?? picked.sku}</div>
               <div className="text-muted-foreground text-xs">
-                {picked.sku} · {CLASS_INFO[picked.abc_class].label}
+                {picked.sku} · {t(CLASS_INFO[picked.abc_class].label)}
               </div>
             </div>
             <div className="flex flex-wrap gap-4 tabular-nums">
-              <span>{count(picked.units)} unid.</span>
-              <span>{money(picked.gross_sales)} ventas</span>
-              <span className={tone(picked.net_profit)}>{money(picked.net_profit)} utilidad</span>
-              <span className={tone(picked.margin)}>{percent(picked.margin)} margen</span>
+              <span>{t('{{count}} unid.', { count: count(picked.units) })}</span>
+              <span>{t('{{money}} ventas', { money: money(picked.gross_sales) })}</span>
+              <span className={tone(picked.net_profit)}>{t('{{money}} utilidad', { money: money(picked.net_profit) })}</span>
+              <span className={tone(picked.margin)}>{t('{{percent}} margen', { percent: percent(picked.margin) })}</span>
               <button type="button" onClick={() => setSelected(null)} className="text-muted-foreground hover:underline">
-                Cerrar
+                {t('Cerrar')}
               </button>
             </div>
           </CardContent>
@@ -249,21 +250,21 @@ export function Pareto() {
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
-                <TableHead>Producto</TableHead>
-                <TableHead>Clase</TableHead>
-                <TableHead className="text-right">Unidades</TableHead>
-                <TableHead className="text-right">Ventas</TableHead>
-                <TableHead className="text-right">Utilidad neta</TableHead>
-                <TableHead className="text-right">Margen</TableHead>
-                <TableHead className="text-right">% del total</TableHead>
-                <TableHead className="text-right">Acumulado</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead>{t('Clase')}</TableHead>
+                <TableHead className="text-right">{t('Unidades')}</TableHead>
+                <TableHead className="text-right">{t('Ventas')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad neta')}</TableHead>
+                <TableHead className="text-right">{t('Margen')}</TableHead>
+                <TableHead className="text-right">{t('% del total')}</TableHead>
+                <TableHead className="text-right">{t('Acumulado')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={9} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin datos para este filtro.'}
+                    {data.loading ? t('Cargando…') : t('Sin datos para este filtro.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -283,7 +284,7 @@ export function Pareto() {
                   </TableCell>
                   <TableCell>
                     <span className={`rounded px-2 py-0.5 text-xs ${CLASS_INFO[r.abc_class].badge}`}>
-                      {r.abc_class === 'loss' ? 'Pérdida' : r.abc_class}
+                      {r.abc_class === 'loss' ? t('Pérdida') : r.abc_class}
                     </span>
                   </TableCell>
                   <TableCell className="text-right">{count(r.units)}</TableCell>

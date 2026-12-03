@@ -14,6 +14,7 @@ import { count, money } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 /** Cuántos SKU dibuja la curva de cobertura (más allá de esto las barras no se distinguen). */
 const CURVE_SKUS = 30
@@ -65,8 +66,8 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
     if (!sm) return []
     const withCost = sm.reported_profit_total - sm.reported_profit_missing
     return [
-      { label: 'Utilidad reportada', withCost, withoutCost: sm.reported_profit_missing },
-      { label: 'Utilidad ajustada', withCost, withoutCost: sm.reported_profit_missing - sm.profit_at_risk },
+      { label: t('Utilidad reportada'), withCost, withoutCost: sm.reported_profit_missing },
+      { label: t('Utilidad ajustada'), withCost, withoutCost: sm.reported_profit_missing - sm.profit_at_risk },
     ]
   }, [sm])
 
@@ -80,7 +81,7 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
     [skus],
   )
 
-  const empty = (msg: string) => <EmptyChart>{data.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{data.loading ? t('Cargando…') : msg}</EmptyChart>
   const noData = 'Ningún SKU con ventas le falta el costo.'
   const worse = sm && sm.overstated_pct != null && sm.overstated_pct > 0
 
@@ -88,10 +89,10 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Utilidad en riesgo por costo faltante</h1>
+          <h1 className="text-2xl font-semibold">{t('Utilidad en riesgo por costo faltante')}</h1>
           <p className="text-muted-foreground mt-1 text-sm">{description}</p>
         </div>
-        {onNavigate && <Button onClick={() => onNavigate('costs')}>Cargar costos</Button>}
+        {onNavigate && <Button onClick={() => onNavigate('costs')}>{t('Cargar costos')}</Button>}
       </div>
 
       <Callout tone="warning">{ESTIMATE_WARNING}</Callout>
@@ -99,18 +100,18 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Kpi
-          title="Utilidad que depende de SKU sin costo"
+          title={t('Utilidad que depende de SKU sin costo')}
           value={sm ? pct1(sm.pct_profit_missing) : '—'}
           className={worse ? 'text-red-600' : ''}
           hint={sm ? `${pct1(sm.pct_sales_missing)} de las ventas · ${money(sm.reported_profit_missing)} de utilidad reportada` : undefined}
         />
         <Kpi
-          title="Utilidad reportada vs ajustada"
+          title={t('Utilidad reportada vs ajustada')}
           value={sm ? `${money(sm.reported_profit_total)} → ${money(sm.adjusted_profit_total)}` : '—'}
           hint={sm ? `Inflada en ${money(sm.profit_at_risk)} (${pct1(sm.overstated_pct)}) · costo estimado ${pct1(sm.cost_ratio)} de la venta${sm.cost_ratio_source === 'fallback' ? ' (valor de respaldo: pocos SKU con costo)' : ''}` : undefined}
         />
         <Kpi
-          title="SKU sin costo"
+          title={t('SKU sin costo')}
           value={sm ? count(sm.missing_skus) : '—'}
           hint={sm && sm.missing_skus > 0 ? `Cargar los primeros 5 cubre ${pct1(sm.coverage['5'])} de sus ventas; 10, ${pct1(sm.coverage['10'])}` : undefined}
         />
@@ -118,8 +119,8 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`Utilidad con costo vs sin costo — ${description}`}
-          subtitle="Cuánta utilidad viene de SKU con costo real (verde) y de SKU sin costo (ámbar). Al ajustar, la parte ámbar baja."
+          title={t('Utilidad con costo vs sin costo — {{description}}', { description })}
+          subtitle={t('Cuánta utilidad viene de SKU con costo real (verde) y de SKU sin costo (ámbar). Al ajustar, la parte ámbar baja.')}
           filename="costos-faltantes-utilidad"
           csv={stacked.map((r) => ({ Utilidad: r.label, 'Con costo': r.withCost, 'Sin costo': r.withoutCost }))}
         >
@@ -131,16 +132,16 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
               xKey="label"
               height={260}
               series={[
-                { key: 'withCost', label: 'SKU con costo', type: 'bar', color: COLOR.good, stack: 'a', format: money },
-                { key: 'withoutCost', label: 'SKU sin costo', type: 'bar', color: COLOR.amber, stack: 'a', format: money },
+                { key: 'withCost', label: t('SKU con costo'), type: 'bar', color: COLOR.good, stack: 'a', format: money },
+                { key: 'withoutCost', label: t('SKU sin costo'), type: 'bar', color: COLOR.amber, stack: 'a', format: money },
               ]}
             />
           )}
         </ChartCard>
 
         <ChartCard
-          title={`Qué cubres al cargar los primeros SKU — ${description}`}
-          subtitle={`Barras: ventas de cada SKU sin costo, en orden de prioridad. Línea: % acumulado de las ventas sin costo que ya cubres (primeros ${CURVE_SKUS}).`}
+          title={t('Qué cubres al cargar los primeros SKU — {{description}}', { description })}
+          subtitle={t('Barras: ventas de cada SKU sin costo, en orden de prioridad. Línea: % acumulado de las ventas sin costo que ya cubres (primeros {{CURVE_SKUS}}).', { CURVE_SKUS })}
           filename="costos-faltantes-cobertura"
           csv={skus.map((r) => ({ Prioridad: r.priority, SKU: r.sku, 'Ventas netas': r.net_sales, 'Acumulado': r.cumulative_sales_share }))}
         >
@@ -154,16 +155,16 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
               xFormat={(v) => `#${v}`}
               rightFormat={axisPct}
               series={[
-                { key: 'sales', label: 'Ventas netas del SKU', type: 'bar', color: COLOR.blue, format: money },
-                { key: 'cumulative', label: '% acumulado', type: 'line', axis: 'right', color: COLOR.bad, format: pct1 },
+                { key: 'sales', label: t('Ventas netas del SKU'), type: 'bar', color: COLOR.blue, format: money },
+                { key: 'cumulative', label: t('% acumulado'), type: 'line', axis: 'right', color: COLOR.bad, format: pct1 },
               ]}
             />
           )}
         </ChartCard>
 
         <ChartCard
-          title={`Ventas vs utilidad en riesgo — ${description}`}
-          subtitle="Arriba a la derecha están los SKU que más venden y más inflan la utilidad: los primeros que hay que cargar. El tamaño es el número de unidades. Clic para buscarlo en la tabla."
+          title={t('Ventas vs utilidad en riesgo — {{description}}', { description })}
+          subtitle={t('Arriba a la derecha están los SKU que más venden y más inflan la utilidad: los primeros que hay que cargar. El tamaño es el número de unidades. Clic para buscarlo en la tabla.')}
           filename="costos-faltantes-dispersion"
           className="xl:col-span-2"
           csv={skus.map((r) => ({ SKU: r.sku, 'Ventas netas': r.net_sales, 'Utilidad en riesgo': r.profit_at_risk, Unidades: r.units }))}
@@ -189,22 +190,22 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-4">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">SKU o producto</span>
-            <Input className="h-9 w-full sm:w-64" value={text} placeholder="Ej. XMAS-8220" onChange={(e) => setText(e.target.value)} />
+            <span className="text-muted-foreground text-xs">{t('SKU o producto')}</span>
+            <Input className="h-9 w-full sm:w-64" value={text} placeholder={t('Ej. XMAS-8220')} onChange={(e) => setText(e.target.value)} />
           </label>
           {text && (
             <Button variant="outline" onClick={() => setText('')}>
-              Limpiar
+              {t('Limpiar')}
             </Button>
           )}
           <Button onClick={() => downloadCsv(visible, days)} disabled={visible.length === 0} className="sm:ml-auto">
-            Descargar (CSV)
+            {t('Descargar (CSV)')}
           </Button>
         </CardContent>
       </Card>
 
       <div className="text-sm">
-        <strong>{count(visible.length)}</strong> SKU en la tabla, en orden de prioridad de carga
+        <strong>{count(visible.length)}</strong> {t('SKU en la tabla, en orden de prioridad de carga')}
         {visible.length > TABLE_ROWS && ` (se muestran los primeros ${TABLE_ROWS}; el CSV trae todos)`}
       </div>
 
@@ -215,21 +216,21 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
               <TableRow>
                 <TableHead className="text-right">#</TableHead>
                 <TableHead>SKU</TableHead>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Un.</TableHead>
-                <TableHead className="text-right">Ventas netas</TableHead>
-                <TableHead className="text-right">Utilidad reportada</TableHead>
-                <TableHead className="text-right">Costo est. / un.</TableHead>
-                <TableHead className="text-right">Utilidad ajustada</TableHead>
-                <TableHead className="text-right">En riesgo</TableHead>
-                <TableHead className="text-right">% acumulado</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Un.')}</TableHead>
+                <TableHead className="text-right">{t('Ventas netas')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad reportada')}</TableHead>
+                <TableHead className="text-right">{t('Costo est. / un.')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad ajustada')}</TableHead>
+                <TableHead className="text-right">{t('En riesgo')}</TableHead>
+                <TableHead className="text-right">{t('% acumulado')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visible.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={10} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : skus.length === 0 ? noData : 'Ningún SKU coincide con la búsqueda.'}
+                    {data.loading ? t('Cargando…') : skus.length === 0 ? noData : 'Ningún SKU coincide con la búsqueda.'}
                   </TableCell>
                 </TableRow>
               )}
@@ -259,11 +260,7 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
         </CardContent>
       </Card>
 
-      <Hint>
-        Utilidad = ventas netas − comisiones − envío − reembolsos − costo del producto, antes de publicidad y de la etiqueta de Redo
-        (no se reparten por SKU). Un SKU está “sin costo” si su costo vigente hoy es 0. Rojo en la utilidad ajustada: margen menor a{' '}
-        {pct1(THIN_MARGIN)}.
-      </Hint>
+      <Hint>{t('Utilidad = ventas netas − comisiones − envío − reembolsos − costo del producto, antes de publicidad y de la etiqueta de Redo (no se reparten por SKU). Un SKU está “sin costo” si su costo vigente hoy es 0. Rojo en la utilidad ajustada: margen menor a {{pct1}}.', { pct1: pct1(THIN_MARGIN) })}</Hint>
     </div>
   )
 }

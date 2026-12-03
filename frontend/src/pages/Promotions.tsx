@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api, type Filters } from '@/lib/api'
 import { count, money, percent, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 function Kpi({ title, value, hint }: { title: string; value: string; hint?: string }) {
   return (
@@ -42,41 +43,40 @@ export function Promotions() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Auditoría de promociones y subsidios</h1>
+        <h1 className="text-2xl font-semibold">{t('Auditoría de promociones y subsidios')}</h1>
       </div>
 
       {data.error && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          No se pudo cargar: {data.error}
+        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{error}}', { error: data.error })}
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Descuento del vendedor"
+          title={t('Descuento del vendedor')}
           value={money(totals?.promo ?? 0)}
-          hint={`${percent(totals?.promo_rate)} de las ventas · resta de tu utilidad`}
+          hint={t('{{percent}} de las ventas · resta de tu utilidad', { percent: percent(totals?.promo_rate) })}
         />
         <Kpi
-          title="Subsidio de la plataforma"
+          title={t('Subsidio de la plataforma')}
           value={money(totals?.platform_discount ?? 0)}
-          hint={`${percent(totals?.subsidy_share)} del descuento total · no resta utilidad`}
+          hint={t('{{percent}} del descuento total · no resta utilidad', { percent: percent(totals?.subsidy_share) })}
         />
         <Kpi
-          title="Profundidad del descuento"
+          title={t('Profundidad del descuento')}
           value={percent(totals?.discount_depth)}
-          hint="(vendedor + plataforma) / precio de lista"
+          hint={t('(vendedor + plataforma) / precio de lista')}
         />
         <Kpi
-          title="Productos con promo que pierden"
+          title={t('Productos con promo que pierden')}
           value={String(losers)}
-          hint="utilidad negativa y descuento del vendedor"
+          hint={t('utilidad negativa y descuento del vendedor')}
         />
       </div>
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={onlyAlerts} onChange={(e) => setOnlyAlerts(e.target.checked)} />
-        Solo con alertas (pierden dinero o descuento ≥ 30%)
+        {t('Solo con alertas (pierden dinero o descuento ≥ 30%)')}
       </label>
 
       <Card>
@@ -84,23 +84,23 @@ export function Promotions() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead>Canal</TableHead>
-                <TableHead className="text-right">Unid.</TableHead>
-                <TableHead className="text-right">Ventas</TableHead>
-                <TableHead className="text-right">Desc. vendedor</TableHead>
-                <TableHead className="text-right">% de ventas</TableHead>
-                <TableHead className="text-right">Subsidio plataforma</TableHead>
-                <TableHead className="text-right">Profundidad</TableHead>
-                <TableHead className="text-right">Utilidad neta</TableHead>
-                <TableHead>Alerta</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead>{t('Canal')}</TableHead>
+                <TableHead className="text-right">{t('Unid.')}</TableHead>
+                <TableHead className="text-right">{t('Ventas')}</TableHead>
+                <TableHead className="text-right">{t('Desc. vendedor')}</TableHead>
+                <TableHead className="text-right">{t('% de ventas')}</TableHead>
+                <TableHead className="text-right">{t('Subsidio plataforma')}</TableHead>
+                <TableHead className="text-right">{t('Profundidad')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad neta')}</TableHead>
+                <TableHead>{t('Alerta')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={10} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin datos para este filtro.'}
+                    {data.loading ? t('Cargando…') : t('Sin datos para este filtro.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -127,11 +127,11 @@ export function Promotions() {
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {r.loses_money && (
-                        <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-800">Pierde dinero</span>
+                        <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-800">{t('Pierde dinero')}</span>
                       )}
                       {r.deep_discount && (
                         <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
-                          Descuento agresivo
+                          {t('Descuento agresivo')}
                         </span>
                       )}
                     </div>
@@ -145,11 +145,7 @@ export function Promotions() {
 
       <PromoEffect />
 
-      <p className="text-muted-foreground max-w-3xl text-xs">
-        El subsidio y el precio de lista solo los informa TikTok Shop, y solo en las órdenes que se sincronizaron
-        después de esta versión; en Walmart y en los CSV aparecen como —. Para completar el histórico vuelve a
-        sincronizar TikTok desde Importar.
-        {unknownList && ' Hay productos con descuento sin precio de lista: su profundidad no se puede calcular.'}
+      <p className="text-muted-foreground max-w-3xl text-xs">{t('El subsidio y el precio de lista solo los informa TikTok Shop, y solo en las órdenes que se sincronizaron después de esta versión; en Walmart y en los CSV aparecen como —. Para completar el histórico vuelve a sincronizar TikTok desde Importar.{{v}}', { v: unknownList ? t(' Hay productos con descuento sin precio de lista: su profundidad no se puede calcular.') : '' })}
       </p>
     </div>
   )

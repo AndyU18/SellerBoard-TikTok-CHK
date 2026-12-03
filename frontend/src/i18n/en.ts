@@ -8,9 +8,11 @@
  * tope = cap · reembolsos = refunds · tarifas de la plataforma = platform fees · período = period.
  */
 import money from '@/i18n/en-money'
+import profit from '@/i18n/en-profit'
 
 const en: Record<string, string> = {
   ...money,
+  ...profit,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',

@@ -13,15 +13,16 @@ import { chartdata } from '@/lib/chartdata'
 import { count, money, percent, previousRange, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 type Mode = 'channel' | 'account' | 'product' | 'sku_channels' | 'period'
 
 const MODES: { value: Mode; label: string }[] = [
-  { value: 'channel', label: 'Canal vs canal' },
-  { value: 'account', label: 'Tienda vs tienda' },
-  { value: 'product', label: 'Producto vs producto' },
-  { value: 'sku_channels', label: 'Mismo producto en dos canales' },
-  { value: 'period', label: 'Periodo vs periodo anterior' },
+  { value: 'channel', label: msg('Canal vs canal') },
+  { value: 'account', label: msg('Tienda vs tienda') },
+  { value: 'product', label: msg('Producto vs producto') },
+  { value: 'sku_channels', label: msg('Mismo producto en dos canales') },
+  { value: 'period', label: msg('Periodo vs periodo anterior') },
 ]
 
 interface Metric {
@@ -33,26 +34,26 @@ interface Metric {
 }
 
 const METRICS: Metric[] = [
-  { key: 'gross_sales', label: 'Ventas', fmt: money, better: 'high' },
-  { key: 'units', label: 'Unidades', fmt: count, better: 'high' },
-  { key: 'promo', label: 'Promociones', fmt: money, better: null },
-  { key: 'platform_fees', label: 'Comisiones', fmt: money, better: null },
-  { key: 'shipping_cost', label: 'Envío', fmt: money, better: null },
-  { key: 'ad_spend', label: 'Publicidad', fmt: money, better: null },
-  { key: 'refund_amount', label: 'Reembolsos', fmt: money, better: 'low' },
-  { key: 'cogs', label: 'Costo de productos', fmt: money, better: null },
-  { key: 'net_profit', label: 'Utilidad neta', fmt: money, better: 'high' },
-  { key: 'unit_profit', label: 'Utilidad por unidad', fmt: money, better: 'high' },
-  { key: 'margin', label: 'Margen', fmt: percent, better: 'high' },
-  { key: 'roi', label: 'ROI', fmt: percent, better: 'high' },
+  { key: 'gross_sales', label: msg('Ventas'), fmt: money, better: 'high' },
+  { key: 'units', label: msg('Unidades'), fmt: count, better: 'high' },
+  { key: 'promo', label: msg('Promociones'), fmt: money, better: null },
+  { key: 'platform_fees', label: msg('Comisiones'), fmt: money, better: null },
+  { key: 'shipping_cost', label: msg('Envío'), fmt: money, better: null },
+  { key: 'ad_spend', label: msg('Publicidad'), fmt: money, better: null },
+  { key: 'refund_amount', label: msg('Reembolsos'), fmt: money, better: 'low' },
+  { key: 'cogs', label: msg('Costo de productos'), fmt: money, better: null },
+  { key: 'net_profit', label: msg('Utilidad neta'), fmt: money, better: 'high' },
+  { key: 'unit_profit', label: msg('Utilidad por unidad'), fmt: money, better: 'high' },
+  { key: 'margin', label: msg('Margen'), fmt: percent, better: 'high' },
+  { key: 'roi', label: msg('ROI'), fmt: percent, better: 'high' },
 ]
 
 const TREND_METRICS = [
-  { key: 'gross_sales', label: 'Ventas', fmt: money },
-  { key: 'units', label: 'Unidades', fmt: count },
-  { key: 'net_profit', label: 'Utilidad neta', fmt: money },
-  { key: 'ad_spend', label: 'Publicidad', fmt: money },
-  { key: 'refund_amount', label: 'Reembolsos', fmt: money },
+  { key: 'gross_sales', label: msg('Ventas'), fmt: money },
+  { key: 'units', label: msg('Unidades'), fmt: count },
+  { key: 'net_profit', label: msg('Utilidad neta'), fmt: money },
+  { key: 'ad_spend', label: msg('Publicidad'), fmt: money },
+  { key: 'refund_amount', label: msg('Reembolsos'), fmt: money },
 ] as const
 type TrendKey = (typeof TREND_METRICS)[number]['key']
 
@@ -216,7 +217,7 @@ export function Versus() {
   const trendSeries: ComboSeries[] = [
     { key: 'A', label: nameA, type: 'line', color: A_COLOR, format: trendMetric.fmt },
     { key: 'B', label: nameB, type: 'line', color: B_COLOR, format: trendMetric.fmt },
-    { key: 'diff', label: 'Diferencia (A − B)', type: 'bar', color: '#94a3b8', format: trendMetric.fmt },
+    { key: 'diff', label: t('Diferencia (A − B)'), type: 'bar', color: '#94a3b8', format: trendMetric.fmt },
   ]
   const trendCsv: CsvRow[] = trend.map((r) => ({ periodo: r.x, [nameA]: r.A, [nameB]: r.B, diferencia: r.diff }))
   const ready = rowA && rowB
@@ -230,14 +231,14 @@ export function Versus() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Comparativa head-to-head</h1>
+      <h1 className="text-2xl font-semibold">{t('Comparativa head-to-head')}</h1>
 
       <div className="flex flex-wrap items-center gap-4">
         <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
           <TabsList>
             {MODES.map((m) => (
               <TabsTrigger key={m.value} value={m.value}>
-                {m.label}
+                {t(m.label)}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -247,13 +248,13 @@ export function Versus() {
       <div className="flex flex-wrap items-center gap-4">
         {mode === 'sku_channels' && skuOptions.length > 0 && (
           <Select items={skuOptions} value={sku} onValueChange={(v) => v && setPickSku(v)}>
-            <SelectTrigger className="w-80" aria-label="Producto">
+            <SelectTrigger className="w-80" aria-label={t('Producto')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {skuOptions.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
-                  {o.label}
+                  {t(o.label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -262,20 +263,20 @@ export function Versus() {
         {mode !== 'period' && options.length > 0 && (
           <div className="flex items-center gap-2">
             <Select items={options} value={a} onValueChange={(v) => v && setPickA(v)}>
-              <SelectTrigger className="w-56" aria-label="Opción A">
+              <SelectTrigger className="w-56" aria-label={t('Opción A')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {options.map((o) => (
                   <SelectItem key={o.value} value={o.value}>
-                    {o.label}
+                    {t(o.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-sm">vs</span>
+            <span className="text-muted-foreground text-sm">{t('vs')}</span>
             <Select items={options} value={b} onValueChange={(v) => v && setPickB(v)}>
-              <SelectTrigger className="w-56" aria-label="Opción B">
+              <SelectTrigger className="w-56" aria-label={t('Opción B')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -283,7 +284,7 @@ export function Versus() {
                   .filter((o) => o.value !== a)
                   .map((o) => (
                     <SelectItem key={o.value} value={o.value}>
-                      {o.label}
+                      {t(o.label)}
                     </SelectItem>
                   ))}
               </SelectContent>
@@ -295,27 +296,25 @@ export function Versus() {
       <ErrorAlert message={error} />
       {mode === 'period' && !prevRange && (
         <p className="text-muted-foreground text-sm">
-          Elige un periodo distinto de “Todo” para compararlo con el anterior de la misma duración.
+          {t('Elige un periodo distinto de “Todo” para compararlo con el anterior de la misma duración.')}
         </p>
       )}
       {ignoresScope && (scope.channel !== 'all' || scope.account) && (
         <p className="text-muted-foreground text-sm">
-          En esta vista se comparan todos los canales; el filtro de canal y tienda de la barra superior no aplica.
+          {t('En esta vista se comparan todos los canales; el filtro de canal y tienda de la barra superior no aplica.')}
         </p>
       )}
       {(mode === 'product' || mode === 'account') && (
         <p className="text-muted-foreground text-sm">
-          {mode === 'product'
+          {t('{{v}} Cambia el canal o la tienda arriba para verlos en otro lugar.', { v: mode === 'product'
             ? `Compara dos productos dentro de ${scopeName}.`
-            : `Compara tiendas de ${scope.channel === 'all' ? 'todos los canales' : CHANNEL_LABEL[scope.channel]}.`}{' '}
-          Cambia el canal o la tienda arriba para verlos en otro lugar.
-        </p>
+            : `Compara tiendas de ${scope.channel === 'all' ? 'todos los canales' : CHANNEL_LABEL[scope.channel]}.` })}</p>
       )}
       {mode !== 'period' && !loading && options.length < 2 && (
         <p className="text-muted-foreground text-sm">
           {mode === 'sku_channels'
-            ? 'Este producto solo se vendió en un canal en el periodo; elige otro producto.'
-            : 'Hacen falta al menos dos opciones con ventas en el periodo para comparar.'}
+            ? t('Este producto solo se vendió en un canal en el periodo; elige otro producto.')
+            : t('Hacen falta al menos dos opciones con ventas en el periodo para comparar.')}
         </p>
       )}
 
@@ -327,14 +326,14 @@ export function Versus() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Métrica</TableHead>
+                    <TableHead>{t('Métrica')}</TableHead>
                     <TableHead className="text-right" style={{ color: A_COLOR }}>
                       {nameA}
                     </TableHead>
                     <TableHead className="text-right" style={{ color: B_COLOR }}>
                       {nameB}
                     </TableHead>
-                    <TableHead className="text-right">Diferencia (A − B)</TableHead>
+                    <TableHead className="text-right">{t('Diferencia (A − B)')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -348,7 +347,7 @@ export function Versus() {
                     const win = 'font-semibold text-green-700'
                     return (
                       <TableRow key={m.key}>
-                        <TableCell>{m.label}</TableCell>
+                        <TableCell>{t(m.label)}</TableCell>
                         <TableCell className={`text-right ${winner === 'A' ? win : ''}`}>{m.fmt(va)}</TableCell>
                         <TableCell className={`text-right ${winner === 'B' ? win : ''}`}>{m.fmt(vb)}</TableCell>
                         <TableCell className={`text-right ${tone(diff)}`}>
@@ -360,14 +359,13 @@ export function Versus() {
                 </TableBody>
               </Table>
               <p className="text-muted-foreground mt-3 text-xs">
-                En verde, el mejor valor de cada métrica con ganador claro (más ventas, utilidad y margen; menos
-                reembolsos).
+                {t('En verde, el mejor valor de cada métrica con ganador claro (más ventas, utilidad y margen; menos reembolsos).')}
               </p>
             </CardContent>
           </Card>
 
           <ChartCard
-            title="Ventas y utilidad"
+            title={t('Ventas y utilidad')}
             csv={chartData.map((r) => ({ concepto: r.name, [nameA]: r.A, [nameB]: r.B }))}
             filename="versus-ventas-utilidad"
           >
@@ -387,11 +385,11 @@ export function Versus() {
 
         <ChartCard
           title={mode === 'period' ? 'Período actual vs anterior, día por día' : 'Evolución de las dos opciones'}
-          subtitle="Líneas: A y B. Barras: diferencia (A − B). Toca la leyenda para ocultar una serie."
+          subtitle={t('Líneas: A y B. Barras: diferencia (A − B). Toca la leyenda para ocultar una serie.')}
           csv={trendCsv}
           filename="versus-evolucion"
           actions={
-            <div className="flex flex-wrap gap-1" role="group" aria-label="Métrica">
+            <div className="flex flex-wrap gap-1" role="group" aria-label={t('Métrica')}>
               {TREND_METRICS.map((m) => (
                 <button
                   key={m.key}
@@ -400,7 +398,7 @@ export function Versus() {
                   onClick={() => setTrendKey(m.key)}
                   className={`rounded border px-2 py-1 text-xs ${trendKey === m.key ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
                 >
-                  {m.label}
+                  {t(m.label)}
                 </button>
               ))}
             </div>
@@ -408,14 +406,14 @@ export function Versus() {
         >
           <ErrorAlert message={trendError} />
           {trend.length === 0 ? (
-            !trendError && <EmptyChart>{trendLoading ? 'Cargando…' : 'Sin datos para este filtro.'}</EmptyChart>
+            !trendError && <EmptyChart>{trendLoading ? t('Cargando…') : t('Sin datos para este filtro.')}</EmptyChart>
           ) : (
             <ComboChart data={trend} xKey="x" series={trendSeries} leftFormat={trendKey === 'units' ? axisNumber : axisMoney} />
           )}
         </ChartCard>
         </>
       ) : (
-        !error && <p className="text-muted-foreground text-sm">{loading ? 'Cargando…' : 'Sin datos para comparar.'}</p>
+        !error && <p className="text-muted-foreground text-sm">{loading ? t('Cargando…') : t('Sin datos para comparar.')}</p>
       )}
     </div>
   )

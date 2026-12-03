@@ -16,6 +16,7 @@ import { count, money, neg } from '@/lib/format'
 import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 type MoneyKey = Exclude<keyof PnlRow, 'margin'>
 
@@ -120,7 +121,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Gastos indirectos</CardTitle>
+        <CardTitle>{t('Gastos indirectos')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <ErrorAlert message={expenses.error} />
@@ -131,7 +132,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
         )}
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Categoría</span>
+            <span className="text-muted-foreground text-xs">{t('Categoría')}</span>
             <select
               className={SELECT}
               value={categoryId}
@@ -145,16 +146,16 @@ function Expenses({ onChange }: { onChange: () => void }) {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Descripción</span>
+            <span className="text-muted-foreground text-xs">{t('Descripción')}</span>
             <Input
               className="h-9 w-56"
               value={form.description}
-              placeholder="Redo, nómina, contador…"
+              placeholder={t('Redo, nómina, contador…')}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Monto (USD)</span>
+            <span className="text-muted-foreground text-xs">{t('Monto (USD)')}</span>
             <Input
               type="number"
               min={0}
@@ -164,7 +165,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Frecuencia</span>
+            <span className="text-muted-foreground text-xs">{t('Frecuencia')}</span>
             <select
               className={SELECT}
               value={form.recurrence}
@@ -178,7 +179,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Desde</span>
+            <span className="text-muted-foreground text-xs">{t('Desde')}</span>
             <Input
               type="date"
               className="h-9 w-40"
@@ -187,7 +188,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Hasta (opcional)</span>
+            <span className="text-muted-foreground text-xs">{t('Hasta (opcional)')}</span>
             <Input
               type="date"
               className="h-9 w-40"
@@ -196,22 +197,21 @@ function Expenses({ onChange }: { onChange: () => void }) {
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Canal</span>
+            <span className="text-muted-foreground text-xs">{t('Canal')}</span>
             <select
               className={SELECT}
               value={form.channel}
               onChange={(e) => setForm((f) => ({ ...f, channel: e.target.value as Channel | '' }))}
             >
-              <option value="">Repartir entre canales</option>
+              <option value="">{t('Repartir entre canales')}</option>
               {CHANNELS.map((c) => (
-                <option key={c} value={c}>
-                  Solo {CHANNEL_LABEL[c]}
+                <option key={c} value={c}>{t('Solo {{v}}', { v: CHANNEL_LABEL[c] })}
                 </option>
               ))}
             </select>
           </label>
           <Button size="sm" onClick={add}>
-            Agregar gasto
+            {t('Agregar gasto')}
           </Button>
         </div>
 
@@ -219,12 +219,12 @@ function Expenses({ onChange }: { onChange: () => void }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Descripción</TableHead>
-                <TableHead>Categoría</TableHead>
-                <TableHead>Frecuencia</TableHead>
-                <TableHead>Vigencia</TableHead>
-                <TableHead>Canal</TableHead>
-                <TableHead className="text-right">Monto</TableHead>
+                <TableHead>{t('Descripción')}</TableHead>
+                <TableHead>{t('Categoría')}</TableHead>
+                <TableHead>{t('Frecuencia')}</TableHead>
+                <TableHead>{t('Vigencia')}</TableHead>
+                <TableHead>{t('Canal')}</TableHead>
+                <TableHead className="text-right">{t('Monto')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -232,23 +232,23 @@ function Expenses({ onChange }: { onChange: () => void }) {
               {(expenses.data?.length ?? 0) === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="text-muted-foreground py-8 text-center">
-                    {expenses.loading ? 'Cargando…' : 'Aún no registras gastos indirectos.'}
+                    {expenses.loading ? t('Cargando…') : t('Aún no registras gastos indirectos.')}
                   </TableCell>
                 </TableRow>
               )}
               {(expenses.data ?? []).map((e) => (
                 <TableRow key={e.id}>
-                  <TableCell className="font-medium">{e.description}</TableCell>
+                  <TableCell className="font-medium">{t(e.description)}</TableCell>
                   <TableCell>{e.category ?? '—'}</TableCell>
                   <TableCell>{RECURRENCE[e.recurrence]}</TableCell>
                   <TableCell>
-                    {e.start_date} → {e.end_date ?? 'sin fin'}
+                    {e.start_date} → {e.end_date ?? t('sin fin')}
                   </TableCell>
-                  <TableCell>{e.channel ? <ChannelBadge channel={e.channel} /> : 'Todos'}</TableCell>
+                  <TableCell>{e.channel ? <ChannelBadge channel={e.channel} /> : t('Todos')}</TableCell>
                   <TableCell className="text-right">{money(e.amount)}</TableCell>
                   <TableCell>
                     <Button variant="ghost" size="sm" onClick={() => remove(e.id)}>
-                      Quitar
+                      {t('Quitar')}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -346,7 +346,7 @@ export function Pnl() {
       line('gross_sales', 'Ventas'),
       {
         id: 'units',
-        label: 'Unidades',
+        label: t('Unidades'),
         cells: cols.map((c) => count(c.units)),
         children: channelsPresent.map((ch) => ({ id: `units:${ch}`, label: CHANNEL_LABEL[ch], cells: cols.map((c) => count(c.unitsBy.get(ch) ?? 0)) })),
       },
@@ -371,7 +371,7 @@ export function Pnl() {
     if (!s || !months.length) return []
     const cost = (id: string, label: string, v: number): WaterfallStep => ({ id, label, kind: 'delta', value: neg(v) })
     return [
-      { id: 'gross_sales', label: 'Ventas', kind: 'total', value: s.gross_sales },
+      { id: 'gross_sales', label: t('Ventas'), kind: 'total', value: s.gross_sales },
       cost('promo', 'Promociones', s.promo),
       cost('platform_fees', 'Comisiones', s.platform_fees),
       cost('shipping_cost', 'Envío', s.shipping_cost),
@@ -379,7 +379,7 @@ export function Pnl() {
       cost('cogs', 'Costo de bienes', s.cogs),
       cost('ad_spend', 'Publicidad', s.ad_spend),
       cost('expenses', 'Gastos indirectos', s.expenses),
-      { id: 'net_profit', label: 'Ganancia neta', kind: 'total', value: s.net_profit },
+      { id: 'net_profit', label: t('Ganancia neta'), kind: 'total', value: s.net_profit },
     ]
   }, [d, months])
   const [step, setStep] = useState<WaterfallStep | null>(null)
@@ -391,9 +391,9 @@ export function Pnl() {
     margin: m.total.margin,
   }))
   const monthSeries: ComboSeries[] = [
-    { key: 'net_sales', label: 'Ventas netas', type: 'bar', color: '#3b82f6', format: money },
-    { key: 'net_profit', label: 'Ganancia neta', type: 'bar', color: '#10b981', format: money },
-    { key: 'margin', label: 'Margen (eje derecho)', type: 'line', axis: 'right', color: '#f59e0b', format: pctText },
+    { key: 'net_sales', label: t('Ventas netas'), type: 'bar', color: '#3b82f6', format: money },
+    { key: 'net_profit', label: t('Ganancia neta'), type: 'bar', color: '#10b981', format: money },
+    { key: 'margin', label: t('Margen (eje derecho)'), type: 'line', axis: 'right', color: '#f59e0b', format: pctText },
   ]
   const tableCsv: CsvRow[] = tree.flatMap((r) => [r, ...(r.children ?? [])]).map((r) => ({ concepto: r.label, ...Object.fromEntries(columns.map((c, i) => [c, r.cells[i]])) }))
 
@@ -415,30 +415,29 @@ export function Pnl() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Estado de resultados</h1>
+        <h1 className="text-2xl font-semibold">{t('Estado de resultados')}</h1>
         <Button variant="outline" size="sm" onClick={download}>
-          Descargar CSV
+          {t('Descargar CSV')}
         </Button>
       </div>
-      <ProductFilterNotice why="El estado de resultados es contable: comisiones, gastos fijos y liquidaciones no se reparten por producto, así que sigue mostrando todo el negocio (solo las unidades por mes respetan el filtro)." />
+      <ProductFilterNotice why={t('El estado de resultados es contable: comisiones, gastos fijos y liquidaciones no se reparten por producto, así que sigue mostrando todo el negocio (solo las unidades por mes respetan el filtro).')} />
 
       <ErrorAlert message={data.error} />
       {downloadError && <Callout tone="danger">{downloadError}</Callout>}
       <Callout tone="info">
-        La utilidad de las demás pantallas es la <strong>contribución</strong> (antes de gastos indirectos). Aquí se
-        restan los gastos fijos que registres abajo para llegar a la utilidad neta del negocio.
+        {t('La utilidad de las demás pantallas es la contribución (antes de gastos indirectos). Aquí se restan los gastos fijos que registres abajo para llegar a la utilidad neta del negocio.')}
       </Callout>
 
       <ErrorAlert message={unitsData.error} />
 
       <ChartCard
-        title="Estado de resultados"
-        subtitle="Toca una fila con flecha (Ventas, Unidades, costos…) para abrirla por canal. Las filas grises son indicadores."
+        title={t('Estado de resultados')}
+        subtitle={t('Toca una fila con flecha (Ventas, Unidades, costos…) para abrirla por canal. Las filas grises son indicadores.')}
         csv={tableCsv}
         filename="estado-de-resultados-tabla"
       >
         {tree.length === 0 ? (
-          <EmptyChart>{data.loading ? 'Cargando…' : 'Sin datos en este rango.'}</EmptyChart>
+          <EmptyChart>{data.loading ? t('Cargando…') : t('Sin datos en este rango.')}</EmptyChart>
         ) : (
           <ExpandableTable columns={columns} rows={tree} />
         )}
@@ -446,28 +445,28 @@ export function Pnl() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="De ventas a ganancia neta"
-          subtitle="Todo el rango · toca una barra para ver su peso sobre las ventas"
+          title={t('De ventas a ganancia neta')}
+          subtitle={t('Todo el rango · toca una barra para ver su peso sobre las ventas')}
           csv={steps.map((s) => ({ concepto: s.label, monto: s.value }))}
           filename="estado-de-resultados-cascada"
         >
-          {steps.length === 0 ? <EmptyChart>{data.loading ? 'Cargando…' : 'Sin datos en este rango.'}</EmptyChart> : <Waterfall steps={steps} onStepClick={setStep} />}
+          {steps.length === 0 ? <EmptyChart>{data.loading ? t('Cargando…') : t('Sin datos en este rango.')}</EmptyChart> : <Waterfall steps={steps} onStepClick={setStep} />}
           {step && d && (
             <p className="mt-2 text-sm">
-              <strong>{step.label}:</strong> {money(step.value)}
+              <strong>{t(step.label)}:</strong> {money(step.value)}
               {d.summary.gross_sales ? ` · ${pctText(Math.abs(step.value) / d.summary.gross_sales)} de las ventas` : ''}
             </p>
           )}
         </ChartCard>
 
         <ChartCard
-          title="Ventas netas, ganancia y margen por mes"
-          subtitle="Barras: ventas netas y ganancia neta. Línea: margen (eje derecho)."
+          title={t('Ventas netas, ganancia y margen por mes')}
+          subtitle={t('Barras: ventas netas y ganancia neta. Línea: margen (eje derecho).')}
           csv={monthChart.map((r) => ({ ...r }))}
           filename="estado-de-resultados-mensual"
         >
           {monthChart.length === 0 ? (
-            <EmptyChart>{data.loading ? 'Cargando…' : 'Sin datos en este rango.'}</EmptyChart>
+            <EmptyChart>{data.loading ? t('Cargando…') : t('Sin datos en este rango.')}</EmptyChart>
           ) : (
             <ComboChart data={monthChart} xKey="month" series={monthSeries} rightFormat={axisPct} />
           )}
@@ -477,14 +476,14 @@ export function Pnl() {
       {months.some((m) => m.expenses_by_category.length > 0) && (
         <Card>
           <CardHeader>
-            <CardTitle>Gastos indirectos por categoría</CardTitle>
+            <CardTitle>{t('Gastos indirectos por categoría')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Mes</TableHead>
-                  <TableHead>Categorías</TableHead>
+                  <TableHead>{t('Mes')}</TableHead>
+                  <TableHead>{t('Categorías')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -506,10 +505,7 @@ export function Pnl() {
 
       <Expenses onChange={() => setVersion((v) => v + 1)} />
 
-      <Hint>
-        Un gasto puntual cuenta en el mes de su fecha; uno mensual, en cada mes de su vigencia; uno anual, en 1/12
-        durante 12 meses. Si tiene canal, es todo de ese canal; si no, se reparte entre los canales según sus ventas
-        netas del mes. {d?.note}
+      <Hint>{t('Un gasto puntual cuenta en el mes de su fecha; uno mensual, en cada mes de su vigencia; uno anual, en 1/12 durante 12 meses. Si tiene canal, es todo de ese canal; si no, se reparte entre los canales según sus ventas netas del mes. {{v}}', { v: d?.note })}
       </Hint>
     </div>
   )

@@ -14,19 +14,20 @@ import { analytics, type GoalMetric, type GoalProgress } from '@/lib/analytics'
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const METRIC: Record<GoalMetric, { label: string; format: (v: number) => string }> = {
-  gross_sales: { label: 'Ventas', format: (v) => money(v) },
-  net_profit: { label: 'Utilidad', format: (v) => money(v) },
-  units: { label: 'Unidades', format: (v) => count(Math.round(v)) },
+  gross_sales: { label: msg('Ventas'), format: (v) => money(v) },
+  net_profit: { label: msg('Utilidad'), format: (v) => money(v) },
+  units: { label: msg('Unidades'), format: (v) => count(Math.round(v)) },
 }
 const METRIC_OPTIONS = (Object.keys(METRIC) as GoalMetric[]).map((k) => ({ value: k, label: METRIC[k].label }))
 
 const STATUS = {
-  on_track: { label: 'Va en camino', pill: PILL.green, bar: 'bg-green-500' },
-  at_risk: { label: 'En riesgo', pill: PILL.amber, bar: 'bg-amber-500' },
-  behind: { label: 'Atrasada', pill: PILL.red, bar: 'bg-red-500' },
-  no_target: { label: 'Sin meta', pill: PILL.slate, bar: 'bg-slate-400' },
+  on_track: { label: msg('Va en camino'), pill: PILL.green, bar: 'bg-green-500' },
+  at_risk: { label: msg('En riesgo'), pill: PILL.amber, bar: 'bg-amber-500' },
+  behind: { label: msg('Atrasada'), pill: PILL.red, bar: 'bg-red-500' },
+  no_target: { label: msg('Sin meta'), pill: PILL.slate, bar: 'bg-slate-400' },
 } as const
 
 const thisMonth = () => new Date().toISOString().slice(0, 7)
@@ -41,11 +42,11 @@ function GoalCard({ goal, onDelete }: { goal: GoalProgress; onDelete: (id: numbe
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
           <span className="flex items-center gap-2">
-            {m.label}{' '}
+            {t(m.label)}{' '}
             {goal.channel ? (
               <ChannelBadge channel={goal.channel} />
             ) : (
-              <span className="text-xs font-normal">todos los canales</span>
+              <span className="text-xs font-normal">{t('todos los canales')}</span>
             )}
           </span>
           <Pill label={st.label} className={st.pill} />
@@ -55,27 +56,25 @@ function GoalCard({ goal, onDelete }: { goal: GoalProgress; onDelete: (id: numbe
         <div
           className="relative h-3 overflow-hidden rounded bg-slate-200"
           role="img"
-          aria-label={`Avance ${done.toFixed(0)} %, proyectado ${proj.toFixed(0)} %`}
+          aria-label={t('Avance {{toFixed}} %, proyectado {{toFixed2}} %', { toFixed: done.toFixed(0), toFixed2: proj.toFixed(0) })}
         >
           <div className="absolute inset-y-0 left-0 bg-slate-400/60" style={{ width: `${proj}%` }} />
           <div className={`absolute inset-y-0 left-0 ${st.bar}`} style={{ width: `${done}%` }} />
         </div>
         <div className="flex flex-wrap justify-between gap-2 text-sm">
           <span>
-            <strong>{m.format(goal.actual)}</strong> de {m.format(goal.target)} ({pct1(goal.attainment)})
+            <strong>{m.format(goal.actual)}</strong> {t('de')} {m.format(goal.target)} ({pct1(goal.attainment)})
           </span>
-          <span className="text-muted-foreground">
-            proyectado al cierre: {m.format(goal.projected)} ({pct1(goal.projected_attainment)})
-          </span>
+          <span className="text-muted-foreground">{t('proyectado al cierre: {{format}} ({{pct1}})', { format: m.format(goal.projected), pct1: pct1(goal.projected_attainment) })}</span>
         </div>
         <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
           <span>
             {goal.days_left > 0 && goal.required_per_day != null
               ? `Faltan ${goal.days_left} días: necesitas ${m.format(Math.max(0, goal.required_per_day))} por día.`
-              : 'El mes ya cerró.'}
+              : t('El mes ya cerró.')}
           </span>
           <Button variant="ghost" size="sm" onClick={() => onDelete(goal.id)}>
-            Quitar
+            {t('Quitar')}
           </Button>
         </div>
       </CardContent>
@@ -127,10 +126,10 @@ export function Forecast() {
     [forecast.data, metric, half],
   )
   const chartSeries: ComboSeries[] = [
-    { key: 'real', label: 'Real', type: 'bar', color: '#3b82f6', format: mfmt },
-    { key: 'forecast', label: 'Pronóstico', type: 'line', color: '#f59e0b', format: mfmt },
-    { key: 'low', label: 'Mínimo esperado (aprox.)', type: 'line', color: '#a8a29e', format: mfmt },
-    { key: 'high', label: 'Máximo esperado (aprox.)', type: 'line', color: '#a8a29e', format: mfmt },
+    { key: 'real', label: t('Real'), type: 'bar', color: '#3b82f6', format: mfmt },
+    { key: 'forecast', label: t('Pronóstico'), type: 'line', color: '#f59e0b', format: mfmt },
+    { key: 'low', label: t('Mínimo esperado (aprox.)'), type: 'line', color: '#a8a29e', format: mfmt },
+    { key: 'high', label: t('Máximo esperado (aprox.)'), type: 'line', color: '#a8a29e', format: mfmt },
   ]
   const goalRows = useMemo<HBarRow[]>(
     () =>
@@ -175,19 +174,19 @@ export function Forecast() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Pronóstico y metas</h1>
+        <h1 className="text-2xl font-semibold">{t('Pronóstico y metas')}</h1>
         <div className="flex flex-wrap items-end gap-4">
           <Segmented
-            label="Horizonte"
+            label={t('Horizonte')}
             value={String(horizon)}
             options={[
-              { value: '30', label: '30 días' },
-              { value: '60', label: '60 días' },
+              { value: '30', label: t('30 días') },
+              { value: '60', label: t('60 días') },
             ]}
             onChange={(v) => setHorizon(Number(v))}
           />
           <NumberField
-            label="Temporada"
+            label={t('Temporada')}
             value={multiplier}
             min={0.1}
             max={10}
@@ -204,7 +203,7 @@ export function Forecast() {
         {METRIC_OPTIONS.map(({ value: k }) => (
           <Kpi
             key={k}
-            title={`${METRIC[k].label} esperadas (${horizon} d)`}
+            title={t('{{label}} esperadas ({{horizon}} d)', { label: METRIC[k].label, horizon })}
             value={tt ? METRIC[k].format(tt[k].forecast) : '—'}
             hint={
               tt ? `rango ${METRIC[k].format(tt[k].low)} – ${METRIC[k].format(tt[k].high)}${changeText(tt[k].change)}` : undefined
@@ -215,18 +214,18 @@ export function Forecast() {
       </div>
 
       <ChartCard
-        title="Real y pronóstico por día"
-        subtitle="Barras: lo vendido. Línea naranja: pronóstico. Líneas grises: rango esperado (aprox. percentiles 10 y 90)."
+        title={t('Real y pronóstico por día')}
+        subtitle={t('Barras: lo vendido. Línea naranja: pronóstico. Líneas grises: rango esperado (aprox. percentiles 10 y 90).')}
         filename={`pronostico-${metric}`}
         csv={(forecast.data?.series ?? []).map((p) => ({
           fecha: p.date,
           tipo: p.forecast ? 'pronóstico' : 'real',
           valor: p[metric],
         }))}
-        actions={<Segmented label="Métrica" value={metric} options={METRIC_OPTIONS} onChange={setMetric} />}
+        actions={<Segmented label={t('Métrica')} value={metric} options={METRIC_OPTIONS} onChange={setMetric} />}
       >
         {forecast.loading && !forecast.data ? (
-          <EmptyChart>Cargando…</EmptyChart>
+          <EmptyChart>{t('Cargando…')}</EmptyChart>
         ) : (
           <ComboChart data={chart} xKey="date" series={chartSeries} leftFormat={axisFmt} />
         )}
@@ -234,9 +233,9 @@ export function Forecast() {
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-xl font-semibold">Metas del mes</h2>
+          <h2 className="text-xl font-semibold">{t('Metas del mes')}</h2>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Mes</span>
+            <span className="text-muted-foreground text-xs">{t('Mes')}</span>
             <Input
               type="month"
               className="h-9 w-44"
@@ -253,8 +252,8 @@ export function Forecast() {
         )}
 
         <ChartCard
-          title="Avance contra cada meta"
-          subtitle="Cumplido hasta hoy y proyección al cierre del mes; la línea marca el 100 % de la meta."
+          title={t('Avance contra cada meta')}
+          subtitle={t('Cumplido hasta hoy y proyección al cierre del mes; la línea marca el 100 % de la meta.')}
           filename="avance-metas"
           csv={(goals.data?.goals ?? []).map((g) => ({
             metrica: METRIC[g.metric].label,
@@ -267,15 +266,15 @@ export function Forecast() {
           }))}
         >
           {goals.loading && !goals.data ? (
-            <EmptyChart>Cargando…</EmptyChart>
+            <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : goalRows.length === 0 ? (
-            <EmptyChart>No hay metas para este mes.</EmptyChart>
+            <EmptyChart>{t('No hay metas para este mes.')}</EmptyChart>
           ) : (
             <HBarChart
               rows={goalRows}
               series={[
-                { key: 'done', label: 'Cumplido', color: COLOR.good },
-                { key: 'projected', label: 'Proyección al cierre', color: COLOR.amber },
+                { key: 'done', label: t('Cumplido'), color: COLOR.good },
+                { key: 'projected', label: t('Proyección al cierre'), color: COLOR.amber },
               ]}
               format={axisPct}
               refLine={1}
@@ -290,25 +289,25 @@ export function Forecast() {
           ))}
           {(goals.data?.goals.length ?? 0) === 0 && (
             <p className="text-muted-foreground text-sm">
-              {goals.loading ? 'Cargando…' : 'No hay metas para este mes. Agrega una abajo.'}
+              {goals.loading ? t('Cargando…') : t('No hay metas para este mes. Agrega una abajo.')}
             </p>
           )}
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Agregar o cambiar una meta</CardTitle>
+            <CardTitle className="text-base">{t('Agregar o cambiar una meta')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap items-end gap-4">
-            <Segmented label="Métrica de la meta" value={newMetric} options={METRIC_OPTIONS} onChange={setNewMetric} />
+            <Segmented label={t('Métrica de la meta')} value={newMetric} options={METRIC_OPTIONS} onChange={setNewMetric} />
             <Segmented
-              label="Canal de la meta"
+              label={t('Canal de la meta')}
               value={newChannel || 'all'}
-              options={[{ value: 'all', label: 'Todos' }, ...CHANNELS.map((c) => ({ value: c, label: CHANNEL_LABEL[c] }))]}
+              options={[{ value: 'all', label: t('Todos') }, ...CHANNELS.map((c) => ({ value: c, label: CHANNEL_LABEL[c] }))]}
               onChange={(v) => setNewChannel(v === 'all' ? '' : (v as Channel))}
             />
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground text-xs">Meta</span>
+              <span className="text-muted-foreground text-xs">{t('Meta')}</span>
               <Input
                 type="number"
                 min={0}
@@ -319,7 +318,7 @@ export function Forecast() {
               />
             </label>
             <Button size="sm" onClick={addGoal}>
-              Guardar meta
+              {t('Guardar meta')}
             </Button>
           </CardContent>
         </Card>
@@ -327,24 +326,24 @@ export function Forecast() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Productos que más aportarán</CardTitle>
+          <CardTitle>{t('Productos que más aportarán')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Venta diaria</TableHead>
-                <TableHead className="text-right">Unidades esperadas</TableHead>
-                <TableHead className="text-right">Ventas esperadas</TableHead>
-                <TableHead className="text-right">Utilidad esperada</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Venta diaria')}</TableHead>
+                <TableHead className="text-right">{t('Unidades esperadas')}</TableHead>
+                <TableHead className="text-right">{t('Ventas esperadas')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad esperada')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {(forecast.data?.by_sku.length ?? 0) === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                    {forecast.loading ? 'Cargando…' : 'Sin ventas recientes.'}
+                    {forecast.loading ? t('Cargando…') : t('Sin ventas recientes.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -369,13 +368,7 @@ export function Forecast() {
         </CardContent>
       </Card>
 
-      <Hint>
-        El pronóstico proyecta el ritmo reciente (promedio que pesa más los últimos días
-        {forecast.data?.weekday_adjusted ? ', ajustado por día de la semana' : ''}) por el factor de temporada que
-        elijas; el rango son ±1.28 desviaciones estándar (aprox. percentiles 10 y 90). No conoce promociones futuras ni
-        agotamientos de inventario. En las metas, “proyectado al cierre” suma lo logrado en el mes más el ritmo de las
-        últimas 4 semanas para los días que faltan.
-      </Hint>
+      <Hint>{t('El pronóstico proyecta el ritmo reciente (promedio que pesa más los últimos días{{v}}) por el factor de temporada que elijas; el rango son ±1.28 desviaciones estándar (aprox. percentiles 10 y 90). No conoce promociones futuras ni agotamientos de inventario. En las metas, “proyectado al cierre” suma lo logrado en el mes más el ritmo de las últimas 4 semanas para los días que faltan.', { v: forecast.data?.weekday_adjusted ? ', ajustado por día de la semana' : '' })}</Hint>
     </div>
   )
 }

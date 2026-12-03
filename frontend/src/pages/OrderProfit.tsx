@@ -22,6 +22,7 @@ import {
 } from '@/lib/orderProfit'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const PAGE = 25
 const BUBBLE_ROWS = 200
@@ -149,7 +150,7 @@ export function OrderProfit() {
   }))
   const points: BubblePoint[] = (worst.data?.rows ?? []).map((r) => ({
     id: `${r.channel}:${r.order}`,
-    label: `Orden ${r.order}`,
+    label: t('Orden {{order}}', { order: r.order }),
     x: r.net_sales,
     y: r.profit,
     z: Math.max(1, r.units),
@@ -183,24 +184,23 @@ export function OrderProfit() {
     URL.revokeObjectURL(url)
   }
 
-  const empty = (msg: string) => <EmptyChart>{table.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{table.loading ? t('Cargando…') : msg}</EmptyChart>
   const none = 'No hay órdenes con estos filtros.'
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Utilidad por orden</h1>
+      <h1 className="text-2xl font-semibold">{t('Utilidad por orden')}</h1>
       <Hint>
-        La publicidad no se reparte por orden: aquí la utilidad es ventas − promo − comisiones − envío − reembolsos −
-        costo del producto, antes de publicidad. Por eso no cuadra con la ganancia neta del tablero.
+        {t('La publicidad no se reparte por orden: aquí la utilidad es ventas − promo − comisiones − envío − reembolsos − costo del producto, antes de publicidad. Por eso no cuadra con la ganancia neta del tablero.')}
       </Hint>
       <ErrorAlert message={table.error ?? worst.error} />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title="Órdenes" value={sm ? count(sm.orders) : '—'} hint={sm ? `${count(sm.loss_orders)} con pérdida` : undefined} />
-        <Kpi title="Con pérdida" value={sm ? pct1(sm.loss_pct) : '—'} tone={sm && (sm.loss_pct ?? 0) > 0 ? 'bad' : 'plain'} hint="de todas las órdenes del filtro" />
-        <Kpi title="Pérdida total" value={sm ? money(-sm.loss_total) : '—'} tone={sm && sm.loss_total > 0 ? 'bad' : 'plain'} hint="suma de las órdenes con utilidad negativa" />
+        <Kpi title={t('Órdenes')} value={sm ? count(sm.orders) : '—'} hint={sm ? `${count(sm.loss_orders)} con pérdida` : undefined} />
+        <Kpi title={t('Con pérdida')} value={sm ? pct1(sm.loss_pct) : '—'} tone={sm && (sm.loss_pct ?? 0) > 0 ? 'bad' : 'plain'} hint={t('de todas las órdenes del filtro')} />
+        <Kpi title={t('Pérdida total')} value={sm ? money(-sm.loss_total) : '—'} tone={sm && sm.loss_total > 0 ? 'bad' : 'plain'} hint={t('suma de las órdenes con utilidad negativa')} />
         <Kpi
-          title="Utilidad prom. por orden"
+          title={t('Utilidad prom. por orden')}
           value={sm ? money(sm.avg_profit) : '—'}
           tone={sm && sm.avg_profit != null ? (sm.avg_profit >= 0 ? 'good' : 'bad') : 'plain'}
           hint={sm ? `Total ${money(sm.profit_total)}` : undefined}
@@ -209,8 +209,8 @@ export function OrderProfit() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`Utilidad por orden — ${description}`}
-          subtitle="Cuántas órdenes caen en cada rango de utilidad. Clic en una barra para filtrar la tabla."
+          title={t('Utilidad por orden — {{description}}', { description })}
+          subtitle={t('Cuántas órdenes caen en cada rango de utilidad. Clic en una barra para filtrar la tabla.')}
           filename="utilidad-por-orden-histograma"
           csv={(d?.histogram ?? []).map((b) => ({ Rango: b.label, Órdenes: b.orders }))}
         >
@@ -224,15 +224,15 @@ export function OrderProfit() {
               leftFormat={axisNumber}
               onPointClick={(row) => setBin(bin === row.key ? '' : String(row.key))}
               series={[
-                { key: 'loss', label: 'Con pérdida', type: 'bar', color: COLOR.bad, stack: 'a', format: count },
-                { key: 'gain', label: 'Con ganancia', type: 'bar', color: COLOR.good, stack: 'a', format: count },
+                { key: 'loss', label: t('Con pérdida'), type: 'bar', color: COLOR.bad, stack: 'a', format: count },
+                { key: 'gain', label: t('Con ganancia'), type: 'bar', color: COLOR.good, stack: 'a', format: count },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title={`Pérdida por causa principal — ${description}`}
-          subtitle="Monto perdido según el costo que más pesó en cada orden con pérdida. Clic para filtrar la tabla."
+          title={t('Pérdida por causa principal — {{description}}', { description })}
+          subtitle={t('Monto perdido según el costo que más pesó en cada orden con pérdida. Clic para filtrar la tabla.')}
           filename="utilidad-por-orden-causas"
           csv={(d?.by_driver ?? []).map((x) => ({ Causa: x.label, Órdenes: x.orders, Monto: x.amount }))}
         >
@@ -248,8 +248,8 @@ export function OrderProfit() {
           )}
         </ChartCard>
         <ChartCard
-          title={`Utilidad por canal — ${description}`}
-          subtitle="Suma de la utilidad de las órdenes de cada canal (antes de publicidad)."
+          title={t('Utilidad por canal — {{description}}', { description })}
+          subtitle={t('Suma de la utilidad de las órdenes de cada canal (antes de publicidad).')}
           filename="utilidad-por-orden-canales"
           csv={(d?.by_channel ?? []).map((c) => ({ Canal: channelName(c.channel), Órdenes: c.orders, 'Con pérdida': c.loss_orders, Utilidad: c.profit }))}
         >
@@ -261,20 +261,20 @@ export function OrderProfit() {
               xKey="label"
               height={240}
               series={[
-                { key: 'loss', label: 'Pérdida', type: 'bar', color: COLOR.bad, stack: 'a', format: money },
-                { key: 'gain', label: 'Ganancia', type: 'bar', color: COLOR.good, stack: 'a', format: money },
+                { key: 'loss', label: t('Pérdida'), type: 'bar', color: COLOR.bad, stack: 'a', format: money },
+                { key: 'gain', label: t('Ganancia'), type: 'bar', color: COLOR.good, stack: 'a', format: money },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title={`Ventas vs utilidad — ${description}`}
-          subtitle={`Las ${BUBBLE_ROWS} órdenes con peor utilidad del filtro; el tamaño es el número de unidades. Clic para buscar la orden.`}
+          title={t('Ventas vs utilidad — {{description}}', { description })}
+          subtitle={t('Las {{BUBBLE_ROWS}} órdenes con peor utilidad del filtro; el tamaño es el número de unidades. Clic para buscar la orden.', { BUBBLE_ROWS })}
           filename="utilidad-por-orden-dispersion"
           csv={(worst.data?.rows ?? []).map((r) => ({ Orden: r.order, 'Ventas netas': r.net_sales, Utilidad: r.profit }))}
         >
           {points.length === 0 ? (
-            <EmptyChart>{worst.loading ? 'Cargando…' : none}</EmptyChart>
+            <EmptyChart>{worst.loading ? t('Cargando…') : none}</EmptyChart>
           ) : (
             <BubbleChart
               points={points}
@@ -295,36 +295,36 @@ export function OrderProfit() {
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-4">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Orden o SKU</span>
-            <Input className="h-9 w-56" value={text} placeholder="Ej. 5774… o SKU" onChange={(e) => setText(e.target.value)} />
+            <span className="text-muted-foreground text-xs">{t('Orden o SKU')}</span>
+            <Input className="h-9 w-56" value={text} placeholder={t('Ej. 5774… o SKU')} onChange={(e) => setText(e.target.value)} />
           </label>
           <label className="flex h-9 items-center gap-2 text-sm">
             <input type="checkbox" className="size-4" checked={onlyLoss} onChange={(e) => setOnlyLoss(e.target.checked)} />
-            Solo con pérdida
+            {t('Solo con pérdida')}
           </label>
           {hasFilter && (
             <Button variant="outline" onClick={reset}>
-              Limpiar
+              {t('Limpiar')}
             </Button>
           )}
           {driver && (
             <button type="button" onClick={() => setDriver('')} className="flex h-9 items-center gap-1 rounded-full border px-3 text-xs">
-              Causa: {slices.find((s) => s.id === driver)?.label ?? driver} <X className="size-3" />
+              {t('Causa:')} {slices.find((s) => s.id === driver)?.label ?? driver} <X className="size-3" />
             </button>
           )}
           {bin && (
             <button type="button" onClick={() => setBin('')} className="flex h-9 items-center gap-1 rounded-full border px-3 text-xs">
-              Rango: {binLabel ?? bin} <X className="size-3" />
+              {t('Rango:')} {binLabel ?? bin} <X className="size-3" />
             </button>
           )}
           <Button onClick={download} disabled={rows.length === 0} className="sm:ml-auto">
-            Descargar la página (CSV)
+            {t('Descargar la página (CSV)')}
           </Button>
         </CardContent>
       </Card>
 
       <div className="text-sm">
-        <strong>{count(total)}</strong> órdenes en la tabla
+        <strong>{count(total)}</strong> {t('órdenes en la tabla')}
       </div>
 
       <Card>
@@ -332,27 +332,27 @@ export function OrderProfit() {
           <Table>
             <TableHeader>
               <TableRow>
-                <SortHead label="Fecha" asc="date_asc" desc="date_desc" sort={sort} onSort={setSort} right={false} />
-                <TableHead>Orden</TableHead>
-                <TableHead>Canal · tienda</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Un.</TableHead>
-                <SortHead label="Ventas" asc="sales_asc" desc="sales_desc" sort={sort} onSort={setSort} />
-                <TableHead className="text-right">Promo</TableHead>
-                <TableHead className="text-right">Comisiones</TableHead>
-                <TableHead className="text-right">Envío</TableHead>
-                <TableHead className="text-right">Reembolsos</TableHead>
+                <SortHead label={t('Fecha')} asc="date_asc" desc="date_desc" sort={sort} onSort={setSort} right={false} />
+                <TableHead>{t('Orden')}</TableHead>
+                <TableHead>{t('Canal · tienda')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
+                <TableHead className="text-right">{t('Un.')}</TableHead>
+                <SortHead label={t('Ventas')} asc="sales_asc" desc="sales_desc" sort={sort} onSort={setSort} />
+                <TableHead className="text-right">{t('Promo')}</TableHead>
+                <TableHead className="text-right">{t('Comisiones')}</TableHead>
+                <TableHead className="text-right">{t('Envío')}</TableHead>
+                <TableHead className="text-right">{t('Reembolsos')}</TableHead>
                 <TableHead className="text-right">COGS</TableHead>
-                <SortHead label="Utilidad" asc="profit_asc" desc="profit_desc" sort={sort} onSort={setSort} />
-                <TableHead className="text-right">Margen</TableHead>
-                <TableHead>Causa principal</TableHead>
+                <SortHead label={t('Utilidad')} asc="profit_asc" desc="profit_desc" sort={sort} onSort={setSort} />
+                <TableHead className="text-right">{t('Margen')}</TableHead>
+                <TableHead>{t('Causa principal')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={14} className="text-muted-foreground py-10 text-center">
-                    {table.loading ? 'Cargando…' : none}
+                    {table.loading ? t('Cargando…') : none}
                   </TableCell>
                 </TableRow>
               )}
@@ -397,23 +397,19 @@ export function OrderProfit() {
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">
-          Página {page + 1} de {pages}
+        <span className="text-muted-foreground">{t('Página {{v}} de {{pages}}', { v: page + 1, pages })}
         </span>
         <div className="flex gap-2">
           <Button variant="outline" disabled={page === 0 || table.loading} onClick={() => setPage(page - 1)}>
-            Anterior
+            {t('Anterior')}
           </Button>
           <Button variant="outline" disabled={page + 1 >= pages || table.loading} onClick={() => setPage(page + 1)}>
-            Siguiente
+            {t('Siguiente')}
           </Button>
         </div>
       </div>
 
-      <Hint>
-        Envío incluye la etiqueta real de Redo cuando existe; el costo del producto usa el costo vigente a la fecha de
-        la orden. El CSV incluye solo las {PAGE} órdenes de la página que estás viendo.
-      </Hint>
+      <Hint>{t('Envío incluye la etiqueta real de Redo cuando existe; el costo del producto usa el costo vigente a la fecha de la orden. El CSV incluye solo las {{PAGE}} órdenes de la página que estás viendo.', { PAGE })}</Hint>
     </div>
   )
 }

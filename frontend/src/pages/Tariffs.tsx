@@ -13,6 +13,7 @@ import { count, money, tone } from '@/lib/format'
 import { rangeDays } from '@/lib/periodDays'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 function ImportCard({ onDone }: { onDone: () => void }) {
   const input = useRef<HTMLInputElement>(null)
@@ -43,22 +44,20 @@ function ImportCard({ onDone }: { onDone: () => void }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Cargar landed cost (Excel)</CardTitle>
+        <CardTitle>{t('Cargar landed cost (Excel)')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-muted-foreground max-w-3xl text-sm">
-          Acepta el reporte por contenedor (hoja <strong>BY CONTAINER</strong>: precio de fábrica, aranceles y flete por
-          unidad) o una lista plana con las columnas <strong>ITEM</strong> y <strong>LANDED UNIT COST</strong>. Volver a
-          cargar un archivo no duplica nada.
+          {t('Acepta el reporte por contenedor (hoja «{{sheet}}»: precio de fábrica, aranceles y flete por unidad) o una lista plana con las columnas «ITEM» y «{{col}}». Volver a cargar un archivo no duplica nada.', { sheet: 'BY CONTAINER', col: 'LANDED UNIT COST' })}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <input ref={input} type="file" accept=".xlsx,.xls" aria-label="Archivo de landed cost" className="text-sm" />
+          <input ref={input} type="file" accept=".xlsx,.xls" aria-label={t('Archivo de landed cost')} className="text-sm" />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={apply} onChange={(e) => setApply(e.target.checked)} />
-            Actualizar también el costo (COGS) de los productos
+            {t('Actualizar también el costo (COGS) de los productos')}
           </label>
           <Button size="sm" onClick={submit} disabled={busy}>
-            {busy ? 'Importando…' : 'Importar'}
+            {busy ? t('Importando…') : t('Importar')}
           </Button>
         </div>
         {error && (
@@ -68,8 +67,8 @@ function ImportCard({ onDone }: { onDone: () => void }) {
         )}
         {result && (
           <div role="status" className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900">
-            <strong>{result.kind === 'container_report' ? 'Reporte por contenedor' : 'Lista plana'}:</strong>{' '}
-            {count(result.rows_read)} filas leídas
+            <strong>{result.kind === 'container_report' ? t('Reporte por contenedor') : t('Lista plana')}:</strong>{' '}
+            {t('{{n}} filas leídas', { n: count(result.rows_read) })}
             {result.receipts_inserted != null &&
               `, ${count(result.receipts_inserted)} recepciones nuevas y ${count(result.receipts_updated ?? 0)} actualizadas`}
             {result.products_costed != null &&
@@ -77,10 +76,7 @@ function ImportCard({ onDone }: { onDone: () => void }) {
             .
             {(result.skus_without_product ?? 0) > 0 && (
               <span className="text-muted-foreground">
-                {' '}
-                {count(result.skus_without_product ?? 0)} SKU del archivo no son productos tuyos todavía (no se
-                crearon).
-              </span>
+                {t(' {{count}} SKU del archivo no son productos tuyos todavía (no se crearon).', { count: count(result.skus_without_product ?? 0) })}</span>
             )}
           </div>
         )}
@@ -109,10 +105,10 @@ export function Tariffs() {
     [data.data],
   )
   const monthlySeries: ComboSeries[] = [
-    { key: 'duties', label: 'Aranceles ($)', type: 'bar', stack: 'c', color: COLOR.bad, format: money },
-    { key: 'freight', label: 'Flete ($)', type: 'bar', stack: 'c', color: COLOR.blue, format: money },
-    { key: 'duty_rate', label: 'Aranceles (% de fábrica)', type: 'line', axis: 'right', color: '#b91c1c', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'freight_rate', label: 'Flete (% de fábrica)', type: 'line', axis: 'right', color: '#1d4ed8', format: (v) => `${v.toFixed(1)}%` },
+    { key: 'duties', label: t('Aranceles ($)'), type: 'bar', stack: 'c', color: COLOR.bad, format: money },
+    { key: 'freight', label: t('Flete ($)'), type: 'bar', stack: 'c', color: COLOR.blue, format: money },
+    { key: 'duty_rate', label: t('Aranceles (% de fábrica)'), type: 'line', axis: 'right', color: '#b91c1c', format: (v) => `${v.toFixed(1)}%` },
+    { key: 'freight_rate', label: t('Flete (% de fábrica)'), type: 'line', axis: 'right', color: '#1d4ed8', format: (v) => `${v.toFixed(1)}%` },
   ]
   // Costo por unidad de los productos con más ventas: fábrica + arancel + flete (un SKU una sola vez).
   const stacked = useMemo(() => {
@@ -130,9 +126,9 @@ export function Tariffs() {
       }))
   }, [data.data])
   const stackedSeries: ComboSeries[] = [
-    { key: 'fob', label: 'Producto (fábrica)', type: 'bar', stack: 'u', color: '#3b82f6', format: money },
-    { key: 'duty', label: 'Arancel', type: 'bar', stack: 'u', color: COLOR.bad, format: money },
-    { key: 'freight', label: 'Flete', type: 'bar', stack: 'u', color: COLOR.amber, format: money },
+    { key: 'fob', label: t('Producto (fábrica)'), type: 'bar', stack: 'u', color: '#3b82f6', format: money },
+    { key: 'duty', label: t('Arancel'), type: 'bar', stack: 'u', color: COLOR.bad, format: money },
+    { key: 'freight', label: t('Flete'), type: 'bar', stack: 'u', color: COLOR.amber, format: money },
   ]
   const totals = useMemo(() => {
     const m = data.data?.monthly ?? []
@@ -147,12 +143,12 @@ export function Tariffs() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Aranceles y costos de importación</h1>
-          <p className="text-muted-foreground text-xs">Ventas del período del filtro de arriba: últimos {days} días.</p>
+          <h1 className="text-2xl font-semibold">{t('Aranceles y costos de importación')}</h1>
+          <p className="text-muted-foreground text-xs">{t('Ventas del período del filtro de arriba: últimos {{days}} días.', { days })}</p>
         </div>
         <div className="flex flex-wrap items-end gap-4">
           <NumberField
-            label="Simular arancel extra"
+            label={t('Simular arancel extra')}
             value={Math.round(extra * 100)}
             min={0}
             max={200}
@@ -165,57 +161,55 @@ export function Tariffs() {
       <ErrorAlert message={data.error} />
       {data.data && !data.data.has_receipts && (
         <Callout tone="warning">
-          <strong>Aún no hay recepciones de contenedores.</strong> Carga abajo el reporte de landed cost para ver cuánto
-          pagas de aranceles y flete y simular su efecto.
+          <strong>{t('Aún no hay recepciones de contenedores.')}</strong>{' '}
+          {t('Carga abajo el reporte de landed cost para ver cuánto pagas de aranceles y flete y simular su efecto.')}
         </Callout>
       )}
       {(sm?.turn_negative ?? 0) > 0 && (
         <Callout tone="danger">
           <strong>
-            {count(sm?.turn_negative ?? 0)} productos pasarían a perder dinero con +{Math.round(extra * 100)} puntos de
-            arancel.
-          </strong>
+            {t('{{count}} productos pasarían a perder dinero con +{{round}} puntos de arancel.', { count: count(sm?.turn_negative ?? 0), round: Math.round(extra * 100) })}</strong>
         </Callout>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Productos analizados" value={count(sm?.skus ?? 0)} hint="con costo de contenedor y ventas" />
+        <Kpi title={t('Productos analizados')} value={count(sm?.skus ?? 0)} hint={t('con costo de contenedor y ventas')} />
         <Kpi
-          title="Utilidad hoy"
+          title={t('Utilidad hoy')}
           value={money(sm?.profit_now ?? 0)}
-          hint={`ventas de los últimos ${days} días`}
+          hint={t('ventas de los últimos {{days}} días', { days })}
           className={tone(sm?.profit_now)}
         />
         <Kpi
-          title={`Con +${Math.round(extra * 100)} puntos`}
+          title={t('Con +{{round}} puntos', { round: Math.round(extra * 100) })}
           value={money(sm?.profit_new ?? 0)}
-          hint="mismas unidades, mismo precio"
+          hint={t('mismas unidades, mismo precio')}
           className={tone(sm?.profit_new)}
         />
         <Kpi
-          title="Cambio"
+          title={t('Cambio')}
           value={money(sm?.profit_change ?? 0)}
-          hint="lo que costaría el arancel extra"
+          hint={t('lo que costaría el arancel extra')}
           className={(sm?.profit_change ?? 0) < 0 ? 'text-red-600' : ''}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Costo por unidad de los productos principales"
-          subtitle="Producto + arancel + flete por unidad (último contenedor recibido). Apaga componentes con la leyenda."
+          title={t('Costo por unidad de los productos principales')}
+          subtitle={t('Producto + arancel + flete por unidad (último contenedor recibido). Apaga componentes con la leyenda.')}
           filename="costo-por-producto"
           csv={stacked.map((r) => ({ producto: r.name, sku: r.sku, fabrica: r.fob, arancel: r.duty, flete: r.freight }))}
         >
           {data.loading && !data.data ? (
-            <EmptyChart>Cargando…</EmptyChart>
+            <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : (
             <ComboChart data={stacked} xKey="name" series={stackedSeries} leftFormat={axisMoney} height={300} />
           )}
         </ChartCard>
         <ChartCard
-          title="Composición del costo total importado"
-          subtitle="Mercancía, aranceles y flete de todos los contenedores cargados."
+          title={t('Composición del costo total importado')}
+          subtitle={t('Mercancía, aranceles y flete de todos los contenedores cargados.')}
           filename="composicion-costo-importado"
           csv={[
             { componente: 'Mercancía (fábrica)', monto: totals.goods },
@@ -224,15 +218,15 @@ export function Tariffs() {
           ]}
         >
           {data.loading && !data.data ? (
-            <EmptyChart>Cargando…</EmptyChart>
+            <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : (
             <Donut
               centerLabel="costo total"
               format={money}
               slices={[
-                { id: 'goods', label: 'Mercancía (fábrica)', value: totals.goods },
-                { id: 'duties', label: 'Aranceles', value: totals.duties },
-                { id: 'freight', label: 'Flete', value: totals.freight },
+                { id: 'goods', label: t('Mercancía (fábrica)'), value: totals.goods },
+                { id: 'duties', label: t('Aranceles'), value: totals.duties },
+                { id: 'freight', label: t('Flete'), value: totals.freight },
               ]}
             />
           )}
@@ -241,27 +235,27 @@ export function Tariffs() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Efecto por producto</CardTitle>
+          <CardTitle>{t('Efecto por producto')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Unid.</TableHead>
-                <TableHead className="text-right">Fábrica</TableHead>
-                <TableHead className="text-right">Arancel</TableHead>
-                <TableHead className="text-right">Costo puesto</TableHead>
-                <TableHead className="text-right">+ por unidad</TableHead>
-                <TableHead className="text-right">Margen hoy → nuevo</TableHead>
-                <TableHead className="text-right">Subir precio</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Unid.')}</TableHead>
+                <TableHead className="text-right">{t('Fábrica')}</TableHead>
+                <TableHead className="text-right">{t('Arancel')}</TableHead>
+                <TableHead className="text-right">{t('Costo puesto')}</TableHead>
+                <TableHead className="text-right">{t('+ por unidad')}</TableHead>
+                <TableHead className="text-right">{t('Margen hoy → nuevo')}</TableHead>
+                <TableHead className="text-right">{t('Subir precio')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {(data.data?.rows.length ?? 0) === 0 && (
                 <TableRow>
                   <TableCell colSpan={8} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Ningún producto vendido tiene costo de contenedor todavía.'}
+                    {data.loading ? t('Cargando…') : t('Ningún producto vendido tiene costo de contenedor todavía.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -283,7 +277,7 @@ export function Tariffs() {
                   <TableCell className="text-right">
                     <span className={tone(r.margin_now)}>{pct1(r.margin_now)}</span> →{' '}
                     <span className={tone(r.margin_new)}>{pct1(r.margin_new)}</span>{' '}
-                    {r.turns_negative && <Pill label="pierde" className={PILL.red} />}
+                    {r.turns_negative && <Pill label={t('pierde')} className={PILL.red} />}
                   </TableCell>
                   <TableCell className="text-right">
                     {r.price_increase == null ? '—' : `+${money(r.price_increase)}`}
@@ -297,31 +291,31 @@ export function Tariffs() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Aranceles y flete por mes"
-          subtitle="Barras: dólares pagados (eje izquierdo). Líneas: porcentaje del valor de fábrica (eje derecho)."
+          title={t('Aranceles y flete por mes')}
+          subtitle={t('Barras: dólares pagados (eje izquierdo). Líneas: porcentaje del valor de fábrica (eje derecho).')}
           filename="aranceles-flete-por-mes"
           csv={monthly.map((m) => ({ mes: m.month, aranceles: m.duties, flete: m.freight, aranceles_pct: m.duty_rate, flete_pct: m.freight_rate }))}
         >
           {data.loading && !data.data ? (
-            <EmptyChart>Cargando…</EmptyChart>
+            <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : (
             <ComboChart data={monthly} xKey="month" series={monthlySeries} leftFormat={axisMoney} rightFormat={(v) => `${v}%`} height={300} />
           )}
         </ChartCard>
         <Card>
           <CardHeader>
-            <CardTitle>Contenedores por mes</CardTitle>
+            <CardTitle>{t('Contenedores por mes')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Mes</TableHead>
-                  <TableHead className="text-right">Contenedores</TableHead>
-                  <TableHead className="text-right">Mercancía</TableHead>
-                  <TableHead className="text-right">Aranceles</TableHead>
-                  <TableHead className="text-right">Flete</TableHead>
-                  <TableHead className="text-right">Recargo total</TableHead>
+                  <TableHead>{t('Mes')}</TableHead>
+                  <TableHead className="text-right">{t('Contenedores')}</TableHead>
+                  <TableHead className="text-right">{t('Mercancía')}</TableHead>
+                  <TableHead className="text-right">{t('Aranceles')}</TableHead>
+                  <TableHead className="text-right">{t('Flete')}</TableHead>
+                  <TableHead className="text-right">{t('Recargo total')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -344,11 +338,7 @@ export function Tariffs() {
       <ImportCard onDone={() => setVersion((v) => v + 1)} />
 
       <Hint>
-        El arancel extra se calcula sobre el valor de fábrica (FOB) por unidad, igual que el porcentaje de aranceles del
-        reporte, y se resta de la utilidad de las unidades vendidas en la ventana. “Subir precio” es lo que habría que
-        sumar al precio cobrado para conservar la utilidad por unidad, descontando comisión y reembolsos. El costo de
-        producto que usa el resto de la aplicación sale de estas mismas recepciones (cada contenedor rige desde su fecha
-        de llegada).
+        {t('El arancel extra se calcula sobre el valor de fábrica (FOB) por unidad, igual que el porcentaje de aranceles del reporte, y se resta de la utilidad de las unidades vendidas en la ventana. “Subir precio” es lo que habría que sumar al precio cobrado para conservar la utilidad por unidad, descontando comisión y reembolsos. El costo de producto que usa el resto de la aplicación sale de estas mismas recepciones (cada contenedor rige desde su fecha de llegada).')}
       </Hint>
     </div>
   )

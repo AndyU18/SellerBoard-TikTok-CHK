@@ -17,40 +17,41 @@ import { MAX_TARGET_MARGIN, minPrice, type MinPriceRow, type MinPriceState, type
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const DEFAULT_MARGIN_PCT = 0
 const MAX_BAR_ROWS = 15 // barras de brecha: las de peor brecha
 const BELOW_COLOR = COLOR.bad
 
 const STATUS: Record<MinPriceStatus, { label: string; pill: string }> = {
-  below: { label: 'Bajo el mínimo', pill: PILL.red },
-  ok: { label: 'Sobre el mínimo', pill: PILL.green },
-  unreachable: { label: 'Sin piso posible', pill: PILL.amber },
-  no_cost: { label: 'Sin costo', pill: PILL.slate },
-  insufficient: { label: 'Pocas ventas', pill: PILL.slate },
+  below: { label: msg('Bajo el mínimo'), pill: PILL.red },
+  ok: { label: msg('Sobre el mínimo'), pill: PILL.green },
+  unreachable: { label: msg('Sin piso posible'), pill: PILL.amber },
+  no_cost: { label: msg('Sin costo'), pill: PILL.slate },
+  insufficient: { label: msg('Pocas ventas'), pill: PILL.slate },
 }
 
 const BASIS_LABEL: Record<ShippingBasis, string> = { real: 'real', estimated: 'estimado', none: 'sin dato' }
 
 type MapMetric = 'min_price' | 'shipping_unit'
 const MAP_METRICS: { value: MapMetric; label: string }[] = [
-  { value: 'min_price', label: 'Precio mínimo' },
-  { value: 'shipping_unit', label: 'Costo de envío' },
+  { value: 'min_price', label: msg('Precio mínimo') },
+  { value: 'shipping_unit', label: msg('Costo de envío') },
 ]
 
 type SortKey = 'sku' | 'channel' | 'units' | 'realized_price' | 'shipping_unit' | 'min_price' | 'gap' | 'below_pct' | 'estimated_loss'
 type Sort = { key: SortKey; dir: 1 | -1 }
 
 const COLUMNS: { key: SortKey; label: string; align?: 'right' }[] = [
-  { key: 'sku', label: 'SKU' },
-  { key: 'channel', label: 'Canal' },
+  { key: 'sku', label: msg('SKU') },
+  { key: 'channel', label: msg('Canal') },
   { key: 'units', label: 'Unid.', align: 'right' },
-  { key: 'realized_price', label: 'Precio realizado', align: 'right' },
-  { key: 'shipping_unit', label: 'Envío / u.', align: 'right' },
-  { key: 'min_price', label: 'Precio mínimo', align: 'right' },
-  { key: 'gap', label: 'Brecha', align: 'right' },
-  { key: 'below_pct', label: '% bajo piso', align: 'right' },
-  { key: 'estimated_loss', label: 'Pérdida est.', align: 'right' },
+  { key: 'realized_price', label: msg('Precio realizado'), align: 'right' },
+  { key: 'shipping_unit', label: msg('Envío / u.'), align: 'right' },
+  { key: 'min_price', label: msg('Precio mínimo'), align: 'right' },
+  { key: 'gap', label: msg('Brecha'), align: 'right' },
+  { key: 'below_pct', label: msg('% bajo piso'), align: 'right' },
+  { key: 'estimated_loss', label: msg('Pérdida est.'), align: 'right' },
 ]
 
 const rowKey = (r: MinPriceRow) => `${r.channel}|${r.sku}`
@@ -116,7 +117,7 @@ type FloorPoint = { id: string; label: string; x: number; y: number; z: number; 
  * que lo que se cobra, o sea se pierde. Rojo = SKU con ventas bajo su piso; verde = sobre su piso.
  */
 function FloorBubble({ points, onPointClick, height = 340 }: { points: FloorPoint[]; onPointClick: (id: string) => void; height?: number }) {
-  if (!points.length) return <EmptyChart>Ningún SKU con costo y ventas suficientes para calcular un piso.</EmptyChart>
+  if (!points.length) return <EmptyChart>{t('Ningún SKU con costo y ventas suficientes para calcular un piso.')}</EmptyChart>
   const top = Math.max(1, ...points.map((p) => Math.max(p.x, p.y)))
   const bySide = [true, false].map((below) => points.filter((p) => p.below === below))
   return (
@@ -124,15 +125,15 @@ function FloorBubble({ points, onPointClick, height = 340 }: { points: FloorPoin
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
         <span className="flex items-center gap-1.5">
           <span className="inline-block size-2.5 rounded-full" style={{ background: BELOW_COLOR }} />
-          Bajo el mínimo
+          {t('Bajo el mínimo')}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block size-2.5 rounded-full" style={{ background: COLOR.good }} />
-          Sobre el mínimo
+          {t('Sobre el mínimo')}
         </span>
         <span className="text-muted-foreground flex items-center gap-1.5">
           <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400" />
-          Equilibrio (cobrado = mínimo)
+          {t('Equilibrio (cobrado = mínimo)')}
         </span>
       </div>
       <ResponsiveContainer width="100%" height={height}>
@@ -151,10 +152,10 @@ function FloorBubble({ points, onPointClick, height = 340 }: { points: FloorPoin
                 <TipBox
                   title={p.label}
                   rows={[
-                    { label: 'Precio realizado', value: money(p.x) },
-                    { label: 'Precio mínimo', value: money(p.y) },
-                    { label: 'Brecha', value: money(p.gap) },
-                    { label: 'Unidades', value: count(p.z) },
+                    { label: t('Precio realizado'), value: money(p.x) },
+                    { label: t('Precio mínimo'), value: money(p.y) },
+                    { label: t('Brecha'), value: money(p.gap) },
+                    { label: t('Unidades'), value: count(p.z) },
                   ]}
                 />
               )
@@ -199,7 +200,7 @@ function FloorBreakdown({ row, margin }: { row: MinPriceRow; margin: number }) {
         </div>
       ))}
       <div className="flex justify-between gap-3 py-1 sm:col-span-2">
-        <dt className="font-medium">Precio mínimo = (COGS + envío + reembolso) / (1 − comisión − margen)</dt>
+        <dt className="font-medium">{t('Precio mínimo = (COGS + envío + reembolso) / (1 − comisión − margen)')}</dt>
         <dd className="font-semibold tabular-nums">{row.min_price == null ? '—' : money(row.min_price)}</dd>
       </div>
     </dl>
@@ -212,11 +213,11 @@ function StateTable({ states, selected, onSelect }: { states: MinPriceState[]; s
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Estado</TableHead>
-            <TableHead className="text-right">Unid.</TableHead>
-            <TableHead className="text-right">Envío / u.</TableHead>
-            <TableHead className="text-right">Mínimo</TableHead>
-            <TableHead className="text-right">Cobrado</TableHead>
+            <TableHead>{t('Estado')}</TableHead>
+            <TableHead className="text-right">{t('Unid.')}</TableHead>
+            <TableHead className="text-right">{t('Envío / u.')}</TableHead>
+            <TableHead className="text-right">{t('Mínimo')}</TableHead>
+            <TableHead className="text-right">{t('Cobrado')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -224,7 +225,7 @@ function StateTable({ states, selected, onSelect }: { states: MinPriceState[]; s
             <TableRow key={s.state} onClick={() => onSelect(s.state)} className={`cursor-pointer ${selected === s.state ? 'bg-blue-50' : ''}`}>
               <TableCell>
                 {s.state}
-                {s.loses_money && <span className="ml-2 text-xs text-red-700">pierde</span>}
+                {s.loses_money && <span className="ml-2 text-xs text-red-700">{t('pierde')}</span>}
               </TableCell>
               <TableCell className="text-right">{count(s.units)}</TableCell>
               <TableCell className="text-right" title={s.shipping_basis === 'sku' ? 'Pocas etiquetas: promedio del SKU' : 'Promedio real del estado'}>
@@ -278,12 +279,10 @@ function SkuDetail({ row, margin }: { row: MinPriceRow; margin: number }) {
         <CardContent className="space-y-3">
           <FloorBreakdown row={row} margin={margin} />
           {row.loss_states.length > 0 && (
-            <Callout tone="danger">
-              Pierde dinero en {row.loss_states.length} {row.loss_states.length === 1 ? 'estado' : 'estados'}: {row.loss_states.join(', ')}.
-            </Callout>
+            <Callout tone="danger">{t('Pierde dinero en {{length}}{{v}}: {{join}}.', { length: row.loss_states.length, v: row.loss_states.length === 1 ? 'estado' : 'estados', join: row.loss_states.join(', ') })}</Callout>
           )}
           {row.shipping_basis !== 'real' && (
-            <Callout tone="info">Este SKU no tiene etiquetas de Redo en el período: el envío es {BASIS_LABEL[row.shipping_basis]}, el piso puede quedar corto.</Callout>
+            <Callout tone="info">{t('Este SKU no tiene etiquetas de Redo en el período: el envío es {{v}}, el piso puede quedar corto.', { v: BASIS_LABEL[row.shipping_basis] })}</Callout>
           )}
         </CardContent>
       </Card>
@@ -291,17 +290,17 @@ function SkuDetail({ row, margin }: { row: MinPriceRow; margin: number }) {
       {row.states.length === 0 ? (
         <Card>
           <CardContent className="py-6">
-            <EmptyChart>Este SKU no tiene ventas con estado de destino en el período.</EmptyChart>
+            <EmptyChart>{t('Este SKU no tiene ventas con estado de destino en el período.')}</EmptyChart>
           </CardContent>
         </Card>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           <ChartCard
-            title="Por estado de destino"
-            subtitle="Los estados lejanos suben el piso: la etiqueta cuesta más."
+            title={t('Por estado de destino')}
+            subtitle={t('Los estados lejanos suben el piso: la etiqueta cuesta más.')}
             csv={csv}
             filename={`precio-minimo-${row.sku}-estados`}
-            actions={<Segmented label="Métrica del mapa" value={metric} options={MAP_METRICS} onChange={setMetric} />}
+            actions={<Segmented label={t('Métrica del mapa')} value={metric} options={MAP_METRICS} onChange={setMetric} />}
           >
             <UsTileMap
               data={mapData}
@@ -312,15 +311,15 @@ function SkuDetail({ row, margin }: { row: MinPriceRow; margin: number }) {
             />
             {picked && (
               <p className="mt-2 text-sm">
-                <strong>{picked.state}</strong>: mínimo {money(picked.min_price)}, cobrado {money(picked.realized_price)}, envío {money(picked.shipping_unit)} por unidad
-                {picked.loses_money ? ' — aquí se pierde dinero.' : '.'}
+                <strong>{picked.state}</strong>{t(': mínimo {{min}}, cobrado {{real}}, envío {{ship}} por unidad', { min: money(picked.min_price), real: money(picked.realized_price), ship: money(picked.shipping_unit) })}
+                {picked.loses_money ? t('— aquí se pierde dinero.') : '.'}
               </p>
             )}
           </ChartCard>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Estados del SKU</CardTitle>
-              <p className="text-muted-foreground text-xs">* Pocas etiquetas en el estado: se usó el envío promedio del SKU.</p>
+              <CardTitle className="text-base">{t('Estados del SKU')}</CardTitle>
+              <p className="text-muted-foreground text-xs">{t('* Pocas etiquetas en el estado: se usó el envío promedio del SKU.')}</p>
             </CardHeader>
             <CardContent>
               <StateTable states={row.states} selected={stateName} onSelect={setStateName} />
@@ -340,19 +339,19 @@ function SkuTable({ rows, sort, onSort, selectedKey, onSelect }: { rows: MinPric
           {COLUMNS.map((c) => (
             <TableHead key={c.key} className={c.align === 'right' ? 'text-right' : ''} aria-sort={sort.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
               <button type="button" onClick={() => onSort(c.key)} className="hover:underline">
-                {c.label}
+                {t(c.label)}
                 {sort.key === c.key && (sort.dir === 1 ? ' ▲' : ' ▼')}
               </button>
             </TableHead>
           ))}
-          <TableHead>Estado</TableHead>
+          <TableHead>{t('Estado')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.length === 0 && (
           <TableRow>
             <TableCell colSpan={COLUMNS.length + 1} className="text-muted-foreground py-8 text-center">
-              Ningún SKU coincide con la búsqueda.
+              {t('Ningún SKU coincide con la búsqueda.')}
             </TableCell>
           </TableRow>
         )}
@@ -362,7 +361,7 @@ function SkuTable({ rows, sort, onSort, selectedKey, onSelect }: { rows: MinPric
             <TableCell>{channelName(r.channel)}</TableCell>
             <TableCell className="text-right">{count(r.units)}</TableCell>
             <TableCell className="text-right">{money(r.realized_price)}</TableCell>
-            <TableCell className="text-right" title={`Envío ${BASIS_LABEL[r.shipping_basis]}`}>
+            <TableCell className="text-right" title={t('Envío {{v}}', { v: BASIS_LABEL[r.shipping_basis] })}>
               {money(r.shipping_unit)}
               {r.shipping_basis !== 'real' && <span className="text-muted-foreground"> ({BASIS_LABEL[r.shipping_basis]})</span>}
             </TableCell>
@@ -432,68 +431,66 @@ export function MinPrice({ onNavigate }: { onNavigate?: (page: string) => void }
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Precio mínimo con envío real</h1>
+        <h1 className="text-2xl font-semibold">{t('Precio mínimo con envío real')}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
         <Hint>
-          El piso es el precio al que un SKU no pierde dinero: (costo + envío + reembolsos) / (1 − comisión − margen objetivo). El envío sale del costo real de las etiquetas de Redo por estado de destino, no de un promedio.
+          {t('El piso es el precio al que un SKU no pierde dinero: (costo + envío + reembolsos) / (1 − comisión − margen objetivo). El envío sale del costo real de las etiquetas de Redo por estado de destino, no de un promedio.')}
         </Hint>
       </header>
 
       <ErrorAlert message={data.error} />
 
-      <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-3">
         <Kpi
-          title="SKU bajo el mínimo"
+          title={t('SKU bajo el mínimo')}
           value={summary ? `${summary.below_skus} de ${summary.skus}` : data.loading ? 'Cargando…' : '—'}
           hint={summary ? `${summary.skus_real_shipping} con envío real · ${summary.skus_estimated_shipping} con envío estimado` : undefined}
           className={summary && summary.below_skus > 0 ? 'text-red-600' : ''}
         />
         <Kpi
-          title="Pérdida estimada"
+          title={t('Pérdida estimada')}
           value={summary ? money(summary.estimated_loss) : data.loading ? 'Cargando…' : '—'}
-          hint={`Faltante de cobro de las ventas bajo su piso en ${days} días`}
+          hint={t('Faltante de cobro de las ventas bajo su piso en {{days}} días', { days })}
           className={summary && summary.estimated_loss > 0 ? 'text-red-600' : ''}
         />
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Margen objetivo</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('Margen objetivo')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap items-end gap-3">
             <div className="text-2xl font-semibold">{marginPct}%</div>
-            <NumberField label="Cambiar (0 = equilibrio)" value={marginPct} onCommit={setMarginPct} min={0} max={Math.floor(MAX_TARGET_MARGIN * 100)} step={1} suffix="%" />
+            <NumberField label={t('Cambiar (0 = equilibrio)')} value={marginPct} onCommit={setMarginPct} min={0} max={Math.floor(MAX_TARGET_MARGIN * 100)} step={1} suffix="%" />
           </CardContent>
         </Card>
       </section>
 
       {lowCoverage && summary?.label_coverage != null && (
-        <Callout tone="warning">
-          Solo {pct1(summary.label_coverage)} de las unidades tiene etiqueta de Redo: en las demás el envío se estima y el piso puede quedar corto.
-        </Callout>
+        <Callout tone="warning">{t('Solo {{pct1}} de las unidades tiene etiqueta de Redo: en las demás el envío se estima y el piso puede quedar corto.', { pct1: pct1(summary.label_coverage) })}</Callout>
       )}
 
-      {data.loading && !report && <EmptyChart>Cargando…</EmptyChart>}
-      {report && allRows.length === 0 && <EmptyChart>No hay ventas en este período y alcance.</EmptyChart>}
+      {data.loading && !report && <EmptyChart>{t('Cargando…')}</EmptyChart>}
+      {report && allRows.length === 0 && <EmptyChart>{t('No hay ventas en este período y alcance.')}</EmptyChart>}
 
       {report && allRows.length > 0 && (
         <>
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Precio realizado vs precio mínimo"
-              subtitle="Cada burbuja es un SKU y canal; el tamaño son las unidades. Sobre la diagonal el piso supera lo que se cobra."
+              title={t('Precio realizado vs precio mínimo')}
+              subtitle={t('Cada burbuja es un SKU y canal; el tamaño son las unidades. Sobre la diagonal el piso supera lo que se cobra.')}
               csv={allRows.filter(isJudged).map(csvRow)}
               filename="precio-minimo-dispersion"
             >
               <FloorBubble points={points} onPointClick={setPicked} />
             </ChartCard>
             <ChartCard
-              title="Brecha contra el piso por SKU"
-              subtitle={`Precio realizado menos precio mínimo; negativo = bajo el piso. Los ${MAX_BAR_ROWS} peores. Clic para ver el detalle.`}
+              title={t('Brecha contra el piso por SKU')}
+              subtitle={t('Precio realizado menos precio mínimo; negativo = bajo el piso. Los {{MAX_BAR_ROWS}} peores. Clic para ver el detalle.', { MAX_BAR_ROWS })}
               csv={bars.map<CsvRow>((b) => ({ sku: b.label, brecha: Number(b.gap).toFixed(2) }))}
               filename="precio-minimo-brecha"
             >
               <HBarChart
                 rows={bars}
-                series={[{ key: 'gap', label: 'Brecha vs. piso' }]}
+                series={[{ key: 'gap', label: t('Brecha vs. piso') }]}
                 format={money}
                 refLine={0}
                 selectedId={activeKey}
@@ -507,9 +504,9 @@ export function MinPrice({ onNavigate }: { onNavigate?: (page: string) => void }
 
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-3">
-              <CardTitle className="text-base">Todos los SKU</CardTitle>
+              <CardTitle className="text-base">{t('Todos los SKU')}</CardTitle>
               <div className="flex flex-wrap items-center gap-2">
-                <Input type="search" placeholder="Buscar SKU o producto…" aria-label="Buscar SKU o producto" className="h-9 w-56" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <Input type="search" placeholder={t('Buscar SKU o producto…')} aria-label={t('Buscar SKU o producto')} className="h-9 w-56" value={search} onChange={(e) => setSearch(e.target.value)} />
                 <Button type="button" variant="outline" size="sm" onClick={() => downloadCsv('precio-minimo-sku.csv', tableRows.map(csvRow))} disabled={!tableRows.length}>
                   <Download className="mr-1 size-4" /> CSV
                 </Button>
@@ -525,10 +522,10 @@ export function MinPrice({ onNavigate }: { onNavigate?: (page: string) => void }
       {onNavigate && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => onNavigate('pricing')}>
-            Ir a Precios
+            {t('Ir a Precios')}
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={() => onNavigate('simulator')}>
-            Probar en el Simulador
+            {t('Probar en el Simulador')}
           </Button>
         </div>
       )}
