@@ -181,8 +181,6 @@ const tiktok1: Record<string, string> = {
   'suma de las comisiones de todos los pedidos': 'sum of the commissions of all orders',
   'comisión aún no pagada (sin cancelados ni devueltos)': 'commission not yet paid (excluding cancelled and returned)',
   'comisión que TikTok ya pagó': 'commission TikTok has already paid',
-  'Comisión y pedidos por día — {{description}}': 'Commission and orders by day — {{description}}',
-  'Barras: comisión del día. Línea: pedidos del día.': 'Bars: the day’s commission. Line: the day’s orders.',
   'Los pedidos no traen fecha para graficarlos.': 'The orders carry no date to chart them.',
   'Detalle de pedidos': 'Order detail',
   'Buscar por pedido o estado': 'Search by order or status',

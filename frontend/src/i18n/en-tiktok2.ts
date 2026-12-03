@@ -35,7 +35,6 @@ const tiktok2: Record<string, string> = {
   'Últimos {{days}} días (las cifras de "abiertas" y "pendientes" son de hoy). Cuenta como atención la respuesta humana del vendedor; el bot automático de TikTok no resuelve dudas.':
     'Last {{days}} days (the “open” and “pending” figures are as of today). A human reply from the seller counts as service; TikTok’s automatic bot does not resolve questions.',
   'Todavía no hay conversaciones sincronizadas.': 'There are no synced conversations yet.',
-  'Volumen por día': 'Volume per day',
   'Conversaciones nuevas y mensajes por quién escribe, con la respuesta mediana del día.': 'New conversations and messages by who writes, with the day’s median response.',
   'Conversaciones por categoría': 'Conversations by category',
   'Solo conversaciones con mensaje de comprador.': 'Only conversations with a buyer message.',
@@ -179,7 +178,6 @@ const tiktok2: Record<string, string> = {
   'Mayor venta': 'Highest sales',
   'La utilidad es ventas − comisiones − envío − reembolsos − costo del producto, antes de publicidad.': 'Profit is sales − fees − shipping − refunds − product cost, before advertising.',
   'ventas netas por orden': 'net sales per order',
-  'Unidades y utilidad por día — {{description}}': 'Units and profit per day — {{description}}',
   'Barras: unidades vendidas. Línea (eje derecho): utilidad neta del día.': 'Bars: units sold. Line (right axis): the day’s net profit.',
   'Buscar orden o SKU': 'Search order or SKU',
   'Orden de la tabla': 'Table order',
@@ -237,7 +235,6 @@ const tiktok2: Record<string, string> = {
   'No hay {{v}} en los videos del período.': 'There are no {{v}} in the period’s videos.',
   'Duración óptima del video': 'Optimal video length',
   'Vistas medias y engagement por rango de duración (solo videos con duración conocida)': 'Average views and engagement by duration range (only videos with known duration)',
-  'Vistas ganadas por día': 'Views gained per day',
   'Vistas acumuladas': 'Cumulative views',
   'Foto de {{name}}': 'Photo of {{name}}',
   'Cuenta verificada': 'Verified account',

@@ -5,18 +5,26 @@ import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Too
 import { Callout, ErrorAlert, Hint, Kpi, pct1 } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { Donut } from '@/components/charts/Donut'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { HeatGrid } from '@/components/charts/HeatGrid'
 import { axisPct, ChartCard, COLOR, EmptyChart, TipBox } from '@/components/charts/kit'
 import { Button } from '@/components/ui/button'
-import { ads } from '@/lib/ads'
+import { ads, type AdsDay } from '@/lib/ads'
 import { count, money, tone } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 const WEEKDAYS = [t('Lunes'), t('Martes'), t('Miércoles'), t('Jueves'), t('Viernes'), t('Sábado'), t('Domingo')]
-const shortDay = (v: string | number) => String(v).slice(5)
+/** Cómo se reagrupa la serie diaria al ver por semana o mes: el ROAS se recalcula, el TACOS se promedia. */
+const DAILY_SPEC: AggregateSpec<AdsDay> = {
+  dateKey: 'date',
+  sum: ['spend', 'sales', 'orders'],
+  mean: ['tacos'],
+  derive: (b) => ({ roas: b.spend > 0 ? b.sales / b.spend : null }),
+}
 const ratio = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(2)}x`)
 /** Referencia de TACOS: por encima de esto la publicidad se come demasiado de la venta. */
 const TACOS_TARGET = 0.15
@@ -30,7 +38,8 @@ export function Ads() {
   const data = useAsync(() => ads.overview(days), [days, tick])
   const d = data.data
   const k = d?.kpis
-  const daily = d?.daily ?? []
+  const period = usePeriodSeries(d?.daily ?? [], DAILY_SPEC)
+  const daily = period.data
   const loading = data.loading && !d
 
   const sync = async () => {
@@ -102,7 +111,8 @@ export function Ads() {
       </div>
 
       <ChartCard
-        title={t('Gasto, ventas y ROAS por día')}
+        title={t('Gasto, ventas y ROAS')}
+        actions={period.controls}
         subtitle={t('Barras: gasto. Líneas: ventas (eje izquierdo) y ROAS (eje derecho).')}
         filename="publicidad-diario"
         csv={daily.map((r) => ({ fecha: r.date, gasto: r.spend, ventas: r.sales, pedidos: r.orders, roas: r.roas }))}
@@ -113,7 +123,7 @@ export function Ads() {
           <ComboChart
             data={daily}
             xKey="date"
-            xFormat={shortDay}
+            xFormat={period.xFormat}
             rightFormat={(v) => `${v.toFixed(1)}x`}
             series={[
               { key: 'spend', label: t('Gasto'), type: 'bar', color: COLOR.amber, format: money },
@@ -126,7 +136,7 @@ export function Ads() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard
-          title={t('TACOS por día')}
+          title={t('TACOS')}
           subtitle={t('La línea punteada marca la referencia de {{toFixed}}%.', { toFixed: (TACOS_TARGET * 100).toFixed(0) })}
           filename="publicidad-tacos"
           csv={tacosSeries.map((r) => ({ fecha: r.date, tacos: r.tacos }))}
@@ -137,12 +147,12 @@ export function Ads() {
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={tacosSeries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={shortDay} tick={{ fontSize: 11 }} />
+                <XAxis dataKey="date" tickFormatter={period.xFormat} tick={{ fontSize: 11 }} />
                 <YAxis tickFormatter={axisPct} tick={{ fontSize: 11 }} width={44} />
                 <Tooltip
                   content={({ active, payload, label }) =>
                     active && payload?.length ? (
-                      <TipBox title={String(label)} rows={[{ label: t('TACOS'), value: pct1(Number(payload[0].value)), color: COLOR.amber }]} />
+                      <TipBox title={period.titleFormat(label as string)} rows={[{ label: t('TACOS'), value: pct1(Number(payload[0].value)), color: COLOR.amber }]} />
                     ) : null
                   }
                 />

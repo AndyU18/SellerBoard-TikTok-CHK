@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import { Callout, ErrorAlert, Hint, Kpi, PILL, Pill, pct1 } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut } from '@/components/charts/Donut'
 import { HeatGrid } from '@/components/charts/HeatGrid'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
@@ -12,6 +13,7 @@ import { daysFromPreset, redo, type RedoOrigin } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 const WEEKDAYS = [t('Lun'), t('Mar'), t('Mié'), t('Jue'), t('Vie'), t('Sáb'), t('Dom')]
 const DAY_MS = 86_400_000
@@ -34,7 +36,9 @@ const ORIGIN: Record<RedoOrigin, { explain: string; pill: string }> = {
   otro: { explain: t('No coincide con ninguna venta conocida (órdenes viejas, otra tienda o sin número de orden).'), pill: PILL.slate },
 }
 
-const shortDay = (v: string | number) => String(v).slice(5)
+type SpendDay = { date: string; net: number; avg7: number }
+/** Por semana o mes el gasto se suma y el promedio móvil se promedia. */
+const DAILY_SPEC: AggregateSpec<SpendDay> = { dateKey: 'date', sum: ['net'], mean: ['avg7'] }
 
 export function RedoOverview() {
   const { preset } = useScope()
@@ -48,11 +52,11 @@ export function RedoOverview() {
   const empty = (msg: string) => <EmptyChart>{data.loading ? t('Cargando…') : msg}</EmptyChart>
 
   // Serie diaria sin huecos (los días sin cargos cuentan 0) con promedio móvil de 7 días.
-  const daily = useMemo(() => {
+  const dailyRaw = useMemo(() => {
     const rows = d?.by_day ?? []
     if (!rows.length) return []
     const byDate = new Map(rows.map((r) => [r.date, r.net]))
-    const out: { date: string; net: number; avg7: number }[] = []
+    const out: SpendDay[] = []
     const last = parseDay(rows[rows.length - 1].date)
     const vals: number[] = []
     for (let day = parseDay(rows[0].date); day <= last; day = new Date(day.getTime() + DAY_MS)) {
@@ -64,6 +68,8 @@ export function RedoOverview() {
     }
     return out
   }, [d?.by_day])
+  const period = usePeriodSeries(dailyRaw, DAILY_SPEC)
+  const daily = period.data
 
   // Gasto neto por día de la semana (filas) × semana (columnas, empiezan en lunes).
   const heat = useMemo(() => {
@@ -176,8 +182,9 @@ export function RedoOverview() {
       </ChartCard>
 
       <ChartCard
-        title={t('Gasto neto por día')}
-        subtitle={t('Barras: gasto del día. Línea: promedio móvil de 7 días (los días sin cargos cuentan como $0).')}
+        title={t('Gasto neto')}
+        actions={period.controls}
+        subtitle={t('Barras: gasto del período. Línea: promedio móvil de 7 días (los días sin cargos cuentan como $0).')}
         filename="redo-gasto-diario"
         csv={daily.map((r) => ({ Fecha: r.date, 'Gasto neto': r.net, 'Promedio 7 dias': r.avg7 }))}
       >
@@ -187,7 +194,7 @@ export function RedoOverview() {
           <ComboChart
             data={daily}
             xKey="date"
-            xFormat={shortDay}
+            xFormat={period.xFormat}
             height={280}
             series={[
               { key: 'net', label: t('Gasto neto'), type: 'bar', color: '#93c5fd', format: money },

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import { Callout, ErrorAlert, Kpi } from '@/components/analytics/ui'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut, type DonutSlice } from '@/components/charts/Donut'
 import { axisNumber, ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,7 +10,7 @@ import { count, money } from '@/lib/format'
 import { tiktokService, type CsAgents, type CsOfficialTotals, type CsOverview } from '@/lib/tiktokService'
 import { useAsync } from '@/lib/useAsync'
 
-import { NO_VALUE, shortDate } from './tiktokFormat'
+import { NO_VALUE } from './tiktokFormat'
 import {
   categoryLabel,
   durationText,
@@ -22,6 +23,8 @@ import {
 } from './tiktokServiceFormat'
 import { CoverageNotices, OfficialBadge, ServiceHeader } from './tiktokServiceUi'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
+import type { CsVolumeDay } from '@/lib/tiktokService'
 
 const SHORTCUTS: { id: CsTabId; title: string; description: string }[] = [
   { id: 'csConversations', title: t('Conversaciones'), description: t('Lista con estado, categoría y espera.') },
@@ -43,6 +46,15 @@ const SERIES: ComboSeries[] = [
     format: (v) => `${v.toFixed(1)} min`,
   },
 ]
+
+type VolumeDay = Pick<CsVolumeDay, keyof CsVolumeDay> & { median_response_minutes: number | null }
+/** Por semana o mes se suman los mensajes; la respuesta mediana se promedia y los pendientes son el saldo al último día. */
+const VOLUME_SPEC: AggregateSpec<VolumeDay> = {
+  dateKey: 'date',
+  sum: ['new_conversations', 'buyer_messages', 'seller_messages'],
+  mean: ['median_response_minutes'],
+  last: ['pending_at_close'],
+}
 
 const sharePct = (part: number, total: number) => (total ? t('{{toFixed}}% del total', { toFixed: ((part / total) * 100).toFixed(0) }) : undefined)
 
@@ -153,10 +165,12 @@ export function TikTokCsOverview({ onOpenTab }: { onOpenTab?: (id: CsTabId) => v
   const agentsData = useAsync(() => tiktokService.agents(), [])
   const overview = overviewData.data
 
-  const volume = useMemo(
+  const volumeRaw = useMemo<VolumeDay[]>(
     () => (overview?.volume_by_day ?? []).map((d) => ({ ...d, median_response_minutes: secondsToMinutes(d.median_response_seconds) })),
     [overview],
   )
+  const period = usePeriodSeries(volumeRaw, VOLUME_SPEC)
+  const volume = period.data
   const slices = useMemo<DonutSlice[]>(
     () => (overview?.categories ?? []).map((c) => ({ id: c.category, label: categoryLabel(c.category), value: c.conversations })),
     [overview],
@@ -184,7 +198,8 @@ export function TikTokCsOverview({ onOpenTab }: { onOpenTab?: (id: CsTabId) => v
           <div className="grid gap-4 xl:grid-cols-3">
             <ChartCard
               className="xl:col-span-2"
-              title={t('Volumen por día')}
+              title={t('Volumen de conversaciones')}
+              actions={period.controls}
               subtitle={t('Conversaciones nuevas y mensajes por quién escribe, con la respuesta mediana del día.')}
               csv={volume.map((d) => ({
                 fecha: d.date,
@@ -202,7 +217,7 @@ export function TikTokCsOverview({ onOpenTab }: { onOpenTab?: (id: CsTabId) => v
                 series={SERIES}
                 leftFormat={axisNumber}
                 rightFormat={(v) => `${v} min`}
-                xFormat={(v) => shortDate(String(v))}
+                xFormat={period.xFormat}
                 height={300}
               />
             </ChartCard>

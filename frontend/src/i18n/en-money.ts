@@ -154,8 +154,6 @@ const money: Record<string, string> = {
   'Suma de los cargos de todo el filtro, no solo de la página. Clic en una porción para filtrar por ese tipo.':
     'Sum of the charges for the whole filter, not just the page. Click a slice to filter by that type.',
   'No hay cargos con estos filtros.': 'There are no charges with these filters.',
-  'Cargos por día (filtro actual)': 'Charges per day (current filter)',
-  'Monto diario de todo el filtro.': 'Daily amount for the whole filter.',
   Nota: 'Note',
   '(no es costo)': '(not a cost)',
   'Página {{v}} de {{pages}}': 'Page {{v}} of {{pages}}',
@@ -253,8 +251,6 @@ const money: Record<string, string> = {
     'Bars: labels, corrections and voids (stacked). Line (right axis): average cost per order. Tap the legend to hide series.',
   Correcciones: 'Corrections',
   Anulaciones: 'Voids',
-  'Gasto neto por día': 'Net spend per day',
-  'Barras: gasto del día. Línea: promedio móvil de 7 días (los días sin cargos cuentan como $0).': 'Bars: the day’s spend. Line: 7-day moving average (days with no charges count as $0).',
   'Promedio móvil 7 días': '7-day moving average',
   'Por tipo de cargo': 'By charge type',
   'Solo costos (los créditos y ajustes de saldo no entran).': 'Costs only (credits and balance adjustments are not included).',

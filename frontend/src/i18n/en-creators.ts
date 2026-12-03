@@ -89,7 +89,6 @@ const creators: Record<string, string> = {
   Actual: 'Current',
   'Por origen del tráfico': 'By traffic source',
   Compradores: 'Buyers',
-  'Vistas de producto y conversión por día': 'Product views and conversion by day',
   'Vistas de producto': 'Product views',
   'Datos de la API de analytics de TikTok Shop (hasta 90 días atrás). Los compradores se suman por día, así que una persona que compró en dos días cuenta dos veces. El tráfico de la tienda es de todos los canales de TikTok, no solo de tus órdenes sincronizadas.':
     'Data from the TikTok Shop analytics API (up to 90 days back). Buyers are added up by day, so a person who bought on two days counts twice. Store traffic is from all TikTok channels, not just your synced orders.',

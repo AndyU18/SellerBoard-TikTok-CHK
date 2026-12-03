@@ -2,8 +2,7 @@ import { BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
 
 import { Kpi } from '@/components/analytics/ui'
-import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
-import { axisNumber, ChartCard, EmptyChart } from '@/components/charts/kit'
+import { ChartCard, EmptyChart } from '@/components/charts/kit'
 import { Card, CardContent } from '@/components/ui/card'
 import { count } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
@@ -12,7 +11,8 @@ import { tiktokOrganicData, type OrganicAccount, type OrganicGrowth, type Organi
 import { useAsync } from '@/lib/useAsync'
 
 import { OrganicVideoPanel } from './OrganicVideoPanel'
-import { avgViews, longDate, pct, shortDate, signed } from './tiktokOrganicHelpers'
+import { avgViews, longDate, pct, signed } from './tiktokOrganicHelpers'
+import { OrganicGrowthCharts } from './tiktokOrganicCharts'
 import { OrganicPage, TrackingNote, VideoCover, VideoRankList, type OrganicTabProps } from './tiktokOrganicUi'
 import { t } from '@/i18n'
 
@@ -24,11 +24,6 @@ interface OverviewData {
   performance: OrganicPerformance
 }
 
-const FOLLOWERS_SERIES: ComboSeries[] = [{ key: 'followers', label: t('Seguidores'), type: 'line', color: '#ec4899', format: count }]
-const VIEWS_SERIES: ComboSeries[] = [
-  { key: 'views_gained', label: t('Vistas ganadas por día'), type: 'bar', color: '#3b82f6', format: count },
-  { key: 'views_total', label: t('Vistas acumuladas'), type: 'line', axis: 'right', color: '#10b981', format: count },
-]
 
 function growthText(growth: OrganicGrowth | null | undefined): string {
   return growth ? `${signed(growth.delta)}${growth.pct == null ? '' : ` (${growth.pct > 0 ? '+' : ''}${growth.pct.toFixed(1)}%)`}` : t('sin historial')
@@ -114,24 +109,12 @@ export function TikTokOrganicOverview({ onOpenTab }: OrganicTabProps) {
           <TrackingNote since={performance.tracking_since} />
           {overview.account && <ProfileCard account={overview.account} />}
           <KpiGrid o={overview} />
-          <div className="grid gap-4 xl:grid-cols-2">
-            <ChartCard
-              title={t('Seguidores')}
-              subtitle={t('Una foto por día desde la conexión')}
-              filename="tiktok-organico-seguidores"
-              csv={performance.followers_series.map((p) => ({ Fecha: p.date, Seguidores: p.followers }))}
-            >
-              <ComboChart data={performance.followers_series.map((p) => ({ ...p }))} xKey="date" series={FOLLOWERS_SERIES} height={260} xFormat={shortDate} leftFormat={axisNumber} />
-            </ChartCard>
-            <ChartCard
-              title={t('Vistas')}
-              subtitle={t('Vistas ganadas entre fotos y total acumulado de todos los videos')}
-              filename="tiktok-organico-vistas"
-              csv={performance.views_series.map((p) => ({ Fecha: p.date, 'Vistas totales': p.views_total, 'Vistas ganadas': p.views_gained }))}
-            >
-              <ComboChart data={performance.views_series.map((p) => ({ ...p }))} xKey="date" series={VIEWS_SERIES} height={260} xFormat={shortDate} leftFormat={axisNumber} rightFormat={axisNumber} />
-            </ChartCard>
-          </div>
+          <OrganicGrowthCharts
+            followers={performance.followers_series}
+            views={performance.views_series}
+            filenamePrefix="tiktok-organico"
+            viewsSubtitle={t('Vistas ganadas entre fotos y total acumulado de todos los videos')}
+          />
           <TopVideos videos={performance.top_videos.slice(0, TOP_VIDEOS)} onSelect={setSelected} />
           {selected && <OrganicVideoPanel video={selected} onClose={() => setSelected(null)} />}
         </>

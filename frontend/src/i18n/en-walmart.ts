@@ -23,7 +23,6 @@ const walmart: Record<string, string> = {
   '{{count}} {{v}} artículos fallidos. Revisa la lista de abajo: corrige los datos y vuelve a enviarlas.': '{{count}} {{v}} failed items. Check the list below: fix the data and resubmit them.',
   'Artículos por tipo de carga': 'Items by feed type',
   'Correctos y fallidos apilados por tipo de carga.': 'Successful and failed items stacked by feed type.',
-  'Cargas por día': 'Feeds per day',
   'Línea: cargas enviadas. Barras: cargas con artículos fallidos.': 'Line: feeds sent. Bars: feeds with failed items.',
   'Ninguna carga con fallos en este período.': 'No feeds with failures in this period.',
   'Cargas recientes': 'Recent feeds',

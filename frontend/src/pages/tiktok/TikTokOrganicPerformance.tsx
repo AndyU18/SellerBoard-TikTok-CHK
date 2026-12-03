@@ -11,7 +11,8 @@ import { tiktokOrganicData, VIDEOS_MAX_LIMIT, type OrganicPerformance, type Orga
 import { useAsync } from '@/lib/useAsync'
 
 import { OrganicVideoPanel } from './OrganicVideoPanel'
-import { avgViews, clock, pct, shortDate, videoTitle } from './tiktokOrganicHelpers'
+import { avgViews, clock, pct, videoTitle } from './tiktokOrganicHelpers'
+import { OrganicGrowthCharts } from './tiktokOrganicCharts'
 import { OrganicPage, TrackingNote, VideoRankList, type OrganicTabProps } from './tiktokOrganicUi'
 import { t } from '@/i18n'
 
@@ -23,11 +24,6 @@ interface PerformanceData {
 const GROUP_VIRAL = 'Viral'
 const GROUP_NORMAL = 'Normal'
 
-const FOLLOWERS_SERIES: ComboSeries[] = [{ key: 'followers', label: t('Seguidores'), type: 'line', color: '#ec4899', format: count }]
-const VIEWS_SERIES: ComboSeries[] = [
-  { key: 'views_gained', label: t('Vistas ganadas por día'), type: 'bar', color: '#3b82f6', format: count },
-  { key: 'views_total', label: t('Vistas acumuladas'), type: 'line', axis: 'right', color: '#10b981', format: count },
-]
 const DISTRIBUTION_SERIES: ComboSeries[] = [{ key: 'videos', label: t('Videos'), type: 'bar', color: '#8b5cf6', format: count }]
 
 /** Puntos vistas vs engagement; el tamaño es la duración (solo si algún video la trae). */
@@ -104,14 +100,12 @@ export function TikTokOrganicPerformance({ onOpenTab }: OrganicTabProps) {
             <Kpi title={t('Mediana de vistas')} value={avgViews(performance.viral.median_views)} hint={t('del período elegido')} />
             <Kpi title={t('Promedio de vistas')} value={avgViews(performance.viral.mean_views)} hint={t('si es mucho mayor que la mediana, pocos videos arrastran la cuenta')} />
           </div>
-          <div className="grid gap-4 xl:grid-cols-2">
-            <ChartCard title={t('Seguidores')} subtitle={t('Una foto por día desde la conexión')} filename="tiktok-organico-rendimiento-seguidores" csv={performance.followers_series.map((p) => ({ Fecha: p.date, Seguidores: p.followers }))}>
-              <ComboChart data={performance.followers_series.map((p) => ({ ...p }))} xKey="date" series={FOLLOWERS_SERIES} height={260} xFormat={shortDate} leftFormat={axisNumber} />
-            </ChartCard>
-            <ChartCard title={t('Vistas')} subtitle={t('Vistas ganadas entre fotos y total acumulado')} filename="tiktok-organico-rendimiento-vistas" csv={performance.views_series.map((p) => ({ Fecha: p.date, 'Vistas totales': p.views_total, 'Vistas ganadas': p.views_gained }))}>
-              <ComboChart data={performance.views_series.map((p) => ({ ...p }))} xKey="date" series={VIEWS_SERIES} height={260} xFormat={shortDate} leftFormat={axisNumber} rightFormat={axisNumber} />
-            </ChartCard>
-          </div>
+          <OrganicGrowthCharts
+            followers={performance.followers_series}
+            views={performance.views_series}
+            filenamePrefix="tiktok-organico-rendimiento"
+            viewsSubtitle={t('Vistas ganadas entre fotos y total acumulado')}
+          />
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard title={t('Mejores videos')} subtitle={t('Por vistas. Un clic abre el detalle.')} filename="tiktok-organico-top-videos">
               {performance.top_videos.length ? <VideoRankList videos={performance.top_videos} onSelect={setSelected} /> : <EmptyChart>{t('Sin videos en el período.')}</EmptyChart>}

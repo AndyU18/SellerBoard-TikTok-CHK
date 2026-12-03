@@ -5,14 +5,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ChannelOnlyNotice } from '@/components/ScopeBar'
 import { ErrorAlert, Hint } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { FunnelBars, type FunnelStage } from '@/components/charts/FunnelBars'
 import { axisNumber, axisPct, ChartCard, EmptyChart } from '@/components/charts/kit'
 import { api, type Filters, type FunnelResponse } from '@/lib/api'
-import { chartdataDinero, shortDate } from '@/lib/chartdata_dinero'
+import { chartdataDinero } from '@/lib/chartdata_dinero'
 import { useScope } from '@/lib/scope'
 import { count, money, percent, previousRange } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 const SOURCE_LABEL: Record<string, string> = { VIDEO: t('Videos'), LIVE: 'LIVE', PRODUCT_CARD: t('Tarjeta de producto') }
 
@@ -43,6 +45,17 @@ function stagesOf(f: FunnelResponse | null, delivery: Delivery): FunnelStage[] {
   ]
   if (delivery && delivery.delivered > 0) out.push({ id: 'delivered', label: t('Entregadas'), value: delivery.delivered })
   return out
+}
+
+type FunnelDay = FunnelResponse['daily'][number] & { conv: number }
+/** Por semana o mes se suman los conteos y las tasas se recalculan (CTR = vistas/impresiones; conversión = compradores/vistas). */
+const DAILY_SPEC: AggregateSpec<FunnelDay> = {
+  dateKey: 'day',
+  sum: ['impressions', 'page_views', 'orders', 'buyers', 'gmv'],
+  derive: (b) => {
+    const conversion = b.page_views > 0 ? b.buyers / b.page_views : null
+    return { ctr: b.impressions > 0 ? b.page_views / b.impressions : null, conversion, conv: conversion ?? 0 }
+  },
 }
 
 export function Funnel() {
@@ -87,7 +100,9 @@ export function Funnel() {
     tasa_de_paso: c.rate,
     tasa_de_paso_anterior: c.prevRate,
   }))
-  const daily = useMemo(() => (data.data?.daily ?? []).map((d) => ({ ...d, conv: d.conversion ?? 0 })), [data.data])
+  const dailyRows = useMemo<FunnelDay[]>(() => (data.data?.daily ?? []).map((d) => ({ ...d, conv: d.conversion ?? 0 })), [data.data])
+  const period = usePeriodSeries(dailyRows, DAILY_SPEC)
+  const daily = period.data
 
   const sourceValue = (s: FunnelResponse['by_source'][number], id: string) =>
     id === 'impressions' ? s.impressions : id === 'page_views' ? s.page_views : id === 'orders' ? s.orders : 0
@@ -232,7 +247,8 @@ export function Funnel() {
       </Card>
 
       <ChartCard
-        title={t('Vistas de producto y conversión por día')}
+        title={t('Vistas de producto y conversión')}
+        actions={period.controls}
         csv={daily.map((d) => ({ dia: d.day, impresiones: d.impressions, vistas: d.page_views, compradores: d.buyers, ordenes: d.orders, ventas: d.gmv, conversion: d.conversion }))}
         filename="embudo-por-dia"
       >
@@ -242,7 +258,7 @@ export function Funnel() {
           <ComboChart
             data={daily}
             xKey="day"
-            xFormat={shortDate}
+            xFormat={period.xFormat}
             leftFormat={axisNumber}
             rightFormat={axisPct}
             series={[

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { HBarChart, type HBarRow } from '@/components/analytics/HBarChart'
 import { Callout, ErrorAlert, Hint, Kpi, PILL, Pill, pct1 } from '@/components/analytics/ui'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -15,6 +16,7 @@ import { type FeedView, walmartQuality } from '@/lib/walmartQuality'
 
 import { CsvButton, PageTitle, SearchBox } from './walmartUi'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 const UNKNOWN_TYPE = t('Sin tipo')
 const DAY_LENGTH = 10 // "YYYY-MM-DD" dentro de una fecha ISO
@@ -36,7 +38,9 @@ function StatusPill({ status }: { status: string | null }) {
 }
 
 const dateTime = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') : '—')
-const shortDay = (v: string | number) => String(v).slice(5)
+type FeedDay = { date: string; feeds: number; with_failures: number }
+/** Por semana o mes, las cargas y las que traen fallos se suman. */
+const DAY_SPEC: AggregateSpec<FeedDay> = { dateKey: 'date', sum: ['feeds', 'with_failures'] }
 
 /** Cargas por día: total y las que traen fallos (el día se toma de la fecha ISO de la carga). */
 function feedsPerDay(feeds: FeedView[]) {
@@ -113,7 +117,9 @@ export function WalmartFeeds() {
     () => (d?.by_type ?? []).map((tt) => ({ id: tt.feed_type, label: tt.feed_type, succeeded: tt.succeeded, failed: tt.failed })),
     [d?.by_type],
   )
-  const perDay = useMemo(() => feedsPerDay(d?.recent ?? []), [d?.recent])
+  const perDayRaw = useMemo(() => feedsPerDay(d?.recent ?? []), [d?.recent])
+  const period = usePeriodSeries(perDayRaw, DAY_SPEC)
+  const perDay = period.data
   const recent = useMemo(() => {
     const needle = search.trim().toLowerCase()
     return (d?.recent ?? []).filter((f) => !needle || (f.feed_type ?? '').toLowerCase().includes(needle) || f.feed_id.toLowerCase().includes(needle))
@@ -187,12 +193,13 @@ export function WalmartFeeds() {
         </ChartCard>
 
         <ChartCard
-          title={t('Cargas por día')}
+          title={t('Cargas enviadas')}
+          actions={period.controls}
           subtitle={t('Línea: cargas enviadas. Barras: cargas con artículos fallidos.')}
           filename="walmart-feeds-por-dia"
           csv={perDay.map((r) => ({ Fecha: r.date, Cargas: r.feeds, 'Con fallos': r.with_failures }))}
         >
-          {perDay.length === 0 ? empty(t('Sin cargas en este período.')) : <ComboChart data={perDay} xKey="date" series={DAY_SERIES} xFormat={shortDay} leftFormat={count} height={280} />}
+          {perDay.length === 0 ? empty(t('Sin cargas en este período.')) : <ComboChart data={perDay} xKey="date" series={DAY_SERIES} xFormat={period.xFormat} leftFormat={count} height={280} />}
         </ChartCard>
       </div>
 

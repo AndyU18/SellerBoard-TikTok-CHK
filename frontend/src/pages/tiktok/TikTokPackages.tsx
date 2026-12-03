@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { Callout, ErrorAlert, Hint, Kpi, NumberField, pct1 } from '@/components/analytics/ui'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut, type DonutSlice } from '@/components/charts/Donut'
 import { axisNumber, ChartCard, COLOR, EmptyChart, type CsvRow } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
@@ -10,13 +11,14 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components
 import { count } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
-import { tiktokPromos, type PackagesReport, type StuckPackage } from '@/lib/tiktokPromos'
+import { tiktokPromos, type PackageDay, type PackagesReport, type StuckPackage } from '@/lib/tiktokPromos'
 import { useAsync } from '@/lib/useAsync'
 import { compareValues } from '@/pages/walmart/walmartSort'
 import { CsvButton, nextSort, SearchBox, SortHead, type SortState } from '@/pages/walmart/walmartUi'
 
 import { humanize, NO_VALUE, shortDate, shortDateTime, toMs } from './tiktokFormat'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 const DEFAULT_STUCK_DAYS = 5
 const MIN_STUCK_DAYS = 1
@@ -179,6 +181,9 @@ export function TikTokPackages() {
   const summary = report?.summary
   const statusSlices = useMemo(() => (report ? toSlices(report.summary.by_status) : []), [report])
   const series = useMemo(() => (report ? daySeries(report) : []), [report])
+  // Por semana o mes se suman el total y cada estado presente.
+  const daySpec = useMemo<AggregateSpec<PackageDay>>(() => ({ dateKey: 'date', sum: ['total', ...series.map((s) => s.key)] }), [series])
+  const period = usePeriodSeries(report?.by_day ?? [], daySpec)
   const stuck = useMemo(() => report?.stuck ?? [], [report])
 
   const loading = data.loading && !report
@@ -244,12 +249,13 @@ export function TikTokPackages() {
           </div>
 
           <ChartCard
-            title={t('Paquetes por día')}
-            subtitle={t('Paquetes creados cada día, por estado actual.')}
-            csv={report.by_day.map((d) => ({ ...d }))}
+            title={t('Paquetes creados')}
+            actions={period.controls}
+            subtitle={t('Paquetes creados en cada período, por estado actual.')}
+            csv={period.data.map((d) => ({ ...d }))}
             filename="tiktok-paquetes-por-dia"
           >
-            <ComboChart data={report.by_day} xKey="date" series={series} leftFormat={axisNumber} xFormat={(v) => shortDate(String(v))} />
+            <ComboChart data={period.data} xKey="date" series={series} leftFormat={axisNumber} xFormat={period.xFormat} />
           </ChartCard>
 
           <FeaturedStuck rows={stuck} stuckDays={summary?.stuck_days ?? stuckDays} />

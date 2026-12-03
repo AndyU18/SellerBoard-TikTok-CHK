@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react'
 
 import { Callout, ErrorAlert } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut, type DonutSlice } from '@/components/charts/Donut'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
@@ -15,6 +16,7 @@ import { useAsync } from '@/lib/useAsync'
 import { walmartOrders, type OverviewPerformanceWindow, type WalmartOverviewResponse } from '@/lib/walmartOrders'
 import { PageTitle } from '@/pages/walmart/walmartUi'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 /** Ids de las pestañas del espacio Walmart a las que puede saltar la portada. */
 type WalmartTab = 'orders' | 'openOrders' | 'inventory' | 'wfs' | 'performance' | 'quality' | 'feeds'
@@ -38,7 +40,9 @@ const SEVERITY: Record<AlertSeverity, { label: string }> = {
 }
 
 const pct1 = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`)
-const shortDay = (v: string | number) => String(v).slice(5)
+/** Por semana o mes, ventas y utilidad se suman. */
+type SalesDay = { date: string; ventas: number; utilidad: number }
+const DAILY_SPEC: AggregateSpec<SalesDay> = { dateKey: 'date', sum: ['ventas', 'utilidad'] }
 
 /** Tarjeta de la portada; si hay `tab` y `onOpenTab`, es un botón que abre esa pestaña. */
 function StatCard({
@@ -156,10 +160,12 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
   const orders = d?.open_orders
   const score = d?.listing_quality?.score ?? null
 
-  const daily = useMemo(
+  const dailyRows = useMemo<SalesDay[]>(
     () => (series.data?.rows ?? []).map((r) => ({ date: r.period ?? '', ventas: r.gross_sales, utilidad: r.net_profit })),
     [series.data],
   )
+  const period = usePeriodSeries(dailyRows, DAILY_SPEC)
+  const daily = period.data
 
   const alertSlices = useMemo<DonutSlice[]>(() => {
     const walmart = (alerts.data?.alerts ?? []).filter((a) => a.channel === WALMART_CHANNEL)
@@ -243,7 +249,8 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
           </Section>
 
           <ChartCard
-            title={t('Ventas y utilidad diaria')}
+            title={t('Ventas y utilidad')}
+            actions={period.controls}
             subtitle={t('Walmart en el período elegido.')}
             csv={daily.map((r) => ({ Fecha: r.date, Ventas: r.ventas, Utilidad: r.utilidad }))}
             filename="walmart-ventas-utilidad-diaria"
@@ -254,7 +261,7 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
               <ComboChart
                 data={daily}
                 xKey="date"
-                xFormat={shortDay}
+                xFormat={period.xFormat}
                 series={[
                   { key: 'ventas', label: t('Ventas'), type: 'bar', color: COLOR.blue, format: money },
                   { key: 'utilidad', label: t('Utilidad'), type: 'line', color: COLOR.good, format: money },

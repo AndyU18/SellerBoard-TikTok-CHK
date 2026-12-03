@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react'
 
 import { Callout, ErrorAlert } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
 import { Card, CardContent } from '@/components/ui/card'
@@ -15,6 +16,7 @@ import { tiktokOverview, type TikTokOverviewResponse } from '@/lib/tiktokOvervie
 import { useAsync } from '@/lib/useAsync'
 import { PageTitle } from '@/pages/walmart/walmartUi'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 /** Ids de las pestañas del espacio TikTok a las que puede saltar la portada. */
 type TikTokTab = 'orders' | 'catalog' | 'packages' | 'payments'
@@ -36,7 +38,9 @@ const TONE_CLASS: Record<Tone, string> = {
   bad: 'text-red-600',
 }
 
-const shortDay = (v: string | number) => String(v).slice(5)
+/** Por semana o mes, ventas y utilidad se suman. */
+type SalesDay = { date: string; ventas: number; utilidad: number }
+const DAILY_SPEC: AggregateSpec<SalesDay> = { dateKey: 'date', sum: ['ventas', 'utilidad'] }
 
 /** Tarjeta de la portada; si hay `tab` y `onOpenTab`, es un botón que abre esa pestaña. */
 function StatCard({
@@ -200,10 +204,12 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
   const receivable = d ? d.receivable.unpaid_settlements_amount + d.receivable.pending_payments_amount : 0
   const margin = d && d.kpis.sales > 0 ? d.kpis.net_profit / d.kpis.sales : null
 
-  const daily = useMemo(
+  const dailyRows = useMemo<SalesDay[]>(
     () => (series.data?.rows ?? []).map((r) => ({ date: r.period ?? '', ventas: r.gross_sales, utilidad: r.net_profit })),
     [series.data],
   )
+  const period = usePeriodSeries(dailyRows, DAILY_SPEC)
+  const daily = period.data
   const tiktokActions = useMemo(
     () =>
       (openActions.data?.items ?? [])
@@ -283,7 +289,8 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
           </Section>
 
           <ChartCard
-            title={t('Ventas y utilidad diaria')}
+            title={t('Ventas y utilidad')}
+            actions={period.controls}
             subtitle={t('TikTok Shop en el período elegido.')}
             csv={daily.map((r) => ({ Fecha: r.date, Ventas: r.ventas, Utilidad: r.utilidad }))}
             filename="tiktok-ventas-utilidad-diaria"
@@ -296,7 +303,7 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
               <ComboChart
                 data={daily}
                 xKey="date"
-                xFormat={shortDay}
+                xFormat={period.xFormat}
                 series={[
                   { key: 'ventas', label: t('Ventas'), type: 'bar', color: COLOR.blue, format: money },
                   { key: 'utilidad', label: t('Utilidad'), type: 'line', color: COLOR.good, format: money },

@@ -120,7 +120,6 @@ const tiktok3: Record<string, string> = {
   'Pagos pendientes': 'Pending payments',
   '{{money}} sin completar': '{{money}} not completed',
   'Pagos conciliados': 'Reconciled payments',
-  'Ventas y utilidad diaria': 'Daily sales and profit',
   'TikTok Shop en el período elegido.': 'TikTok Shop in the chosen period.',
   'No hay ventas de TikTok Shop en este período.': 'There are no TikTok Shop sales in this period.',
 
@@ -148,8 +147,6 @@ const tiktok3: Record<string, string> = {
   'Paquetes por estado': 'Packages by status',
   'Tiempos de entrega': 'Delivery times',
   'Paquetes entregados según los días que tardaron desde su creación.': 'Delivered packages by the days they took since creation.',
-  'Paquetes por día': 'Packages per day',
-  'Paquetes creados cada día, por estado actual.': 'Packages created each day, by current status.',
 
   // ---- Historial de precios
   'Precio pagado': 'Price paid',

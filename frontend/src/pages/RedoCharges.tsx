@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { ErrorAlert, Hint } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut } from '@/components/charts/Donut'
 import { ChartCard, EmptyChart } from '@/components/charts/kit'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,7 @@ import { redo } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 import { tb } from '@/i18n/backendText'
 
 const PAGE = 50
@@ -21,6 +23,9 @@ function csvCell(v: string | number | null | undefined): string {
   const s = v == null ? '' : String(v)
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
+
+/** Por semana o mes el monto se suma. */
+const DAY_SPEC: AggregateSpec<{ date: string; amount: number }> = { dateKey: 'date', sum: ['amount'] }
 
 export function RedoCharges() {
   const [subtype, setSubtype] = useState('')
@@ -42,6 +47,7 @@ export function RedoCharges() {
   )
   const data = useAsync(() => redo.charges(filters), [filters])
   const d = data.data
+  const period = usePeriodSeries(d?.by_day ?? [], DAY_SPEC)
   const rows = d?.rows ?? []
   const total = d?.total ?? 0
   const slices = (d?.by_subtype ?? []).map((x) => ({ id: x.subtype, label: tb(x.label), value: x.amount }))
@@ -136,19 +142,20 @@ export function RedoCharges() {
           )}
         </ChartCard>
         <ChartCard
-          title={t('Cargos por día (filtro actual)')}
-          subtitle={t('Monto diario de todo el filtro.')}
+          title={t('Cargos (filtro actual)')}
+          actions={period.controls}
+          subtitle={t('Monto de todo el filtro, por día, semana o mes.')}
           filename="redo-cargos-por-dia"
-          csv={(d?.by_day ?? []).map((x) => ({ Fecha: x.date, Monto: x.amount }))}
+          csv={period.data.map((x) => ({ Fecha: x.date, Monto: x.amount }))}
         >
-          {(d?.by_day.length ?? 0) === 0 ? (
+          {period.data.length === 0 ? (
             <EmptyChart>{data.loading ? t('Cargando…') : t('No hay cargos con estos filtros.')}</EmptyChart>
           ) : (
             <ComboChart
-              data={d?.by_day ?? []}
+              data={period.data}
               xKey="date"
               height={240}
-              xFormat={(v) => String(v).slice(5)}
+              xFormat={period.xFormat}
               series={[{ key: 'amount', label: t('Monto'), type: 'bar', color: '#2563eb', format: money }]}
             />
           )}

@@ -741,6 +741,23 @@ const gaps: Record<string, string> = {
   'Volumen {{a}} · Tasa {{b}}': 'Volume {{a}} · Rate {{b}}',
   ' · {{v}} % vs. ritmo actual': ' · {{v}} % vs. current pace',
   'rango {{low}} – {{high}}{{change}}': 'range {{low}} – {{high}}{{change}}',
+  "Rango de fechas": "Date range",
+  "La fecha inicial es posterior a la final.": "The start date is after the end date.",
+  "Sem. {{day}}": "Wk of {{day}}",
+  "Semana del {{start}} al {{end}}": "Week of {{start}} to {{end}}",
+  "Gasto, ventas y ROAS": "Spend, sales and ROAS",
+  "Vistas de producto y conversión": "Product views and conversion",
+  "Cargos (filtro actual)": "Charges (current filter)",
+  "Monto de todo el filtro, por día, semana o mes.": "Amount for the whole filter, by day, week or month.",
+  "Barras: gasto del período. Línea: promedio móvil de 7 días (los días sin cargos cuentan como $0).": "Bars: spend for the period. Line: 7-day moving average (days without charges count as $0).",
+  "Comisión y pedidos — {{description}}": "Commission and orders — {{description}}",
+  "Barras: comisión del período. Línea: pedidos del período.": "Bars: commission for the period. Line: orders for the period.",
+  "Volumen de conversaciones": "Conversation volume",
+  "Unidades y utilidad — {{description}}": "Units and profit — {{description}}",
+  "Vistas ganadas": "Views gained",
+  "Paquetes creados": "Packages created",
+  "Paquetes creados en cada período, por estado actual.": "Packages created in each period, by current status.",
+  "Cargas enviadas": "Feeds sent",
 }
 
 export default gaps

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ErrorAlert, Hint, Kpi, pct1, Segmented } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { Donut } from '@/components/charts/Donut'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { axisMoney, axisNumber, ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { OrderProfitTable } from '@/components/orders/OrderProfitTable'
 import { useScopeDescription } from '@/components/PageHeader'
@@ -18,6 +19,7 @@ import { useAsync } from '@/lib/useAsync'
 
 import { CsvButton, PageTitle, SearchBox } from './walmartUi'
 import { t } from '@/i18n'
+import type { AggregateSpec } from '@/lib/timeSeries'
 
 const PAGE = 25
 const SEARCH_DELAY_MS = 300
@@ -45,6 +47,10 @@ const csvRow = (r: OrderProfitRow) => ({
   Margen: r.margin == null ? '' : `${(r.margin * 100).toFixed(1)}%`,
   Causa: r.driver_short ?? '',
 })
+
+/** Al ver por semana o mes, unidades y utilidad se suman. */
+const DAILY_SPEC: AggregateSpec<DailyPoint> = { dateKey: 'day', sum: ['units', 'profit'] }
+type DailyPoint = { day: string; units: number; profit: number }
 
 export function WalmartOrders() {
   const { range, channelParam, account } = useScope()
@@ -106,7 +112,9 @@ export function WalmartOrders() {
     return { key: b.key, label: b.label, loss: isLoss ? b.orders : 0, gain: isLoss ? 0 : b.orders }
   })
   const slices = (ov?.by_driver ?? []).map((x) => ({ id: x.key, label: x.label, value: x.amount }))
-  const dailyData = (daily.data?.rows ?? []).map((r) => ({ day: r.period ?? '', units: r.units, profit: r.net_profit }))
+  const dailyRows = useMemo<DailyPoint[]>(() => (daily.data?.rows ?? []).map((r) => ({ day: r.period ?? '', units: r.units, profit: r.net_profit })), [daily.data])
+  const period = usePeriodSeries(dailyRows, DAILY_SPEC)
+  const dailyData = period.data
 
   const reset = () => {
     setText('')
@@ -151,8 +159,9 @@ export function WalmartOrders() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={t('Unidades y utilidad por día — {{description}}', { description })}
+          title={t('Unidades y utilidad — {{description}}', { description })}
           subtitle={t('Barras: unidades vendidas. Línea (eje derecho): utilidad neta del día.')}
+          actions={period.controls}
           filename="walmart-pedidos-diario"
           csv={dailyData.map((d) => ({ Día: d.day, Unidades: d.units, Utilidad: d.profit }))}
         >
@@ -162,6 +171,7 @@ export function WalmartOrders() {
             <ComboChart
               data={dailyData}
               xKey="day"
+              xFormat={period.xFormat}
               height={240}
               leftFormat={axisNumber}
               rightFormat={axisMoney}

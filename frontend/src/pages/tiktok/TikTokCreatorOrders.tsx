@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { Callout, ErrorAlert, Kpi } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
 import { Card, CardContent } from '@/components/ui/card'
@@ -9,8 +10,10 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components
 import { count, money } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
+import type { AggregateSpec } from '@/lib/timeSeries'
 import {
   type CreatorOrder,
+  type DailyCommission,
   commissionByDay,
   commissionTotals,
   tiktokCreatorAccount,
@@ -23,6 +26,9 @@ import { shortDate } from './tiktokFormat'
 import { NUM_CELL, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
 import { t } from '@/i18n'
+
+/** Por semana o mes, los pedidos y la comisión se suman. */
+const DAILY_SPEC: AggregateSpec<DailyCommission> = { dateKey: 'day', sum: ['orders', 'commission'] }
 
 const NO_MATCH = t('Ningún pedido coincide con la búsqueda.')
 
@@ -98,7 +104,9 @@ export function TikTokCreatorOrders() {
 
   const all = useMemo(() => data?.orders ?? [], [data])
   const totals = useMemo(() => commissionTotals(all), [all])
-  const daily = useMemo(() => commissionByDay(all), [all])
+  const dailyRaw = useMemo(() => commissionByDay(all), [all])
+  const period = usePeriodSeries(dailyRaw, DAILY_SPEC)
+  const daily = period.data
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase()
     return all
@@ -138,8 +146,9 @@ export function TikTokCreatorOrders() {
       {hasOrders && (
         <>
           <ChartCard
-            title={t('Comisión y pedidos por día — {{description}}', { description })}
-            subtitle={t('Barras: comisión del día. Línea: pedidos del día.')}
+            title={t('Comisión y pedidos — {{description}}', { description })}
+            actions={period.controls}
+            subtitle={t('Barras: comisión del período. Línea: pedidos del período.')}
             filename="tiktok-creator-pedidos-diarios"
             csv={daily.map((d) => ({ Día: d.day, Pedidos: d.orders, Comisión: d.commission.toFixed(2) }))}
           >
@@ -150,7 +159,7 @@ export function TikTokCreatorOrders() {
                 data={daily}
                 xKey="day"
                 height={260}
-                xFormat={(v) => shortDate(String(v))}
+                xFormat={period.xFormat}
                 rightFormat={count}
                 series={[
                   { key: 'commission', label: t('Comisión'), type: 'bar', color: COLOR.good, format: money },
