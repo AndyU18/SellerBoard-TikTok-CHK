@@ -82,14 +82,14 @@ function ScopeTable({ rows }: { rows: ScopeRow[] }) {
                 {s.documented && !s.confirmed && <Pill label={t('A verificar')} className={PILL.slate} />}
               </div>
             </TableCell>
-            <TableCell className="align-top whitespace-normal">{s.allows}</TableCell>
+            <TableCell className="align-top whitespace-normal">{tb(s.allows)}</TableCell>
             <TableCell className="align-top">
               <BadgePill badge={LEVEL_BADGE[s.level]} />
             </TableCell>
             <TableCell className="align-top">
               <Pill label={yesNo(s.used_by_app)} className={s.used_by_app ? PILL.green : PILL.slate} />
             </TableCell>
-            <TableCell className="text-muted-foreground align-top whitespace-normal">{s.damage}</TableCell>
+            <TableCell className="text-muted-foreground align-top whitespace-normal">{tb(s.damage)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -192,10 +192,10 @@ function csvRows(platform: PlatformScopes): CsvRow[] {
   return platform.scopes.map((s) => ({
     Plataforma: platform.label,
     Permiso: s.scope,
-    Nivel: s.level_label,
-    'Qué permite': s.allows,
+    Nivel: tb(s.level_label),
+    'Qué permite': tb(s.allows),
     'La app lo usa': yesNo(s.used_by_app),
-    'Daño posible': s.damage,
+    'Daño posible': tb(s.damage),
   }))
 }
 

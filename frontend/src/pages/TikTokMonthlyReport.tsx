@@ -122,7 +122,7 @@ function SectionPicker({
                   onChange={(e) => setSel({ ...sel, sections: toggle(sel.sections, s.id, e.target.checked) })}
                 />
                 <span className="font-medium">{s.sheet}</span>
-                <span className="text-muted-foreground hidden md:inline">{t(s.title)}</span>
+                <span className="text-muted-foreground hidden md:inline">{tb(s.title)}</span>
               </label>
               {active.product && <ScopeBadge label={t('producto')} scope={s.product_scope} />}
               {active.channel && <ScopeBadge label={t('canal')} scope={s.channel_scope} />}
@@ -196,8 +196,8 @@ function SheetPreview({ section }: { section: ReportSection }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline gap-2">
-        <h3 className="text-lg font-semibold">{t(section.title)}</h3>
-        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{t(section.label)}</span>
+        <h3 className="text-lg font-semibold">{tb(section.title)}</h3>
+        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{tb(section.label)}</span>
       </div>
       <ul className="space-y-1 text-xs">
         {section.notes.map((n, i) => (
