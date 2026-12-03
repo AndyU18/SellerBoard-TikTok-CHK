@@ -204,7 +204,7 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
               title={t('Calidad del listado')}
               value={score == null ? '—' : score.toFixed(1)}
               tone={qualityTone}
-              hint={d.listing_quality ? `Al ${d.listing_quality.snapshot_date}` : t('Sin datos todavía')}
+              hint={d.listing_quality ? t('Al {{v}}', { v: d.listing_quality.snapshot_date }) : t('Sin datos todavía')}
               tab="quality"
               onOpenTab={onOpenTab}
             />

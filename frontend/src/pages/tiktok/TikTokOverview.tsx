@@ -274,7 +274,7 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
             />
             <StatCard
               title={t('Pagos conciliados')}
-              value={rec ? `${count(rec.reconciled)} de ${count(rec.checkable)}` : '—'}
+              value={rec ? t('{{a}} de {{b}}', { a: count(rec.reconciled), b: count(rec.checkable) }) : '—'}
               tone={rec && rec.reconciled < rec.checkable ? 'warn' : 'good'}
               hint={rec ? `Diferencia ${money(rec.difference)} (tolerancia ${money(rec.tolerance_usd)})` : undefined}
               tab="payments"

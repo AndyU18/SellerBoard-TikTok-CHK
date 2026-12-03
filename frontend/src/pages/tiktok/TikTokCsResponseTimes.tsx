@@ -138,7 +138,7 @@ export function TikTokCsResponseTimes() {
             <Kpi title={t('p90')} value={durationText(summary.p90_seconds)} hint={t('9 de cada 10 se responden antes')} />
             <Kpi title={t('En 1 h')} value={pctText(summary.within_1h_pct)} />
             <Kpi title={t('En 24 h')} value={pctText(summary.within_24h_pct)} />
-            <Kpi title={t('Con respuesta')} value={`${count(summary.responded)} de ${count(summary.conversations_with_buyer_message)}`} hint={pctText(summary.response_rate_pct)} />
+            <Kpi title={t('Con respuesta')} value={t('{{a}} de {{b}}', { a: count(summary.responded), b: count(summary.conversations_with_buyer_message) })} hint={pctText(summary.response_rate_pct)} />
           </section>
 
           <Comparison own={summary} official={overview.data?.official ?? null} />

@@ -90,7 +90,7 @@ export function RedoBilling() {
         <Kpi
           title={t('Última recarga')}
           value={money(tt?.last_amount)}
-          hint={tt?.last_at ? `el ${day(tt.last_at)}` : t('sin recargas')}
+          hint={tt?.last_at ? t('el {{v}}', { v: day(tt.last_at) }) : t('sin recargas')}
         />
         <Kpi
           title={t('Recargas fallidas')}

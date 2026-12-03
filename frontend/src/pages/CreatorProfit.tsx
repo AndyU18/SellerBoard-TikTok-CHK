@@ -192,12 +192,12 @@ export function CreatorProfit() {
           className={tone(s?.affiliate_profit)}
           hint={s ? t('Después de {{money}} en muestras', { money: money(s.sample_cost) }) : undefined}
         />
-        <Kpi title={t('% de ventas por afiliados')} value={pct1(s?.affiliate_share_of_sales)} hint={s ? `${money(s.affiliate_sales)} de ${money(s.total_sales)}` : undefined} />
+        <Kpi title={t('% de ventas por afiliados')} value={pct1(s?.affiliate_share_of_sales)} hint={s ? t('{{a}} de {{b}}', { a: money(s.affiliate_sales), b: money(s.total_sales) }) : undefined} />
         <Kpi
           title={t('Muestras sin retorno')}
           value={money(s?.never_sold_cost)}
           className={s && s.never_sold_cost > 0 ? 'text-red-600' : ''}
-          hint={s ? `${count(s.never_sold_creators)} creadores nunca vendieron` : undefined}
+          hint={s ? t('{{n}} creadores nunca vendieron', { n: count(s.never_sold_creators) }) : undefined}
         />
         <Kpi
           title={t('A renovar vs cortar')}

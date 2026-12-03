@@ -26,6 +26,15 @@ const backend: Record<string, string> = {
   'La cuenta puede promocionar y vender productos de su propia tienda como creador.': 'The account can promote and sell products from its own shop as a creator.',
   'Descripciones interpretadas del nombre del permiso; TikTok no las devuelve en el perfil.': "Descriptions inferred from the permission name; TikTok doesn't return them in the profile.",
   'Conectado.': 'Connected.',
+  'sin categoría ni palabras de nuestro negocio': 'no category or keywords from our business',
+  'hogar': 'home',
+  'cocina': 'kitchen',
+  'decoración navideña': 'Christmas decor',
+  'empaque': 'packaging',
+  'Seguir enviando': 'Keep sending',
+  'Enviar con tope': 'Send with a cap',
+  'Pausar': 'Pause',
+  'Cortar': 'Stop',
 }
 
 export default backend

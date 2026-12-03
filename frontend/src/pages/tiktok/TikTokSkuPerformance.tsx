@@ -26,7 +26,7 @@ const TOP_BARS = 15
 const LABEL_MAX = 24
 /** El primer grupo toma el azul y el segundo el rojo de la paleta del kit. */
 const GROUP_HEALTHY = t('Margen desde {{v}}%', { v: MARGIN_GOOD * 100 })
-const GROUP_LOW = 'Margen bajo o negativo'
+const GROUP_LOW = t('Margen bajo o negativo')
 
 const SERIES = [
   { key: 'gmv', label: t('GMV') },

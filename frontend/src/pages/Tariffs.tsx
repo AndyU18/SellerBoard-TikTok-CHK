@@ -70,7 +70,7 @@ function ImportCard({ onDone }: { onDone: () => void }) {
             <strong>{result.kind === 'container_report' ? t('Reporte por contenedor') : t('Lista plana')}:</strong>{' '}
             {t('{{n}} filas leídas', { n: count(result.rows_read) })}
             {result.receipts_inserted != null &&
-              `, ${count(result.receipts_inserted)} recepciones nuevas y ${count(result.receipts_updated ?? 0)} actualizadas`}
+              t(', {{a}} recepciones nuevas y {{b}} actualizadas', { a: count(result.receipts_inserted), b: count(result.receipts_updated ?? 0) })}
             {result.products_costed != null &&
               t('. {{count}} productos con costo ({{count2}} cambios)', { count: count(result.products_costed), count2: count(result.cost_changes ?? 0) })}
             .

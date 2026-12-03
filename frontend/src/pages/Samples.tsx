@@ -128,7 +128,7 @@ export function Samples() {
         />
         <Kpi
           title={t('Creadores sin ventas')}
-          value={`${count(sm?.creators_without_sales ?? 0)} de ${count(sm?.creators ?? 0)}`}
+          value={t('{{a}} de {{b}}', { a: count(sm?.creators_without_sales ?? 0), b: count(sm?.creators ?? 0) })}
           hint={t('recibieron muestra y no han vendido')}
           className={(sm?.creators_without_sales ?? 0) > 0 ? 'text-red-600' : ''}
         />

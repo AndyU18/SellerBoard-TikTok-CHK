@@ -121,7 +121,7 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
               <Card title={t('Tarifas de la plataforma')} value={money(-now.platform_fees)} tone="bad" delta={d('platform_fees')} goodWhenUp={false} hint={net ? t('{{percent}} de las ventas netas', { percent: percent(now.platform_fees / net) }) : undefined} />
               <Card title={t('Costo de mercancía (COGS)')} value={money(-now.cogs)} tone="bad" delta={d('cogs')} goodWhenUp={false} hint={t('Costo por SKU')} />
               <Card title={t('Margen de contribución')} value={money(contribution)} tone={contribution >= 0 ? 'good' : 'bad'} hint={t('Margen bruto {{v}}', { v: net ? percent(contribution / net) : '—' })} />
-              <Card title={t('Por liquidar')} value={pending.data ? money(pending.data.summary.pending) : '—'} hint={pending.data ? `Cobrado ${money(pending.data.summary.received)}` : t('Depósitos proyectados')} />
+              <Card title={t('Por liquidar')} value={pending.data ? money(pending.data.summary.pending) : '—'} hint={pending.data ? t('Cobrado {{v}}', { v: money(pending.data.summary.received) }) : t('Depósitos proyectados')} />
             </div>
           )}
         </>

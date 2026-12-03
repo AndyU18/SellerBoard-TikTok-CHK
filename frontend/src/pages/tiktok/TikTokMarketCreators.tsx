@@ -26,6 +26,7 @@ import {
   isNoSamples,
   isWorkingWith,
   partLabel,
+  reasonText,
 } from './tiktokMarketFormat'
 import { MarketCreatorPanel } from './tiktokMarketPanel'
 import { CreatorAvatar, MarketBadges, MarketCoverageNotice, MarketFootnotes, MarketScoreBar, PartBars } from './tiktokMarketUi'
@@ -199,7 +200,7 @@ const csvRow = (c: MarketCreator) => {
     [partLabel('rendimiento')]: part('rendimiento'),
     [partLabel(t('tamaño'))]: part(t('tamaño')),
     Recomendación: c.recommendation,
-    'Razón de la relación': c.relation_reason,
+    'Razón de la relación': reasonText(c.relation_reason),
   }
 }
 

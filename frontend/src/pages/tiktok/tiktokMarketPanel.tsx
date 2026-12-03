@@ -4,7 +4,7 @@ import { count, money } from '@/lib/format'
 import type { MarketCreator } from '@/lib/tiktokCreatorMarket'
 
 import { Fact, SidePanel } from './tiktokCatalogUi'
-import { ENGAGEMENT_NOTE, TAB_SAMPLE_POLICY, categoriesText, displayName, engagementText, gmvText, handleText, isNoSamples, isWorkingWith, partLabel, sizeLabel, unitsRangeText } from './tiktokMarketFormat'
+import { ENGAGEMENT_NOTE, TAB_SAMPLE_POLICY, categoriesText, displayName, engagementText, gmvText, handleText, isNoSamples, isWorkingWith, partLabel, reasonText, sizeLabel, unitsRangeText } from './tiktokMarketFormat'
 import { CreatorAvatar, MarketBadges, MarketScoreBar, PartBars, SellerCenterLink } from './tiktokMarketUi'
 import { NO_VALUE, shortDate } from './tiktokFormat'
 import { t } from '@/i18n'
@@ -14,7 +14,7 @@ function AntiRecommendation({ c, onOpenTab }: { c: MarketCreator; onOpenTab?: (t
   return (
     <section aria-label={t('Relación con nuestras muestras')} className="space-y-2">
       <h3 className="text-sm font-semibold">{c.recommendation}</h3>
-      <Callout tone={isNoSamples(c) ? 'danger' : 'info'}>{c.relation_reason ?? c.recommendation}</Callout>
+      <Callout tone={isNoSamples(c) ? 'danger' : 'info'}>{reasonText(c.relation_reason) || t(c.recommendation)}</Callout>
       {onOpenTab && (
         <button type="button" onClick={() => onOpenTab(TAB_SAMPLE_POLICY)} className="text-xs underline hover:no-underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
           {t('Ver la política de muestras')}
@@ -38,7 +38,7 @@ function ScoreExplanation({ c }: { c: MarketCreator }) {
                 {t('{{toFixed}} de {{toFixed2}}', { toFixed: p.points.toFixed(1), toFixed2: p.max.toFixed(0) })}
               </span>
             </div>
-            <p className="text-muted-foreground mt-1 text-xs">{p.reason}</p>
+            <p className="text-muted-foreground mt-1 text-xs">{reasonText(p.reason)}</p>
           </li>
         ))}
       </ul>

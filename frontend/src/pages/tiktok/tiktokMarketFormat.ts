@@ -28,7 +28,7 @@ export const SCORE_MAX = 100
 export const SCORE_WEIGHTS: { name: string; label: string; weight: number; what: string }[] = [
   { name: 'ajuste', label: t('Ajuste'), weight: 35, what: t('Si TikTok lo clasifica en hogar o cocina, o su nombre sugiere decoración navideña, empaque, hogar o cocina.') },
   { name: 'rendimiento', label: t('Rendimiento'), weight: 35, what: t('GMV y unidades que TikTok reporta (piso del rango si no hay cifra exacta) y, si se leyó su ficha, el engagement. Escala logarítmica.') },
-  { name: t('tamaño'), label: t('Tamaño'), weight: 30, what: t('Los medianos (10 mil a 100 mil seguidores) rinden más por muestra; los muy pequeños venden poco y los muy grandes rara vez aceptan una muestra.') },
+  { name: 'tamaño', label: t('Tamaño'), weight: 30, what: t('Los medianos (10 mil a 100 mil seguidores) rinden más por muestra; los muy pequeños venden poco y los muy grandes rara vez aceptan una muestra.') },
 ]
 const PART_LABEL = Object.fromEntries(SCORE_WEIGHTS.map((w) => [w.name, w.label]))
 export const partLabel = (name: string) => PART_LABEL[name] ?? humanize(name)
@@ -87,14 +87,45 @@ export const exactGmvShare = (status: MarketStatus | null): number | null => {
 /** Las dos partes que más puntos aportan, de mayor a menor. */
 export const topParts = (parts: ScorePart[], n = 2): ScorePart[] => [...parts].sort((a, b) => b.points - a.points).slice(0, n)
 
+/**
+ * Las razones del puntaje y de la relación las escribe el backend en español con un formato fijo
+ * (app/tiktok_creator_market_analytics.py): se reconocen por su forma y se vuelven a armar traducidas.
+ */
+export function reasonText(reason: string | null): string {
+  if (!reason) return ''
+  return reason
+    .split('; ')
+    .map((seg) => {
+      let m = /^categoría de TikTok: (.+)$/.exec(seg)
+      if (m) return t('categoría de TikTok: {{list}}', { list: m[1].split(', ').map((w) => t(w)).join(', ') })
+      m = /^su nombre sugiere: (.+)$/.exec(seg)
+      if (m) return t('su nombre sugiere: {{list}}', { list: m[1].split(', ').map((w) => t(w)).join(', ') })
+      m = /^GMV reportado \$([\d,.]+), ([\d,.]+)\+ unidades(?:, engagement (.+))?$/.exec(seg)
+      if (m) {
+        const base = t('GMV reportado ${{gmv}}, {{units}}+ unidades', { gmv: m[1], units: m[2] })
+        return m[3] ? `${base}, ${t('engagement {{v}}', { v: m[3] })}` : base
+      }
+      m = /^([\d,.]+) seguidores \((.+)\)$/.exec(seg)
+      if (m) return t('{{n}} seguidores ({{tier}})', { n: m[1], tier: sizeLabel(m[2]) })
+      m = /^Ya le enviamos (\d+) muestra\(s\) y no vendió$/.exec(seg)
+      if (m) return t('Ya le enviamos {{n}} muestra(s) y no vendió', { n: m[1] })
+      m = /^La política de muestras indica (.+)$/.exec(seg)
+      if (m) return t('La política de muestras indica {{v}}', { v: t(m[1]) })
+      m = /^Ya trabajamos con él: (\d+) orden\(es\) y \$([\d,.-]+) de utilidad$/.exec(seg)
+      if (m) return t('Ya trabajamos con él: {{n}} orden(es) y ${{profit}} de utilidad', { n: m[1], profit: m[2] })
+      return t(seg)
+    })
+    .join('; ')
+}
+
 /** Una línea por parte con sus puntos y la razón en lenguaje claro. */
-export const partLine = (p: ScorePart) => t('{{partLabel}} ({{toFixed}} de {{toFixed2}}): {{reason}}', { partLabel: partLabel(p.name), toFixed: p.points.toFixed(0), toFixed2: p.max.toFixed(0), reason: p.reason })
+export const partLine = (p: ScorePart) => t('{{partLabel}} ({{toFixed}} de {{toFixed2}}): {{reason}}', { partLabel: partLabel(p.name), toFixed: p.points.toFixed(0), toFixed2: p.max.toFixed(0), reason: reasonText(p.reason) })
 
 /** Razón en lenguaje claro de por qué un creador está en la shortlist. */
 export const candidateReason = (c: CandidateCreator): string => {
   const [first, second] = topParts(c.score_parts)
-  const lead = t('Puntaje {{toFixed}}: lo que más suma es {{toLowerCase}} ({{reason}})', { toFixed: c.score.toFixed(0), toLowerCase: partLabel(first.name).toLowerCase(), reason: first.reason })
-  return second ? `${lead} y ${partLabel(second.name).toLowerCase()} (${second.reason}).` : `${lead}.`
+  const lead = t('Puntaje {{toFixed}}: lo que más suma es {{toLowerCase}} ({{reason}})', { toFixed: c.score.toFixed(0), toLowerCase: partLabel(first.name).toLowerCase(), reason: reasonText(first.reason) })
+  return second ? t('{{lead}} y {{part}} ({{reason}}).', { lead, part: partLabel(second.name).toLowerCase(), reason: reasonText(second.reason) }) : `${lead}.`
 }
 
 /** Estados de colaboración que devuelve TikTok. */

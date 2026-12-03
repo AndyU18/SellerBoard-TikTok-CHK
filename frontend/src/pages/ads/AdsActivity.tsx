@@ -23,9 +23,9 @@ function summary(row: ActionLogRow): string {
     return `${row.target_ids.join(', ')}: ${before != null ? `$${before} → ` : ''}$${String(r.budget)}`
   }
   if (row.action === 'create_campaign') return `«${String(r.name)}» (${String(r.objective)})`
-  if (row.action === 'create_audience') return `«${String(r.name)}»: ${String(r.submitted)} enviados, ${String(r.rejected)} descartados`
+  if (row.action === 'create_audience') return t('«{{name}}»: {{sent}} enviados, {{rejected}} descartados', { name: String(r.name), sent: String(r.submitted), rejected: String(r.rejected) })
   if (row.action === 'upload_creative') return `${String(r.kind)} · ${String(r.file_name)}`
-  if (row.action === 'test_event') return `${String(r.event)} en ${row.target_ids.join(', ')}`
+  if (row.action === 'test_event') return t('{{event}} en {{ids}}', { event: String(r.event), ids: row.target_ids.join(', ') })
   return row.target_ids.join(', ') || '—'
 }
 

@@ -79,7 +79,7 @@ export function ShippingProfit() {
           hint={t('el envío pasa de {{pct1}} del precio', { pct1: pct1(d?.threshold) })}
           className={(sm?.skus_over_threshold ?? 0) > 0 ? 'text-amber-600' : ''}
         />
-        <Kpi title={t('Órdenes con estado')} value={pct1(sm?.state_coverage)} hint={`${count(sm?.orders_with_state ?? 0)} de ${count(sm?.orders ?? 0)}`} />
+        <Kpi title={t('Órdenes con estado')} value={pct1(sm?.state_coverage)} hint={t('{{a}} de {{b}}', { a: count(sm?.orders_with_state ?? 0), b: count(sm?.orders ?? 0) })} />
       </div>
       <ChartCard
         title={t('Mapa de EE. UU. por estado de destino')}

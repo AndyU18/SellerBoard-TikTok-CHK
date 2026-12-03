@@ -443,7 +443,7 @@ export function MinPrice({ onNavigate }: { onNavigate?: (page: string) => void }
       <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-3">
         <Kpi
           title={t('SKU bajo el mínimo')}
-          value={summary ? `${summary.below_skus} de ${summary.skus}` : data.loading ? t('Cargando…') : '—'}
+          value={summary ? t('{{a}} de {{b}}', { a: summary.below_skus, b: summary.skus }) : data.loading ? t('Cargando…') : '—'}
           hint={summary ? t('{{skus_real_shipping}} con envío real · {{skus_estimated_shipping}} con envío estimado', { skus_real_shipping: summary.skus_real_shipping, skus_estimated_shipping: summary.skus_estimated_shipping }) : undefined}
           className={summary && summary.below_skus > 0 ? 'text-red-600' : ''}
         />
