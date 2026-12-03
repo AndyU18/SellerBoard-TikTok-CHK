@@ -224,7 +224,7 @@ export function TikTokPackages() {
               csv={statusSlices.map((s) => ({ estado: s.label, paquetes: s.value }))}
               filename="tiktok-paquetes-por-estado"
             >
-              <Donut slices={statusSlices} format={count} centerLabel="paquetes" />
+              <Donut slices={statusSlices} format={count} centerLabel={t('paquetes')} />
             </ChartCard>
 
             <ChartCard

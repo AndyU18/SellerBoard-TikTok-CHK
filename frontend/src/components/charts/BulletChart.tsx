@@ -1,4 +1,4 @@
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 /**
  * Gráfico de bala (bullet): un solo vistazo al cumplimiento de una meta, ocupando una fila.
  *  - Fondo: tres tramos de la meta (hasta 90 %, de 90 a 100 %, más de 100 %).
@@ -9,10 +9,10 @@ import { msg, t } from '@/i18n'
 export type BulletStatus = 'on_track' | 'at_risk' | 'behind' | 'no_target'
 
 const STATUS: Record<BulletStatus, { label: string; className: string }> = {
-  on_track: { label: msg('En camino'), className: 'bg-green-100 text-green-800' },
-  at_risk: { label: msg('En riesgo'), className: 'bg-amber-100 text-amber-800' },
-  behind: { label: msg('Atrasada'), className: 'bg-red-100 text-red-800' },
-  no_target: { label: msg('Sin meta'), className: 'bg-slate-100 text-slate-700' },
+  on_track: { label: t('En camino'), className: 'bg-green-100 text-green-800' },
+  at_risk: { label: t('En riesgo'), className: 'bg-amber-100 text-amber-800' },
+  behind: { label: t('Atrasada'), className: 'bg-red-100 text-red-800' },
+  no_target: { label: t('Sin meta'), className: 'bg-slate-100 text-slate-700' },
 }
 
 export function BulletChart({

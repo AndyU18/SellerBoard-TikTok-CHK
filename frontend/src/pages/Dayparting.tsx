@@ -155,7 +155,7 @@ export function Dayparting() {
         <ChartCard
           title={t('Detalle de las {{hourLabel}}', { hourLabel: hourLabel(picked) })}
           subtitle={t('{{count}} órdenes · {{money}} en ventas · {{count2}} unidades en todo el período.', { count: count(hourRow.orders), money: money(hourRow.gross_sales), count2: count(hourRow.units) })}
-          csv={DAYS.map((d, i) => ({ dia: d, [isOrders ? 'ordenes' : 'ventas']: values[i][picked] }))}
+          csv={DAYS.map((d, i) => ({ dia: d, [isOrders ? 'ordenes' : t('ventas')]: values[i][picked] }))}
           filename={`horas-pico-${picked}`}
           actions={
             <button type="button" onClick={() => setPicked(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">

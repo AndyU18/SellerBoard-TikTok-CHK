@@ -11,39 +11,39 @@ import {
   type TestResult,
 } from '@/lib/notifications'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 const CHANNELS: { key: NotificationChannel; label: string; vars: string[]; hint: string }[] = [
   {
     key: 'email',
-    label: msg('Correo'),
+    label: t('Correo'),
     vars: ['CHK_SMTP_HOST', 'CHK_SMTP_PORT', 'CHK_SMTP_USER', 'CHK_SMTP_PASSWORD', 'CHK_SMTP_STARTTLS', 'CHK_SMTP_FROM', 'CHK_SMTP_TO'],
-    hint: msg('Obligatorias: servidor, remitente y al menos un destinatario (CHK_SMTP_TO es una lista JSON).'),
+    hint: t('Obligatorias: servidor, remitente y al menos un destinatario (CHK_SMTP_TO es una lista JSON).'),
   },
   {
     key: 'slack',
-    label: msg('Slack'),
+    label: t('Slack'),
     vars: ['CHK_SLACK_WEBHOOK_URL'],
-    hint: msg('URL de un webhook entrante de Slack.'),
+    hint: t('URL de un webhook entrante de Slack.'),
   },
   {
     key: 'webhook',
-    label: msg('Webhook (WhatsApp vía servicio externo)'),
+    label: t('Webhook (WhatsApp vía servicio externo)'),
     vars: ['CHK_DIGEST_WEBHOOK_URL'],
-    hint: msg('Recibe un POST JSON; conéctalo a Twilio, Make o Zapier para enviarlo por WhatsApp.'),
+    hint: t('Recibe un POST JSON; conéctalo a Twilio, Make o Zapier para enviarlo por WhatsApp.'),
   },
 ]
 
 const KIND: Record<string, string> = { daily: t('Diario'), weekly: t('Semanal'), test: t('Prueba') }
 const CHANNEL_LABEL: Record<string, string> = { email: t('Correo'), slack: t('Slack'), webhook: 'Webhook' }
 const STATUS: Record<NotificationStatus, { label: string; badge: string }> = {
-  sent: { label: msg('Enviado'), badge: 'bg-green-100 text-green-800' },
-  failed: { label: msg('Falló'), badge: 'bg-red-100 text-red-800' },
-  skipped: { label: msg('Omitido'), badge: 'bg-slate-100 text-slate-700' },
+  sent: { label: t('Enviado'), badge: 'bg-green-100 text-green-800' },
+  failed: { label: t('Falló'), badge: 'bg-red-100 text-red-800' },
+  skipped: { label: t('Omitido'), badge: 'bg-slate-100 text-slate-700' },
 }
-const WEEKDAYS = ['lunes', 'martes', t('miércoles'), 'jueves', 'viernes', t('sábado'), 'domingo']
+const WEEKDAYS = [t('lunes'), t('martes'), t('miércoles'), t('jueves'), t('viernes'), t('sábado'), 'domingo']
 
-const when = (iso: string) => new Date(iso).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })
+const when = (iso: string) => new Date(iso).toLocaleString(dl('es-MX'), { dateStyle: 'short', timeStyle: 'short' })
 
 function StatusBadge({ status }: { status: NotificationStatus }) {
   return <span className={`rounded px-2 py-0.5 text-xs ${STATUS[status].badge}`}>{t(STATUS[status].label)}</span>
@@ -128,7 +128,7 @@ export function Notifications() {
                 </div>
                 {c.key === 'email' && on && data && (
                   <p className="text-slate-600">
-                    {data.email_recipients} {data.email_recipients === 1 ? 'destinatario' : 'destinatarios'}
+                    {data.email_recipients} {data.email_recipients === 1 ? 'destinatario' : t('destinatarios')}
                   </p>
                 )}
                 <p className="text-slate-600">{t(c.hint)}</p>

@@ -2,7 +2,7 @@
 // app/walmart_analytics.py). Solo lectura, permiso profit.view. Los pedidos no traen datos personales.
 // Importado por pages/walmart/WalmartOverview y pages/walmart/WalmartOpenOrders.
 import { authFetch, parse, query } from '@/lib/api'
-import { msg } from '@/i18n'
+import { t } from '@/i18n'
 
 const get = <T>(path: string, days?: number) =>
   authFetch(`${path}${query({ days: days == null ? undefined : String(days) })}`).then((r) => parse<T>(r))
@@ -50,12 +50,12 @@ export interface OpenOrdersResponse {
 export type HoursBucket = 'overdue' | 'lt6' | 'h6_24' | 'h24_48' | 'gt48' | 'none'
 
 export const HOURS_BUCKETS: { key: HoursBucket; label: string }[] = [
-  { key: 'overdue', label: msg('Vencido') },
+  { key: 'overdue', label: t('Vencido') },
   { key: 'lt6', label: '< 6 h' },
   { key: 'h6_24', label: '6-24 h' },
   { key: 'h24_48', label: '24-48 h' },
   { key: 'gt48', label: '> 48 h' },
-  { key: 'none', label: msg('Sin plazo') },
+  { key: 'none', label: t('Sin plazo') },
 ]
 
 const SOON_HOURS = 6

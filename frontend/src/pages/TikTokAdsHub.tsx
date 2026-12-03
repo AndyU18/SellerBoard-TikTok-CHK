@@ -14,20 +14,20 @@ import { AdsLeads } from '@/pages/ads/AdsLeads'
 import { AdsOverview } from '@/pages/ads/AdsOverview'
 import { AdsPixels } from '@/pages/ads/AdsPixels'
 import { AdsReports } from '@/pages/ads/AdsReports'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type TabId = 'overview' | 'campaigns' | 'reports' | 'audiences' | 'creatives' | 'pixels' | 'leads' | 'automation' | 'activity'
 
 const TABS: { id: TabId; label: string; Screen: (props: { ctx: AdsContext }) => React.ReactNode }[] = [
-  { id: 'overview', label: msg('Resumen'), Screen: AdsOverview },
-  { id: 'campaigns', label: msg('Campañas'), Screen: AdsCampaigns },
-  { id: 'reports', label: msg('Reportes'), Screen: AdsReports },
-  { id: 'audiences', label: msg('Audiencias'), Screen: AdsAudiences },
-  { id: 'creatives', label: msg('Creatividades'), Screen: AdsCreatives },
-  { id: 'pixels', label: msg('Píxeles y eventos'), Screen: AdsPixels },
-  { id: 'leads', label: msg('Leads'), Screen: AdsLeads },
-  { id: 'automation', label: msg('Automatización'), Screen: AdsAutomation },
-  { id: 'activity', label: msg('Bitácora'), Screen: AdsActivity },
+  { id: 'overview', label: t('Resumen'), Screen: AdsOverview },
+  { id: 'campaigns', label: t('Campañas'), Screen: AdsCampaigns },
+  { id: 'reports', label: t('Reportes'), Screen: AdsReports },
+  { id: 'audiences', label: t('Audiencias'), Screen: AdsAudiences },
+  { id: 'creatives', label: t('Creatividades'), Screen: AdsCreatives },
+  { id: 'pixels', label: t('Píxeles y eventos'), Screen: AdsPixels },
+  { id: 'leads', label: t('Leads'), Screen: AdsLeads },
+  { id: 'automation', label: t('Automatización'), Screen: AdsAutomation },
+  { id: 'activity', label: t('Bitácora'), Screen: AdsActivity },
 ]
 
 const ACTIVE = 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900'
@@ -87,7 +87,7 @@ export function TikTokAdsHub() {
               </span>
             )}
             <Pill
-              label={ctx.canWrite ? 'Puede modificar' : s.read_only ? t('Solo lectura (congelado)') : t('Solo lectura')}
+              label={ctx.canWrite ? t('Puede modificar') : s.read_only ? t('Solo lectura (congelado)') : t('Solo lectura')}
               className={ctx.canWrite ? PILL.green : PILL.slate}
             />
             {s.budget_cap != null && <span className="text-muted-foreground text-xs">{t('Tope de presupuesto: ${{budget_cap}}', { budget_cap: s.budget_cap })}</span>}

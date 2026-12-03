@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import { ErrorAlert } from '@/components/analytics/ui'
 import { axisNumber, EmptyChart, PALETTE, TipBox } from '@/components/charts/kit'
 import type { AsyncState } from '@/lib/useAsync'
-import { t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 /** Días del período global, para las APIs que reciben `days` (entre 7 y 365). */
 export function rangeDays(range: { start?: string; end?: string }): number {
@@ -17,9 +17,9 @@ export function rangeDays(range: { start?: string; end?: string }): number {
 /** "2026-11" -> "nov 26"; "2026-10-05" (lunes de la semana) -> "5 oct". */
 export function periodLabel(period: string, granularity: 'week' | 'month'): string {
   if (granularity === 'week') {
-    return new Date(`${period}T00:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short' })
+    return new Date(`${period}T00:00:00`).toLocaleDateString(dl('es'), { day: 'numeric', month: 'short' })
   }
-  return new Date(`${period}-01T00:00:00`).toLocaleDateString('es', { month: 'short', year: '2-digit' })
+  return new Date(`${period}-01T00:00:00`).toLocaleDateString(dl('es'), { month: 'short', year: '2-digit' })
 }
 
 /** Muestra error, carga o vacío; si hay datos, el contenido. */

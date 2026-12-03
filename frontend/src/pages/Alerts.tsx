@@ -7,12 +7,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api, type AlertSeverity } from '@/lib/api'
 import { loadAlerts } from '@/lib/alerts'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 const SEVERITY: Record<AlertSeverity, { label: string; box: string; badge: string }> = {
-  critical: { label: msg('Crítica'), box: 'border-red-300 bg-red-50', badge: 'bg-red-100 text-red-800' },
-  warning: { label: msg('Atención'), box: 'border-amber-300 bg-amber-50', badge: 'bg-amber-100 text-amber-800' },
-  info: { label: msg('Aviso'), box: 'border-slate-200 bg-slate-50', badge: 'bg-slate-100 text-slate-700' },
+  critical: { label: t('Crítica'), box: 'border-red-300 bg-red-50', badge: 'bg-red-100 text-red-800' },
+  warning: { label: t('Atención'), box: 'border-amber-300 bg-amber-50', badge: 'bg-amber-100 text-amber-800' },
+  info: { label: t('Aviso'), box: 'border-slate-200 bg-slate-50', badge: 'bg-slate-100 text-slate-700' },
 }
 
 const CATEGORY: Record<string, string> = {
@@ -27,14 +27,14 @@ const CATEGORY: Record<string, string> = {
 }
 
 const RUN_STATUS: Record<string, { label: string; badge: string }> = {
-  success: { label: msg('Correcta'), badge: 'bg-green-100 text-green-800' },
-  partial: { label: msg('Con avisos'), badge: 'bg-amber-100 text-amber-800' },
-  failed: { label: msg('Falló'), badge: 'bg-red-100 text-red-800' },
-  running: { label: msg('En curso'), badge: 'bg-blue-100 text-blue-800' },
+  success: { label: t('Correcta'), badge: 'bg-green-100 text-green-800' },
+  partial: { label: t('Con avisos'), badge: 'bg-amber-100 text-amber-800' },
+  failed: { label: t('Falló'), badge: 'bg-red-100 text-red-800' },
+  running: { label: t('En curso'), badge: 'bg-blue-100 text-blue-800' },
 }
 
 const when = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }) : '—'
+  iso ? new Date(iso).toLocaleString(dl('es-MX'), { dateStyle: 'short', timeStyle: 'short' }) : '—'
 
 function interval(minutes: number) {
   return minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`
@@ -135,7 +135,7 @@ export function Alerts() {
                         '—'
                       )}
                     </TableCell>
-                    <TableCell>{s.triggered_by === 'schedule' ? t('Automática') : s.triggered_by ? 'Manual' : '—'}</TableCell>
+                    <TableCell>{s.triggered_by === 'schedule' ? t('Automática') : s.triggered_by ? t('Manual') : '—'}</TableCell>
                     <TableCell>{when(s.next_due_at)}</TableCell>
                   </TableRow>
                 )

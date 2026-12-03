@@ -242,7 +242,7 @@ export function OrderProfit() {
             <Donut
               slices={slices}
               format={money}
-              centerLabel="perdido"
+              centerLabel={t('perdido')}
               onSliceClick={(sl) => setDriver(driver === sl.id ? '' : (sl.id as OrderDriverKey))}
             />
           )}

@@ -13,7 +13,7 @@ import { HOURS_BUCKETS, hoursBucket, walmartOrders, type HoursBucket, type OpenO
 import { useAsync } from '@/lib/useAsync'
 import { CsvButton, PageTitle, SearchBox, SortHead } from '@/pages/walmart/walmartUi'
 import { compareValues, nextSort, type SortState } from '@/pages/walmart/walmartSort'
-import { t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 type BucketFilter = HoursBucket | 'all'
 type SortKey = 'order_id' | 'ship_by' | 'hours_left' | 'status' | 'units' | 'sales' | 'lines'
@@ -22,8 +22,8 @@ const TEXT_KEYS: readonly SortKey[] = ['order_id', 'status']
 const PAGE_ROWS = 100
 const HOURS_PER_DAY = 24
 const URGENT_HOURS = 6
-const DATE_FORMAT = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' })
-const TIME_FORMAT = new Intl.DateTimeFormat('es-MX', { timeStyle: 'medium' })
+const DATE_FORMAT = new Intl.DateTimeFormat(dl('es-MX'), { dateStyle: 'medium', timeStyle: 'short' })
+const TIME_FORMAT = new Intl.DateTimeFormat(dl('es-MX'), { timeStyle: 'medium' })
 
 function formatDate(iso: string | null): string {
   return iso ? DATE_FORMAT.format(new Date(iso)) : '—'

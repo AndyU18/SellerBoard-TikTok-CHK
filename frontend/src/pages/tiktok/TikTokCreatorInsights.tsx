@@ -26,7 +26,7 @@ import { NO_CATEGORY, OPPORTUNITIES_TAB, rateText, relatesToOurCatalog, storePen
 import { CreatorProductPanel } from './tiktokCreatorPanel'
 import { CoverageNotice, OpportunityBadges, ScoreBar } from './tiktokCreatorUi'
 import { NO_VALUE, shortDate } from './tiktokFormat'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type CategoryMetric = 'products' | 'commission'
 
@@ -35,18 +35,18 @@ const CATEGORY_LABEL_MAX = 24
 const TITLE_MAX = 48
 const FRACTION_TO_PERCENT = 100
 const CATEGORY_METRICS: { value: CategoryMetric; label: string }[] = [
-  { value: 'products', label: msg('Cantidad de productos') },
-  { value: 'commission', label: msg('Comisión promedio') },
+  { value: 'products', label: t('Cantidad de productos') },
+  { value: 'commission', label: t('Comisión promedio') },
 ]
 
 /** Tramos de comisión en puntos porcentuales: [desde, hasta). El último no tiene tope. */
 const COMMISSION_BUCKETS: { from: number; to: number; label: string }[] = [
-  { from: 0, to: 5, label: msg('Menos de 5 %') },
+  { from: 0, to: 5, label: t('Menos de 5 %') },
   { from: 5, to: 10, label: '5 – 10 %' },
   { from: 10, to: 15, label: '10 – 15 %' },
   { from: 15, to: 20, label: '15 – 20 %' },
   { from: 20, to: 30, label: '20 – 30 %' },
-  { from: 30, to: Infinity, label: msg('30 % o más') },
+  { from: 30, to: Infinity, label: t('30 % o más') },
 ]
 
 const GROUP_EQUIVALENT = t('Ya vendemos algo así')

@@ -44,6 +44,8 @@ void i18next.init({
 })
 
 export const getLang = (): Lang => (i18next.language === 'en' ? 'en' : 'es')
+/** Configuración regional para fechas y horas: la del idioma elegido (en inglés siempre en-US). */
+export const dl = (es: string): string => (getLang() === 'en' ? 'en-US' : es)
 
 const listeners = new Set<() => void>()
 /** Avisa cuando cambia el idioma (para `useSyncExternalStore`): la raíz de la app se vuelve a montar. */

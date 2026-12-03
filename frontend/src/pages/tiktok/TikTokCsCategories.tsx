@@ -12,15 +12,15 @@ import { useAsync } from '@/lib/useAsync'
 
 import { categoryLabel, durationText, pctText, secondsToMinutes, useWindowDays } from './tiktokServiceFormat'
 import { ServiceHeader } from './tiktokServiceUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const VOLUME_SERIES: ComboSeries[] = [
-  { key: 'conversations', label: msg('Conversaciones'), type: 'bar', color: COLOR.blue },
-  { key: 'unresolved', label: msg('Sin responder'), type: 'bar', color: COLOR.bad },
+  { key: 'conversations', label: t('Conversaciones'), type: 'bar', color: COLOR.blue },
+  { key: 'unresolved', label: t('Sin responder'), type: 'bar', color: COLOR.bad },
 ]
 const RESPONSE_SERIES: ComboSeries[] = [
-  { key: 'median_minutes', label: msg('Mediana (min)'), type: 'bar', color: COLOR.good, format: (v) => `${v.toFixed(1)} min` },
-  { key: 'avg_minutes', label: msg('Media (min)'), type: 'bar', color: COLOR.amber, format: (v) => `${v.toFixed(1)} min` },
+  { key: 'median_minutes', label: t('Mediana (min)'), type: 'bar', color: COLOR.good, format: (v) => `${v.toFixed(1)} min` },
+  { key: 'avg_minutes', label: t('Media (min)'), type: 'bar', color: COLOR.amber, format: (v) => `${v.toFixed(1)} min` },
 ]
 
 function HowItWorks() {
@@ -72,7 +72,7 @@ export function TikTokCsCategories() {
               csv={rows.map((r) => ({ categoria: r.label, conversaciones: r.conversations, porcentaje: r.share_pct }))}
               filename="tiktok-servicio-reparto-categorias"
             >
-              <Donut slices={slices} format={count} centerLabel="conversaciones" />
+              <Donut slices={slices} format={count} centerLabel={t('conversaciones')} />
             </ChartCard>
 
             <ChartCard

@@ -15,15 +15,15 @@ import { count, money, tone } from '@/lib/format'
 import { rangeDays } from '@/lib/periodDays'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const STATUS: Record<FloorStatus, { label: string; pill: string }> = {
-  loss: { label: msg('Pierde dinero'), pill: PILL.red },
-  below_target: { label: msg('Bajo la meta'), pill: PILL.amber },
-  ok: { label: msg('En la meta'), pill: PILL.green },
-  headroom: { label: msg('Margen de sobra'), pill: PILL.blue },
-  no_cost: { label: msg('Sin costo'), pill: PILL.slate },
-  insufficient: { label: msg('Pocas ventas'), pill: PILL.slate },
+  loss: { label: t('Pierde dinero'), pill: PILL.red },
+  below_target: { label: t('Bajo la meta'), pill: PILL.amber },
+  ok: { label: t('En la meta'), pill: PILL.green },
+  headroom: { label: t('Margen de sobra'), pill: PILL.blue },
+  no_cost: { label: t('Sin costo'), pill: PILL.slate },
+  insufficient: { label: t('Pocas ventas'), pill: PILL.slate },
 }
 
 export function Pricing() {

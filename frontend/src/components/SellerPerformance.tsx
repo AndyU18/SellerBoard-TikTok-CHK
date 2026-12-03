@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api, type Filters, type PerformanceWindow } from '@/lib/api'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`)
 
@@ -19,13 +19,13 @@ type Metric = {
 }
 
 const METRICS: Metric[] = [
-  { key: 'ots', label: msg('Enviado a tiempo'), goal: { kind: 'min', target: 'ots' } },
-  { key: 'otd', label: msg('Entregado a tiempo'), goal: { kind: 'min', target: 'otd' } },
-  { key: 'vtr', label: msg('Guía válida'), goal: { kind: 'min', target: 'vtr' } },
-  { key: 'refund_rate_seller_fault', label: msg('Reembolsos (tu culpa)') },
-  { key: 'refund_rate_customer_fault', label: msg('Reembolsos (cliente)') },
-  { key: 'cancellation_seller_fault', label: msg('Cancelaciones (tu culpa)'), goal: { kind: 'max', target: 'cancellation_seller_fault' } },
-  { key: 'cancellation_customer_fault', label: msg('Cancelaciones (cliente)') },
+  { key: 'ots', label: t('Enviado a tiempo'), goal: { kind: 'min', target: 'ots' } },
+  { key: 'otd', label: t('Entregado a tiempo'), goal: { kind: 'min', target: 'otd' } },
+  { key: 'vtr', label: t('Guía válida'), goal: { kind: 'min', target: 'vtr' } },
+  { key: 'refund_rate_seller_fault', label: t('Reembolsos (tu culpa)') },
+  { key: 'refund_rate_customer_fault', label: t('Reembolsos (cliente)') },
+  { key: 'cancellation_seller_fault', label: t('Cancelaciones (tu culpa)'), goal: { kind: 'max', target: 'cancellation_seller_fault' } },
+  { key: 'cancellation_customer_fault', label: t('Cancelaciones (cliente)') },
 ]
 
 export function SellerPerformance() {

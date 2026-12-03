@@ -231,7 +231,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
             min={LIMITS.maxSamples.min}
             max={LIMITS.maxSamples.max}
             onCommit={setMaxSamples}
-            suffix="muestras"
+            suffix={t('muestras')}
           />
           <NumberField
             label={t('Días máximos a la primera venta')}

@@ -1,5 +1,5 @@
 /**
- * Traducciones al inglés. La clave es el texto en español tal como aparece en el código (`t('…')` o `msg('…')`).
+ * Traducciones al inglés. La clave es el texto en español tal como aparece en el código (`t('…')` o `t('…')`).
  * Si falta una frase, la interfaz muestra el español; `npm run i18n:check` lista lo que falta y lo que sobra.
  * Los textos que se escriben igual en los dos idiomas (SKU, CSV…) no necesitan entrada.
  *
@@ -19,6 +19,7 @@ import walmart from '@/i18n/en-walmart'
 import components from '@/i18n/en-components'
 import alerts from '@/i18n/en-alerts'
 import gaps from '@/i18n/en-gaps'
+import backend from '@/i18n/en-backend'
 import lib from '@/i18n/en-lib'
 import { t } from '@/i18n'
 
@@ -36,6 +37,7 @@ const en: Record<string, string> = {
   ...alerts,
   ...lib,
   ...gaps,
+  ...backend,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',

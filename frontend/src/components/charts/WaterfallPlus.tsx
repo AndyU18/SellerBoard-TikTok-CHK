@@ -4,20 +4,20 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, Responsiv
 import { axisMoney, COLOR, EmptyChart, TipBox } from '@/components/charts/kit'
 import { money, percent } from '@/lib/format'
 import type { Totals } from '@/lib/insights'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type Key = 'gross_sales' | 'promo' | 'platform_fees' | 'shipping_cost' | 'refund_amount' | 'ad_spend' | 'cogs' | 'allocated_expenses' | 'net_profit'
 
 const STEPS: { key: Key; label: string; cost: boolean }[] = [
-  { key: 'gross_sales', label: msg('Ventas'), cost: false },
-  { key: 'promo', label: msg('Promociones'), cost: true },
-  { key: 'platform_fees', label: msg('Comisiones'), cost: true },
-  { key: 'shipping_cost', label: msg('Envío'), cost: true },
-  { key: 'refund_amount', label: msg('Reembolsos'), cost: true },
-  { key: 'ad_spend', label: msg('Publicidad'), cost: true },
-  { key: 'cogs', label: msg('Costo del producto'), cost: true },
-  { key: 'allocated_expenses', label: msg('Gastos asignados'), cost: true },
-  { key: 'net_profit', label: msg('Utilidad neta'), cost: false },
+  { key: 'gross_sales', label: t('Ventas'), cost: false },
+  { key: 'promo', label: t('Promociones'), cost: true },
+  { key: 'platform_fees', label: t('Comisiones'), cost: true },
+  { key: 'shipping_cost', label: t('Envío'), cost: true },
+  { key: 'refund_amount', label: t('Reembolsos'), cost: true },
+  { key: 'ad_spend', label: t('Publicidad'), cost: true },
+  { key: 'cogs', label: t('Costo del producto'), cost: true },
+  { key: 'allocated_expenses', label: t('Gastos asignados'), cost: true },
+  { key: 'net_profit', label: t('Utilidad neta'), cost: false },
 ]
 
 interface Step {
@@ -103,7 +103,7 @@ export function WaterfallPlus({ current, previous }: { current: Totals | null; p
                 <TipBox
                   title={s.label}
                   rows={[
-                    { label: s.cost ? 'Resta' : t('Total'), value: money(s.value) },
+                    { label: s.cost ? t('Resta') : t('Total'), value: money(s.value) },
                     { label: t('De la venta'), value: percent(s.ofSales) },
                     ...(s.prev != null ? [{ label: t('Período anterior'), value: money(s.prev) }] : []),
                     ...(s.change != null ? [{ label: t('Variación'), value: `${s.change > 0 ? '+' : ''}${(s.change * 100).toFixed(1)}%` }] : []),

@@ -12,7 +12,7 @@ import { analytics, type ReorderStatus } from '@/lib/analytics'
 import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const STATUS_COLOR: Record<ReorderStatus, string> = {
   late: '#ef4444',
@@ -25,12 +25,12 @@ const STATUS_COLOR: Record<ReorderStatus, string> = {
 const rowKey = (r: { account: string; sku: string }) => `${r.account}|${r.sku}`
 
 const STATUS: Record<ReorderStatus, { label: string; pill: string }> = {
-  late: { label: msg('Pedir ya (llegarás tarde)'), pill: PILL.red },
-  order_now: { label: msg('Pedir ahora'), pill: PILL.orange },
-  ok: { label: msg('Bien'), pill: PILL.green },
-  overstock: { label: msg('Exceso'), pill: PILL.amber },
-  dead: { label: msg('Sin ventas'), pill: PILL.slate },
-  no_demand: { label: msg('Sin demanda ni stock'), pill: PILL.slate },
+  late: { label: t('Pedir ya (llegarás tarde)'), pill: PILL.red },
+  order_now: { label: t('Pedir ahora'), pill: PILL.orange },
+  ok: { label: t('Bien'), pill: PILL.green },
+  overstock: { label: t('Exceso'), pill: PILL.amber },
+  dead: { label: t('Sin ventas'), pill: PILL.slate },
+  no_demand: { label: t('Sin demanda ni stock'), pill: PILL.slate },
 }
 
 export function Reorder() {
@@ -204,7 +204,7 @@ export function Reorder() {
             <ColorDonut
               slices={statusSlices}
               format={count}
-              centerLabel="productos"
+              centerLabel={t('productos')}
               selected={status === 'all' ? null : status}
               onSliceClick={(s) => setStatus(status === s.id ? 'all' : (s.id as ReorderStatus))}
             />

@@ -315,7 +315,7 @@ export function RedoBilling() {
                     <TableRow key={`${r.created_at}-${i}`}>
                       <TableCell>{day(r.created_at)}</TableCell>
                       <TableCell>
-                        <Pill label={ok ? 'Exitosa' : (r.status ?? '—')} className={ok ? PILL.green : PILL.red} />
+                        <Pill label={ok ? t('Exitosa') : (r.status ?? '—')} className={ok ? PILL.green : PILL.red} />
                       </TableCell>
                       <TableCell className="text-right">{money(r.amount)}</TableCell>
                     </TableRow>

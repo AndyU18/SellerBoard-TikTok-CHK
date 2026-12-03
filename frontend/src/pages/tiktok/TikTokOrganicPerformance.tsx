@@ -13,7 +13,7 @@ import { useAsync } from '@/lib/useAsync'
 import { OrganicVideoPanel } from './OrganicVideoPanel'
 import { avgViews, clock, pct, shortDate, videoTitle } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, VideoRankList, type OrganicTabProps } from './tiktokOrganicUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 interface PerformanceData {
   performance: OrganicPerformance
@@ -23,12 +23,12 @@ interface PerformanceData {
 const GROUP_VIRAL = 'Viral'
 const GROUP_NORMAL = 'Normal'
 
-const FOLLOWERS_SERIES: ComboSeries[] = [{ key: 'followers', label: msg('Seguidores'), type: 'line', color: '#ec4899', format: count }]
+const FOLLOWERS_SERIES: ComboSeries[] = [{ key: 'followers', label: t('Seguidores'), type: 'line', color: '#ec4899', format: count }]
 const VIEWS_SERIES: ComboSeries[] = [
-  { key: 'views_gained', label: msg('Vistas ganadas por día'), type: 'bar', color: '#3b82f6', format: count },
-  { key: 'views_total', label: msg('Vistas acumuladas'), type: 'line', axis: 'right', color: '#10b981', format: count },
+  { key: 'views_gained', label: t('Vistas ganadas por día'), type: 'bar', color: '#3b82f6', format: count },
+  { key: 'views_total', label: t('Vistas acumuladas'), type: 'line', axis: 'right', color: '#10b981', format: count },
 ]
-const DISTRIBUTION_SERIES: ComboSeries[] = [{ key: 'videos', label: msg('Videos'), type: 'bar', color: '#8b5cf6', format: count }]
+const DISTRIBUTION_SERIES: ComboSeries[] = [{ key: 'videos', label: t('Videos'), type: 'bar', color: '#8b5cf6', format: count }]
 
 /** Puntos vistas vs engagement; el tamaño es la duración (solo si algún video la trae). */
 function bubblePoints(videos: OrganicVideo[], viralIds: Set<string>): BubblePoint[] {

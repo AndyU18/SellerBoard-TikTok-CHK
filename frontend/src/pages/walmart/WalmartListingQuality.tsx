@@ -14,7 +14,7 @@ import { useAsync } from '@/lib/useAsync'
 import { type QualityComponent, type QualityComponentKey, walmartQuality } from '@/lib/walmartQuality'
 
 import { PageTitle } from './walmartUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const QUALITY_TARGET = 100
 /** Desde este puntaje el componente se considera bueno (verde). */
@@ -25,10 +25,10 @@ const OVERALL_KEY = 'listing_quality'
 type FocusKey = QualityComponentKey | typeof OVERALL_KEY
 
 type Light = { label: string; color: string; pill: string }
-const LIGHT_GOOD: Light = { label: msg('Bueno'), color: COLOR.good, pill: PILL.green }
-const LIGHT_WARN: Light = { label: msg('Mejorable'), color: COLOR.amber, pill: PILL.amber }
-const LIGHT_BAD: Light = { label: msg('Crítico'), color: COLOR.bad, pill: PILL.red }
-const LIGHT_NONE: Light = { label: msg('Sin dato'), color: COLOR.neutral, pill: PILL.slate }
+const LIGHT_GOOD: Light = { label: t('Bueno'), color: COLOR.good, pill: PILL.green }
+const LIGHT_WARN: Light = { label: t('Mejorable'), color: COLOR.amber, pill: PILL.amber }
+const LIGHT_BAD: Light = { label: t('Crítico'), color: COLOR.bad, pill: PILL.red }
+const LIGHT_NONE: Light = { label: t('Sin dato'), color: COLOR.neutral, pill: PILL.slate }
 
 /** Semáforo de un puntaje de 0 a 100. */
 function light(score: number | null | undefined): Light {

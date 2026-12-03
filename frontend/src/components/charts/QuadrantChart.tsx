@@ -5,15 +5,15 @@ import { axisNumber, EmptyChart, TipBox } from '@/components/charts/kit'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 export type Quadrant = 'stars' | 'traffic' | 'niche' | 'dogs'
 
 export const QUADRANT: Record<Quadrant, { label: string; hint: string; color: string }> = {
-  stars: { label: msg('Estrellas'), hint: msg('mucho volumen y buen margen: protégelas'), color: '#10b981' },
-  traffic: { label: msg('Tráfico'), hint: msg('mucho volumen, margen bajo: revisa precio o costo'), color: '#f59e0b' },
-  niche: { label: msg('Nicho'), hint: msg('poco volumen, buen margen: empújalas'), color: '#3b82f6' },
-  dogs: { label: msg('Perros'), hint: msg('poco volumen y margen bajo: liquidar o corregir'), color: '#ef4444' },
+  stars: { label: t('Estrellas'), hint: t('mucho volumen y buen margen: protégelas'), color: '#10b981' },
+  traffic: { label: t('Tráfico'), hint: t('mucho volumen, margen bajo: revisa precio o costo'), color: '#f59e0b' },
+  niche: { label: t('Nicho'), hint: t('poco volumen, buen margen: empújalas'), color: '#3b82f6' },
+  dogs: { label: t('Perros'), hint: t('poco volumen y margen bajo: liquidar o corregir'), color: '#ef4444' },
 }
 
 const median = (values: number[]) => {

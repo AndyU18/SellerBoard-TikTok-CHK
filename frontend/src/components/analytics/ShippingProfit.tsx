@@ -12,13 +12,13 @@ import { analytics } from '@/lib/analytics'
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type MapMetric = 'per_order' | 'share' | 'contribution'
 const METRICS: Record<MapMetric, { label: string; value: (r: ShippingRow) => number; format: (v: number) => string }> = {
-  per_order: { label: msg('Costo por orden'), value: (r) => r.shipping_per_order ?? 0, format: money },
-  share: { label: msg('% de la venta'), value: (r) => r.shipping_share ?? 0, format: (v) => pct1(v) },
-  contribution: { label: msg('Contribución'), value: (r) => r.contribution, format: money },
+  per_order: { label: t('Costo por orden'), value: (r) => r.shipping_per_order ?? 0, format: money },
+  share: { label: t('% de la venta'), value: (r) => r.shipping_share ?? 0, format: (v) => pct1(v) },
+  contribution: { label: t('Contribución'), value: (r) => r.contribution, format: money },
 }
 const CHANNEL_LABEL: Record<string, string> = { tiktok_shop: t('TikTok Shop'), walmart: t('Walmart'), shopify: 'Shopify', amazon: 'Amazon' }
 

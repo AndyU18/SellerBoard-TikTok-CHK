@@ -14,7 +14,7 @@ import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { walmartOrders, type OverviewPerformanceWindow, type WalmartOverviewResponse } from '@/lib/walmartOrders'
 import { PageTitle } from '@/pages/walmart/walmartUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 /** Ids de las pestañas del espacio Walmart a las que puede saltar la portada. */
 type WalmartTab = 'orders' | 'openOrders' | 'inventory' | 'wfs' | 'performance' | 'quality' | 'feeds'
@@ -32,9 +32,9 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 const SEVERITY: Record<AlertSeverity, { label: string }> = {
-  critical: { label: msg('Críticas') },
-  warning: { label: msg('Advertencias') },
-  info: { label: msg('Informativas') },
+  critical: { label: t('Críticas') },
+  warning: { label: t('Advertencias') },
+  info: { label: t('Informativas') },
 }
 
 const pct1 = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`)
@@ -95,12 +95,12 @@ function attentionItems(d: WalmartOverviewResponse): Attention[] {
       items.push({ id: 'soon', tone: 'warn', tab: 'openOrders', action: t('Ver pedidos'), text: t('{{count}} pedido(s) vencen en {{due_soon_window_hours}} h ({{money}} en ventas).', { count: count(orders.due_soon), due_soon_window_hours: orders.due_soon_window_hours, money: money(orders.sales_due_soon) }) })
   }
   if (d.feeds_with_failures > 0)
-    items.push({ id: 'feeds', tone: 'bad', tab: 'feeds', action: 'Ver cargas', text: t('{{count}} carga(s) con fallos en los últimos {{feed_failure_window_days}} días.', { count: count(d.feeds_with_failures), feed_failure_window_days: d.feed_failure_window_days }) })
+    items.push({ id: 'feeds', tone: 'bad', tab: 'feeds', action: t('Ver cargas'), text: t('{{count}} carga(s) con fallos en los últimos {{feed_failure_window_days}} días.', { count: count(d.feeds_with_failures), feed_failure_window_days: d.feed_failure_window_days }) })
   const score = d.listing_quality?.score
   if (score != null && score < LOW_QUALITY_SCORE)
-    items.push({ id: 'quality', tone: 'warn', tab: 'quality', action: 'Ver calidad', text: t('La calidad del listado es {{toFixed}}, por debajo de {{LOW_QUALITY_SCORE}}.', { toFixed: score.toFixed(1), LOW_QUALITY_SCORE }) })
+    items.push({ id: 'quality', tone: 'warn', tab: 'quality', action: t('Ver calidad'), text: t('La calidad del listado es {{toFixed}}, por debajo de {{LOW_QUALITY_SCORE}}.', { toFixed: score.toFixed(1), LOW_QUALITY_SCORE }) })
   if (d.wfs_out_of_stock_skus > 0)
-    items.push({ id: 'wfs', tone: 'warn', tab: 'wfs', action: 'Ver WFS', text: t('{{count}} SKU de WFS sin existencias.', { count: count(d.wfs_out_of_stock_skus) }) })
+    items.push({ id: 'wfs', tone: 'warn', tab: 'wfs', action: t('Ver WFS'), text: t('{{count}} SKU de WFS sin existencias.', { count: count(d.wfs_out_of_stock_skus) }) })
   return items
 }
 
@@ -269,7 +269,7 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
               {alerts.error ? (
                 <EmptyChart>{t('No se pudieron cargar las alertas.')}</EmptyChart>
               ) : (
-                <Donut slices={alertSlices} format={count} height={200} centerLabel="alertas" />
+                <Donut slices={alertSlices} format={count} height={200} centerLabel={t('alertas')} />
               )}
             </ChartCard>
           </div>

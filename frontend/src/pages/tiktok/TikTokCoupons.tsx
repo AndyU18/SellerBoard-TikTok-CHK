@@ -16,7 +16,7 @@ import { compareValues } from '@/pages/walmart/walmartSort'
 import { CsvButton, nextSort, SearchBox, SortHead, type SortState } from '@/pages/walmart/walmartUi'
 
 import { dateRange, humanize, NO_VALUE, toMs } from './tiktokFormat'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const TOP_RANKING = 12
 const LABEL_MAX = 34
@@ -24,8 +24,8 @@ const ACTIVE_STATUSES: readonly string[] = ['ONGOING', 'ACTIVE']
 
 type Breakdown = 'discount_type' | 'status'
 const BREAKDOWNS: { value: Breakdown; label: string }[] = [
-  { value: 'discount_type', label: msg('Tipo de descuento') },
-  { value: 'status', label: msg('Estado') },
+  { value: 'discount_type', label: t('Tipo de descuento') },
+  { value: 'status', label: t('Estado') },
 ]
 
 type SortKey = 'title' | 'type' | 'discount' | 'valid' | 'claimed' | 'redeemed' | 'rate' | 'products'
@@ -223,10 +223,10 @@ export function TikTokCoupons() {
               title={t('Cupones por categoría')}
               subtitle={t('Cantidad de cupones.')}
               csv={slices.map((s) => ({ categoria: s.label, cupones: s.value }))}
-              filename={`tiktok-cupones-por-${breakdown === 'status' ? 'estado' : 'tipo'}`}
+              filename={`tiktok-cupones-por-${breakdown === 'status' ? t('estado') : 'tipo'}`}
               actions={<Segmented label={t('Agrupar por')} value={breakdown} options={BREAKDOWNS} onChange={setBreakdown} />}
             >
-              <Donut slices={slices} format={count} centerLabel="cupones" />
+              <Donut slices={slices} format={count} centerLabel={t('cupones')} />
             </ChartCard>
           </div>
 

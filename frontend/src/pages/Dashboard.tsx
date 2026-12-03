@@ -18,7 +18,7 @@ import { chartdata } from '@/lib/chartdata'
 import { count, money, neg, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 function Stat({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
@@ -78,15 +78,15 @@ type MoneyKey = 'gross_sales' | 'promo' | 'platform_fees' | 'shipping_cost' | 'r
 
 /** Conceptos de la cascada: cómo se llaman y de qué columna salen. */
 const CONCEPTS: { key: MoneyKey; label: string; cost: boolean }[] = [
-  { key: 'gross_sales', label: msg('Ventas'), cost: false },
-  { key: 'promo', label: msg('Promociones'), cost: true },
-  { key: 'platform_fees', label: msg('Comisiones'), cost: true },
-  { key: 'shipping_cost', label: msg('Envío'), cost: true },
-  { key: 'refund_amount', label: msg('Reembolsos'), cost: true },
-  { key: 'ad_spend', label: msg('Publicidad'), cost: true },
-  { key: 'cogs', label: msg('Costo del producto'), cost: true },
-  { key: 'allocated_expenses', label: msg('Gastos asignados'), cost: true },
-  { key: 'net_profit', label: msg('Utilidad neta'), cost: false },
+  { key: 'gross_sales', label: t('Ventas'), cost: false },
+  { key: 'promo', label: t('Promociones'), cost: true },
+  { key: 'platform_fees', label: t('Comisiones'), cost: true },
+  { key: 'shipping_cost', label: t('Envío'), cost: true },
+  { key: 'refund_amount', label: t('Reembolsos'), cost: true },
+  { key: 'ad_spend', label: t('Publicidad'), cost: true },
+  { key: 'cogs', label: t('Costo del producto'), cost: true },
+  { key: 'allocated_expenses', label: t('Gastos asignados'), cost: true },
+  { key: 'net_profit', label: t('Utilidad neta'), cost: false },
 ]
 
 function sum(rows: ProfitRow[], key: MoneyKey | 'units'): number {
@@ -94,20 +94,20 @@ function sum(rows: ProfitRow[], key: MoneyKey | 'units'): number {
 }
 
 const HEAT_METRICS = [
-  { key: 'gross_sales', label: msg('Ventas'), fmt: money },
-  { key: 'units', label: msg('Unidades'), fmt: count },
-  { key: 'ad_spend', label: msg('Publicidad'), fmt: money },
-  { key: 'refund_amount', label: msg('Reembolsos'), fmt: money },
-  { key: 'net_profit', label: msg('Utilidad'), fmt: money },
+  { key: 'gross_sales', label: t('Ventas'), fmt: money },
+  { key: 'units', label: t('Unidades'), fmt: count },
+  { key: 'ad_spend', label: t('Publicidad'), fmt: money },
+  { key: 'refund_amount', label: t('Reembolsos'), fmt: money },
+  { key: 'net_profit', label: t('Utilidad'), fmt: money },
 ] as const
 type HeatKey = (typeof HEAT_METRICS)[number]['key']
 
 const COMBO: ComboSeries[] = [
-  { key: 'net_profit', label: msg('Utilidad neta'), type: 'bar', color: '#10b981', format: money },
-  { key: 'ad_spend', label: msg('Publicidad'), type: 'bar', color: '#f59e0b', format: money },
-  { key: 'refund_amount', label: msg('Reembolsos'), type: 'bar', color: '#ef4444', format: money },
-  { key: 'gross_sales', label: msg('Ventas'), type: 'line', color: '#3b82f6', format: money },
-  { key: 'units', label: msg('Unidades (eje derecho)'), type: 'line', axis: 'right', color: '#8b5cf6', format: count },
+  { key: 'net_profit', label: t('Utilidad neta'), type: 'bar', color: '#10b981', format: money },
+  { key: 'ad_spend', label: t('Publicidad'), type: 'bar', color: '#f59e0b', format: money },
+  { key: 'refund_amount', label: t('Reembolsos'), type: 'bar', color: '#ef4444', format: money },
+  { key: 'gross_sales', label: t('Ventas'), type: 'line', color: '#3b82f6', format: money },
+  { key: 'units', label: t('Unidades (eje derecho)'), type: 'line', axis: 'right', color: '#8b5cf6', format: count },
 ]
 
 export function Dashboard() {

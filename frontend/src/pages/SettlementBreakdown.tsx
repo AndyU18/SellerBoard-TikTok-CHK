@@ -11,21 +11,21 @@ import { money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { settlements, type ConceptKind, type ConceptRow } from '@/lib/settlements'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { getLang, t } from '@/i18n'
 
 const KIND_LABEL: Record<ConceptKind, { label: string; pill: string }> = {
-  revenue: { label: msg('Venta'), pill: PILL.blue },
-  fee: { label: msg('Comisión'), pill: PILL.amber },
-  shipping: { label: msg('Envío'), pill: PILL.slate },
-  adjustment: { label: msg('Ajuste'), pill: PILL.slate },
-  memo: { label: msg('Informativo'), pill: PILL.slate },
+  revenue: { label: t('Venta'), pill: PILL.blue },
+  fee: { label: t('Comisión'), pill: PILL.amber },
+  shipping: { label: t('Envío'), pill: PILL.slate },
+  adjustment: { label: t('Ajuste'), pill: PILL.slate },
+  memo: { label: t('Informativo'), pill: PILL.slate },
 }
 
 const pctText = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`)
-const shortName = (name: string) => name.replace(/ \(.*\)/, '')
+const shortName = (name: string) => t(name).replace(/ \(.*\)/, '')
 const monthLabel = (v: string | number) => {
   const [y, m] = String(v).split('-')
-  const names = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  const names = getLang() === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
   return `${names[Number(m) - 1] ?? m} ${y}`
 }
 
@@ -231,7 +231,7 @@ export function SettlementBreakdown() {
               <TableBody>
                 {(d?.by_concept ?? []).map((c) => (
                   <TableRow key={c.code} className={c.kind === 'memo' ? 'text-muted-foreground' : ''}>
-                    <TableCell>{c.name}</TableCell>
+                    <TableCell>{t(c.name)}</TableCell>
                     <TableCell>
                       <Pill label={KIND_LABEL[c.kind].label} className={KIND_LABEL[c.kind].pill} />
                     </TableCell>

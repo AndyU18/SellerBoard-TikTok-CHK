@@ -16,7 +16,7 @@ import { ProductImage } from './tiktokCatalogUi'
 import { NO_VALUE } from './tiktokFormat'
 import { NUM_CELL } from './tiktokMoneyFormat'
 import { EmptyRows } from './tiktokMoneyUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const SAME_LIST_NOTICE =
   t('La API de TikTok devuelve la misma lista de productos para la vitrina y para el LIVE: aquí no se puede distinguir cuáles se muestran en cada uno.')
@@ -25,19 +25,19 @@ const NO_MATCH = t('Ningún producto coincide con la búsqueda.')
 
 type ViewMode = 'gallery' | 'table'
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: msg('Galería') },
-  { value: 'table', label: msg('Tabla') },
+  { value: 'gallery', label: t('Galería') },
+  { value: 'table', label: t('Tabla') },
 ]
 
 const UNKNOWN_STATUS = 'UNKNOWN'
 const REVIEW_LABEL: Record<string, { label: string; className: string }> = {
-  APPROVED: { label: msg('Aprobado'), className: PILL.green },
-  PASSED: { label: msg('Aprobado'), className: PILL.green },
-  IN_REVIEW: { label: msg('En revisión'), className: PILL.amber },
-  PENDING: { label: msg('En revisión'), className: PILL.amber },
-  REJECTED: { label: msg('Rechazado'), className: PILL.red },
-  FAILED: { label: msg('Rechazado'), className: PILL.red },
-  [UNKNOWN_STATUS]: { label: msg('Sin estado'), className: PILL.slate },
+  APPROVED: { label: t('Aprobado'), className: PILL.green },
+  PASSED: { label: t('Aprobado'), className: PILL.green },
+  IN_REVIEW: { label: t('En revisión'), className: PILL.amber },
+  PENDING: { label: t('En revisión'), className: PILL.amber },
+  REJECTED: { label: t('Rechazado'), className: PILL.red },
+  FAILED: { label: t('Rechazado'), className: PILL.red },
+  [UNKNOWN_STATUS]: { label: t('Sin estado'), className: PILL.slate },
 }
 const INVENTORY_LABEL: Record<string, string> = {
   IN_STOCK: t('Con inventario'),
@@ -171,7 +171,7 @@ export function TikTokCreatorShowcase() {
           filename="tiktok-creator-vitrina-revision"
           csv={reviewSlices.map((s) => ({ Estado: s.label, Productos: s.value }))}
         >
-          <Donut slices={reviewSlices} format={count} centerLabel="productos" />
+          <Donut slices={reviewSlices} format={count} centerLabel={t('productos')} />
         </ChartCard>
       )}
 

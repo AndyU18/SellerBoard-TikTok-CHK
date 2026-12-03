@@ -2,7 +2,7 @@
 // Importado por pages/SecurityHub y pages/security/*. Ninguna respuesta del backend trae valores de secretos:
 // solo nombres, fechas, estados y conteos; este módulo tampoco expone ninguna forma de enviarlos.
 import { authFetch, parse } from '@/lib/api'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 export type SecurityTabId = 'overview' | 'scopes' | 'credentials' | 'rotation'
 
@@ -18,7 +18,7 @@ export type RecommendedAction = 'capture' | 'remove' | 'trim' | 'verify' | 'none
 const PLATFORM_LABELS: Readonly<Record<string, string>> = {
   tiktok_shop: 'TikTok Shop (vendedor)',
   tiktok_creator: t('TikTok Creator'),
-  tiktok_organic: msg('TikTok orgánico'),
+  tiktok_organic: t('TikTok orgánico'),
   tiktok_ads: t('TikTok Ads'),
   walmart: t('Walmart'),
   redo: 'Redo',

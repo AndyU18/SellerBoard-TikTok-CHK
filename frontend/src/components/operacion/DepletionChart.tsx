@@ -2,12 +2,12 @@ import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Too
 
 import { axisNumber, ChartCard, COLOR, EmptyChart, TipBox } from '@/components/charts/kit'
 import { count, isoDate } from '@/lib/format'
-import { t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 const shortDate = (offset: number) => {
   const d = new Date()
   d.setDate(d.getDate() + offset)
-  return d.toLocaleDateString('es', { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(dl('es'), { day: 'numeric', month: 'short' })
 }
 const daysFromToday = (iso: string) =>
   Math.round((Date.parse(`${iso}T00:00:00`) - Date.parse(`${isoDate(new Date())}T00:00:00`)) / 86_400_000)
@@ -74,7 +74,7 @@ export function DepletionChart({
               <ReferenceLine x={orderOffset} stroke={COLOR.good} strokeDasharray="4 4" label={{ value: `Pedir ${shortDate(orderOffset)}`, fontSize: 10, position: 'insideTopLeft', fill: COLOR.good }} />
             )}
             {leadDays != null && leadDays <= horizon && (
-              <ReferenceLine x={leadDays} stroke="#8b5cf6" strokeDasharray="2 4" label={{ value: 'Llega si pides hoy', fontSize: 10, position: 'insideBottomRight', fill: '#8b5cf6' }} />
+              <ReferenceLine x={leadDays} stroke="#8b5cf6" strokeDasharray="2 4" label={{ value: t('Llega si pides hoy'), fontSize: 10, position: 'insideBottomRight', fill: '#8b5cf6' }} />
             )}
           </AreaChart>
         </ResponsiveContainer>

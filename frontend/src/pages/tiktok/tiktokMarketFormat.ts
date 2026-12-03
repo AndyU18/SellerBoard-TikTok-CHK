@@ -4,7 +4,7 @@ import { count, money } from '@/lib/format'
 import type { CandidateCreator, CollabKind, Collaboration, CreatorRelation, MarketCreator, MarketSort, MarketStatus, ScorePart } from '@/lib/tiktokCreatorMarket'
 
 import { NO_VALUE, humanize } from './tiktokFormat'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 /** La acción (invitar, enviar muestra, crear colaboración) se hace allá: esta app es solo de lectura. */
 export const SELLER_CENTER_URL = 'https://seller-us.tiktok.com/'
@@ -26,29 +26,29 @@ export const SCORE_MAX = 100
 
 /** Pesos del puntaje (suman 100), con lo que mide cada parte. */
 export const SCORE_WEIGHTS: { name: string; label: string; weight: number; what: string }[] = [
-  { name: 'ajuste', label: msg('Ajuste'), weight: 35, what: t('Si TikTok lo clasifica en hogar o cocina, o su nombre sugiere decoración navideña, empaque, hogar o cocina.') },
-  { name: 'rendimiento', label: msg('Rendimiento'), weight: 35, what: t('GMV y unidades que TikTok reporta (piso del rango si no hay cifra exacta) y, si se leyó su ficha, el engagement. Escala logarítmica.') },
-  { name: t('tamaño'), label: msg('Tamaño'), weight: 30, what: t('Los medianos (10 mil a 100 mil seguidores) rinden más por muestra; los muy pequeños venden poco y los muy grandes rara vez aceptan una muestra.') },
+  { name: 'ajuste', label: t('Ajuste'), weight: 35, what: t('Si TikTok lo clasifica en hogar o cocina, o su nombre sugiere decoración navideña, empaque, hogar o cocina.') },
+  { name: 'rendimiento', label: t('Rendimiento'), weight: 35, what: t('GMV y unidades que TikTok reporta (piso del rango si no hay cifra exacta) y, si se leyó su ficha, el engagement. Escala logarítmica.') },
+  { name: t('tamaño'), label: t('Tamaño'), weight: 30, what: t('Los medianos (10 mil a 100 mil seguidores) rinden más por muestra; los muy pequeños venden poco y los muy grandes rara vez aceptan una muestra.') },
 ]
 const PART_LABEL = Object.fromEntries(SCORE_WEIGHTS.map((w) => [w.name, w.label]))
 export const partLabel = (name: string) => PART_LABEL[name] ?? humanize(name)
 
 /** Tramos de tamaño por seguidores (desde, nombre del backend, etiqueta). Espejo de SIZE_TIERS del backend. */
 export const SIZE_TIERS: { from: number; tier: string; label: string }[] = [
-  { from: 0, tier: 'nano', label: msg('Nano (menos de 1 mil)') },
-  { from: 1_000, tier: 'micro', label: msg('Micro (1 mil a 10 mil)') },
-  { from: 10_000, tier: 'mediano', label: msg('Medio (10 mil a 100 mil)') },
-  { from: 100_000, tier: 'grande', label: msg('Grande (100 mil a 500 mil)') },
-  { from: 500_000, tier: 'macro', label: msg('Macro (500 mil a 1 millón)') },
-  { from: 1_000_000, tier: 'mega', label: msg('Mega (1 millón o más)') },
+  { from: 0, tier: 'nano', label: t('Nano (menos de 1 mil)') },
+  { from: 1_000, tier: 'micro', label: t('Micro (1 mil a 10 mil)') },
+  { from: 10_000, tier: 'mediano', label: t('Medio (10 mil a 100 mil)') },
+  { from: 100_000, tier: 'grande', label: t('Grande (100 mil a 500 mil)') },
+  { from: 500_000, tier: 'macro', label: t('Macro (500 mil a 1 millón)') },
+  { from: 1_000_000, tier: 'mega', label: t('Mega (1 millón o más)') },
 ]
 const SIZE_LABEL = Object.fromEntries(SIZE_TIERS.map((tt) => [tt.tier, tt.label]))
 export const sizeLabel = (tier: string) => SIZE_LABEL[tier] ?? humanize(tier)
 
 export const SORT_OPTIONS: { value: MarketSort; label: string }[] = [
-  { value: 'score', label: msg('Puntaje') },
-  { value: 'followers', label: msg('Seguidores') },
-  { value: 'gmv', label: msg('GMV') },
+  { value: 'score', label: t('Puntaje') },
+  { value: 'followers', label: t('Seguidores') },
+  { value: 'gmv', label: t('GMV') },
 ]
 
 /** Relaciones en que no se deben enviar muestras. */
@@ -58,7 +58,7 @@ export const isWorkingWith = (c: MarketCreator) => c.relation === 'already_worki
 
 export type ScoreTier = 'high' | 'mid' | 'low'
 export const scoreTier = (score: number): ScoreTier => (score >= CANDIDATE_SCORE ? 'high' : score >= WATCH_SCORE ? 'mid' : 'low')
-export const SCORE_TIER_LABEL: Record<ScoreTier, string> = { high: t('Candidato'), mid: t('Vigilar'), low: 'Bajo ajuste' }
+export const SCORE_TIER_LABEL: Record<ScoreTier, string> = { high: t('Candidato'), mid: t('Vigilar'), low: t('Bajo ajuste') }
 
 export const displayName = (c: Pick<MarketCreator, 'username' | 'nickname' | 'creator_open_id'>) => c.nickname || c.username || c.creator_open_id
 export const handleText = (c: Pick<MarketCreator, 'username'>) => (c.username ? `@${c.username}` : NO_VALUE)

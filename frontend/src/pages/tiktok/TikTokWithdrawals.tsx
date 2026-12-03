@@ -133,7 +133,7 @@ export function TikTokWithdrawals() {
           filename="tiktok-retiros-por-estado"
           csv={slices.map((x) => ({ Estado: x.label, Monto: x.value }))}
         >
-          {slices.length === 0 ? empty(NO_WITHDRAWALS) : <Donut slices={slices} format={money} centerLabel="retirado" />}
+          {slices.length === 0 ? empty(NO_WITHDRAWALS) : <Donut slices={slices} format={money} centerLabel={t('retirado')} />}
         </ChartCard>
       </div>
 

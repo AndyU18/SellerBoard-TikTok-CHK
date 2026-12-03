@@ -13,16 +13,16 @@ import { chartdata } from '@/lib/chartdata'
 import { count, money, percent, previousRange, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type Mode = 'channel' | 'account' | 'product' | 'sku_channels' | 'period'
 
 const MODES: { value: Mode; label: string }[] = [
-  { value: 'channel', label: msg('Canal vs canal') },
-  { value: 'account', label: msg('Tienda vs tienda') },
-  { value: 'product', label: msg('Producto vs producto') },
-  { value: 'sku_channels', label: msg('Mismo producto en dos canales') },
-  { value: 'period', label: msg('Periodo vs periodo anterior') },
+  { value: 'channel', label: t('Canal vs canal') },
+  { value: 'account', label: t('Tienda vs tienda') },
+  { value: 'product', label: t('Producto vs producto') },
+  { value: 'sku_channels', label: t('Mismo producto en dos canales') },
+  { value: 'period', label: t('Periodo vs periodo anterior') },
 ]
 
 interface Metric {
@@ -34,26 +34,26 @@ interface Metric {
 }
 
 const METRICS: Metric[] = [
-  { key: 'gross_sales', label: msg('Ventas'), fmt: money, better: 'high' },
-  { key: 'units', label: msg('Unidades'), fmt: count, better: 'high' },
-  { key: 'promo', label: msg('Promociones'), fmt: money, better: null },
-  { key: 'platform_fees', label: msg('Comisiones'), fmt: money, better: null },
-  { key: 'shipping_cost', label: msg('Envío'), fmt: money, better: null },
-  { key: 'ad_spend', label: msg('Publicidad'), fmt: money, better: null },
-  { key: 'refund_amount', label: msg('Reembolsos'), fmt: money, better: 'low' },
-  { key: 'cogs', label: msg('Costo de productos'), fmt: money, better: null },
-  { key: 'net_profit', label: msg('Utilidad neta'), fmt: money, better: 'high' },
-  { key: 'unit_profit', label: msg('Utilidad por unidad'), fmt: money, better: 'high' },
-  { key: 'margin', label: msg('Margen'), fmt: percent, better: 'high' },
-  { key: 'roi', label: msg('ROI'), fmt: percent, better: 'high' },
+  { key: 'gross_sales', label: t('Ventas'), fmt: money, better: 'high' },
+  { key: 'units', label: t('Unidades'), fmt: count, better: 'high' },
+  { key: 'promo', label: t('Promociones'), fmt: money, better: null },
+  { key: 'platform_fees', label: t('Comisiones'), fmt: money, better: null },
+  { key: 'shipping_cost', label: t('Envío'), fmt: money, better: null },
+  { key: 'ad_spend', label: t('Publicidad'), fmt: money, better: null },
+  { key: 'refund_amount', label: t('Reembolsos'), fmt: money, better: 'low' },
+  { key: 'cogs', label: t('Costo de productos'), fmt: money, better: null },
+  { key: 'net_profit', label: t('Utilidad neta'), fmt: money, better: 'high' },
+  { key: 'unit_profit', label: t('Utilidad por unidad'), fmt: money, better: 'high' },
+  { key: 'margin', label: t('Margen'), fmt: percent, better: 'high' },
+  { key: 'roi', label: t('ROI'), fmt: percent, better: 'high' },
 ]
 
 const TREND_METRICS = [
-  { key: 'gross_sales', label: msg('Ventas'), fmt: money },
-  { key: 'units', label: msg('Unidades'), fmt: count },
-  { key: 'net_profit', label: msg('Utilidad neta'), fmt: money },
-  { key: 'ad_spend', label: msg('Publicidad'), fmt: money },
-  { key: 'refund_amount', label: msg('Reembolsos'), fmt: money },
+  { key: 'gross_sales', label: t('Ventas'), fmt: money },
+  { key: 'units', label: t('Unidades'), fmt: count },
+  { key: 'net_profit', label: t('Utilidad neta'), fmt: money },
+  { key: 'ad_spend', label: t('Publicidad'), fmt: money },
+  { key: 'refund_amount', label: t('Reembolsos'), fmt: money },
 ] as const
 type TrendKey = (typeof TREND_METRICS)[number]['key']
 
@@ -145,7 +145,7 @@ export function Versus() {
       .sort((x, y) => y[1].channels - x[1].channels || y[1].sales - x[1].sales)
       .map(([skuId, tt]) => ({
         value: skuId,
-        label: `${tt.label} (${tt.channels} ${tt.channels === 1 ? t('canal') : 'canales'})`,
+        label: `${tt.label} (${tt.channels} ${tt.channels === 1 ? t('canal') : t('canales')})`,
       }))
   }, [allRows])
   const sku = skuOptions.some((o) => o.value === pickSku) ? pickSku : (skuOptions[0]?.value ?? '')
@@ -177,8 +177,8 @@ export function Versus() {
 
   const rowA = mode === 'period' ? periodA.data?.totals : sorted.find((r) => idOf(r) === a)
   const rowB = mode === 'period' ? periodB.data?.totals : sorted.find((r) => idOf(r) === b)
-  const nameA = mode === 'period' ? 'Periodo actual' : (options.find((o) => o.value === a)?.label ?? 'A')
-  const nameB = mode === 'period' ? 'Periodo anterior' : (options.find((o) => o.value === b)?.label ?? 'B')
+  const nameA = mode === 'period' ? t('Periodo actual') : (options.find((o) => o.value === a)?.label ?? 'A')
+  const nameB = mode === 'period' ? t('Periodo anterior') : (options.find((o) => o.value === b)?.label ?? 'B')
 
   const loading = entities.loading || periodA.loading || periodB.loading
   const error = entities.error ?? periodA.error ?? periodB.error

@@ -20,7 +20,7 @@ const READ_ONLY_NOTE =
   t('Esta app es de solo lectura: no crea ni borra suscripciones. Se activan en el panel de TikTok Shop Partner Center, indicando la dirección que recibirá los avisos.')
 
 function SubscribedPill({ subscribed }: { subscribed: boolean }) {
-  return <Pill label={subscribed ? 'Suscrito' : t('Sin suscribir')} className={subscribed ? PILL.green : PILL.amber} />
+  return <Pill label={subscribed ? t('Suscrito') : t('Sin suscribir')} className={subscribed ? PILL.green : PILL.amber} />
 }
 
 export function TikTokWebhooks() {
@@ -117,7 +117,7 @@ export function TikTokWebhooks() {
                     <TableCell className="whitespace-nowrap">{t(e.group)}</TableCell>
                     <TableCell className="min-w-64 text-sm">{e.why}</TableCell>
                     <TableCell>
-                      <Pill label={e.recommended ? 'Recomendado' : 'Opcional'} className={e.recommended ? PILL.blue : PILL.slate} />
+                      <Pill label={e.recommended ? t('Recomendado') : t('Opcional')} className={e.recommended ? PILL.blue : PILL.slate} />
                     </TableCell>
                     <TableCell>
                       <SubscribedPill subscribed={e.subscribed} />

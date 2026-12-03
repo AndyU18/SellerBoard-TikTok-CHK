@@ -16,7 +16,7 @@ import { useAsync } from '@/lib/useAsync'
 import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead, type SortState } from '../walmart/walmartUi'
 import { clip, MARGIN_GOOD, marginClass, matchesSearch } from './tiktokCatalogFormat'
 import { NO_VALUE } from './tiktokFormat'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type SortKey = 'seller_sku' | 'title' | 'master_sku' | 'gmv' | 'orders' | 'units_sold' | 'profit' | 'profit_per_unit' | 'margin'
 
@@ -29,8 +29,8 @@ const GROUP_HEALTHY = t('Margen desde {{v}}%', { v: MARGIN_GOOD * 100 })
 const GROUP_LOW = 'Margen bajo o negativo'
 
 const SERIES = [
-  { key: 'gmv', label: msg('GMV') },
-  { key: 'profit', label: msg('Utilidad') },
+  { key: 'gmv', label: t('GMV') },
+  { key: 'profit', label: t('Utilidad') },
 ]
 const skuName = (r: { seller_sku: string | null; sku_id: string }) => r.seller_sku ?? r.sku_id
 

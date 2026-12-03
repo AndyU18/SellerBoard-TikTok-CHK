@@ -9,13 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { count, money } from '@/lib/format'
 import { skus, type QualityCheck, type QualitySeverity } from '@/lib/skus'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const SEVERITY: Record<QualitySeverity, { label: string; pill: string; border: string }> = {
-  critical: { label: msg('Crítico'), pill: PILL.red, border: 'border-l-red-500' },
-  warning: { label: msg('Advertencia'), pill: PILL.amber, border: 'border-l-amber-500' },
-  info: { label: msg('Informativo'), pill: PILL.blue, border: 'border-l-blue-500' },
-  ok: { label: msg('En orden'), pill: PILL.green, border: 'border-l-green-500' },
+  critical: { label: t('Crítico'), pill: PILL.red, border: 'border-l-red-500' },
+  warning: { label: t('Advertencia'), pill: PILL.amber, border: 'border-l-amber-500' },
+  info: { label: t('Informativo'), pill: PILL.blue, border: 'border-l-blue-500' },
+  ok: { label: t('En orden'), pill: PILL.green, border: 'border-l-green-500' },
 }
 
 const scoreColor = (score: number) =>
@@ -39,7 +39,7 @@ const AREA_OF: Record<string, string> = {
 }
 
 const lightColor = (score: number) => (score >= 90 ? COLOR.good : score >= 70 ? COLOR.amber : COLOR.bad)
-const lightLabel = (score: number) => (score >= 90 ? 'Verde' : score >= 70 ? 'Amarillo' : 'Rojo')
+const lightLabel = (score: number) => (score >= 90 ? t('Verde') : score >= 70 ? t('Amarillo') : t('Rojo'))
 
 function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavigate?: (page: string) => void }) {
   const areas = useMemo(() => {

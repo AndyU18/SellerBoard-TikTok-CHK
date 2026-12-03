@@ -19,24 +19,24 @@ import {
 } from '@/lib/actions'
 import { count, isoDate, money } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const DONE_WINDOW_DAYS = 7 // mismo criterio que el backend para "resueltas esta semana"
 const DAY_MS = 86_400_000
 const MAX_NOTE = 500
 
 const EFFORT: Record<ActionEffort, { label: string; pill: string }> = {
-  low: { label: msg('Esfuerzo bajo'), pill: PILL.green },
-  medium: { label: msg('Esfuerzo medio'), pill: PILL.amber },
-  high: { label: msg('Esfuerzo alto'), pill: PILL.red },
+  low: { label: t('Esfuerzo bajo'), pill: PILL.green },
+  medium: { label: t('Esfuerzo medio'), pill: PILL.amber },
+  high: { label: t('Esfuerzo alto'), pill: PILL.red },
 }
 
 type Tab = ActionStatus
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'open', label: msg('Abiertas') },
-  { value: 'snoozed', label: msg('Pospuestas') },
-  { value: 'done', label: msg('Hechas') },
-  { value: 'dismissed', label: msg('Descartadas') },
+  { value: 'open', label: t('Abiertas') },
+  { value: 'snoozed', label: t('Pospuestas') },
+  { value: 'done', label: t('Hechas') },
+  { value: 'dismissed', label: t('Descartadas') },
 ]
 
 const EMPTY_TEXT: Record<Tab, string> = {
@@ -196,7 +196,7 @@ function StatusComposer({
 }) {
   const [note, setNote] = useState('')
   const [days, setDays] = useState<number>(SNOOZE_OPTIONS[1])
-  const label = { done: 'Marcar como hecha', dismissed: t('Descartar'), snoozed: t('Posponer') }[status]
+  const label = { done: t('Marcar como hecha'), dismissed: t('Descartar'), snoozed: t('Posponer') }[status]
   return (
     <div className="bg-muted/40 space-y-3 rounded-md border p-3" role="group" aria-label={label}>
       {status === 'snoozed' && (

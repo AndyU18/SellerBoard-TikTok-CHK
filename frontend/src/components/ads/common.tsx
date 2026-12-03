@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Callout, Pill, PILL } from '@/components/analytics/ui'
 import { Button } from '@/components/ui/button'
 import type { FatigueState } from '@/lib/tiktokAds'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 export function StatusPill({ status }: { status: string | null | undefined }) {
   if (status === 'ENABLE') return <Pill label={t('Activa')} className={PILL.green} />
@@ -13,10 +13,10 @@ export function StatusPill({ status }: { status: string | null | undefined }) {
 }
 
 const FATIGUE_PILL: Record<FatigueState, { label: string; className: string }> = {
-  fatigado: { label: msg('Fatigado'), className: PILL.red },
-  en_riesgo: { label: msg('En riesgo'), className: PILL.amber },
-  estable: { label: msg('Estable'), className: PILL.green },
-  sin_datos: { label: msg('Sin datos suficientes'), className: PILL.slate },
+  fatigado: { label: t('Fatigado'), className: PILL.red },
+  en_riesgo: { label: t('En riesgo'), className: PILL.amber },
+  estable: { label: t('Estable'), className: PILL.green },
+  sin_datos: { label: t('Sin datos suficientes'), className: PILL.slate },
 }
 
 export function FatiguePill({ state }: { state: FatigueState }) {
@@ -88,7 +88,7 @@ function ConfirmBody({
   lines,
   note,
   danger = false,
-  confirmLabel = 'Confirmar y enviar a TikTok',
+  confirmLabel = t('Confirmar y enviar a TikTok'),
   onConfirm,
   onClose,
 }: ConfirmProps) {

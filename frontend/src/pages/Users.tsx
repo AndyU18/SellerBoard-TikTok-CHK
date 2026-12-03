@@ -6,15 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { isForbidden, usersApi, type RoleInfo, type UserRow, type UserStatus } from '@/lib/users'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm disabled:opacity-60 dark:bg-slate-900'
 const OWNER = 'owner'
 
 const STATUS: Record<UserStatus, { label: string; pill: string; explain: string }> = {
-  active: { label: msg('Activo'), pill: PILL.green, explain: t('Tiene acceso según su rol.') },
-  pending: { label: msg('Pendiente'), pill: PILL.amber, explain: t('Se registró pero aún no tiene rol: no puede ver datos.') },
-  disabled: { label: msg('Desactivado'), pill: PILL.red, explain: t('Sin acceso aunque tenga rol.') },
+  active: { label: t('Activo'), pill: PILL.green, explain: t('Tiene acceso según su rol.') },
+  pending: { label: t('Pendiente'), pill: PILL.amber, explain: t('Se registró pero aún no tiene rol: no puede ver datos.') },
+  disabled: { label: t('Desactivado'), pill: PILL.red, explain: t('Sin acceso aunque tenga rol.') },
 }
 
 /** Cambio que espera confirmación del administrador. */
@@ -186,7 +186,7 @@ export function Users() {
                         variant="outline"
                         size="sm"
                         disabled={!canManage || saving || u.id === d?.me.id}
-                        title={u.id === d?.me.id ? 'No puedes desactivarte a ti mismo' : undefined}
+                        title={u.id === d?.me.id ? t('No puedes desactivarte a ti mismo') : undefined}
                         onClick={() => setChange({ kind: 'active', user: u, isActive: !u.is_active })}
                       >
                         {u.is_active ? t('Desactivar') : t('Reactivar')}

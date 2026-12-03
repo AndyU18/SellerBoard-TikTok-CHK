@@ -13,14 +13,14 @@ import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { downloadCsv, walmartCatalog, type CsvRecord, type ShippingMethod, type ShippingTemplate } from '@/lib/walmartCatalog'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const ACTIVE_STATUS = 'ACTIVE'
 const NO_VALUE = '—'
 
 const SERIES: ComboSeries[] = [
-  { key: 'charged', label: msg('Lo que cobras al comprador'), type: 'bar', color: COLOR.blue },
-  { key: 'label', label: msg('Lo que cuesta la etiqueta (Redo)'), type: 'bar', color: COLOR.amber },
+  { key: 'charged', label: t('Lo que cobras al comprador'), type: 'bar', color: COLOR.blue },
+  { key: 'label', label: t('Lo que cuesta la etiqueta (Redo)'), type: 'bar', color: COLOR.amber },
 ]
 
 const methodName = (m: ShippingMethod) => m.ship_method ?? t('Sin nombre')

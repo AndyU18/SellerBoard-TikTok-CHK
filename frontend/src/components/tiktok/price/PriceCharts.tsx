@@ -23,7 +23,7 @@ import { axisMoney, axisNumber, axisPct, blueScale, COLOR, EmptyChart, TipBox } 
 import { count, isoDate, money, percent } from '@/lib/format'
 import type { Granularity } from '@/lib/insights'
 import type { PriceChange, PriceHistory, PriceLevel, PricePoint } from '@/lib/priceHistory'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const DAY_MS = 86_400_000
 const parse = (iso: string) => new Date(`${iso}T00:00:00`)
@@ -292,10 +292,10 @@ export function PriceUnitsScatter({ data }: { data: PriceHistory }) {
 type LevelMetric = 'units' | 'units_per_day' | 'revenue' | 'margin_on_cost'
 
 const LEVEL_METRICS: { value: LevelMetric; label: string }[] = [
-  { value: 'units', label: msg('Unidades') },
-  { value: 'units_per_day', label: msg('Unid. por día') },
-  { value: 'revenue', label: msg('Ventas') },
-  { value: 'margin_on_cost', label: msg('Margen s/ costo') },
+  { value: 'units', label: t('Unidades') },
+  { value: 'units_per_day', label: t('Unid. por día') },
+  { value: 'revenue', label: t('Ventas') },
+  { value: 'margin_on_cost', label: t('Margen s/ costo') },
 ]
 
 const fmtLevel = (m: LevelMetric, v: number | null | undefined) =>

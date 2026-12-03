@@ -17,41 +17,41 @@ import { MAX_TARGET_MARGIN, minPrice, type MinPriceRow, type MinPriceState, type
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const DEFAULT_MARGIN_PCT = 0
 const MAX_BAR_ROWS = 15 // barras de brecha: las de peor brecha
 const BELOW_COLOR = COLOR.bad
 
 const STATUS: Record<MinPriceStatus, { label: string; pill: string }> = {
-  below: { label: msg('Bajo el mínimo'), pill: PILL.red },
-  ok: { label: msg('Sobre el mínimo'), pill: PILL.green },
-  unreachable: { label: msg('Sin piso posible'), pill: PILL.amber },
-  no_cost: { label: msg('Sin costo'), pill: PILL.slate },
-  insufficient: { label: msg('Pocas ventas'), pill: PILL.slate },
+  below: { label: t('Bajo el mínimo'), pill: PILL.red },
+  ok: { label: t('Sobre el mínimo'), pill: PILL.green },
+  unreachable: { label: t('Sin piso posible'), pill: PILL.amber },
+  no_cost: { label: t('Sin costo'), pill: PILL.slate },
+  insufficient: { label: t('Pocas ventas'), pill: PILL.slate },
 }
 
 const BASIS_LABEL: Record<ShippingBasis, string> = { real: 'real', estimated: t('estimado'), none: t('sin dato') }
 
 type MapMetric = 'min_price' | 'shipping_unit'
 const MAP_METRICS: { value: MapMetric; label: string }[] = [
-  { value: 'min_price', label: msg('Precio mínimo') },
-  { value: 'shipping_unit', label: msg('Costo de envío') },
+  { value: 'min_price', label: t('Precio mínimo') },
+  { value: 'shipping_unit', label: t('Costo de envío') },
 ]
 
 type SortKey = 'sku' | 'channel' | 'units' | 'realized_price' | 'shipping_unit' | 'min_price' | 'gap' | 'below_pct' | 'estimated_loss'
 type Sort = { key: SortKey; dir: 1 | -1 }
 
 const COLUMNS: { key: SortKey; label: string; align?: 'right' }[] = [
-  { key: 'sku', label: msg('SKU') },
-  { key: 'channel', label: msg('Canal') },
+  { key: 'sku', label: t('SKU') },
+  { key: 'channel', label: t('Canal') },
   { key: 'units', label: t('Unid.'), align: 'right' },
-  { key: 'realized_price', label: msg('Precio realizado'), align: 'right' },
-  { key: 'shipping_unit', label: msg('Envío / u.'), align: 'right' },
-  { key: 'min_price', label: msg('Precio mínimo'), align: 'right' },
-  { key: 'gap', label: msg('Brecha'), align: 'right' },
-  { key: 'below_pct', label: msg('% bajo piso'), align: 'right' },
-  { key: 'estimated_loss', label: msg('Pérdida est.'), align: 'right' },
+  { key: 'realized_price', label: t('Precio realizado'), align: 'right' },
+  { key: 'shipping_unit', label: t('Envío / u.'), align: 'right' },
+  { key: 'min_price', label: t('Precio mínimo'), align: 'right' },
+  { key: 'gap', label: t('Brecha'), align: 'right' },
+  { key: 'below_pct', label: t('% bajo piso'), align: 'right' },
+  { key: 'estimated_loss', label: t('Pérdida est.'), align: 'right' },
 ]
 
 const rowKey = (r: MinPriceRow) => `${r.channel}|${r.sku}`

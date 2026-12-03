@@ -14,7 +14,7 @@ import { useAsync } from '@/lib/useAsync'
 import { OrganicVideoPanel } from './OrganicVideoPanel'
 import { avgViews, longDate, pct, shortDate, signed } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, VideoCover, VideoRankList, type OrganicTabProps } from './tiktokOrganicUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const TOP_VIDEOS = 5
 const GROWTH_WINDOWS = [7, 30]
@@ -24,10 +24,10 @@ interface OverviewData {
   performance: OrganicPerformance
 }
 
-const FOLLOWERS_SERIES: ComboSeries[] = [{ key: 'followers', label: msg('Seguidores'), type: 'line', color: '#ec4899', format: count }]
+const FOLLOWERS_SERIES: ComboSeries[] = [{ key: 'followers', label: t('Seguidores'), type: 'line', color: '#ec4899', format: count }]
 const VIEWS_SERIES: ComboSeries[] = [
-  { key: 'views_gained', label: msg('Vistas ganadas por día'), type: 'bar', color: '#3b82f6', format: count },
-  { key: 'views_total', label: msg('Vistas acumuladas'), type: 'line', axis: 'right', color: '#10b981', format: count },
+  { key: 'views_gained', label: t('Vistas ganadas por día'), type: 'bar', color: '#3b82f6', format: count },
+  { key: 'views_total', label: t('Vistas acumuladas'), type: 'line', axis: 'right', color: '#10b981', format: count },
 ]
 
 function growthText(growth: OrganicGrowth | null | undefined): string {

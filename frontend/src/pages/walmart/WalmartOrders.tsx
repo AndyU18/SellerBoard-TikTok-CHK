@@ -17,7 +17,7 @@ import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 
 import { CsvButton, PageTitle, SearchBox } from './walmartUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const PAGE = 25
 const SEARCH_DELAY_MS = 300
@@ -25,10 +25,10 @@ const SEARCH_DELAY_MS = 300
 const OVERVIEW_ROWS = 1
 const NO_ORDERS = t('No hay órdenes de Walmart en este período.')
 const SORT_OPTIONS: { value: OrderSort; label: string }[] = [
-  { value: 'profit_asc', label: msg('Peor utilidad') },
-  { value: 'profit_desc', label: msg('Mejor utilidad') },
-  { value: 'date_desc', label: msg('Más recientes') },
-  { value: 'sales_desc', label: msg('Mayor venta') },
+  { value: 'profit_asc', label: t('Peor utilidad') },
+  { value: 'profit_desc', label: t('Mejor utilidad') },
+  { value: 'date_desc', label: t('Más recientes') },
+  { value: 'sales_desc', label: t('Mayor venta') },
 ]
 
 const csvRow = (r: OrderProfitRow) => ({
@@ -206,7 +206,7 @@ export function WalmartOrders() {
             <Donut
               slices={slices}
               format={money}
-              centerLabel="perdido"
+              centerLabel={t('perdido')}
               onSliceClick={(sl) => setDriver(driver === sl.id ? '' : (sl.id as OrderDriverKey))}
             />
           )}

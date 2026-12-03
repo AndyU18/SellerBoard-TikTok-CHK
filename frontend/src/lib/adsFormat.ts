@@ -1,4 +1,4 @@
-import { msg } from '@/i18n'
+import { t } from '@/i18n'
 // Formatos y constantes de estilo del apartado TikTok Ads (sin componentes: así se pueden importar desde cualquier lado).
 import type { MetricInfo } from '@/lib/tiktokAds'
 
@@ -43,29 +43,29 @@ export function lastDays(days: number): { start: string; end: string } {
 }
 
 export const OBJECTIVE_LABEL: Record<string, string> = {
-  TRAFFIC: msg('Tráfico'),
-  WEB_CONVERSIONS: msg('Conversiones web'),
-  REACH: msg('Alcance'),
-  VIDEO_VIEWS: msg('Vistas de video'),
-  LEAD_GENERATION: msg('Generación de leads'),
-  APP_PROMOTION: msg('Promoción de app'),
-  PRODUCT_SALES: msg('Ventas de producto (Shop)'),
-  ENGAGEMENT: msg('Interacción'),
+  TRAFFIC: t('Tráfico'),
+  WEB_CONVERSIONS: t('Conversiones web'),
+  REACH: t('Alcance'),
+  VIDEO_VIEWS: t('Vistas de video'),
+  LEAD_GENERATION: t('Generación de leads'),
+  APP_PROMOTION: t('Promoción de app'),
+  PRODUCT_SALES: t('Ventas de producto (Shop)'),
+  ENGAGEMENT: t('Interacción'),
 }
 
 export const BUDGET_MODE_LABEL: Record<string, string> = {
-  BUDGET_MODE_DAY: msg('Diario'),
-  BUDGET_MODE_TOTAL: msg('Total de la campaña'),
-  BUDGET_MODE_INFINITE: msg('Sin límite'),
+  BUDGET_MODE_DAY: t('Diario'),
+  BUDGET_MODE_TOTAL: t('Total de la campaña'),
+  BUDGET_MODE_INFINITE: t('Sin límite'),
 }
 
 export const ACTION_LABEL: Record<string, string> = {
-  set_status: msg('Encender / pausar'),
-  update_budget: msg('Cambiar presupuesto'),
-  create_campaign: msg('Crear campaña'),
-  create_audience: msg('Crear audiencia'),
-  delete_audience: msg('Borrar audiencia'),
-  upload_creative: msg('Subir creativo'),
-  test_event: msg('Evento de prueba'),
-  download_leads: msg('Descargar leads'),
+  set_status: t('Encender / pausar'),
+  update_budget: t('Cambiar presupuesto'),
+  create_campaign: t('Crear campaña'),
+  create_audience: t('Crear audiencia'),
+  delete_audience: t('Borrar audiencia'),
+  upload_creative: t('Subir creativo'),
+  test_event: t('Evento de prueba'),
+  download_leads: t('Descargar leads'),
 }

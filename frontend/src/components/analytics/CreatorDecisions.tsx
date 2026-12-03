@@ -9,13 +9,13 @@ import { analytics, type CreatorAction } from '@/lib/analytics'
 import { count, money, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const ACTION: Record<CreatorAction, { label: string; pill: string }> = {
-  repeat: { label: msg('Repetir'), pill: PILL.green },
-  keep: { label: msg('Observar'), pill: PILL.blue },
-  wait: { label: msg('Esperar'), pill: PILL.amber },
-  cut: { label: msg('Dejar de enviar'), pill: PILL.red },
+  repeat: { label: t('Repetir'), pill: PILL.green },
+  keep: { label: t('Observar'), pill: PILL.blue },
+  wait: { label: t('Esperar'), pill: PILL.amber },
+  cut: { label: t('Dejar de enviar'), pill: PILL.red },
 }
 
 const ACTION_COLOR: Record<CreatorAction, string> = { repeat: '#10b981', keep: '#3b82f6', wait: '#f59e0b', cut: '#ef4444' }
@@ -95,7 +95,7 @@ export function CreatorDecisions() {
             points={points}
             groups={Object.fromEntries(ORDER.map((a) => [a, { label: ACTION[a].label, color: ACTION_COLOR[a] }]))}
             xLabel={t('Costo de muestras')}
-            yLabel="Utilidad generada"
+            yLabel={t('Utilidad generada')}
             zLabel={t('Órdenes')}
             format={money}
             onPointClick={(p) => {

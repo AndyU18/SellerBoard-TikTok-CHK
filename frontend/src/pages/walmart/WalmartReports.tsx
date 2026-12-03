@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { downloadCsv, walmartCatalog, type CsvRecord, type ReportColumnFill, type ReportRequest, type ReportType } from '@/lib/walmartCatalog'
-import { t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 const REPORTS_LIMIT = 100
 const READY_STATUS = 'READY'
@@ -32,7 +32,7 @@ const isReady = (r: ReportRequest) => (r.status ?? '').toUpperCase() === READY_S
 function formatDate(iso: string | null): string {
   if (!iso) return NO_VALUE
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? NO_VALUE : d.toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })
+  return Number.isNaN(d.getTime()) ? NO_VALUE : d.toLocaleString(dl('es'), { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 const requestCsv = (r: ReportRequest): CsvRecord => ({

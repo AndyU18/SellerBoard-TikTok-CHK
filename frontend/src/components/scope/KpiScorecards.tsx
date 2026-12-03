@@ -7,7 +7,7 @@ import { useCompareParams } from '@/components/scope/useCompareParams'
 import { analytics, type GoalProgress } from '@/lib/analytics'
 import { count, isoDate, money, percent } from '@/lib/format'
 import { insights, type Comparison, type SeriesPoint, type Totals } from '@/lib/insights'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 import { useAsync } from '@/lib/useAsync'
 
 type Kind = 'money' | 'count' | 'percent'
@@ -21,12 +21,12 @@ interface Card {
 }
 
 const CARDS: Card[] = [
-  { key: 'net_profit', label: msg('Utilidad neta'), kind: 'money', goal: 'net_profit' },
-  { key: 'gross_sales', label: msg('Ventas'), kind: 'money', goal: 'gross_sales' },
-  { key: 'units', label: msg('Unidades'), kind: 'count', goal: 'units' },
-  { key: 'margin', label: msg('Margen'), kind: 'percent' },
-  { key: 'ad_spend', label: msg('Publicidad'), kind: 'money', costLike: true },
-  { key: 'refund_amount', label: msg('Reembolsos'), kind: 'money', costLike: true },
+  { key: 'net_profit', label: t('Utilidad neta'), kind: 'money', goal: 'net_profit' },
+  { key: 'gross_sales', label: t('Ventas'), kind: 'money', goal: 'gross_sales' },
+  { key: 'units', label: t('Unidades'), kind: 'count', goal: 'units' },
+  { key: 'margin', label: t('Margen'), kind: 'percent' },
+  { key: 'ad_spend', label: t('Publicidad'), kind: 'money', costLike: true },
+  { key: 'refund_amount', label: t('Reembolsos'), kind: 'money', costLike: true },
 ]
 
 // Fuera del render: el mes en curso no cambia mientras la pantalla está abierta.

@@ -69,7 +69,7 @@ function csvRows(rows: PromoActivity[]): CsvRow[] {
     unidades_dia_antes: a.roi?.units_per_day_before,
     aumento_unidades: a.roi?.uplift == null ? '' : a.roi.uplift.toFixed(4),
     ventas_durante: a.roi?.sales_during,
-    alcance_roi: a.roi_scope === 'shop' ? 'tienda' : 'productos',
+    alcance_roi: a.roi_scope === 'shop' ? 'tienda' : t('productos'),
   }))
 }
 

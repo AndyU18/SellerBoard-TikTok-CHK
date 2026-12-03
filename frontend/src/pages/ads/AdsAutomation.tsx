@@ -19,15 +19,15 @@ import {
   type RuleInput,
 } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const ACTION_LABEL: Record<RuleAction, string> = {
-  pause: msg('Pausar'),
-  enable: msg('Encender'),
-  budget_pct: msg('Cambiar presupuesto (%)'),
-  notify: msg('Solo avisar'),
+  pause: t('Pausar'),
+  enable: t('Encender'),
+  budget_pct: t('Cambiar presupuesto (%)'),
+  notify: t('Solo avisar'),
 }
-const LEVEL_LABEL: Record<Level, string> = { campaign: msg('Campañas'), adgroup: msg('Grupos de anuncios'), ad: msg('Anuncios') }
+const LEVEL_LABEL: Record<Level, string> = { campaign: t('Campañas'), adgroup: t('Grupos de anuncios'), ad: t('Anuncios') }
 const OPS: RuleCondition['op'][] = ['>', '>=', '<', '<=', '==']
 
 const blank = (): RuleInput => ({

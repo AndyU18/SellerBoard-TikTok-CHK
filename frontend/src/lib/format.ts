@@ -1,4 +1,4 @@
-import { msg } from '@/i18n'
+import { t } from '@/i18n'
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const int = new Intl.NumberFormat('en-US')
@@ -22,15 +22,15 @@ export function isoDate(d: Date): string {
 
 export type Preset = '7d' | '30d' | '90d' | 'mtd' | 'last_month' | 'qtd' | 'ytd' | 'all' | 'custom'
 export const PRESETS: { value: Preset; label: string }[] = [
-  { value: '7d', label: msg('Últimos 7 días') },
-  { value: '30d', label: msg('Últimos 30 días') },
-  { value: '90d', label: msg('Últimos 90 días') },
-  { value: 'mtd', label: msg('Mes en curso (MTD)') },
-  { value: 'last_month', label: msg('Mes anterior') },
-  { value: 'qtd', label: msg('Trimestre en curso (QTD)') },
-  { value: 'ytd', label: msg('Este año (YTD)') },
-  { value: 'all', label: msg('Todo') },
-  { value: 'custom', label: msg('Fechas a elegir…') },
+  { value: '7d', label: t('Últimos 7 días') },
+  { value: '30d', label: t('Últimos 30 días') },
+  { value: '90d', label: t('Últimos 90 días') },
+  { value: 'mtd', label: t('Mes en curso (MTD)') },
+  { value: 'last_month', label: t('Mes anterior') },
+  { value: 'qtd', label: t('Trimestre en curso (QTD)') },
+  { value: 'ytd', label: t('Este año (YTD)') },
+  { value: 'all', label: t('Todo') },
+  { value: 'custom', label: t('Fechas a elegir…') },
 ]
 
 const DAY_MS = 86_400_000

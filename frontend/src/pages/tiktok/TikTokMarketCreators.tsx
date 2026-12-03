@@ -29,7 +29,7 @@ import {
 } from './tiktokMarketFormat'
 import { MarketCreatorPanel } from './tiktokMarketPanel'
 import { CreatorAvatar, MarketBadges, MarketCoverageNotice, MarketFootnotes, MarketScoreBar, PartBars } from './tiktokMarketUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type ViewMode = 'gallery' | 'table'
 type Filters = {
@@ -46,12 +46,12 @@ const NAME_MAX = 28
 const CATEGORY_MAX = 36
 const NO_CATEGORY = t('sin categoría')
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: msg('Galería') },
-  { value: 'table', label: msg('Tabla') },
+  { value: 'gallery', label: t('Galería') },
+  { value: 'table', label: t('Tabla') },
 ]
 const TOGGLES: { key: BooleanFilter; label: string }[] = [
-  { key: 'hideNoSamples', label: msg('Ocultar a los que no debemos enviar muestras') },
-  { key: 'onlyWorking', label: msg('Solo los que ya trabajamos') },
+  { key: 'hideNoSamples', label: t('Ocultar a los que no debemos enviar muestras') },
+  { key: 'onlyWorking', label: t('Solo los que ya trabajamos') },
 ]
 const INITIAL_FILTERS: Filters = { category: ALL, minFollowers: 0, sort: 'score', hideNoSamples: false, onlyWorking: false }
 /** Las columnas que el backend sabe ordenar (siempre de mayor a menor). */

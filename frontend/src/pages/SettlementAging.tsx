@@ -9,7 +9,7 @@ import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { settlementAging, type AgingBucket, type AgingOrder, type SettlementDifference } from '@/lib/settlementAging'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 /** Cuántas de las órdenes más viejas se piden al servidor (la tabla y su CSV trabajan sobre ellas). */
 const OLDEST_LIMIT = 200
@@ -24,8 +24,8 @@ function bucketColor(b: AgingBucket): string {
 
 const ORIGIN_COLOR = { tiktok_shop: '#3b82f6', affiliate: '#8b5cf6' } as const
 const SERIES: ComboSeries[] = [
-  { key: 'tiktok_shop_usd', label: msg('TikTok Shop'), type: 'bar', stack: 'origin', color: ORIGIN_COLOR.tiktok_shop, format: money },
-  { key: 'affiliate_usd', label: msg('Afiliados'), type: 'bar', stack: 'origin', color: ORIGIN_COLOR.affiliate, format: money },
+  { key: 'tiktok_shop_usd', label: t('TikTok Shop'), type: 'bar', stack: 'origin', color: ORIGIN_COLOR.tiktok_shop, format: money },
+  { key: 'affiliate_usd', label: t('Afiliados'), type: 'bar', stack: 'origin', color: ORIGIN_COLOR.affiliate, format: money },
 ]
 
 /** Barras horizontales por cubeta de antigüedad. Clic filtra la tabla; otro clic en la misma la quita. */

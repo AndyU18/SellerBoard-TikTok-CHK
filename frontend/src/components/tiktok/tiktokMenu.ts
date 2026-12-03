@@ -2,7 +2,7 @@
  * Secciones del espacio TikTok. Una sola lista alimenta el menú lateral desplegable (App.tsx) y el hub
  * (TikTokHub.tsx): agregar una sección es agregarla aquí y en el mapa de pantallas del hub.
  */
-import { msg } from '@/i18n'
+import { t } from '@/i18n'
 
 export type TikTokTab =
   | 'overview'
@@ -61,58 +61,58 @@ export type TikTokMenuItem = {
 
 /** El orden es el del menú; los grupos se dibujan cuando cambia `group`. */
 export const TIKTOK_MENU: TikTokMenuItem[] = [
-  { id: 'overview', label: msg('Resumen'), group: msg('Tienda'), kpis: true },
-  { id: 'orders', label: msg('Pedidos'), group: msg('Tienda'), kpis: true },
-  { id: 'returns', label: msg('Devoluciones'), group: msg('Tienda'), kpis: true },
-  { id: 'packages', label: msg('Paquetes'), group: msg('Tienda') },
-  { id: 'inventory', label: msg('Listados e inventario'), group: msg('Tienda') },
-  { id: 'warehouses', label: msg('Almacenes'), group: msg('Tienda') },
+  { id: 'overview', label: t('Resumen'), group: t('Tienda'), kpis: true },
+  { id: 'orders', label: t('Pedidos'), group: t('Tienda'), kpis: true },
+  { id: 'returns', label: t('Devoluciones'), group: t('Tienda'), kpis: true },
+  { id: 'packages', label: t('Paquetes'), group: t('Tienda') },
+  { id: 'inventory', label: t('Listados e inventario'), group: t('Tienda') },
+  { id: 'warehouses', label: t('Almacenes'), group: t('Tienda') },
 
-  { id: 'productPerformance', label: msg('Rendimiento por producto'), group: msg('Catálogo y ventas'), kpis: true },
-  { id: 'skuPerformance', label: msg('Rendimiento por SKU'), group: msg('Catálogo y ventas'), kpis: true },
-  { id: 'priceHistory', label: msg('Historial de precios'), group: msg('Catálogo y ventas') },
-  { id: 'catalog', label: msg('Catálogo (imágenes)'), group: msg('Catálogo y ventas') },
-  { id: 'promotions', label: msg('Promociones'), group: msg('Catálogo y ventas') },
-  { id: 'coupons', label: msg('Cupones'), group: msg('Catálogo y ventas') },
-  { id: 'performance', label: msg('Embudo y tráfico'), group: msg('Catálogo y ventas') },
+  { id: 'productPerformance', label: t('Rendimiento por producto'), group: t('Catálogo y ventas'), kpis: true },
+  { id: 'skuPerformance', label: t('Rendimiento por SKU'), group: t('Catálogo y ventas'), kpis: true },
+  { id: 'priceHistory', label: t('Historial de precios'), group: t('Catálogo y ventas') },
+  { id: 'catalog', label: t('Catálogo (imágenes)'), group: t('Catálogo y ventas') },
+  { id: 'promotions', label: t('Promociones'), group: t('Catálogo y ventas') },
+  { id: 'coupons', label: t('Cupones'), group: t('Catálogo y ventas') },
+  { id: 'performance', label: t('Embudo y tráfico'), group: t('Catálogo y ventas') },
 
-  { id: 'live', label: msg('LIVE'), group: msg('Creadores y contenido') },
-  { id: 'creatives', label: msg('Creativos'), group: msg('Creadores y contenido') },
-  { id: 'samples', label: msg('Muestras'), group: msg('Creadores y contenido') },
-  { id: 'sampleStrategy', label: msg('Política de muestras'), group: msg('Creadores y contenido') },
-  { id: 'creatorProfit', label: msg('Rentabilidad por creador'), group: msg('Creadores y contenido') },
+  { id: 'live', label: t('LIVE'), group: t('Creadores y contenido') },
+  { id: 'creatives', label: t('Creativos'), group: t('Creadores y contenido') },
+  { id: 'samples', label: t('Muestras'), group: t('Creadores y contenido') },
+  { id: 'sampleStrategy', label: t('Política de muestras'), group: t('Creadores y contenido') },
+  { id: 'creatorProfit', label: t('Rentabilidad por creador'), group: t('Creadores y contenido') },
 
-  { id: 'settlements', label: msg('Desglose de liquidación'), group: msg('Dinero'), kpis: true },
-  { id: 'settlementAging', label: msg('Dinero atorado'), group: msg('Dinero') },
-  { id: 'reconciliation', label: msg('Conciliación'), group: msg('Dinero') },
-  { id: 'payments', label: msg('Pagos a tu banco'), group: msg('Dinero') },
-  { id: 'withdrawals', label: msg('Retiros'), group: msg('Dinero') },
-  { id: 'webhooks', label: msg('Webhooks'), group: msg('Dinero') },
+  { id: 'settlements', label: t('Desglose de liquidación'), group: t('Dinero'), kpis: true },
+  { id: 'settlementAging', label: t('Dinero atorado'), group: t('Dinero') },
+  { id: 'reconciliation', label: t('Conciliación'), group: t('Dinero') },
+  { id: 'payments', label: t('Pagos a tu banco'), group: t('Dinero') },
+  { id: 'withdrawals', label: t('Retiros'), group: t('Dinero') },
+  { id: 'webhooks', label: t('Webhooks'), group: t('Dinero') },
 
-  { id: 'organicOverview', label: msg('Resumen'), group: msg('TikTok orgánico') },
-  { id: 'organicVideos', label: msg('Videos'), group: msg('TikTok orgánico') },
-  { id: 'organicPerformance', label: msg('Rendimiento'), group: msg('TikTok orgánico') },
-  { id: 'organicTimes', label: msg('Mejores horarios'), group: msg('TikTok orgánico') },
-  { id: 'organicHashtags', label: msg('Hashtags y duración'), group: msg('TikTok orgánico') },
-  { id: 'organicVsShop', label: msg('Orgánico vs ventas'), group: msg('TikTok orgánico') },
-  { id: 'organicConnection', label: msg('Conexión'), group: msg('TikTok orgánico') },
+  { id: 'organicOverview', label: t('Resumen'), group: t('TikTok orgánico') },
+  { id: 'organicVideos', label: t('Videos'), group: t('TikTok orgánico') },
+  { id: 'organicPerformance', label: t('Rendimiento'), group: t('TikTok orgánico') },
+  { id: 'organicTimes', label: t('Mejores horarios'), group: t('TikTok orgánico') },
+  { id: 'organicHashtags', label: t('Hashtags y duración'), group: t('TikTok orgánico') },
+  { id: 'organicVsShop', label: t('Orgánico vs ventas'), group: t('TikTok orgánico') },
+  { id: 'organicConnection', label: t('Conexión'), group: t('TikTok orgánico') },
 
-  { id: 'creatorOpportunities', label: msg('Oportunidades de productos'), group: msg('TikTok Creator') },
-  { id: 'creatorInsights', label: msg('Panorama de afiliados'), group: msg('TikTok Creator') },
-  { id: 'creatorOrders', label: msg('Pedidos de afiliado'), group: msg('TikTok Creator') },
-  { id: 'creatorShowcase', label: msg('Vitrina'), group: msg('TikTok Creator') },
-  { id: 'creatorProfile', label: msg('Cuenta de creador'), group: msg('TikTok Creator') },
+  { id: 'creatorOpportunities', label: t('Oportunidades de productos'), group: t('TikTok Creator') },
+  { id: 'creatorInsights', label: t('Panorama de afiliados'), group: t('TikTok Creator') },
+  { id: 'creatorOrders', label: t('Pedidos de afiliado'), group: t('TikTok Creator') },
+  { id: 'creatorShowcase', label: t('Vitrina'), group: t('TikTok Creator') },
+  { id: 'creatorProfile', label: t('Cuenta de creador'), group: t('TikTok Creator') },
 
-  { id: 'csOverview', label: msg('Panorama'), group: msg('Servicio al cliente') },
-  { id: 'csConversations', label: msg('Conversaciones'), group: msg('Servicio al cliente') },
-  { id: 'csResponseTimes', label: msg('Tiempos de respuesta'), group: msg('Servicio al cliente') },
-  { id: 'csCategories', label: msg('Categorías'), group: msg('Servicio al cliente') },
-  { id: 'csBacklog', label: msg('Pendientes'), group: msg('Servicio al cliente') },
+  { id: 'csOverview', label: t('Panorama'), group: t('Servicio al cliente') },
+  { id: 'csConversations', label: t('Conversaciones'), group: t('Servicio al cliente') },
+  { id: 'csResponseTimes', label: t('Tiempos de respuesta'), group: t('Servicio al cliente') },
+  { id: 'csCategories', label: t('Categorías'), group: t('Servicio al cliente') },
+  { id: 'csBacklog', label: t('Pendientes'), group: t('Servicio al cliente') },
 
-  { id: 'marketInsights', label: msg('Panorama del mercado'), group: msg('Mercado de creadores') },
-  { id: 'marketCreators', label: msg('Buscar creadores'), group: msg('Mercado de creadores') },
-  { id: 'marketCandidates', label: msg('Candidatos recomendados'), group: msg('Mercado de creadores') },
-  { id: 'marketCollaborations', label: msg('Colaboraciones'), group: msg('Mercado de creadores') },
+  { id: 'marketInsights', label: t('Panorama del mercado'), group: t('Mercado de creadores') },
+  { id: 'marketCreators', label: t('Buscar creadores'), group: t('Mercado de creadores') },
+  { id: 'marketCandidates', label: t('Candidatos recomendados'), group: t('Mercado de creadores') },
+  { id: 'marketCollaborations', label: t('Colaboraciones'), group: t('Mercado de creadores') },
 ]
 
 export const TIKTOK_DEFAULT_TAB: TikTokTab = 'overview'

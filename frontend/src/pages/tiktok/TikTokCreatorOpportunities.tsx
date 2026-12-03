@@ -29,7 +29,7 @@ import {
 import { CreatorProductPanel } from './tiktokCreatorPanel'
 import { CoverageNotice, OpportunityBadges, Pager, ScoreBar } from './tiktokCreatorUi'
 import { NO_VALUE } from './tiktokFormat'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type ViewMode = 'gallery' | 'table'
 type Filters = {
@@ -46,13 +46,13 @@ type BooleanFilter = 'onlyNew' | 'onlyRelated' | 'includeSuspect'
 const ALL = ''
 const TITLE_MAX = 60
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: msg('Galería') },
-  { value: 'table', label: msg('Tabla') },
+  { value: 'gallery', label: t('Galería') },
+  { value: 'table', label: t('Tabla') },
 ]
 const TOGGLES: { key: BooleanFilter; label: string }[] = [
-  { key: 'onlyNew', label: msg('Solo nuevos esta semana') },
-  { key: 'onlyRelated', label: msg('Solo los que se relacionan con nuestro catálogo') },
-  { key: 'includeSuspect', label: msg('Mostrar datos sospechosos') },
+  { key: 'onlyNew', label: t('Solo nuevos esta semana') },
+  { key: 'onlyRelated', label: t('Solo los que se relacionan con nuestro catálogo') },
+  { key: 'includeSuspect', label: t('Mostrar datos sospechosos') },
 ]
 const INITIAL_FILTERS: Filters = { category: ALL, minCommission: 0, minUnits: 0, sort: 'score', onlyNew: false, onlyRelated: false, includeSuspect: false }
 /** Las columnas de la tabla que el backend sabe ordenar (siempre de mayor a menor). */

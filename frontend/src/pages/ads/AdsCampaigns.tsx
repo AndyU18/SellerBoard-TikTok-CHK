@@ -93,7 +93,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
       await tiktokAds.setStatus(ctx.advertiserId, level, pending.ids, pending.operation)
       setSelected(new Set())
       const n = pending.ids.length
-      setNotice(`${n} ${n === 1 ? 'elemento' : 'elementos'} ${pending.operation === 'ENABLE' ? 'encendido(s)' : 'pausado(s)'}.`)
+      setNotice(`${n} ${n === 1 ? 'elemento' : t('elementos')} ${pending.operation === 'ENABLE' ? 'encendido(s)' : 'pausado(s)'}.`)
     } else if (pending.kind === 'budget') {
       await tiktokAds.updateBudget(ctx.advertiserId, level as 'campaign' | 'adgroup', pending.entity.id, pending.budget)
       setBudgetEdit(null)

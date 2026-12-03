@@ -9,13 +9,13 @@ import { Input } from '@/components/ui/input'
 import { CHIP, SELECT, TD, TH, formatMetric, lastDays } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext, type ReportDefinition, type ReportLevel, type ReportResponse, type SavedReport } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const LEVELS: { id: ReportLevel; label: string }[] = [
-  { id: 'advertiser', label: msg('Cuenta') },
-  { id: 'campaign', label: msg('Campañas') },
-  { id: 'adgroup', label: msg('Grupos de anuncios') },
-  { id: 'ad', label: msg('Anuncios') },
+  { id: 'advertiser', label: t('Cuenta') },
+  { id: 'campaign', label: t('Campañas') },
+  { id: 'adgroup', label: t('Grupos de anuncios') },
+  { id: 'ad', label: t('Anuncios') },
 ]
 const PRESETS = [7, 14, 30, 90]
 const ACTIVE = 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900'

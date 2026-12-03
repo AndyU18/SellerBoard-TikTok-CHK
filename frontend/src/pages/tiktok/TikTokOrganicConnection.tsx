@@ -12,23 +12,23 @@ import {
   type OrganicStatus,
 } from '@/lib/tiktokOrganic'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 /** Cuenta de marca que el reporte mensual espera ver conectada (hoja S12). */
 const BRAND_HANDLE = 'victoriacookwareus'
 
 /** Permisos que debe tener activados la app en el portal de TikTok for Developers. */
 const REQUIRED_SCOPES: { scope: string; why: string }[] = [
-  { scope: 'user.info.basic', why: msg('nombre y foto de la cuenta') },
-  { scope: 'user.info.profile', why: msg('usuario, biografía y enlace del perfil') },
-  { scope: 'user.info.stats', why: msg('seguidores, siguiendo, likes y número de videos') },
-  { scope: 'video.list', why: msg('lista de videos y sus vistas, likes, comentarios y compartidos') },
+  { scope: 'user.info.basic', why: t('nombre y foto de la cuenta') },
+  { scope: 'user.info.profile', why: t('usuario, biografía y enlace del perfil') },
+  { scope: 'user.info.stats', why: t('seguidores, siguiendo, likes y número de videos') },
+  { scope: 'video.list', why: t('lista de videos y sus vistas, likes, comentarios y compartidos') },
 ]
 
 const ENV_LABEL = { production: t('Producción'), sandbox: 'Sandbox (pruebas)' } as const
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('es-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+  iso ? new Date(iso).toLocaleString(dl('es-US'), { dateStyle: 'medium', timeStyle: 'short' }) : '—'
 const integer = new Intl.NumberFormat('en-US')
 
 function Step({ n, done, title, children }: { n: number; done?: boolean; title: string; children: React.ReactNode }) {
@@ -90,7 +90,7 @@ function StatusCard({ status }: { status: OrganicStatus }) {
           {status.env && (
             <Pill label={t('Entorno: {{v}}', { v: ENV_LABEL[status.env] })} className={status.env === 'production' ? PILL.green : PILL.amber} />
           )}
-          <Pill label={status.configured ? 'Claves configuradas' : 'Faltan claves'} className={status.configured ? PILL.green : PILL.red} />
+          <Pill label={status.configured ? t('Claves configuradas') : t('Faltan claves')} className={status.configured ? PILL.green : PILL.red} />
           <Pill
             label={status.connected ? `${status.accounts.length} cuenta(s) conectada(s)` : t('Sin cuentas conectadas')}
             className={status.connected ? PILL.green : PILL.slate}
@@ -153,7 +153,7 @@ function AccountsCard({
             <tbody>
               {accounts.map((a) => {
                 const state = accountState(a)
-                const name = a.username ? `@${a.username}` : 'Cuenta nueva'
+                const name = a.username ? `@${a.username}` : t('Cuenta nueva')
                 return (
                   <tr key={a.open_id ?? name} className="border-t align-top">
                     <td className="py-2 pr-3">

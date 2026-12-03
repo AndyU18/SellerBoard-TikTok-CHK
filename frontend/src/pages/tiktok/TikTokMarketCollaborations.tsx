@@ -163,7 +163,7 @@ export function TikTokMarketCollaborations() {
               </CardContent>
             </Card>
             <ChartCard title={t('Por estado')} subtitle={t('{{v}} según su estado.', { v: COLLAB_KIND_LABEL[tab] })} filename={`tiktok-colaboraciones-${tab}-estado`} csv={byStatus.map((s) => ({ Estado: s.label, Colaboraciones: s.value }))}>
-              <Donut slices={byStatus} format={count} centerLabel="colaboraciones" />
+              <Donut slices={byStatus} format={count} centerLabel={t('colaboraciones')} />
             </ChartCard>
           </div>
         </>

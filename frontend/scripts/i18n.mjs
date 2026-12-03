@@ -60,13 +60,13 @@ const hasLetters = (s) => /\p{L}/u.test(s)
 /** `--deep`: además de los contextos de texto conocidos, envuelve cualquier literal con aspecto de español. */
 const DEEP = process.argv.includes('--deep') || process.argv.includes('--words')
 const WORDS_MODE = process.argv.includes('--words')
-const EXTRA_WORDS = new Set(['Activas','Actuar','Afinidad','Demanda','Disponibilidad','Cancelada','Cancelado','Cerrada','Cocina','Completa','Completada','Completado','Costos','Despublicado','Devuelto','Dirigidas','Dom','Domingo','Durante','Empaque','Entregada','Entregado','Enviada','Hogar','Inactivo','Jue','Jueves','Lun','Lunes','Mar','Martes','Mensual','Otros','Propuesto','Prueba','Queja','Rechazada','Referencia','Retirada','Sistema','Vencida','Vie','Viernes','Vigilar','Mié','Sáb'])
+const EXTRA_WORDS = new Set(['Aceptan chats','No aceptan chats','Actualizar vista previa','Generar vista previa','Verde','Amarillo','Rojo','Ausente','Bajo ajuste','Buscar hashtag','Claves configuradas','Faltan claves','Colaboraciones abiertas','Colaboraciones dirigidas','Concedido','No concedido','Confirmar y enviar a TikTok','Correccion promedio','Ordenes enviadas','Cuenta nueva','Cuenta y dinero','Cuenta','Descargado','Descargar PDF','Devoluciones y cancelaciones','Enlace compartido','Esperando contenido','Estado inventario','Exitosa','Imagen','Inactiva','Llega si pides hoy','Manual','Marcar como hecha','No puedes desactivarte a ti mismo','No surtible','No surtida','Opcional','Recomendado','Suscrito','Periodo actual','Periodo anterior','Puede modificar','Reemplazo completo','Responde','Resta','Utilidad generada','Varios canales','Ver WFS','Ver calidad','Ver cargas','Ver pagos','Ver paquetes','canal y producto','ajustes','alertas','canales','colaboraciones','contenido','conversaciones','cupones','destinatarios','elementos','embudo','gasto total','horas','lunes','martes','jueves','viernes','muestras','perdido','productos','puntos','retirado','transmisiones','videos','vistas medias','paquetes','Productos','Paquetes','Devoluciones','Órdenes','Activas','Actuar','Afinidad','Demanda','Disponibilidad','Cancelada','Cancelado','Cerrada','Cocina','Completa','Completada','Completado','Costos','Despublicado','Devuelto','Dirigidas','Dom','Domingo','Durante','Empaque','Entregada','Entregado','Enviada','Hogar','Inactivo','Jue','Jueves','Lun','Lunes','Mar','Martes','Mensual','Otros','Propuesto','Prueba','Queja','Rechazada','Referencia','Retirada','Sistema','Vencida','Vie','Viernes','Vigilar','Mié','Sáb'])
 let DICT_KEYS = null
 const knownPhrase = (k) => WORDS_MODE && ((DICT_KEYS ??= translatedKeys()).has(k) || EXTRA_WORDS.has(k))
 const ES_ACCENT = /[áéíóúñ¿¡ÁÉÍÓÚÑ]/
 const ES_WORDS = /\b(de|del|la|las|los|el|en|con|sin|por|para|que|una|un|al|se|su|sus|más|menos|ventas|días|pedidos|órdenes|orden|productos|cobrado|todas|todos|solo|hay|datos|desde|hasta|entre|este|esta|estos|estas|envío|costo|precio)\b/i
 const DEEP_SKIP_CALLS = /^(log|warn|error|info|debug|includes|startsWith|endsWith|indexOf|test|match|split|replace|replaceAll|localeCompare|require|querySelector|getItem|setItem|removeItem|addEventListener|createElement|toLocaleString|toLocaleDateString|format|Intl)$/
-const DEEP_SKIP_ATTRS = new Set(['className', 'href', 'to', 'key', 'id', 'name', 'type', 'value', 'htmlFor', 'style', 'd', 'fill', 'stroke', 'data-testid', 'role', 'variant', 'size', 'tone'])
+const DEEP_SKIP_ATTRS = new Set(['className', 'href', 'to', 'key', 'id', 'name', 'type', 'value', 'htmlFor', 'style', 'd', 'fill', 'stroke', 'data-testid', 'role', 'variant', 'size', 'tone', 'csv', 'filename', 'dataKey', 'stroke', 'fill'])
 const squash = (s) => s.replace(/\s+/g, ' ').trim()
 const literal = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`
 /** Lo que no hace falta traducir: siglas, códigos y símbolos sueltos. */
@@ -110,11 +110,21 @@ function translatedKeys() {
   return keys
 }
 
+/** Claves de en-backend.ts: textos que llegan escritos desde el API y se traducen al dibujarlos, sin t('…') literal. */
+function backendOnlyKeys() {
+  const keys = new Set()
+  walk(ast(readFileSync(join(SRC, 'i18n', 'en-backend.ts'), 'utf8')).program, (n) => {
+    if (n.type === 'ObjectProperty') keys.add(n.key.type === 'StringLiteral' ? n.key.value : n.key.name)
+  })
+  return keys
+}
+
 function check(strict) {
   const used = usedKeys()
   const have = translatedKeys()
   const missing = [...used.keys()].filter((k) => !have.has(k) && hasLetters(k) && !skipText(k))
-  const unused = [...have].filter((k) => !used.has(k))
+  const backendKeys = backendOnlyKeys()
+  const unused = [...have].filter((k) => !used.has(k) && !backendKeys.has(k))
   console.log(`Frases en el código: ${used.size} · traducidas: ${have.size} · faltan: ${missing.length} · sobran: ${unused.length}`)
   for (const k of missing) console.log(`  FALTA  ${JSON.stringify(k)}   (${[...new Set(used.get(k))].slice(0, 2).join(', ')})`)
   for (const k of unused) console.log(`  SOBRA  ${JSON.stringify(k)}`)

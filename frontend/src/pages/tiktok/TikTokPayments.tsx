@@ -16,7 +16,7 @@ import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead } fr
 import type { SortState } from '../walmart/walmartSort'
 import { maskedAccount, monthLabel, NUM_CELL, shortDate, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const NO_PAYMENTS = t('No hay pagos de TikTok Shop en este período.')
 /** Cuántos pagos recientes se dibujan en las barras de cuadre (más no se leen). */
@@ -26,9 +26,9 @@ type SortKey = 'created_at' | 'amount' | 'reserve_amount' | 'exchange_rate' | 's
 const TEXT_KEYS: readonly SortKey[] = ['status']
 
 const RECONCILE_PILL: Record<ReconcileState, { label: string; className: string }> = {
-  ok: { label: msg('Cuadra'), className: PILL.green },
-  difference: { label: msg('Con diferencia'), className: PILL.red },
-  unverifiable: { label: msg('Sin cuadre'), className: PILL.slate },
+  ok: { label: t('Cuadra'), className: PILL.green },
+  difference: { label: t('Con diferencia'), className: PILL.red },
+  unverifiable: { label: t('Sin cuadre'), className: PILL.slate },
 }
 
 const sortValue = (p: PaymentRow, key: SortKey): string | number | null => (key === 'status' ? statusLabel(p.status) : p[key])

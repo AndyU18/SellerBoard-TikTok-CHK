@@ -12,7 +12,7 @@ import { api, CHANNEL_LABEL, type Filters, type SettlementRow } from '@/lib/api'
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 /** Lo que no cuadra en un estado de cuenta: ventas - comisiones - envío + ajustes - neto depositado. */
 const gap = (r: SettlementRow) => r.gross_amount - r.fees_amount - r.shipping_amount + r.adjustment_amount - r.net_payout
@@ -20,23 +20,23 @@ const monthOf = (r: SettlementRow) => (r.statement_date ?? r.payout_date ?? '').
 
 const LABEL_KIND: Record<LabelKind, { label: string; explain: string; pill: string }> = {
   order: {
-    label: msg('Orden de venta'),
+    label: t('Orden de venta'),
     explain: t('Ya está en la utilidad de su orden.'),
     pill: PILL.green,
   },
   sample: {
-    label: msg('Muestra a creador'),
+    label: t('Muestra a creador'),
     explain: t('Su costo se ve en Muestras; no entra a la utilidad.'),
     pill: PILL.blue,
   },
   shipment_without_order: {
-    label: msg('Envío sin orden de venta'),
+    label: t('Envío sin orden de venta'),
     explain:
       t('Hay envío pero la orden aún no se liquida (o se canceló). Suele ser dinero ya gastado con ingreso pendiente.'),
     pill: PILL.amber,
   },
   unmatched: {
-    label: msg('Sin coincidencia'),
+    label: t('Sin coincidencia'),
     explain: t('La etiqueta no corresponde a ninguna orden ni envío conocidos: órdenes viejas, otra tienda o un error.'),
     pill: PILL.red,
   },

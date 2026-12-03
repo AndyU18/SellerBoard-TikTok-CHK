@@ -166,7 +166,7 @@ export function Ads() {
           <Donut
             slices={(d?.by_account ?? []).map((r) => ({ id: r.account, label: r.account, value: r.spend }))}
             format={money}
-            centerLabel="gasto total"
+            centerLabel={t('gasto total')}
           />
         </ChartCard>
       </div>

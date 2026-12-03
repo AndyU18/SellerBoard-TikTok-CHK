@@ -104,13 +104,13 @@ function attentionItems(d: TikTokOverviewResponse): Attention[] {
     items.push({ id: 'rejected', tone: 'bad', tab: 'catalog', action: t('Ver catálogo'), text: t('{{count}} producto(s) rechazado(s) o con problemas.{{sales}}', { count: count(rej.count), sales }) })
   }
   if (stuck.count > 0)
-    items.push({ id: 'stuck', tone: 'bad', tab: 'packages', action: 'Ver paquetes', text: t('{{count}} paquete(s) atascado(s) por más de {{stuck_days}} días.', { count: count(stuck.count), stuck_days: stuck.stuck_days }) })
+    items.push({ id: 'stuck', tone: 'bad', tab: 'packages', action: t('Ver paquetes'), text: t('{{count}} paquete(s) atascado(s) por más de {{stuck_days}} días.', { count: count(stuck.count), stuck_days: stuck.stuck_days }) })
   const rec = pay.reconciliation
   const unreconciled = rec.checkable - rec.reconciled
   if (unreconciled > 0)
-    items.push({ id: 'unreconciled', tone: 'warn', tab: 'payments', action: 'Ver pagos', text: t('{{count}} pago(s) no cuadran con sus liquidaciones (diferencia {{money}}).', { count: count(unreconciled), money: money(rec.difference) }) })
+    items.push({ id: 'unreconciled', tone: 'warn', tab: 'payments', action: t('Ver pagos'), text: t('{{count}} pago(s) no cuadran con sus liquidaciones (diferencia {{money}}).', { count: count(unreconciled), money: money(rec.difference) }) })
   if (pay.pending > 0)
-    items.push({ id: 'pending', tone: 'warn', tab: 'payments', action: 'Ver pagos', text: t('{{count}} pago(s) sin completar por {{money}}.', { count: count(pay.pending), money: money(pay.pending_amount) }) })
+    items.push({ id: 'pending', tone: 'warn', tab: 'payments', action: t('Ver pagos'), text: t('{{count}} pago(s) sin completar por {{money}}.', { count: count(pay.pending), money: money(pay.pending_amount) }) })
   return items
 }
 

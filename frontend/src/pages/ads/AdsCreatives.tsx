@@ -8,13 +8,13 @@ import { Input } from '@/components/ui/input'
 import { CHIP, SELECT, TD, TH, formatInt, formatMetric, formatMoney } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type Sub = 'library' | 'fatigue' | 'upload'
 const SUBS: { id: Sub; label: string }[] = [
-  { id: 'library', label: msg('Biblioteca') },
-  { id: 'fatigue', label: msg('Rendimiento y fatiga') },
-  { id: 'upload', label: msg('Subir') },
+  { id: 'library', label: t('Biblioteca') },
+  { id: 'fatigue', label: t('Rendimiento y fatiga') },
+  { id: 'upload', label: t('Subir') },
 ]
 const ACTIVE = 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900'
 const PAGE = 24
@@ -309,7 +309,7 @@ function Upload({ ctx }: { ctx: AdsContext }) {
         open={confirm}
         title={t('Subir creativo')}
         lines={[
-          { label: t('Tipo'), value: kind === 'video' ? t('Video') : 'Imagen' },
+          { label: t('Tipo'), value: kind === 'video' ? t('Video') : t('Imagen') },
           { label: t('Origen'), value: mode === 'url' ? url.trim() : `${file?.name ?? ''} (${bytes(file?.size ?? null)})` },
           ...(mode === 'url' ? [{ label: t('Nombre'), value: name.trim() }] : []),
         ]}

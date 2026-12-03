@@ -1,7 +1,7 @@
 // Simulador "¿y si...?": tipos, llamada a la API (backend: app/simulator_api.py) y el cálculo puro `simulate`.
 // Importado por pages/Simulator. Todo el recálculo ocurre en el navegador sobre la base ya descargada.
 import { authFetch, parse, query, type Channel } from '@/lib/api'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 export interface SimRow {
   sku: string
@@ -204,12 +204,12 @@ export function profitCurve(b: Baseline, c: Changes, from = -40, to = 80, step =
 export type VariableKey = 'price' | 'cost' | 'promo' | 'commission' | 'shipping' | 'units'
 
 export const VARIABLE_LABEL: Record<VariableKey, string> = {
-  price: msg('Precio'),
-  cost: msg('Costo (COGS)'),
-  promo: msg('Promoción'),
-  commission: msg('Comisión'),
-  shipping: msg('Envío'),
-  units: msg('Unidades'),
+  price: t('Precio'),
+  cost: t('Costo (COGS)'),
+  promo: t('Promoción'),
+  commission: t('Comisión'),
+  shipping: t('Envío'),
+  units: t('Unidades'),
 }
 
 /** Aplica un cambio relativo de `pct`% a una variable, sumado a lo que ya tenga el escenario. */

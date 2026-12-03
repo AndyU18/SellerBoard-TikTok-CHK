@@ -12,15 +12,15 @@ import { useAsync } from '@/lib/useAsync'
 
 import { avgViews, useTrackingSince } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, type OrganicTabProps } from './tiktokOrganicUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
 const HOUR_LABELS = HOURS.map(String)
 const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`
 
 const BAR_SERIES: ComboSeries[] = [
-  { key: 'avg_views', label: msg('Vistas medias'), type: 'bar', color: '#3b82f6', format: avgViews },
-  { key: 'videos', label: msg('Videos publicados'), type: 'line', axis: 'right', color: '#f59e0b', format: count },
+  { key: 'avg_views', label: t('Vistas medias'), type: 'bar', color: '#3b82f6', format: avgViews },
+  { key: 'videos', label: t('Videos publicados'), type: 'line', axis: 'right', color: '#f59e0b', format: count },
 ]
 
 interface CellSelection {
@@ -36,7 +36,7 @@ function CellDetail({ data, cell }: { data: OrganicPostingTimes; cell: CellSelec
       <strong>
         {data.weekday_names[cell.weekday]} {hourLabel(cell.hour)}
       </strong>
-      : {stats?.videos ? `${count(stats.videos)} ${stats.videos === 1 ? 'video' : 'videos'} · ${avgViews(stats.avg_views)} vistas medias` : t('sin publicaciones en esta franja')}
+      : {stats?.videos ? `${count(stats.videos)} ${stats.videos === 1 ? 'video' : t('videos')} · ${avgViews(stats.avg_views)} vistas medias` : t('sin publicaciones en esta franja')}
     </p>
   )
 }
@@ -56,7 +56,7 @@ function BestSlots({ slots }: { slots: OrganicPostingTimes['best_slots'] }) {
           <span className="flex flex-wrap items-center gap-2">
             <span className="tabular-nums">{t('{{avgViews}} vistas medias', { avgViews: avgViews(s.avg_views) })}</span>
             <span className="text-muted-foreground text-xs">
-              {count(s.videos)} {s.videos === 1 ? 'video' : 'videos'}
+              {count(s.videos)} {s.videos === 1 ? 'video' : t('videos')}
             </span>
             {s.low_sample && <Pill label={t('Muestra baja')} className={PILL.amber} />}
           </span>
@@ -105,7 +105,7 @@ export function TikTokOrganicTimes({ onOpenTab }: OrganicTabProps) {
                 colLabels={HOUR_LABELS}
                 values={values}
                 format={(v) => count(Math.round(v))}
-                unit="vistas medias"
+                unit={t('vistas medias')}
                 onCellClick={(weekday, hour) => setCell({ weekday, hour })}
               />
               <CellDetail data={x} cell={cell} />

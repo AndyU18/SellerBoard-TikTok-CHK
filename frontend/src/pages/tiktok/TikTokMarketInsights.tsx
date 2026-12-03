@@ -29,7 +29,7 @@ import {
   sizeLabel,
 } from './tiktokMarketFormat'
 import { CreatorAvatar, MarketBadges, MarketCoverageNotice, MarketFootnotes, MarketScoreBar } from './tiktokMarketUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const MAX_CATEGORIES = 12
 const CATEGORY_LABEL_MAX = 24
@@ -37,9 +37,9 @@ const FRACTION_TO_PERCENT = 100
 const SIZE_LABEL_WIDTH = 170
 const CATEGORY_LABEL_WIDTH = 150
 const SHORTCUTS: { tab: string; title: string; text: string }[] = [
-  { tab: TAB_CREATORS, title: msg('Buscar creadores'), text: msg('Filtra y compara todos los creadores cargados.') },
-  { tab: TAB_CANDIDATES, title: msg('Candidatos recomendados'), text: msg('La shortlist de nuevos creadores con su razón.') },
-  { tab: TAB_COLLABORATIONS, title: msg('Colaboraciones'), text: msg('Las abiertas y las dirigidas de nuestra tienda.') },
+  { tab: TAB_CREATORS, title: t('Buscar creadores'), text: t('Filtra y compara todos los creadores cargados.') },
+  { tab: TAB_CANDIDATES, title: t('Candidatos recomendados'), text: t('La shortlist de nuevos creadores con su razón.') },
+  { tab: TAB_COLLABORATIONS, title: t('Colaboraciones'), text: t('Las abiertas y las dirigidas de nuestra tienda.') },
 ]
 
 function bubblePoints(creators: MarketCreator[]): BubblePoint[] {
@@ -113,8 +113,8 @@ function SyncStatus({ status }: { status: MarketStatus }) {
     [t('Activos'), count(coverage.creators_active)],
     [t('Con GMV exacto'), `${count(coverage.creators_with_gmv)} (${pct1(exactGmvShare(status))})`],
     [t('Con ficha leída (engagement)'), count(coverage.creators_with_detail)],
-    ['Colaboraciones abiertas', count(coverage.open_collaborations)],
-    ['Colaboraciones dirigidas', count(coverage.target_collaborations)],
+    [t('Colaboraciones abiertas'), count(coverage.open_collaborations)],
+    [t('Colaboraciones dirigidas'), count(coverage.target_collaborations)],
   ]
   return (
     <Card>

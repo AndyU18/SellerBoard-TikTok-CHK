@@ -17,20 +17,20 @@ import {
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { useCompareParams } from './useCompareParams'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type MetricKey = 'gross_sales' | 'net_profit' | 'units' | 'ad_spend'
 type Kind = 'bar' | 'line' | 'area'
 const METRICS: { key: MetricKey; label: string; money: boolean; costLike?: boolean }[] = [
-  { key: 'gross_sales', label: msg('Ventas'), money: true },
-  { key: 'net_profit', label: msg('Utilidad neta'), money: true },
-  { key: 'units', label: msg('Unidades'), money: false },
-  { key: 'ad_spend', label: msg('Publicidad'), money: true, costLike: true },
+  { key: 'gross_sales', label: t('Ventas'), money: true },
+  { key: 'net_profit', label: t('Utilidad neta'), money: true },
+  { key: 'units', label: t('Unidades'), money: false },
+  { key: 'ad_spend', label: t('Publicidad'), money: true, costLike: true },
 ]
 const KINDS: { key: Kind; label: string }[] = [
-  { key: 'bar', label: msg('Barras') },
-  { key: 'line', label: msg('Línea') },
-  { key: 'area', label: msg('Área') },
+  { key: 'bar', label: t('Barras') },
+  { key: 'line', label: t('Línea') },
+  { key: 'area', label: t('Área') },
 ]
 const GRAN_ORDER: Granularity[] = ['day', 'week', 'month', 'quarter']
 const DAY_MS = 86_400_000

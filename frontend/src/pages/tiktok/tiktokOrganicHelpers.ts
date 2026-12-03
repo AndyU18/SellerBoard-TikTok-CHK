@@ -2,7 +2,7 @@
 import { count, percent } from '@/lib/format'
 import { tiktokOrganicData, type OrganicVideo } from '@/lib/tiktokOrganicData'
 import { useAsync } from '@/lib/useAsync'
-import { t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 /** Pestaña de la pantalla de Conexión (la usa `onOpenTab`). */
 export const CONNECTION_TAB = 'organicConnection'
@@ -13,13 +13,13 @@ const TRACKING_LOOKBACK_DAYS = 365
 export const shortDate = (value: string | number): string => {
   const text = String(value)
   const date = new Date(text.length === 10 ? `${text}T00:00:00` : text)
-  return Number.isNaN(date.getTime()) ? text : date.toLocaleDateString('es-US', { day: 'numeric', month: 'short' })
+  return Number.isNaN(date.getTime()) ? text : date.toLocaleDateString(dl('es-US'), { day: 'numeric', month: 'short' })
 }
 
 export const longDate = (value: string | null): string => {
   if (!value) return '—'
   const date = new Date(value.length === 10 ? `${value}T00:00:00` : value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('es-US', { day: 'numeric', month: 'short', year: 'numeric' })
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(dl('es-US'), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /** 75 -> 1:15 */

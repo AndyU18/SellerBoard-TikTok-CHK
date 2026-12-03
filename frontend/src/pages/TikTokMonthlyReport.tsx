@@ -562,7 +562,7 @@ export function TikTokMonthlyReport() {
 
       <div className="flex flex-wrap items-start gap-3">
         <Button type="button" disabled={blocked || loading} onClick={runPreview}>
-          {loading ? t('Generando…') : report ? 'Actualizar vista previa' : 'Generar vista previa'}
+          {loading ? t('Generando…') : report ? t('Actualizar vista previa') : t('Generar vista previa')}
         </Button>
         <DownloadButton
           label={t('Descargar Excel')}

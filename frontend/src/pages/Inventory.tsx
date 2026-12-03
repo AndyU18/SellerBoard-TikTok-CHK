@@ -12,7 +12,7 @@ import { api, type Filters, type StockStatus } from '@/lib/api'
 import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const STATUS_COLOR: Record<StockStatus, string> = {
   ok: '#10b981',
@@ -25,12 +25,12 @@ const STATUS_COLOR: Record<StockStatus, string> = {
 const rowKey = (r: { account: string; sku: string }) => `${r.account}|${r.sku}`
 
 const STATUS: Record<StockStatus, { label: string; badge: string }> = {
-  out_of_stock: { label: msg('Agotado y vendiéndose'), badge: 'bg-red-100 text-red-800' },
-  unpublished: { label: msg('Sin publicar'), badge: 'bg-amber-100 text-amber-800' },
-  low: { label: msg('Por agotarse'), badge: 'bg-orange-100 text-orange-800' },
-  no_stock: { label: msg('Sin existencias'), badge: 'bg-slate-100 text-slate-700' },
-  no_sales: { label: msg('Sin ventas'), badge: 'bg-slate-100 text-slate-700' },
-  ok: { label: msg('Bien'), badge: 'bg-green-100 text-green-800' },
+  out_of_stock: { label: t('Agotado y vendiéndose'), badge: 'bg-red-100 text-red-800' },
+  unpublished: { label: t('Sin publicar'), badge: 'bg-amber-100 text-amber-800' },
+  low: { label: t('Por agotarse'), badge: 'bg-orange-100 text-orange-800' },
+  no_stock: { label: t('Sin existencias'), badge: 'bg-slate-100 text-slate-700' },
+  no_sales: { label: t('Sin ventas'), badge: 'bg-slate-100 text-slate-700' },
+  ok: { label: t('Bien'), badge: 'bg-green-100 text-green-800' },
 }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {
@@ -191,7 +191,7 @@ export function Inventory() {
           filename="productos-por-estado"
         >
           <AsyncBody state={data} empty={statusSlices.every((s) => s.value === 0)}>
-            <ColorDonut slices={statusSlices} format={count} centerLabel="productos" selected={only === 'all' ? null : only} onSliceClick={(s) => setOnly(only === s.id ? 'all' : (s.id as StockStatus))} />
+            <ColorDonut slices={statusSlices} format={count} centerLabel={t('productos')} selected={only === 'all' ? null : only} onSliceClick={(s) => setOnly(only === s.id ? 'all' : (s.id as StockStatus))} />
           </AsyncBody>
         </ChartCard>
         <ChartCard

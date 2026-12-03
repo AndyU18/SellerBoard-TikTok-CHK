@@ -3,7 +3,7 @@ import type { ComponentType } from 'react'
 import { ChannelScopeBar } from '@/components/ChannelScopeBar'
 import { PageHeader } from '@/components/PageHeader'
 import { TIKTOK_MENU, type TikTokTab } from '@/components/tiktok/tiktokMenu'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 import { ForcedChannel } from '@/lib/scope'
 import { CreatorProfit } from '@/pages/CreatorProfit'
 import { Creatives } from '@/pages/Creatives'
@@ -106,10 +106,10 @@ const SCREENS: Record<TikTokTab, Screen> = {
 
 /** Texto del título según el grupo del menú: cada grupo es una parte distinta de TikTok. */
 const SPACE_TITLE: Record<string, string> = {
-  'TikTok orgánico': msg('TikTok orgánico'),
-  'TikTok Creator': msg('TikTok Creator'),
-  'Servicio al cliente': msg('TikTok · Servicio al cliente'),
-  'Mercado de creadores': msg('TikTok · Mercado de creadores'),
+  'TikTok orgánico': t('TikTok orgánico'),
+  'TikTok Creator': t('TikTok Creator'),
+  'Servicio al cliente': t('TikTok · Servicio al cliente'),
+  'Mercado de creadores': t('TikTok · Mercado de creadores'),
 }
 
 /**

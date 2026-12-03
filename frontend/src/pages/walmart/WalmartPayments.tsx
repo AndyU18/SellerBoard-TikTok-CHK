@@ -12,7 +12,7 @@ import { useAsync } from '@/lib/useAsync'
 import { type PaymentsFigures, type PaymentsResponse, walmartPayments } from '@/lib/walmartPayments'
 
 import { CsvButton, PageTitle } from './walmartUi'
-import { t } from '@/i18n'
+import { dl, t } from '@/i18n'
 
 const num = 'text-right whitespace-nowrap tabular-nums'
 const NO_SALES = t('No hay ventas de Walmart en este período.')
@@ -22,7 +22,7 @@ type MonthFigures = PaymentsFigures & { month: string }
 /** "2026-11" -> "nov 2026". */
 function monthLabel(month: string): string {
   const [year, mm] = month.split('-').map(Number)
-  return new Date(year, mm - 1, 1).toLocaleDateString('es', { month: 'short', year: 'numeric' })
+  return new Date(year, mm - 1, 1).toLocaleDateString(dl('es'), { month: 'short', year: 'numeric' })
 }
 
 const csvRow = (m: MonthFigures) => ({
@@ -170,7 +170,7 @@ export function WalmartPayments() {
           filename="walmart-ajustes"
           csv={(data?.by_adjustment ?? []).map((a) => ({ Tipo: a.label, Monto: a.amount }))}
         >
-          {slices.length === 0 ? empty(t('No hay ajustes en este período.')) : <Donut slices={slices} format={money} centerLabel="ajustes" />}
+          {slices.length === 0 ? empty(t('No hay ajustes en este período.')) : <Donut slices={slices} format={money} centerLabel={t('ajustes')} />}
         </ChartCard>
         <Card>
           <CardContent className="space-y-2 pt-4 text-sm">

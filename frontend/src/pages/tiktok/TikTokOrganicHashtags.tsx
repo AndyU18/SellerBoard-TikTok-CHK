@@ -16,7 +16,7 @@ import { compareValues, nextSort, type SortState } from '../walmart/walmartSort'
 import { CsvButton, SearchBox, SortHead } from '../walmart/walmartUi'
 import { avgViews, pct, useTrackingSince } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, type OrganicTabProps } from './tiktokOrganicUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type TagKind = 'hashtags' | 'mentions'
 type SortKey = 'tag' | 'videos' | 'avg_views' | 'total_views' | 'engagement'
@@ -24,12 +24,12 @@ type SortKey = 'tag' | 'videos' | 'avg_views' | 'total_views' | 'engagement'
 const TEXT_KEYS: readonly SortKey[] = ['tag']
 const TOP_BARS = 15
 const KIND_OPTIONS: { value: TagKind; label: string }[] = [
-  { value: 'hashtags', label: msg('Hashtags') },
-  { value: 'mentions', label: msg('Menciones') },
+  { value: 'hashtags', label: t('Hashtags') },
+  { value: 'mentions', label: t('Menciones') },
 ]
 const DURATION_SERIES: ComboSeries[] = [
-  { key: 'avg_views', label: msg('Vistas medias'), type: 'bar', color: '#3b82f6', format: avgViews },
-  { key: 'engagement', label: msg('Engagement'), type: 'line', axis: 'right', color: '#ec4899', format: pct },
+  { key: 'avg_views', label: t('Vistas medias'), type: 'bar', color: '#3b82f6', format: avgViews },
+  { key: 'engagement', label: t('Engagement'), type: 'line', axis: 'right', color: '#ec4899', format: pct },
 ]
 
 const prefix = (kind: TagKind) => (kind === 'hashtags' ? '#' : '@')
@@ -49,7 +49,7 @@ function TagTable({ kind, rows }: { kind: TagKind; rows: TagRow[] }) {
       <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <CardTitle>{t('Detalle')}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={search} onChange={setSearch} placeholder={kind === 'hashtags' ? 'Buscar hashtag' : t('Buscar mención')} />
+          <SearchBox value={search} onChange={setSearch} placeholder={kind === 'hashtags' ? t('Buscar hashtag') : t('Buscar mención')} />
           <CsvButton filename={`tiktok-organico-${kind}.csv`} rows={csv} />
         </div>
       </CardHeader>

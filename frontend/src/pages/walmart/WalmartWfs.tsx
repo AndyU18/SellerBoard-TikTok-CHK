@@ -15,7 +15,7 @@ import { walmartQuality, type WfsRow, type WfsStatus } from '@/lib/walmartQualit
 
 import { compareValues, nextSort, type SortState } from './walmartSort'
 import { CsvButton, PageTitle, SearchBox, SortHead } from './walmartUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type SortKey = 'sku' | 'avail_to_sell' | 'on_hand' | 'in_transit_or_reserved' | 'daily_units' | 'cover_days' | 'status' | 'seller_fulfilled_stock'
 type StatusFilter = WfsStatus | 'all'
@@ -25,11 +25,11 @@ const TEXT_KEYS: readonly SortKey[] = ['sku', 'status']
 const TOP_COVER_BARS = 15
 
 const STATUS: Record<WfsStatus, { label: string; color: string; pill: string }> = {
-  out: { label: msg('Agotado'), color: COLOR.bad, pill: PILL.red },
-  low: { label: msg('Poco stock'), color: COLOR.amber, pill: PILL.amber },
-  ok: { label: msg('Con stock'), color: COLOR.good, pill: PILL.green },
-  no_sales: { label: msg('Sin ventas'), color: COLOR.neutral, pill: PILL.slate },
-  empty_no_sales: { label: msg('Vacío sin ventas'), color: '#cbd5e1', pill: PILL.slate },
+  out: { label: t('Agotado'), color: COLOR.bad, pill: PILL.red },
+  low: { label: t('Poco stock'), color: COLOR.amber, pill: PILL.amber },
+  ok: { label: t('Con stock'), color: COLOR.good, pill: PILL.green },
+  no_sales: { label: t('Sin ventas'), color: COLOR.neutral, pill: PILL.slate },
+  empty_no_sales: { label: t('Vacío sin ventas'), color: '#cbd5e1', pill: PILL.slate },
 }
 const STATUS_ORDER: WfsStatus[] = ['out', 'low', 'ok', 'no_sales', 'empty_no_sales']
 

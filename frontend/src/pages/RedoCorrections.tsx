@@ -22,7 +22,7 @@ const FLAGGED = t('Revisar medidas')
 
 function downloadCsv(rows: RedoSkuCorrection[]) {
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const head = ['SKU', t('Producto'), 'Ordenes enviadas', t('Ordenes con correccion'), t('Tasa de correccion %'), t('Monto de correcciones'), 'Correccion promedio', t('Costo de etiquetas'), t('% sobre etiquetas'), t('Motivos principales'), t('Revisar medidas')]
+  const head = ['SKU', t('Producto'), t('Ordenes enviadas'), t('Ordenes con correccion'), t('Tasa de correccion %'), t('Monto de correcciones'), t('Correccion promedio'), t('Costo de etiquetas'), t('% sobre etiquetas'), t('Motivos principales'), t('Revisar medidas')]
   const body = rows.map((r) => [
     r.sku,
     r.name,

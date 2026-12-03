@@ -9,17 +9,17 @@ import { api, type Filters } from '@/lib/api'
 import { isoDate } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type PeriodId = 'today' | 'yesterday' | 'month' | 'lastMonth' | '12m' | 'global'
 
 const TABS: { id: PeriodId; label: string }[] = [
-  { id: 'today', label: msg('Hoy') },
-  { id: 'yesterday', label: msg('Ayer') },
-  { id: 'month', label: msg('Este mes') },
-  { id: 'lastMonth', label: msg('Mes pasado') },
-  { id: '12m', label: msg('Últimos 12 meses') },
-  { id: 'global', label: msg('Período global') },
+  { id: 'today', label: t('Hoy') },
+  { id: 'yesterday', label: t('Ayer') },
+  { id: 'month', label: t('Este mes') },
+  { id: 'lastMonth', label: t('Mes pasado') },
+  { id: '12m', label: t('Últimos 12 meses') },
+  { id: 'global', label: t('Período global') },
 ]
 
 function rangeOf(id: PeriodId, global: { start?: string; end?: string }): { start?: string; end?: string } {

@@ -14,20 +14,20 @@ import { analytics, type GoalMetric, type GoalProgress } from '@/lib/analytics'
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const METRIC: Record<GoalMetric, { label: string; format: (v: number) => string }> = {
-  gross_sales: { label: msg('Ventas'), format: (v) => money(v) },
-  net_profit: { label: msg('Utilidad'), format: (v) => money(v) },
-  units: { label: msg('Unidades'), format: (v) => count(Math.round(v)) },
+  gross_sales: { label: t('Ventas'), format: (v) => money(v) },
+  net_profit: { label: t('Utilidad'), format: (v) => money(v) },
+  units: { label: t('Unidades'), format: (v) => count(Math.round(v)) },
 }
 const METRIC_OPTIONS = (Object.keys(METRIC) as GoalMetric[]).map((k) => ({ value: k, label: METRIC[k].label }))
 
 const STATUS = {
-  on_track: { label: msg('Va en camino'), pill: PILL.green, bar: 'bg-green-500' },
-  at_risk: { label: msg('En riesgo'), pill: PILL.amber, bar: 'bg-amber-500' },
-  behind: { label: msg('Atrasada'), pill: PILL.red, bar: 'bg-red-500' },
-  no_target: { label: msg('Sin meta'), pill: PILL.slate, bar: 'bg-slate-400' },
+  on_track: { label: t('Va en camino'), pill: PILL.green, bar: 'bg-green-500' },
+  at_risk: { label: t('En riesgo'), pill: PILL.amber, bar: 'bg-amber-500' },
+  behind: { label: t('Atrasada'), pill: PILL.red, bar: 'bg-red-500' },
+  no_target: { label: t('Sin meta'), pill: PILL.slate, bar: 'bg-slate-400' },
 } as const
 
 const thisMonth = () => new Date().toISOString().slice(0, 7)

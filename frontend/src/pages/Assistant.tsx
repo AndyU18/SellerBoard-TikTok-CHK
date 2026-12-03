@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { assistantApi, type ExplainComponent, type ExplainProduct, type WeeklyReport } from '@/lib/assistant'
 import { money, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const PERIODS = [7, 14, 30]
 const SUGGESTIONS = [
@@ -15,7 +15,7 @@ const SUGGESTIONS = [
   t('¿Qué debo reponer primero?'),
   t('¿Cómo va mi flujo de caja?'),
 ]
-const PRIVACY = msg(
+const PRIVACY = t(
   'Tus cifras (ventas, costos, SKU) se envían a Anthropic para responder; no se envían datos de clientes.'
 )
 

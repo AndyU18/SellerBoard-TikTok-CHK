@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<string, string> = {
   RETURN_OR_REFUND_REQUEST_CANCEL: t('Retirada'),
   AWAITING_BUYER_SHIP: t('Esperando al comprador'),
   BUYER_SHIPPED_ITEM: t('En camino de vuelta'),
-  REPLACEMENT_REQUEST_COMPLETE: 'Reemplazo completo',
+  REPLACEMENT_REQUEST_COMPLETE: t('Reemplazo completo'),
   complete: t('Completa'),
 }
 const INITIATOR: Record<string, string> = { buyer: t('Comprador'), seller: t('Vendedor'), system: t('Sistema'), operator: t('Plataforma') }
@@ -75,7 +75,7 @@ export function Returns() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{t('Devoluciones y cancelaciones (RMA)')}</h1>
       </div>
-      <ChannelOnlyNotice channels={['tiktok_shop', 'walmart']} what="Devoluciones y cancelaciones" />
+      <ChannelOnlyNotice channels={['tiktok_shop', 'walmart']} what={t('Devoluciones y cancelaciones')} />
 
       <ErrorAlert message={data.error} />
 

@@ -14,7 +14,7 @@ import { useAsync } from '@/lib/useAsync'
 import { type FeedView, walmartQuality } from '@/lib/walmartQuality'
 
 import { CsvButton, PageTitle, SearchBox } from './walmartUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const UNKNOWN_TYPE = t('Sin tipo')
 const DAY_LENGTH = 10 // "YYYY-MM-DD" dentro de una fecha ISO
@@ -22,11 +22,11 @@ const STACK = 'items'
 
 /** Estado de Walmart (en mayúsculas) -> etiqueta y color de la insignia. */
 const STATUS_PILL: Record<string, { label: string; className: string }> = {
-  PROCESSED: { label: msg('Procesada'), className: PILL.green },
-  ERROR: { label: msg('Con error'), className: PILL.red },
-  FAILED: { label: msg('Fallida'), className: PILL.red },
-  RECEIVED: { label: msg('Recibida'), className: PILL.blue },
-  INPROGRESS: { label: msg('En proceso'), className: PILL.blue },
+  PROCESSED: { label: t('Procesada'), className: PILL.green },
+  ERROR: { label: t('Con error'), className: PILL.red },
+  FAILED: { label: t('Fallida'), className: PILL.red },
+  RECEIVED: { label: t('Recibida'), className: PILL.blue },
+  INPROGRESS: { label: t('En proceso'), className: PILL.blue },
 }
 
 function StatusPill({ status }: { status: string | null }) {
@@ -53,8 +53,8 @@ function feedsPerDay(feeds: FeedView[]) {
 }
 
 const DAY_SERIES: ComboSeries[] = [
-  { key: 'with_failures', label: msg('Con fallos'), type: 'bar', color: COLOR.bad, format: count },
-  { key: 'feeds', label: msg('Cargas'), type: 'line', color: COLOR.blue, format: count },
+  { key: 'with_failures', label: t('Con fallos'), type: 'bar', color: COLOR.bad, format: count },
+  { key: 'feeds', label: t('Cargas'), type: 'line', color: COLOR.blue, format: count },
 ]
 
 function FeedsTable({ feeds, loading, emptyText }: { feeds: FeedView[]; loading: boolean; emptyText: string }) {

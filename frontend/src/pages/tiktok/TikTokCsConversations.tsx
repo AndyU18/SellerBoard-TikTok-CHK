@@ -191,7 +191,7 @@ export function TikTokCsConversations() {
       <div className="flex flex-wrap items-end gap-3">
         <FilterSelect label={t('Estado')} value={status} onChange={changing(setStatus)} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
         <FilterSelect label={t('Categoría')} value={category} onChange={changing(setCategory)} options={CATEGORY_ORDER.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} />
-        <NumberField label={t('Espera mínima (solo las que esperan al vendedor)')} value={minWait} min={0} max={MAX_WAIT_FILTER_HOURS} suffix="horas" onCommit={changing(setMinWait)} />
+        <NumberField label={t('Espera mínima (solo las que esperan al vendedor)')} value={minWait} min={0} max={MAX_WAIT_FILTER_HOURS} suffix={t('horas')} onCommit={changing(setMinWait)} />
         <label className="flex items-center gap-2 pb-2 text-sm">
           <input type="checkbox" checked={humanOnly} onChange={(e) => changing(setHumanOnly)(e.target.checked)} />
           {t('Solo con intervención humana')}

@@ -14,12 +14,12 @@ import { count, money, tone } from '@/lib/format'
 import { rangeDays } from '@/lib/periodDays'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const VERDICT: Record<PromoVerdict, { label: string; pill: string }> = {
-  worth_it: { label: msg('Vale la pena'), pill: PILL.green },
-  not_worth: { label: msg('No compensa'), pill: PILL.red },
-  insufficient: { label: msg('Pocos días'), pill: PILL.slate },
+  worth_it: { label: t('Vale la pena'), pill: PILL.green },
+  not_worth: { label: t('No compensa'), pill: PILL.red },
+  insufficient: { label: t('Pocos días'), pill: PILL.slate },
 }
 
 /** ¿Las promociones aumentaron las ventas y la utilidad? */

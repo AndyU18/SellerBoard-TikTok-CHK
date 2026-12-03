@@ -152,7 +152,7 @@ export function Tariffs() {
             value={Math.round(extra * 100)}
             min={0}
             max={200}
-            suffix="puntos"
+            suffix={t('puntos')}
             onCommit={(v) => setExtra(v / 100)}
           />
         </div>

@@ -18,11 +18,11 @@ const STATUS_LABEL: Record<string, string> = {
   COMPLETED: t('Completada'),
   OPS_COMPLETED: t('Completada'),
   SHIPPED: t('Enviada'),
-  CONTENT_PENDING: 'Esperando contenido',
+  CONTENT_PENDING: t('Esperando contenido'),
   PENDING: t('Por aprobar'),
   REJECT_CANCELLED: t('Rechazada'),
-  UNFULFILL_CANCELLED: 'No surtida',
-  UNFULFILLABLE_CANCELLED: 'No surtible',
+  UNFULFILL_CANCELLED: t('No surtida'),
+  UNFULFILLABLE_CANCELLED: t('No surtible'),
   WITHDRAW_CANCELLED: t('Retirada por el creador'),
   OVERDUE_CANCELLED: t('Vencida'),
 }
@@ -184,7 +184,7 @@ export function Samples() {
                 none: { label: t('Sin ventas'), color: '#ef4444' },
               }}
               xLabel={t('Costo de muestras')}
-              yLabel="Utilidad generada"
+              yLabel={t('Utilidad generada')}
               zLabel={t('Órdenes')}
               format={money}
               onPointClick={(p) => setFocus(p.id)}

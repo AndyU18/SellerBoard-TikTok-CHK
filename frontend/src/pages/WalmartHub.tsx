@@ -16,7 +16,7 @@ import { WalmartReports } from '@/pages/walmart/WalmartReports'
 import { WalmartRepricer } from '@/pages/walmart/WalmartRepricer'
 import { WalmartShipping } from '@/pages/walmart/WalmartShipping'
 import { WalmartWfs } from '@/pages/walmart/WalmartWfs'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type TabId =
   | 'overview'
@@ -43,19 +43,19 @@ type Tab = {
 
 /** El orden del arreglo es el de la barra; los grupos se dibujan cuando cambia `group`. */
 const TABS: Tab[] = [
-  { id: 'overview', label: msg('Resumen'), group: t('Operación'), kpis: true },
-  { id: 'orders', label: msg('Pedidos'), group: t('Operación'), kpis: true },
-  { id: 'openOrders', label: msg('Por surtir'), group: t('Operación'), kpis: false },
-  { id: 'returns', label: msg('Devoluciones'), group: t('Operación'), kpis: true },
-  { id: 'inventory', label: msg('Listados e inventario'), group: t('Catálogo'), kpis: false },
-  { id: 'wfs', label: msg('Inventario WFS'), group: t('Catálogo'), kpis: false },
-  { id: 'quality', label: msg('Calidad del listado'), group: t('Catálogo'), kpis: false },
-  { id: 'repricer', label: msg('Repricer'), group: t('Catálogo'), kpis: false },
-  { id: 'reports', label: msg('Reportes'), group: t('Catálogo'), kpis: false },
-  { id: 'feeds', label: msg('Estado de cargas'), group: t('Catálogo'), kpis: false },
-  { id: 'performance', label: msg('Desempeño del vendedor'), group: 'Cuenta y dinero', kpis: false },
-  { id: 'payments', label: msg('Pagos y comisiones'), group: 'Cuenta y dinero', kpis: true },
-  { id: 'shipping', label: msg('Plantillas de envío'), group: 'Cuenta y dinero', kpis: false },
+  { id: 'overview', label: t('Resumen'), group: t('Operación'), kpis: true },
+  { id: 'orders', label: t('Pedidos'), group: t('Operación'), kpis: true },
+  { id: 'openOrders', label: t('Por surtir'), group: t('Operación'), kpis: false },
+  { id: 'returns', label: t('Devoluciones'), group: t('Operación'), kpis: true },
+  { id: 'inventory', label: t('Listados e inventario'), group: t('Catálogo'), kpis: false },
+  { id: 'wfs', label: t('Inventario WFS'), group: t('Catálogo'), kpis: false },
+  { id: 'quality', label: t('Calidad del listado'), group: t('Catálogo'), kpis: false },
+  { id: 'repricer', label: t('Repricer'), group: t('Catálogo'), kpis: false },
+  { id: 'reports', label: t('Reportes'), group: t('Catálogo'), kpis: false },
+  { id: 'feeds', label: t('Estado de cargas'), group: t('Catálogo'), kpis: false },
+  { id: 'performance', label: t('Desempeño del vendedor'), group: t('Cuenta y dinero'), kpis: false },
+  { id: 'payments', label: t('Pagos y comisiones'), group: t('Cuenta y dinero'), kpis: true },
+  { id: 'shipping', label: t('Plantillas de envío'), group: t('Cuenta y dinero'), kpis: false },
 ]
 
 const STORAGE_KEY = 'chk.walmart.tab'

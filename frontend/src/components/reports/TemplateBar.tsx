@@ -11,7 +11,7 @@ import {
   type TemplateConfig,
   type TemplateInput,
 } from '@/lib/tiktokMonthlyReport'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 
@@ -29,9 +29,9 @@ function groupOf(tt: ReportTemplate): Group {
 }
 
 const GROUPS: { key: Group; label: string }[] = [
-  { key: 'builtin', label: msg('De fábrica') },
-  { key: 'mine', label: msg('Mis plantillas') },
-  { key: 'shared', label: msg('Compartidas por otros') },
+  { key: 'builtin', label: t('De fábrica') },
+  { key: 'mine', label: t('Mis plantillas') },
+  { key: 'shared', label: t('Compartidas por otros') },
 ]
 
 type FormState = { name: string; description: string; shared: boolean; period: PeriodMode }

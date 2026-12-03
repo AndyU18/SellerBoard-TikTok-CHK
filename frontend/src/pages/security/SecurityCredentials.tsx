@@ -98,7 +98,7 @@ function CredentialTable({ items }: { items: CredentialItem[] }) {
             </TableCell>
             <TableCell className="align-top whitespace-normal">{c.kind_label}</TableCell>
             <TableCell className="align-top">
-              <Pill label={c.present ? t('Presente') : 'Ausente'} className={c.present ? PILL.blue : PILL.slate} />
+              <Pill label={c.present ? t('Presente') : t('Ausente')} className={c.present ? PILL.blue : PILL.slate} />
             </TableCell>
             <TableCell className="align-top whitespace-normal">{locationText(c)}</TableCell>
             <TableCell className="align-top">{c.present ? <GitPill ignored={c.git_ignored} /> : <span className="text-muted-foreground">{NO_VALUE}</span>}</TableCell>

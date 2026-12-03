@@ -13,7 +13,7 @@ import { useAsync } from '@/lib/useAsync'
 import { NO_VALUE } from './tiktokFormat'
 import { durationText, pctText, secondsToMinutes, useWindowDays } from './tiktokServiceFormat'
 import { OfficialBadge, ServiceHeader } from './tiktokServiceUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 /** Con menos respuestas que esto, una franja no sirve para sacar conclusiones. */
 const MIN_SLOT_SAMPLE = 5
@@ -21,8 +21,8 @@ const HOURS_LABELS = Array.from({ length: 24 }, (_, h) => `${h}h`)
 const minText = (v: number) => `${v} min`
 
 const SLOT_SERIES: ComboSeries[] = [
-  { key: 'conversations', label: msg('Conversaciones con pregunta'), type: 'bar', color: COLOR.blue },
-  { key: 'median_minutes', label: msg('Respuesta mediana (min)'), type: 'line', axis: 'right', color: COLOR.bad, format: (v) => `${v.toFixed(1)} min` },
+  { key: 'conversations', label: t('Conversaciones con pregunta'), type: 'bar', color: COLOR.blue },
+  { key: 'median_minutes', label: t('Respuesta mediana (min)'), type: 'line', axis: 'right', color: COLOR.bad, format: (v) => `${v.toFixed(1)} min` },
 ]
 
 type SlotRow = CsSlot & { label: string; median_minutes: number | null }

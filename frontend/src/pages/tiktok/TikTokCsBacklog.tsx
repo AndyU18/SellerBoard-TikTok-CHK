@@ -13,7 +13,7 @@ import { useAsync } from '@/lib/useAsync'
 import { NO_VALUE } from './tiktokFormat'
 import { categoryLabel, durationText, hoursText, pctText, SELLER_CENTER_URL, waitTone } from './tiktokServiceFormat'
 import { CopyId, OfficialBadge, ServiceHeader } from './tiktokServiceUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const OLDEST_SHOWN = 5
 const LIST_SHOWN = 25
@@ -28,8 +28,8 @@ const BUCKET_RANGES: Record<string, readonly [number, number]> = {
 }
 
 const SERIES: ComboSeries[] = [
-  { key: 'count', label: msg('Sin responder'), type: 'bar', color: COLOR.bad },
-  { key: 'unread', label: msg('Mensajes no leídos'), type: 'bar', color: COLOR.amber },
+  { key: 'count', label: t('Sin responder'), type: 'bar', color: COLOR.bad },
+  { key: 'unread', label: t('Mensajes no leídos'), type: 'bar', color: COLOR.amber },
 ]
 
 const inBucket = (c: CsConversation, bucket: string | null) => {
@@ -79,7 +79,7 @@ function DoNow({ rows }: { rows: CsConversation[] }) {
 
 function AgentsCard({ loading, error, agents }: { loading: boolean; error: string | null; agents: CsAgents | null }) {
   const official = agents?.official_last_7_days
-  const status = agents?.status === 'accepting_chats' ? 'Aceptan chats' : agents?.status === 'not_accepting_chats' ? 'No aceptan chats' : agents ? t('Sin información') : loading ? t('Cargando…') : NO_VALUE
+  const status = agents?.status === 'accepting_chats' ? t('Aceptan chats') : agents?.status === 'not_accepting_chats' ? t('No aceptan chats') : agents ? t('Sin información') : loading ? t('Cargando…') : NO_VALUE
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">

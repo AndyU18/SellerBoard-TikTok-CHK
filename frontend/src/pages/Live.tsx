@@ -191,7 +191,7 @@ export function Live() {
             colLabels={HOURS}
             values={grid.map((row) => row.map((c) => (heatMetric === 'gmv' ? c.gmv : c.sessions)))}
             format={heatMetric === 'gmv' ? money : (v) => count(v)}
-            unit={heatMetric === 'gmv' ? '' : 'transmisiones'}
+            unit={heatMetric === 'gmv' ? '' : t('transmisiones')}
             onCellClick={(d, h) => {
               const c = grid[d][h]
               if (c.rows.length) setDetail({ title: t('Transmisiones del {{v}} a las {{v2}}h', { v: WEEKDAYS[d], v2: HOURS[h] }), rows: c.rows })

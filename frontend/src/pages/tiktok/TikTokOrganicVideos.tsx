@@ -12,24 +12,24 @@ import { CsvButton, SearchBox, SortHead } from '../walmart/walmartUi'
 import { OrganicVideoPanel } from './OrganicVideoPanel'
 import { clock, longDate, pct, shortDate, signed, useTrackingSince, videoTitle } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, VideoCover, type OrganicTabProps } from './tiktokOrganicUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type ViewMode = 'gallery' | 'table'
 
 const PAGE_SIZE = 24
 const SEARCH_DEBOUNCE_MS = 350
 const SORT_OPTIONS: { value: OrganicSort; label: string }[] = [
-  { value: 'recent', label: msg('Más recientes') },
-  { value: 'views', label: msg('Más vistas') },
-  { value: 'likes', label: msg('Más likes') },
-  { value: 'comments', label: msg('Más comentarios') },
-  { value: 'shares', label: msg('Más compartidos') },
-  { value: 'engagement', label: msg('Mayor engagement') },
-  { value: 'views_per_day', label: msg('Más vistas por día') },
+  { value: 'recent', label: t('Más recientes') },
+  { value: 'views', label: t('Más vistas') },
+  { value: 'likes', label: t('Más likes') },
+  { value: 'comments', label: t('Más comentarios') },
+  { value: 'shares', label: t('Más compartidos') },
+  { value: 'engagement', label: t('Mayor engagement') },
+  { value: 'views_per_day', label: t('Más vistas por día') },
 ]
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: msg('Galería') },
-  { value: 'table', label: msg('Tabla') },
+  { value: 'gallery', label: t('Galería') },
+  { value: 'table', label: t('Tabla') },
 ]
 
 /** Devuelve `value` tras `delay` ms sin cambios (evita una consulta por tecla). */

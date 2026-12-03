@@ -1,7 +1,8 @@
+import { dl } from '@/i18n'
 // Formatos compartidos por las pantallas de TikTok Shop (promociones, cupones, paquetes).
 export const NO_VALUE = '—'
 
-const DATE_LOCALE = 'es-US'
+const DATE_LOCALE = dl('es-US')
 
 /** `2026-11-24T10:00:00Z` -> `24 nov 2026`. */
 export function shortDate(iso: string | null | undefined): string {

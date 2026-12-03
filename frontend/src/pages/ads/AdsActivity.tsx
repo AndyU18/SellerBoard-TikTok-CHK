@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button'
 import { ACTION_LABEL, SELECT, TD, TH } from '@/lib/adsFormat'
 import { tiktokAds, type ActionLogRow, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const STATUS_PILL: Record<ActionLogRow['status'], { label: string; className: string }> = {
-  ok: { label: msg('Hecho'), className: PILL.green },
-  error: { label: msg('TikTok lo rechazó'), className: PILL.red },
-  blocked: { label: msg('Bloqueado por la app'), className: PILL.amber },
+  ok: { label: t('Hecho'), className: PILL.green },
+  error: { label: t('TikTok lo rechazó'), className: PILL.red },
+  blocked: { label: t('Bloqueado por la app'), className: PILL.amber },
 }
 
 /** Resumen corto de lo pedido y del estado de antes, sin identificadores de personas. */

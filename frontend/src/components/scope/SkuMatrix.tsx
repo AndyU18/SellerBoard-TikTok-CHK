@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type SortKey = 'rank' | 'sku' | 'family' | 'units' | 'gross_sales' | 'net_profit' | 'margin' | 'share' | 'growth'
 
@@ -27,14 +27,14 @@ function marginClass(m: number | null): string {
 
 const COLUMNS: { key: SortKey; label: string; numeric: boolean }[] = [
   { key: 'rank', label: '#', numeric: true },
-  { key: 'sku', label: msg('SKU'), numeric: false },
-  { key: 'family', label: msg('Familia'), numeric: false },
-  { key: 'units', label: msg('Unidades'), numeric: true },
-  { key: 'gross_sales', label: msg('Ventas'), numeric: true },
-  { key: 'net_profit', label: msg('Utilidad'), numeric: true },
-  { key: 'margin', label: msg('Margen'), numeric: true },
-  { key: 'share', label: msg('% del total'), numeric: true },
-  { key: 'growth', label: msg('Variación'), numeric: true },
+  { key: 'sku', label: t('SKU'), numeric: false },
+  { key: 'family', label: t('Familia'), numeric: false },
+  { key: 'units', label: t('Unidades'), numeric: true },
+  { key: 'gross_sales', label: t('Ventas'), numeric: true },
+  { key: 'net_profit', label: t('Utilidad'), numeric: true },
+  { key: 'margin', label: t('Margen'), numeric: true },
+  { key: 'share', label: t('% del total'), numeric: true },
+  { key: 'growth', label: t('Variación'), numeric: true },
 ]
 
 /**

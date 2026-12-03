@@ -16,7 +16,7 @@ import { count, money, percent } from '@/lib/format'
 import { insights } from '@/lib/insights'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type CogsFilter = 'any' | 'with' | 'without'
 type GroupKey = 'none' | 'channel' | 'stock'
@@ -42,15 +42,15 @@ interface Row {
 }
 
 const COLUMNS: { id: ColId; label: string }[] = [
-  { id: 'channels', label: msg('Canales') },
-  { id: 'cogs', label: msg('COGS') },
-  { id: 'unit', label: msg('Beneficio / unid.') },
-  { id: 'velocity', label: msg('Velocidad (u/día)') },
-  { id: 'stock', label: msg('Inventario') },
-  { id: 'sales', label: msg('Ventas') },
-  { id: 'profit', label: msg('Beneficio') },
-  { id: 'margin', label: msg('Margen') },
-  { id: 'trend', label: msg('Tendencia 12 sem.') },
+  { id: 'channels', label: t('Canales') },
+  { id: 'cogs', label: t('COGS') },
+  { id: 'unit', label: t('Beneficio / unid.') },
+  { id: 'velocity', label: t('Velocidad (u/día)') },
+  { id: 'stock', label: t('Inventario') },
+  { id: 'sales', label: t('Ventas') },
+  { id: 'profit', label: t('Beneficio') },
+  { id: 'margin', label: t('Margen') },
+  { id: 'trend', label: t('Tendencia 12 sem.') },
 ]
 const STORAGE_KEY = 'chk.products.columns'
 const PAGE_SIZE = 25
@@ -94,7 +94,7 @@ function worstStatus(a: StockStatus | null, b: StockStatus): StockStatus {
 }
 
 function download(rows: Row[]) {
-  const head = [t('Producto'), 'SKU', t('Canales'), t('Precio'), 'COGS', t('Beneficio por unidad'), t('Unidades por día'), t('Inventario'), 'Estado inventario', t('Ventas'), t('Beneficio'), t('Margen')]
+  const head = [t('Producto'), 'SKU', t('Canales'), t('Precio'), 'COGS', t('Beneficio por unidad'), t('Unidades por día'), t('Inventario'), t('Estado inventario'), t('Ventas'), t('Beneficio'), t('Margen')]
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const lines = rows.map((r) =>
     [
@@ -312,7 +312,7 @@ export function Products() {
           x: r.sales,
           y: r.margin as number,
           z: Math.max(r.units, 1),
-          group: r.channels.length === 1 ? CHANNEL_LABEL[r.channels[0]] : r.channels.length > 1 ? 'Varios canales' : t('Sin canal'),
+          group: r.channels.length === 1 ? CHANNEL_LABEL[r.channels[0]] : r.channels.length > 1 ? t('Varios canales') : t('Sin canal'),
         })),
     [rows],
   )

@@ -15,16 +15,16 @@ import { api, CHANNEL_LABEL, type Filters, type GroupBy, type ProfitRow } from '
 import { chartdata } from '@/lib/chartdata'
 import { count, money, neg, percent, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const GROUPS: { id: GroupBy; label: string; noun: string }[] = [
-  { id: 'product', label: msg('Producto'), noun: t('producto') },
-  { id: 'channel', label: msg('Canal'), noun: t('canal') },
-  { id: 'account', label: msg('Tienda'), noun: 'tienda' },
+  { id: 'product', label: t('Producto'), noun: t('producto') },
+  { id: 'channel', label: t('Canal'), noun: t('canal') },
+  { id: 'account', label: t('Tienda'), noun: 'tienda' },
   {
     id: 'channel_product',
-    label: msg('Canal × producto'),
-    noun: 'canal y producto',
+    label: t('Canal × producto'),
+    noun: t('canal y producto'),
   },
 ]
 
@@ -43,35 +43,35 @@ type Col = {
 const COLS: Col[] = [
   {
     id: 'units',
-    header: msg('Unidades'),
+    header: t('Unidades'),
     get: (r) => r.units,
     fmt: count,
     def: true,
   },
   {
     id: 'refund_amount',
-    header: msg('Reembolsos'),
+    header: t('Reembolsos'),
     get: (r) => neg(r.refund_amount),
     fmt: money,
     def: true,
   },
   {
     id: 'gross_sales',
-    header: msg('Ventas'),
+    header: t('Ventas'),
     get: (r) => r.gross_sales,
     fmt: money,
     def: true,
   },
   {
     id: 'ad_spend',
-    header: msg('Publicidad'),
+    header: t('Publicidad'),
     get: (r) => neg(r.ad_spend),
     fmt: money,
     def: true,
   },
   {
     id: 'gross_profit',
-    header: msg('Ganancia bruta'),
+    header: t('Ganancia bruta'),
     get: grossProfit,
     fmt: money,
     color: true,
@@ -79,7 +79,7 @@ const COLS: Col[] = [
   },
   {
     id: 'net_profit',
-    header: msg('Ganancia neta'),
+    header: t('Ganancia neta'),
     get: (r) => r.net_profit,
     fmt: money,
     color: true,
@@ -88,7 +88,7 @@ const COLS: Col[] = [
   },
   {
     id: 'margin',
-    header: msg('Margen'),
+    header: t('Margen'),
     get: (r) => r.margin,
     fmt: percent,
     heat: true,
@@ -96,7 +96,7 @@ const COLS: Col[] = [
   },
   {
     id: 'roi',
-    header: msg('ROI'),
+    header: t('ROI'),
     get: (r) => r.roi,
     fmt: percent,
     heat: true,
@@ -104,35 +104,35 @@ const COLS: Col[] = [
   },
   {
     id: 'promo',
-    header: msg('Promo'),
+    header: t('Promo'),
     get: (r) => neg(r.promo),
     fmt: money,
     def: false,
   },
   {
     id: 'platform_fees',
-    header: msg('Comisiones'),
+    header: t('Comisiones'),
     get: (r) => neg(r.platform_fees),
     fmt: money,
     def: false,
   },
   {
     id: 'shipping_cost',
-    header: msg('Envío'),
+    header: t('Envío'),
     get: (r) => neg(r.shipping_cost),
     fmt: money,
     def: false,
   },
   {
     id: 'cogs',
-    header: msg('Costo de los bienes'),
+    header: t('Costo de los bienes'),
     get: (r) => neg(r.cogs),
     fmt: money,
     def: false,
   },
   {
     id: 'unit_profit',
-    header: msg('Ganancia / unid.'),
+    header: t('Ganancia / unid.'),
     get: (r) => r.unit_profit,
     fmt: money,
     color: true,
@@ -140,7 +140,7 @@ const COLS: Col[] = [
   },
   {
     id: 'tacos',
-    header: msg('TACOS'),
+    header: t('TACOS'),
     get: (r) => r.tacos,
     fmt: percent,
     def: false,
@@ -202,35 +202,35 @@ function Identity({ r }: { r: ProfitRow }) {
 const DETAIL: ComboSeries[] = [
   {
     key: 'net_profit',
-    label: msg('Ganancia neta'),
+    label: t('Ganancia neta'),
     type: 'bar',
     color: '#10b981',
     format: money,
   },
   {
     key: 'ad_spend',
-    label: msg('Publicidad'),
+    label: t('Publicidad'),
     type: 'bar',
     color: '#f59e0b',
     format: money,
   },
   {
     key: 'refund_amount',
-    label: msg('Reembolsos'),
+    label: t('Reembolsos'),
     type: 'bar',
     color: '#ef4444',
     format: money,
   },
   {
     key: 'gross_sales',
-    label: msg('Ventas'),
+    label: t('Ventas'),
     type: 'line',
     color: '#3b82f6',
     format: money,
   },
   {
     key: 'units',
-    label: msg('Unidades (eje derecho)'),
+    label: t('Unidades (eje derecho)'),
     type: 'line',
     axis: 'right',
     color: '#8b5cf6',

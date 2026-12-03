@@ -9,7 +9,7 @@ import { downloadExport, exportsApi, type ExportItem, type ExportParam, type Exp
 import { isoDate } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const DEFAULT_DAYS: Record<string, number> = { pricing_floor: 60, reorder: 30, returns_cost: 90, inventory: 30 }
@@ -19,28 +19,28 @@ type Range = { start: string; end: string }
 /** Atajos de periodo para cerrar el mes o el año con el contador. */
 const RANGES: { label: string; make: () => Range }[] = [
   {
-    label: msg('Mes anterior'),
+    label: t('Mes anterior'),
     make: () => {
       const n = new Date()
       return { start: isoDate(new Date(n.getFullYear(), n.getMonth() - 1, 1)), end: isoDate(new Date(n.getFullYear(), n.getMonth(), 0)) }
     },
   },
   {
-    label: msg('Este mes'),
+    label: t('Este mes'),
     make: () => {
       const n = new Date()
       return { start: isoDate(new Date(n.getFullYear(), n.getMonth(), 1)), end: isoDate(n) }
     },
   },
   {
-    label: msg('Este año'),
+    label: t('Este año'),
     make: () => {
       const n = new Date()
       return { start: isoDate(new Date(n.getFullYear(), 0, 1)), end: isoDate(n) }
     },
   },
   {
-    label: msg('Año anterior'),
+    label: t('Año anterior'),
     make: () => {
       const y = new Date().getFullYear() - 1
       return { start: `${y}-01-01`, end: `${y}-12-31` }

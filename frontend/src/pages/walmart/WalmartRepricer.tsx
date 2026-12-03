@@ -20,26 +20,26 @@ import {
   type RepricerIssueType,
   type RepricerStrategy,
 } from '@/lib/walmartCatalog'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const BUBBLE_SIZE = 90
 const OK_KEY = 'ok'
 
 const ISSUE: Record<RepricerIssueType, { label: string; pill: string; color: string; explain: string }> = {
   realized_below_floor: {
-    label: msg('Vendido bajo el piso'),
+    label: t('Vendido bajo el piso'),
     pill: PILL.red,
     color: COLOR.bad,
     explain: t('El precio al que realmente se vende está por debajo del precio mínimo real: cada venta pierde dinero.'),
   },
   repricer_floor_below_min: {
-    label: msg('Piso del repricer bajo el mínimo real'),
+    label: t('Piso del repricer bajo el mínimo real'),
     pill: PILL.orange,
     color: '#f97316',
     explain: t('El repricer tiene un piso, pero es menor que lo que necesitas cobrar: puede bajar el precio hasta perder dinero.'),
   },
   no_repricer_floor: {
-    label: msg('Sin piso en el repricer'),
+    label: t('Sin piso en el repricer'),
     pill: PILL.amber,
     color: COLOR.amber,
     explain: t('El SKU no tiene precio mínimo en el repricer: nada impide que lo baje por debajo de tu costo.'),
@@ -50,16 +50,16 @@ const ISSUE_ORDER: RepricerIssueType[] = ['realized_below_floor', 'repricer_floo
 
 type View = 'all' | 'issues'
 const VIEW_OPTIONS: { value: View; label: string }[] = [
-  { value: 'issues', label: msg('Con problema') },
-  { value: 'all', label: msg('Todos') },
+  { value: 'issues', label: t('Con problema') },
+  { value: 'all', label: t('Todos') },
 ]
 
 /** Opciones booleanas de la estrategia, con su significado en texto legible. */
 const STRATEGY_FLAGS: { key: keyof Pick<RepricerStrategy, 'enable_buybox_meet_external' | 'enable_for_promotion' | 'restore_seller_price_without_target' | 'compare_with_3p_offer_only'>; label: string }[] = [
-  { key: 'enable_buybox_meet_external', label: msg('Iguala precios externos para ganar el Buy Box') },
-  { key: 'enable_for_promotion', label: msg('Actúa también en promociones') },
-  { key: 'restore_seller_price_without_target', label: msg('Restaura tu precio si no hay objetivo') },
-  { key: 'compare_with_3p_offer_only', label: msg('Compara solo contra ofertas de terceros') },
+  { key: 'enable_buybox_meet_external', label: t('Iguala precios externos para ganar el Buy Box') },
+  { key: 'enable_for_promotion', label: t('Actúa también en promociones') },
+  { key: 'restore_seller_price_without_target', label: t('Restaura tu precio si no hay objetivo') },
+  { key: 'compare_with_3p_offer_only', label: t('Compara solo contra ofertas de terceros') },
 ]
 
 const RULE_NAME_KEYS = ['strategyType', 'repricerStrategyType', 'type', 'name', 'strategy'] as const
@@ -185,7 +185,7 @@ function StrategiesTable({ strategies }: { strategies: RepricerStrategy[] }) {
             <TableCell className="font-medium">{s.strategy}</TableCell>
             <TableCell>{strategyType(s)}</TableCell>
             <TableCell>
-              <Pill label={s.enabled ? t('Activa') : 'Inactiva'} className={s.enabled ? PILL.green : PILL.slate} />
+              <Pill label={s.enabled ? t('Activa') : t('Inactiva')} className={s.enabled ? PILL.green : PILL.slate} />
             </TableCell>
             <TableCell className="text-right" title={t('{{count}} aparecen en el último reporte ITEM', { count: count(s.assigned_in_report) })}>
               {count(s.assigned_count)}

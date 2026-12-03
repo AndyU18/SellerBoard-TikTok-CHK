@@ -9,7 +9,7 @@ import { api, type Filters, type PerformanceWindow } from '@/lib/api'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { PageTitle } from '@/pages/walmart/walmartUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type MetricKey = keyof Omit<PerformanceWindow, 'window_days'>
 type Light = 'ok' | 'near' | 'bad' | 'info'
@@ -29,50 +29,50 @@ const NEAR_MARGIN_POINTS = 2
 const INDICATORS: Indicator[] = [
   {
     key: 'ots',
-    label: msg('Enviado a tiempo (OTS)'),
+    label: t('Enviado a tiempo (OTS)'),
     explain: t('Porcentaje de pedidos que enviaste antes del plazo de envío que prometió Walmart.'),
     goal: { kind: 'min', target: 'ots' },
   },
   {
     key: 'otd',
-    label: msg('Entregado a tiempo (OTD)'),
+    label: t('Entregado a tiempo (OTD)'),
     explain: t('Porcentaje de pedidos que llegaron al cliente dentro de la fecha de entrega prometida.'),
     goal: { kind: 'min', target: 'otd' },
   },
   {
     key: 'vtr',
-    label: msg('Guía válida (VTR)'),
+    label: t('Guía válida (VTR)'),
     explain: t('Porcentaje de envíos con un número de rastreo válido que el transportista sí reconoce.'),
     goal: { kind: 'min', target: 'vtr' },
   },
   {
     key: 'cancellation_seller_fault',
-    label: msg('Cancelaciones (tu culpa)'),
+    label: t('Cancelaciones (tu culpa)'),
     explain: t('Pedidos que cancelaste tú, por ejemplo por falta de stock. Mientras más bajo, mejor.'),
     goal: { kind: 'max', target: 'cancellation_seller_fault' },
   },
   {
     key: 'refund_rate_seller_fault',
-    label: msg('Reembolsos (tu culpa)'),
+    label: t('Reembolsos (tu culpa)'),
     explain: t('Reembolsos causados por tu envío o producto (dañado, equivocado). Informativo.'),
   },
   {
     key: 'cancellation_customer_fault',
-    label: msg('Cancelaciones (cliente)'),
+    label: t('Cancelaciones (cliente)'),
     explain: t('Pedidos cancelados por el cliente; normalmente no afectan tu calificación. Informativo.'),
   },
   {
     key: 'refund_rate_customer_fault',
-    label: msg('Reembolsos (cliente)'),
+    label: t('Reembolsos (cliente)'),
     explain: t('Reembolsos por motivos del cliente, como cambio de opinión. Informativo.'),
   },
 ]
 
 const LIGHT: Record<Light, { label: string; pill: string; border: string }> = {
-  ok: { label: msg('En meta'), pill: PILL.green, border: 'border-l-emerald-500' },
-  near: { label: msg('Cerca del límite'), pill: PILL.amber, border: 'border-l-amber-500' },
-  bad: { label: msg('Fuera de meta'), pill: PILL.red, border: 'border-l-red-500' },
-  info: { label: msg('Informativo'), pill: PILL.slate, border: 'border-l-slate-300' },
+  ok: { label: t('En meta'), pill: PILL.green, border: 'border-l-emerald-500' },
+  near: { label: t('Cerca del límite'), pill: PILL.amber, border: 'border-l-amber-500' },
+  bad: { label: t('Fuera de meta'), pill: PILL.red, border: 'border-l-red-500' },
+  info: { label: t('Informativo'), pill: PILL.slate, border: 'border-l-slate-300' },
 }
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`)

@@ -20,7 +20,7 @@ const TYPE_LABEL: Record<string, string> = {
   VIDEO: t('Video'),
   LIVE: 'LIVE',
   SHOP: t('Tienda del creador'),
-  LINKSHARE: 'Enlace compartido',
+  LINKSHARE: t('Enlace compartido'),
 }
 
 type Sort = 'gmv' | 'profit'
@@ -190,7 +190,7 @@ export function Creatives() {
       <ChartCard
         title={t('Videos por semana')}
         subtitle={t('Mapa de calor de los 15 contenidos con más ventas, por semana de la orden. El color compara cada fila contra sí misma. Las vistas no se guardan por semana, por eso no aparecen aquí.')}
-        csv={heat.rows.map((r) => Object.fromEntries([['contenido', r.label], ...heat.cols.map((c, i) => [c, r.values[i]])]))}
+        csv={heat.rows.map((r) => Object.fromEntries([[t('contenido'), r.label], ...heat.cols.map((c, i) => [c, r.values[i]])]))}
         filename="creativos-por-semana"
         actions={
           <Tabs value={metric} onValueChange={(v) => setMetric(v as 'gmv' | 'orders')}>

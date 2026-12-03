@@ -18,10 +18,10 @@ import { count, money, percent } from '@/lib/format'
 import type { GranularityChoice } from '@/lib/insights'
 import { priceHistory, type PriceBasis, type PriceHistory, type PromoFilter } from '@/lib/priceHistory'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const GRANULARITY_OPTIONS: { value: GranularityChoice; label: string }[] = [
-  { value: 'auto', label: msg('Auto') },
+  { value: 'auto', label: t('Auto') },
   { value: 'day', label: 'D' },
   { value: 'week', label: 'S' },
   { value: 'month', label: 'M' },
@@ -30,12 +30,12 @@ const STEPS = [0, 0.5, 1, 2, 5, 10]
 const THRESHOLDS = [0.01, 0.03, 0.05, 0.1]
 
 const SHOW_LABELS: { key: keyof TimelineShow; label: string }[] = [
-  { key: 'avg', label: msg('Precio pagado') },
-  { key: 'list', label: msg('Precio de lista') },
-  { key: 'band', label: msg('Rango mín–máx') },
-  { key: 'units', label: msg('Unidades') },
-  { key: 'changes', label: msg('Cambios de precio') },
-  { key: 'rolling', label: msg('Media móvil') },
+  { key: 'avg', label: t('Precio pagado') },
+  { key: 'list', label: t('Precio de lista') },
+  { key: 'band', label: t('Rango mín–máx') },
+  { key: 'units', label: t('Unidades') },
+  { key: 'changes', label: t('Cambios de precio') },
+  { key: 'rolling', label: t('Media móvil') },
 ]
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {

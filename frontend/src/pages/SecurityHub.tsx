@@ -5,7 +5,7 @@ import { SecurityCredentials } from '@/pages/security/SecurityCredentials'
 import { SecurityOverview } from '@/pages/security/SecurityOverview'
 import { SecurityRotation } from '@/pages/security/SecurityRotation'
 import { SecurityScopes } from '@/pages/security/SecurityScopes'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 interface Tab {
   id: SecurityTabId
@@ -15,10 +15,10 @@ interface Tab {
 
 /** El orden del arreglo es el de la barra; los grupos se dibujan cuando cambia `group`. */
 const TABS: readonly Tab[] = [
-  { id: 'overview', label: msg('Resumen'), group: t('Estado') },
-  { id: 'scopes', label: msg('Permisos'), group: t('Revisar') },
-  { id: 'credentials', label: msg('Credenciales'), group: t('Revisar') },
-  { id: 'rotation', label: msg('Rotación'), group: t('Actuar') },
+  { id: 'overview', label: t('Resumen'), group: t('Estado') },
+  { id: 'scopes', label: t('Permisos'), group: t('Revisar') },
+  { id: 'credentials', label: t('Credenciales'), group: t('Revisar') },
+  { id: 'rotation', label: t('Rotación'), group: t('Actuar') },
 ]
 
 const STORAGE_KEY = 'chk.security.tab'

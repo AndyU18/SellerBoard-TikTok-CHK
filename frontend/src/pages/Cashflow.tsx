@@ -14,12 +14,12 @@ import { shortDate, weekKey } from '@/lib/chartdata_dinero'
 import { count, money, tone } from '@/lib/format'
 import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const STATUS: Record<string, { label: string; badge: string }> = {
-  paid: { label: msg('Cobrado'), badge: 'bg-green-100 text-green-800' },
-  processing: { label: msg('Por cobrar'), badge: 'bg-amber-100 text-amber-800' },
-  failed: { label: msg('Fallido'), badge: 'bg-red-100 text-red-800' },
+  paid: { label: t('Cobrado'), badge: 'bg-green-100 text-green-800' },
+  processing: { label: t('Por cobrar'), badge: 'bg-amber-100 text-amber-800' },
+  failed: { label: t('Fallido'), badge: 'bg-red-100 text-red-800' },
 }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {

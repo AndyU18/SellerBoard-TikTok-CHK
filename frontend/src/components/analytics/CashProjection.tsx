@@ -8,15 +8,15 @@ import { shortDate } from '@/lib/chartdata_dinero'
 import { money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const HORIZON = 14
 
 const SERIES = [
-  { key: 'known', label: msg('Ya liquidado (por día)'), color: '#16a34a', kind: 'bar' },
-  { key: 'projected', label: msg('Por el ritmo reciente (por día)'), color: '#86efac', kind: 'bar' },
-  { key: 'cumKnown', label: msg('Acumulado ya liquidado'), color: '#3b82f6', kind: 'area' },
-  { key: 'cumExpected', label: msg('Acumulado esperado (base)'), color: '#f59e0b', kind: 'line' },
+  { key: 'known', label: t('Ya liquidado (por día)'), color: '#16a34a', kind: 'bar' },
+  { key: 'projected', label: t('Por el ritmo reciente (por día)'), color: '#86efac', kind: 'bar' },
+  { key: 'cumKnown', label: t('Acumulado ya liquidado'), color: '#3b82f6', kind: 'area' },
+  { key: 'cumExpected', label: t('Acumulado esperado (base)'), color: '#f59e0b', kind: 'line' },
 ] as const
 
 /**

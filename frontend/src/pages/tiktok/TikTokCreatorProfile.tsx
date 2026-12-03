@@ -19,7 +19,7 @@ import { useAsync } from '@/lib/useAsync'
 import { PageTitle } from '../walmart/walmartUi'
 import { Fact, ProductImage } from './tiktokCatalogUi'
 import { NO_VALUE, shortDateTime } from './tiktokFormat'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const REAUTH_HEADLINE = t('Hay que volver a autorizar la cuenta de creador')
 const REAUTH_STEPS: readonly string[] = [
@@ -47,10 +47,10 @@ const COVERAGE_PARTIAL_WHY =
   t('La API de TikTok entrega el catálogo de 20 en 20 y solo deja ver hasta el tope de productos por consulta; lo que queda fuera de ese tope no se puede cargar. Por eso la cobertura puede ser parcial.')
 
 const EXPIRY_PILL: Record<ExpiryTone, { label: string; className: string }> = {
-  ok: { label: msg('Vigente'), className: PILL.green },
-  soon: { label: msg('Vence pronto'), className: PILL.amber },
-  expired: { label: msg('Vencido'), className: PILL.red },
-  unknown: { label: msg('Sin dato'), className: PILL.slate },
+  ok: { label: t('Vigente'), className: PILL.green },
+  soon: { label: t('Vence pronto'), className: PILL.amber },
+  expired: { label: t('Vencido'), className: PILL.red },
+  unknown: { label: t('Sin dato'), className: PILL.slate },
 }
 
 const daysText = ({ daysLeft, tone }: Expiry): string => {
@@ -187,12 +187,12 @@ function PermissionCard({ permission }: { permission: CreatorPermission }) {
           <ShieldCheck className="text-muted-foreground size-4" aria-hidden />
           {t(permission.label)}
         </CardTitle>
-        <Pill label={permission.granted ? 'Concedido' : 'No concedido'} className={permission.granted ? PILL.green : PILL.slate} />
+        <Pill label={permission.granted ? t('Concedido') : t('No concedido')} className={permission.granted ? PILL.green : PILL.slate} />
       </CardHeader>
       <CardContent className="flex gap-2 text-sm">
         <Icon className={`mt-0.5 size-4 shrink-0 ${permission.granted ? 'text-emerald-600' : 'text-slate-400'}`} aria-hidden />
         <div>
-          <p>{permission.explanation}</p>
+          <p>{t(permission.explanation)}</p>
           <code className="text-muted-foreground text-xs">{permission.code}</code>
         </div>
       </CardContent>
@@ -260,7 +260,7 @@ export function TikTokCreatorProfile() {
               <PermissionCard key={permission.code} permission={permission} />
             ))}
           </div>
-          <Hint>{p.permissions_note}</Hint>
+          <Hint>{t(p.permissions_note)}</Hint>
         </section>
       )}
 

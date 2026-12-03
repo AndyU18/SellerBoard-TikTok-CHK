@@ -11,13 +11,13 @@ import { api, type AbcClass, type Filters, type ParetoRow } from '@/lib/api'
 import { count, money, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const CLASS_INFO: Record<AbcClass, { label: string; hint: string; badge: string }> = {
-  A: { label: msg('Clase A'), hint: msg('hasta el 80% del total'), badge: 'bg-green-100 text-green-800' },
-  B: { label: msg('Clase B'), hint: msg('del 80% al 95%'), badge: 'bg-amber-100 text-amber-800' },
-  C: { label: msg('Clase C'), hint: msg('el 5% restante'), badge: 'bg-slate-100 text-slate-700' },
-  loss: { label: msg('Pierden dinero'), hint: msg('utilidad negativa'), badge: 'bg-red-100 text-red-800' },
+  A: { label: t('Clase A'), hint: t('hasta el 80% del total'), badge: 'bg-green-100 text-green-800' },
+  B: { label: t('Clase B'), hint: t('del 80% al 95%'), badge: 'bg-amber-100 text-amber-800' },
+  C: { label: t('Clase C'), hint: t('el 5% restante'), badge: 'bg-slate-100 text-slate-700' },
+  loss: { label: t('Pierden dinero'), hint: t('utilidad negativa'), badge: 'bg-red-100 text-red-800' },
 }
 const ORDER: AbcClass[] = ['A', 'B', 'C', 'loss']
 const CHART_LIMIT = 25

@@ -13,14 +13,14 @@ import { count, money } from '@/lib/format'
 import { daysFromPreset, redo, type RedoCostBucket, type RedoOrderRow, type RedoOrigin } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const ORIGIN_LABEL: Record<RedoOrigin, { label: string; pill: string }> = {
-  tiktok_shop: { label: msg('TikTok Shop'), pill: PILL.green },
-  walmart: { label: msg('Walmart'), pill: PILL.blue },
-  tiktok_pendiente: { label: msg('TikTok (sin sincronizar)'), pill: PILL.amber },
-  shopify: { label: msg('Shopify (sin integrar)'), pill: PILL.slate },
-  otro: { label: msg('Otro'), pill: PILL.slate },
+  tiktok_shop: { label: t('TikTok Shop'), pill: PILL.green },
+  walmart: { label: t('Walmart'), pill: PILL.blue },
+  tiktok_pendiente: { label: t('TikTok (sin sincronizar)'), pill: PILL.amber },
+  shopify: { label: t('Shopify (sin integrar)'), pill: PILL.slate },
+  otro: { label: t('Otro'), pill: PILL.slate },
 }
 
 /** Rangos de costo que entrega la API (mismos textos que backend/app/redo_analytics.py BUCKETS). */
@@ -36,9 +36,9 @@ type SortKey = 'cost' | 'orders' | 'avg_cost' | 'cost_per_unit' | 'share_of_sale
 type Metric = 'avg_cost' | 'cost' | 'share_of_sales'
 
 const METRICS: { value: Metric; label: string }[] = [
-  { value: 'avg_cost', label: msg('Costo promedio por orden') },
-  { value: 'cost', label: msg('Costo total') },
-  { value: 'share_of_sales', label: msg('% de la venta') },
+  { value: 'avg_cost', label: t('Costo promedio por orden') },
+  { value: 'cost', label: t('Costo total') },
+  { value: 'share_of_sales', label: t('% de la venta') },
 ]
 
 const channelName = (key: string) => CHANNEL_LABEL[key as Channel] ?? key

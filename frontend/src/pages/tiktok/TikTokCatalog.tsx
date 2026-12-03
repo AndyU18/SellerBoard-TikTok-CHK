@@ -17,7 +17,7 @@ import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead, typ
 import { clip, matchesSearch } from './tiktokCatalogFormat'
 import { Fact, ProductImage, SidePanel } from './tiktokCatalogUi'
 import { humanize, NO_VALUE, shortDate } from './tiktokFormat'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 type ViewMode = 'gallery' | 'table'
 type SortKey = 'title' | 'status' | 'audit_status' | 'listing_quality_tier' | 'min_price' | 'gmv_30d' | 'settled_sales'
@@ -31,30 +31,30 @@ const NO_FILTERS: Filters = { status: ALL, quality: ALL, audit: ALL }
 const TITLE_MAX = 60
 
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: msg('Galería') },
-  { value: 'table', label: msg('Tabla') },
+  { value: 'gallery', label: t('Galería') },
+  { value: 'table', label: t('Tabla') },
 ]
 
 type Badge = { label: string; pill: string }
 const STATUS_BADGE: Record<string, Badge> = {
-  ACTIVATE: { label: msg('Activo'), pill: PILL.green },
-  DRAFT: { label: msg('Borrador'), pill: PILL.slate },
-  PENDING: { label: msg('En revisión'), pill: PILL.amber },
-  FAILED: { label: msg('Fallido'), pill: PILL.red },
-  SELLER_DEACTIVATED: { label: msg('Desactivado por ti'), pill: PILL.orange },
-  PLATFORM_DEACTIVATED: { label: msg('Desactivado por TikTok'), pill: PILL.red },
-  FREEZE: { label: msg('Congelado'), pill: PILL.red },
-  DELETED: { label: msg('Eliminado'), pill: PILL.red },
+  ACTIVATE: { label: t('Activo'), pill: PILL.green },
+  DRAFT: { label: t('Borrador'), pill: PILL.slate },
+  PENDING: { label: t('En revisión'), pill: PILL.amber },
+  FAILED: { label: t('Fallido'), pill: PILL.red },
+  SELLER_DEACTIVATED: { label: t('Desactivado por ti'), pill: PILL.orange },
+  PLATFORM_DEACTIVATED: { label: t('Desactivado por TikTok'), pill: PILL.red },
+  FREEZE: { label: t('Congelado'), pill: PILL.red },
+  DELETED: { label: t('Eliminado'), pill: PILL.red },
 }
 const AUDIT_BADGE: Record<string, Badge> = {
-  APPROVED: { label: msg('Aprobado'), pill: PILL.green },
-  PENDING: { label: msg('Pendiente'), pill: PILL.amber },
-  FAILED: { label: msg('Rechazado'), pill: PILL.red },
+  APPROVED: { label: t('Aprobado'), pill: PILL.green },
+  PENDING: { label: t('Pendiente'), pill: PILL.amber },
+  FAILED: { label: t('Rechazado'), pill: PILL.red },
 }
 const QUALITY_BADGE: Record<string, Badge & { color: string }> = {
-  GOOD: { label: msg('Buena'), pill: PILL.green, color: COLOR.good },
-  FAIR: { label: msg('Regular'), pill: PILL.amber, color: COLOR.amber },
-  POOR: { label: msg('Baja'), pill: PILL.red, color: COLOR.bad },
+  GOOD: { label: t('Buena'), pill: PILL.green, color: COLOR.good },
+  FAIR: { label: t('Regular'), pill: PILL.amber, color: COLOR.amber },
+  POOR: { label: t('Baja'), pill: PILL.red, color: COLOR.bad },
 }
 const UNKNOWN_BADGE: Badge = { label: NO_VALUE, pill: PILL.slate }
 
@@ -291,7 +291,7 @@ export function TikTokCatalog() {
               filename="tiktok-catalogo-estado"
               csv={statusSlices.map((x) => ({ Estado: x.label, Productos: x.value }))}
             >
-              <Donut slices={statusSlices} format={count} centerLabel="productos" onSliceClick={(x) => setFilter('status', x.id)} />
+              <Donut slices={statusSlices} format={count} centerLabel={t('productos')} onSliceClick={(x) => setFilter('status', x.id)} />
             </ChartCard>
             <ChartCard
               title={t('Productos por nivel de calidad')}

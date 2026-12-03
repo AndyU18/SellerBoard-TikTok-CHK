@@ -21,22 +21,22 @@ import {
   waitingCountTone,
 } from './tiktokServiceFormat'
 import { CoverageNotices, OfficialBadge, ServiceHeader } from './tiktokServiceUi'
-import { msg, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const SHORTCUTS: { id: CsTabId; title: string; description: string }[] = [
-  { id: 'csConversations', title: msg('Conversaciones'), description: msg('Lista con estado, categoría y espera.') },
-  { id: 'csResponseTimes', title: msg('Tiempos de respuesta'), description: msg('Rangos, horas del día y mejores franjas.') },
-  { id: 'csCategories', title: msg('Categorías'), description: msg('Qué preguntan y cuánto tardamos.') },
-  { id: 'csBacklog', title: msg('Pendientes'), description: msg('Lo que sigue sin responder, por antigüedad.') },
+  { id: 'csConversations', title: t('Conversaciones'), description: t('Lista con estado, categoría y espera.') },
+  { id: 'csResponseTimes', title: t('Tiempos de respuesta'), description: t('Rangos, horas del día y mejores franjas.') },
+  { id: 'csCategories', title: t('Categorías'), description: t('Qué preguntan y cuánto tardamos.') },
+  { id: 'csBacklog', title: t('Pendientes'), description: t('Lo que sigue sin responder, por antigüedad.') },
 ]
 
 const SERIES: ComboSeries[] = [
-  { key: 'new_conversations', label: msg('Conversaciones nuevas'), type: 'bar', color: COLOR.blue },
-  { key: 'buyer_messages', label: msg('Mensajes de compradores'), type: 'bar', color: COLOR.amber },
-  { key: 'seller_messages', label: msg('Mensajes del vendedor'), type: 'bar', color: COLOR.good },
+  { key: 'new_conversations', label: t('Conversaciones nuevas'), type: 'bar', color: COLOR.blue },
+  { key: 'buyer_messages', label: t('Mensajes de compradores'), type: 'bar', color: COLOR.amber },
+  { key: 'seller_messages', label: t('Mensajes del vendedor'), type: 'bar', color: COLOR.good },
   {
     key: 'median_response_minutes',
-    label: msg('Respuesta mediana (min)'),
+    label: t('Respuesta mediana (min)'),
     type: 'line',
     axis: 'right',
     color: COLOR.bad,
@@ -85,7 +85,7 @@ function OfficialMetrics({ official }: { official: CsOfficialTotals }) {
 }
 
 function AgentCard({ agents, loading }: { agents: CsAgents | null; loading: boolean }) {
-  const value = !agents ? (loading ? t('Cargando…') : NO_VALUE) : agents.status === 'accepting_chats' ? 'Aceptan chats' : agents.status === 'not_accepting_chats' ? 'No aceptan chats' : t('Sin información')
+  const value = !agents ? (loading ? t('Cargando…') : NO_VALUE) : agents.status === 'accepting_chats' ? t('Aceptan chats') : agents.status === 'not_accepting_chats' ? t('No aceptan chats') : t('Sin información')
   const tone = agents?.status === 'accepting_chats' ? 'text-green-700' : agents?.status === 'not_accepting_chats' ? 'text-red-700' : ''
   return (
     <Kpi
@@ -213,7 +213,7 @@ export function TikTokCsOverview({ onOpenTab }: { onOpenTab?: (id: CsTabId) => v
               csv={slices.map((s) => ({ categoria: s.label, conversaciones: s.value }))}
               filename="tiktok-servicio-categorias"
             >
-              <Donut slices={slices} format={count} centerLabel="conversaciones" height={220} />
+              <Donut slices={slices} format={count} centerLabel={t('conversaciones')} height={220} />
             </ChartCard>
           </div>
 
