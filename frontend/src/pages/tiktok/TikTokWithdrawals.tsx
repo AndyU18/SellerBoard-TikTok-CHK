@@ -17,6 +17,7 @@ import type { SortState } from '../walmart/walmartSort'
 import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead } from '../walmart/walmartUi'
 import { monthLabel, NUM_CELL, shortDate, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
+import { t } from '@/i18n'
 
 const NO_WITHDRAWALS = 'No hay retiros de TikTok Shop en este período.'
 
@@ -39,11 +40,11 @@ function WithdrawalsTable({ rows, sort, onSort }: { rows: WithdrawalRow[]; sort:
     <Table>
       <TableHeader>
         <TableRow>
-          <SortHead sortKey="created_at" label="Fecha" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="withdrawal_id" label="ID de retiro" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="type" label="Tipo" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="amount" label="Monto" sort={sort} onSort={onSort} />
+          <SortHead sortKey="created_at" label={t('Fecha')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="withdrawal_id" label={t('ID de retiro')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="type" label={t('Tipo')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="amount" label={t('Monto')} sort={sort} onSort={onSort} />
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -90,24 +91,24 @@ export function TikTokWithdrawals() {
   }, [all, search, sort])
 
   const statusCounts = Object.entries(s?.by_status ?? {})
-  const empty = (msg: string) => <EmptyChart>{report.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{report.loading ? t('Cargando…') : msg}</EmptyChart>
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Retiros" scope={description} note="Dinero que sacaste de tu saldo de TikTok Shop hacia tu banco." />
+      <PageTitle title={t('Retiros')} scope={description} note={t('Dinero que sacaste de tu saldo de TikTok Shop hacia tu banco.')} />
       <ErrorAlert message={report.error} />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title="Retirado" value={s ? money(s.total_amount) : '—'} hint={s ? `${count(s.withdrawals)} retiros` : undefined} />
+        <Kpi title={t('Retirado')} value={s ? money(s.total_amount) : '—'} hint={s ? `${count(s.withdrawals)} retiros` : undefined} />
         {statusCounts.map(([status, n]) => (
-          <Kpi key={status} title={`Retiros ${statusLabel(status).toLowerCase()}`} value={count(n)} hint="cantidad de retiros en ese estado" />
+          <Kpi key={status} title={t('Retiros {{toLowerCase}}', { toLowerCase: statusLabel(status).toLowerCase() })} value={count(n)} hint={t('cantidad de retiros en ese estado')} />
         ))}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`Retiros por mes — ${description}`}
-          subtitle="Barras: monto retirado. Línea (eje derecho): cantidad de retiros."
+          title={t('Retiros por mes — {{description}}', { description })}
+          subtitle={t('Barras: monto retirado. Línea (eje derecho): cantidad de retiros.')}
           filename="tiktok-retiros-mensuales"
           csv={months.map((m) => ({ Mes: m.month, Retiros: m.count, Monto: m.amount }))}
         >
@@ -120,15 +121,15 @@ export function TikTokWithdrawals() {
               height={260}
               rightFormat={axisNumber}
               series={[
-                { key: 'amount', label: 'Monto', type: 'bar', color: COLOR.blue, format: money },
-                { key: 'count', label: 'Retiros', type: 'line', axis: 'right', color: COLOR.amber, format: count },
+                { key: 'amount', label: t('Monto'), type: 'bar', color: COLOR.blue, format: money },
+                { key: 'count', label: t('Retiros'), type: 'line', axis: 'right', color: COLOR.amber, format: count },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title={`Monto por estado — ${description}`}
-          subtitle="Cómo se reparte lo retirado según el estado del retiro."
+          title={t('Monto por estado — {{description}}', { description })}
+          subtitle={t('Cómo se reparte lo retirado según el estado del retiro.')}
           filename="tiktok-retiros-por-estado"
           csv={slices.map((x) => ({ Estado: x.label, Monto: x.value }))}
         >
@@ -139,9 +140,9 @@ export function TikTokWithdrawals() {
       <Card>
         <CardContent className="space-y-3 overflow-x-auto pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-medium">Detalle de retiros</span>
+            <span className="text-sm font-medium">{t('Detalle de retiros')}</span>
             <div className="flex items-center gap-2">
-              <SearchBox value={search} onChange={setSearch} placeholder="Buscar por ID, tipo o estado" />
+              <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar por ID, tipo o estado')} />
               <CsvButton filename="tiktok-retiros.csv" rows={rows.map(csvRow)} />
             </div>
           </div>

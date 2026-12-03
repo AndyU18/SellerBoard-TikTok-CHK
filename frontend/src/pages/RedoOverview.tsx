@@ -11,6 +11,7 @@ import { count, money, tone } from '@/lib/format'
 import { daysFromPreset, redo, type RedoOrigin } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 const DAY_MS = 86_400_000
@@ -44,7 +45,7 @@ export function RedoOverview() {
   const monthly = d?.by_month ?? []
   const covered = (d?.coverage ?? []).filter((c) => c.origin !== 'tiktok_shop' && c.origin !== 'walmart')
   const coveredOk = (d?.coverage ?? []).filter((c) => c.origin === 'tiktok_shop' || c.origin === 'walmart')
-  const empty = (msg: string) => <EmptyChart>{data.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{data.loading ? t('Cargando…') : msg}</EmptyChart>
 
   // Serie diaria sin huecos (los días sin cargos cuentan 0) con promedio móvil de 7 días.
   const daily = useMemo(() => {
@@ -54,8 +55,8 @@ export function RedoOverview() {
     const out: { date: string; net: number; avg7: number }[] = []
     const last = parseDay(rows[rows.length - 1].date)
     const vals: number[] = []
-    for (let t = parseDay(rows[0].date); t <= last; t = new Date(t.getTime() + DAY_MS)) {
-      const key = isoLocal(t)
+    for (let day = parseDay(rows[0].date); day <= last; day = new Date(day.getTime() + DAY_MS)) {
+      const key = isoLocal(day)
       const net = byDate.get(key) ?? 0
       vals.push(net)
       const win = vals.slice(-7)
@@ -69,16 +70,16 @@ export function RedoOverview() {
     const rows = d?.by_day ?? []
     if (!rows.length) return null
     const monday = (s: string) => {
-      const t = parseDay(s)
-      return new Date(t.getTime() - ((t.getDay() + 6) % 7) * DAY_MS)
+      const tt = parseDay(s)
+      return new Date(tt.getTime() - ((tt.getDay() + 6) % 7) * DAY_MS)
     }
     const first = monday(rows[0].date)
     const weeks = Math.round((monday(rows[rows.length - 1].date).getTime() - first.getTime()) / (7 * DAY_MS)) + 1
     const values = WEEKDAYS.map(() => Array.from({ length: weeks }, () => 0))
     for (const r of rows) {
-      const t = parseDay(r.date)
+      const tt = parseDay(r.date)
       const w = Math.round((monday(r.date).getTime() - first.getTime()) / (7 * DAY_MS))
-      values[(t.getDay() + 6) % 7][w] += r.net
+      values[(tt.getDay() + 6) % 7][w] += r.net
     }
     const cols = Array.from({ length: weeks }, (_, i) => isoLocal(new Date(first.getTime() + i * 7 * DAY_MS)).slice(5))
     return { values, cols }
@@ -90,66 +91,62 @@ export function RedoOverview() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Redo: gasto en envíos</h1>
+        <h1 className="text-2xl font-semibold">{t('Redo: gasto en envíos')}</h1>
         {d && (
-          <p className="text-muted-foreground text-xs">
-            Del {d.window.start} al {d.window.end} (período global: {days} días)
-            {d.last_charge ? ` · último cargo: ${d.last_charge.slice(0, 10)}` : ''}
+          <p className="text-muted-foreground text-xs">{t('Del {{start}} al {{end}} (período global: {{days}} días){{v}}', { start: d.window.start, end: d.window.end, days, v: d.last_charge ? ` · último cargo: ${d.last_charge.slice(0, 10)}` : '' })}
           </p>
         )}
       </div>
 
       <ErrorAlert message={data.error} />
-      {data.loading && !d && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {data.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Gasto neto" value={money(k?.net_cost ?? 0)} hint="etiquetas + correcciones − créditos + comisiones" />
-        <Kpi title="Etiquetas" value={money(k?.labels ?? 0)} hint={`${count(k?.orders ?? 0)} órdenes con etiqueta`} />
+        <Kpi title={t('Gasto neto')} value={money(k?.net_cost ?? 0)} hint={t('etiquetas + correcciones − créditos + comisiones')} />
+        <Kpi title={t('Etiquetas')} value={money(k?.labels ?? 0)} hint={t('{{count}} órdenes con etiqueta', { count: count(k?.orders ?? 0) })} />
         <Kpi
-          title="Correcciones del carrier"
+          title={t('Correcciones del carrier')}
           value={money(k?.surcharges ?? 0)}
-          hint={`${pct1(k?.surcharge_rate)} sobre el costo de etiquetas (recargos por peso o medidas distintos)`}
+          hint={t('{{pct1}} sobre el costo de etiquetas (recargos por peso o medidas distintos)', { pct1: pct1(k?.surcharge_rate) })}
           className={(k?.surcharges ?? 0) > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Anulaciones y créditos"
+          title={t('Anulaciones y créditos')}
           value={money((k?.voids ?? 0) + (k?.claim_payouts ?? 0))}
-          hint={`etiquetas anuladas ${money(k?.voids ?? 0)} · reclamos pagados ${money(k?.claim_payouts ?? 0)}`}
+          hint={t('etiquetas anuladas {{money}} · reclamos pagados {{money2}}', { money: money(k?.voids ?? 0), money2: money(k?.claim_payouts ?? 0) })}
           className="text-green-700"
         />
         <Kpi
-          title="Comisiones"
+          title={t('Comisiones')}
           value={money((k?.card_fees ?? 0) + (k?.claim_fees ?? 0))}
-          hint={`tarjeta ${money(k?.card_fees ?? 0)} · reclamos ${money(k?.claim_fees ?? 0)}`}
+          hint={t('tarjeta {{money}} · reclamos {{money2}}', { money: money(k?.card_fees ?? 0), money2: money(k?.claim_fees ?? 0) })}
         />
         <Kpi
-          title="Costo por orden"
+          title={t('Costo por orden')}
           value={money(k?.avg_cost_per_order)}
-          hint={`promedio · mediana ${money(k?.median_cost_per_order)}`}
+          hint={t('promedio · mediana {{money}}', { money: money(k?.median_cost_per_order) })}
         />
         <Kpi
-          title="Órdenes con corrección"
+          title={t('Órdenes con corrección')}
           value={pct1(k?.surcharge_orders_pct)}
-          hint={`${count(k?.surcharge_orders ?? 0)} de ${count(k?.orders ?? 0)} órdenes`}
+          hint={t('{{count}} de {{count2}} órdenes', { count: count(k?.surcharge_orders ?? 0), count2: count(k?.orders ?? 0) })}
         />
         <Kpi
-          title="Órdenes re-etiquetadas"
+          title={t('Órdenes re-etiquetadas')}
           value={count(k?.relabel_orders ?? 0)}
-          hint="se compró más de una etiqueta para la misma orden"
+          hint={t('se compró más de una etiqueta para la misma orden')}
           className={(k?.relabel_orders ?? 0) > 0 ? 'text-amber-600' : ''}
         />
       </div>
 
       {(k?.unassigned_cost ?? 0) !== 0 && (
         <Callout tone="info">
-          {money(k?.unassigned_cost ?? 0)} de este gasto no tiene número de orden, por eso no cuenta en el costo por
-          orden.
-        </Callout>
+          {t('{{money}} de este gasto no tiene número de orden, por eso no cuenta en el costo por orden.', { money: money(k?.unassigned_cost ?? 0) })}</Callout>
       )}
 
       <ChartCard
-        title="Gasto por mes"
-        subtitle="Barras: etiquetas, correcciones y anulaciones (apilan). Línea (eje derecho): costo promedio por orden. Toca la leyenda para apagar series."
+        title={t('Gasto por mes')}
+        subtitle={t('Barras: etiquetas, correcciones y anulaciones (apilan). Línea (eje derecho): costo promedio por orden. Toca la leyenda para apagar series.')}
         filename="redo-gasto-por-mes"
         csv={monthly.map((m) => ({
           Mes: m.month,
@@ -169,18 +166,18 @@ export function RedoOverview() {
             xKey="month"
             rightFormat={(v) => `$${v.toFixed(0)}`}
             series={[
-              { key: 'labels', label: 'Etiquetas', type: 'bar', stack: 'm', color: '#2563eb', format: money },
-              { key: 'surcharges', label: 'Correcciones', type: 'bar', stack: 'm', color: COLOR.amber, format: money },
-              { key: 'voids', label: 'Anulaciones', type: 'bar', stack: 'm', color: COLOR.good, format: money },
-              { key: 'avg_per_order', label: 'Costo promedio por orden', type: 'line', axis: 'right', color: COLOR.bad, format: money },
+              { key: 'labels', label: t('Etiquetas'), type: 'bar', stack: 'm', color: '#2563eb', format: money },
+              { key: 'surcharges', label: t('Correcciones'), type: 'bar', stack: 'm', color: COLOR.amber, format: money },
+              { key: 'voids', label: t('Anulaciones'), type: 'bar', stack: 'm', color: COLOR.good, format: money },
+              { key: 'avg_per_order', label: t('Costo promedio por orden'), type: 'line', axis: 'right', color: COLOR.bad, format: money },
             ]}
           />
         )}
       </ChartCard>
 
       <ChartCard
-        title="Gasto neto por día"
-        subtitle="Barras: gasto del día. Línea: promedio móvil de 7 días (los días sin cargos cuentan como $0)."
+        title={t('Gasto neto por día')}
+        subtitle={t('Barras: gasto del día. Línea: promedio móvil de 7 días (los días sin cargos cuentan como $0).')}
         filename="redo-gasto-diario"
         csv={daily.map((r) => ({ Fecha: r.date, 'Gasto neto': r.net, 'Promedio 7 dias': r.avg7 }))}
       >
@@ -193,8 +190,8 @@ export function RedoOverview() {
             xFormat={shortDay}
             height={280}
             series={[
-              { key: 'net', label: 'Gasto neto', type: 'bar', color: '#93c5fd', format: money },
-              { key: 'avg7', label: 'Promedio móvil 7 días', type: 'line', color: '#1d4ed8', format: money },
+              { key: 'net', label: t('Gasto neto'), type: 'bar', color: '#93c5fd', format: money },
+              { key: 'avg7', label: t('Promedio móvil 7 días'), type: 'line', color: '#1d4ed8', format: money },
             ]}
           />
         )}
@@ -202,8 +199,8 @@ export function RedoOverview() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Por tipo de cargo"
-          subtitle="Solo costos (los créditos y ajustes de saldo no entran)."
+          title={t('Por tipo de cargo')}
+          subtitle={t('Solo costos (los créditos y ajustes de saldo no entran).')}
           filename="redo-tipo-de-cargo"
           csv={(d?.by_subtype ?? []).map((s) => ({ Tipo: s.label, Cargos: s.count, Monto: s.amount, 'Es costo': s.is_cost ? 'sí' : 'no' }))}
         >
@@ -211,8 +208,8 @@ export function RedoOverview() {
         </ChartCard>
 
         <ChartCard
-          title="Gasto neto: día de la semana × semana"
-          subtitle="Cada columna es una semana (empieza el lunes, MM-DD). Más oscuro = más gasto."
+          title={t('Gasto neto: día de la semana × semana')}
+          subtitle={t('Cada columna es una semana (empieza el lunes, MM-DD). Más oscuro = más gasto.')}
           filename="redo-mapa-de-calor"
           csv={
             heat
@@ -227,30 +224,30 @@ export function RedoOverview() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Detalle por tipo de cargo</CardTitle>
+            <CardTitle>{t('Detalle por tipo de cargo')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead className="text-right">Cargos</TableHead>
-                  <TableHead className="text-right">Monto</TableHead>
+                  <TableHead>{t('Tipo')}</TableHead>
+                  <TableHead className="text-right">{t('Cargos')}</TableHead>
+                  <TableHead className="text-right">{t('Monto')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(d?.by_subtype.length ?? 0) === 0 && (
                   <TableRow>
                     <TableCell colSpan={3} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin cargos en este periodo.'}
+                      {data.loading ? t('Cargando…') : t('Sin cargos en este periodo.')}
                     </TableCell>
                   </TableRow>
                 )}
                 {(d?.by_subtype ?? []).map((s) => (
                   <TableRow key={s.subtype}>
                     <TableCell>
-                      {s.label}
-                      {!s.is_cost && <span className="text-muted-foreground ml-2 text-xs">(ajuste de saldo, no es costo)</span>}
+                      {t(s.label)}
+                      {!s.is_cost && <span className="text-muted-foreground ml-2 text-xs">{t('(ajuste de saldo, no es costo)')}</span>}
                     </TableCell>
                     <TableCell className="text-right">{count(s.count)}</TableCell>
                     <TableCell className={`text-right ${s.amount < 0 ? 'text-green-700' : tone(s.amount)}`}>
@@ -265,22 +262,22 @@ export function RedoOverview() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Motivos de las correcciones del carrier</CardTitle>
+            <CardTitle>{t('Motivos de las correcciones del carrier')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Motivo</TableHead>
-                  <TableHead className="text-right">Veces</TableHead>
-                  <TableHead className="text-right">Monto</TableHead>
+                  <TableHead>{t('Motivo')}</TableHead>
+                  <TableHead className="text-right">{t('Veces')}</TableHead>
+                  <TableHead className="text-right">{t('Monto')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(d?.surcharge_reasons.length ?? 0) === 0 && (
                   <TableRow>
                     <TableCell colSpan={3} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin correcciones en este periodo.'}
+                      {data.loading ? t('Cargando…') : t('Sin correcciones en este periodo.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -298,8 +295,8 @@ export function RedoOverview() {
       </div>
 
       <ChartCard
-        title="Cobertura: etiquetas frente a las ventas de la app"
-        subtitle="Cada orden con etiqueta se busca entre las ventas de la app. Las que no se encuentran no tienen ingreso con el cual medir su costo."
+        title={t('Cobertura: etiquetas frente a las ventas de la app')}
+        subtitle={t('Cada orden con etiqueta se busca entre las ventas de la app. Las que no se encuentran no tienen ingreso con el cual medir su costo.')}
         filename="redo-cobertura"
         csv={(d?.coverage ?? []).map((c) => ({ Origen: c.label, Ordenes: c.orders, Monto: c.amount }))}
       >
@@ -309,10 +306,10 @@ export function RedoOverview() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Dónde está la orden</TableHead>
-                  <TableHead>Qué significa</TableHead>
-                  <TableHead className="text-right">Órdenes</TableHead>
-                  <TableHead className="text-right">Monto</TableHead>
+                  <TableHead>{t('Dónde está la orden')}</TableHead>
+                  <TableHead>{t('Qué significa')}</TableHead>
+                  <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                  <TableHead className="text-right">{t('Monto')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -335,8 +332,7 @@ export function RedoOverview() {
       </ChartCard>
 
       <Hint>
-        El gasto neto suma etiquetas, correcciones del carrier y comisiones, y resta las etiquetas anuladas y los
-        reclamos pagados. Las recargas de saldo no son costo: son dinero que adelantas a Redo (ver Facturación).
+        {t('El gasto neto suma etiquetas, correcciones del carrier y comisiones, y resta las etiquetas anuladas y los reclamos pagados. Las recargas de saldo no son costo: son dinero que adelantas a Redo (ver Facturación).')}
       </Hint>
     </div>
   )

@@ -58,7 +58,7 @@ const TABS: Tab[] = [
 ]
 
 const STORAGE_KEY = 'chk.walmart.tab'
-const VALID = new Set<string>(TABS.map((t) => t.id))
+const VALID = new Set<string>(TABS.map((tt) => tt.id))
 
 function initialTab(): TabId {
   try {
@@ -104,7 +104,7 @@ export function WalmartHub() {
     }
   }
 
-  const current = TABS.find((t) => t.id === tab) ?? TABS[0]
+  const current = TABS.find((tt) => tt.id === tab) ?? TABS[0]
   const Screen = SCREENS[current.id]
 
   return (
@@ -112,18 +112,18 @@ export function WalmartHub() {
       <WalmartScopeBar />
       <PageHeader title={`Walmart · ${current.label}`} showKpis={current.kpis} />
       <nav aria-label="Secciones de Walmart" className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b bg-white px-6 py-2 dark:bg-slate-900">
-        {TABS.map((t, i) => (
-          <div key={t.id} className="flex items-center">
-            {(i === 0 || TABS[i - 1].group !== t.group) && (
-              <span className="text-muted-foreground mr-2 ml-3 text-[11px] font-semibold tracking-wider uppercase first:ml-0">{t.group}</span>
+        {TABS.map((tt, i) => (
+          <div key={tt.id} className="flex items-center">
+            {(i === 0 || TABS[i - 1].group !== tt.group) && (
+              <span className="text-muted-foreground mr-2 ml-3 text-[11px] font-semibold tracking-wider uppercase first:ml-0">{tt.group}</span>
             )}
             <button
               type="button"
-              onClick={() => open(t.id)}
-              aria-current={t.id === tab ? 'page' : undefined}
-              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${t.id === tab ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'}`}
+              onClick={() => open(tt.id)}
+              aria-current={tt.id === tab ? 'page' : undefined}
+              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${tt.id === tab ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'}`}
             >
-              {t.label}
+              {tt.label}
             </button>
           </div>
         ))}

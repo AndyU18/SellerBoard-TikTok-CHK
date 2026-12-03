@@ -22,9 +22,9 @@ const NAME_BY_ABBR = Object.fromEntries(Object.entries(ABBR).map(([name, abbr]) 
 
 /** Acepta "Florida", "FL" o "florida" y devuelve la sigla, o null si no es un estado de EE. UU. */
 export const stateCode = (s: string | null | undefined): string | null => {
-  const t = (s ?? '').trim()
-  if (NAME_BY_ABBR[t.toUpperCase()]) return t.toUpperCase()
-  return BY_NAME[t.toLowerCase()] ?? null
+  const tt = (s ?? '').trim()
+  if (NAME_BY_ABBR[tt.toUpperCase()]) return tt.toUpperCase()
+  return BY_NAME[tt.toLowerCase()] ?? null
 }
 
 // Mapa ya proyectado (Albers, con Alaska y Hawái en recuadro) de us-atlas: no hace falta proyectar nada.

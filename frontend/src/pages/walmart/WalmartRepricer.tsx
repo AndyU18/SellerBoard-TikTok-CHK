@@ -347,9 +347,9 @@ export function WalmartRepricer() {
               <div>
                 <CardTitle className="text-base">SKU asignados</CardTitle>
                 <ul className="text-muted-foreground mt-1 space-y-0.5 text-xs">
-                  {ISSUE_ORDER.map((t) => (
-                    <li key={t}>
-                      <strong>{ISSUE[t].label}:</strong> {ISSUE[t].explain}
+                  {ISSUE_ORDER.map((tt) => (
+                    <li key={tt}>
+                      <strong>{ISSUE[tt].label}:</strong> {ISSUE[tt].explain}
                     </li>
                   ))}
                 </ul>

@@ -12,6 +12,7 @@ import { count, money } from '@/lib/format'
 import { redo } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const PAGE = 50
 
@@ -65,22 +66,22 @@ export function RedoCharges() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Redo: libro de cargos</h1>
+      <h1 className="text-2xl font-semibold">{t('Redo: libro de cargos')}</h1>
       <ErrorAlert message={data.error} />
 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-4">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted-foreground text-xs">Tipo</span>
+            <span className="text-muted-foreground text-xs">{t('Tipo')}</span>
             <select
               className="border-input bg-background h-9 rounded-md border px-2 text-sm"
               value={subtype}
               onChange={(e) => apply(setSubtype)(e.target.value)}
             >
-              <option value="">Todos</option>
+              <option value="">{t('Todos')}</option>
               {(d?.subtypes ?? []).map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -92,11 +93,11 @@ export function RedoCharges() {
               apply(setQ)(text.trim())
             }}
           >
-            <span className="text-muted-foreground text-xs">Orden o nota (Enter para buscar)</span>
+            <span className="text-muted-foreground text-xs">{t('Orden o nota (Enter para buscar)')}</span>
             <Input
               className="h-9 w-56"
               value={text}
-              placeholder="Ej. 5774…"
+              placeholder={t('Ej. 5774…')}
               onChange={(e) => setText(e.target.value)}
               onBlur={() => text.trim() !== q && apply(setQ)(text.trim())}
             />
@@ -110,46 +111,44 @@ export function RedoCharges() {
               setPage(0)
             }}
           >
-            Limpiar
+            {t('Limpiar')}
           </Button>
           <Button onClick={download} disabled={rows.length === 0} className="sm:ml-auto">
-            Descargar lo visible (CSV)
+            {t('Descargar lo visible (CSV)')}
           </Button>
         </CardContent>
       </Card>
 
-      <div className="text-muted-foreground text-xs">
-        Período global: {start ? `${start} a ${end}` : 'todo el historial'} (se cambia arriba, en la barra de período).
-      </div>
+      <div className="text-muted-foreground text-xs">{t('Período global: {{v}} (se cambia arriba, en la barra de período).', { v: start ? `${start} a ${end}` : 'todo el historial' })}</div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Por tipo de cargo (filtro actual)"
-          subtitle="Suma de los cargos de todo el filtro, no solo de la página. Clic en una porción para filtrar por ese tipo."
+          title={t('Por tipo de cargo (filtro actual)')}
+          subtitle={t('Suma de los cargos de todo el filtro, no solo de la página. Clic en una porción para filtrar por ese tipo.')}
           filename="redo-cargos-por-tipo"
           csv={(d?.by_subtype ?? []).map((x) => ({ Tipo: x.label, Cargos: x.count, Monto: x.amount }))}
         >
           {slices.length === 0 ? (
-            <EmptyChart>{data.loading ? 'Cargando…' : 'No hay cargos con estos filtros.'}</EmptyChart>
+            <EmptyChart>{data.loading ? t('Cargando…') : t('No hay cargos con estos filtros.')}</EmptyChart>
           ) : (
             <Donut slices={slices} format={money} centerLabel="monto" onSliceClick={(sl) => apply(setSubtype)(subtype === sl.id ? '' : sl.id)} />
           )}
         </ChartCard>
         <ChartCard
-          title="Cargos por día (filtro actual)"
-          subtitle="Monto diario de todo el filtro."
+          title={t('Cargos por día (filtro actual)')}
+          subtitle={t('Monto diario de todo el filtro.')}
           filename="redo-cargos-por-dia"
           csv={(d?.by_day ?? []).map((x) => ({ Fecha: x.date, Monto: x.amount }))}
         >
           {(d?.by_day.length ?? 0) === 0 ? (
-            <EmptyChart>{data.loading ? 'Cargando…' : 'No hay cargos con estos filtros.'}</EmptyChart>
+            <EmptyChart>{data.loading ? t('Cargando…') : t('No hay cargos con estos filtros.')}</EmptyChart>
           ) : (
             <ComboChart
               data={d?.by_day ?? []}
               xKey="date"
               height={240}
               xFormat={(v) => String(v).slice(5)}
-              series={[{ key: 'amount', label: 'Monto', type: 'bar', color: '#2563eb', format: money }]}
+              series={[{ key: 'amount', label: t('Monto'), type: 'bar', color: '#2563eb', format: money }]}
             />
           )}
         </ChartCard>
@@ -165,18 +164,18 @@ export function RedoCharges() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Orden</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead className="text-right">Monto</TableHead>
-                <TableHead>Nota</TableHead>
+                <TableHead>{t('Fecha')}</TableHead>
+                <TableHead>{t('Orden')}</TableHead>
+                <TableHead>{t('Tipo')}</TableHead>
+                <TableHead className="text-right">{t('Monto')}</TableHead>
+                <TableHead>{t('Nota')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'No hay cargos con estos filtros.'}
+                    {data.loading ? t('Cargando…') : t('No hay cargos con estos filtros.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -185,8 +184,8 @@ export function RedoCharges() {
                   <TableCell className="whitespace-nowrap">{r.created_at.slice(0, 10)}</TableCell>
                   <TableCell className="font-mono text-xs">{r.order ?? '—'}</TableCell>
                   <TableCell>
-                    {r.label}
-                    {!r.is_cost && <span className="text-muted-foreground ml-1 text-xs">(no es costo)</span>}
+                    {t(r.label)}
+                    {!r.is_cost && <span className="text-muted-foreground ml-1 text-xs">{t('(no es costo)')}</span>}
                   </TableCell>
                   <TableCell className={`text-right whitespace-nowrap ${r.amount < 0 ? 'text-green-700' : ''}`}>
                     {money(r.amount)}
@@ -202,22 +201,20 @@ export function RedoCharges() {
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">
-          Página {page + 1} de {pages}
+        <span className="text-muted-foreground">{t('Página {{v}} de {{pages}}', { v: page + 1, pages })}
         </span>
         <div className="flex gap-2">
           <Button variant="outline" disabled={page === 0 || data.loading} onClick={() => setPage((p) => p - 1)}>
-            Anterior
+            {t('Anterior')}
           </Button>
           <Button variant="outline" disabled={page + 1 >= pages || data.loading} onClick={() => setPage((p) => p + 1)}>
-            Siguiente
+            {t('Siguiente')}
           </Button>
         </div>
       </div>
 
       <Hint>
-        Los créditos (anulaciones, reclamos pagados) aparecen en verde porque reducen tu gasto. El CSV incluye solo los
-        50 cargos de la página que estás viendo.
+        {t('Los créditos (anulaciones, reclamos pagados) aparecen en verde porque reducen tu gasto. El CSV incluye solo los 50 cargos de la página que estás viendo.')}
       </Hint>
     </div>
   )

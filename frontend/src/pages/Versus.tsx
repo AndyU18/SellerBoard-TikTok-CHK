@@ -135,16 +135,16 @@ export function Versus() {
     const totals = new Map<string, { label: string; sales: number; channels: number }>()
     for (const r of allRows) {
       if (!r.sku) continue
-      const t = totals.get(r.sku) ?? { label: r.product_name ?? r.sku, sales: 0, channels: 0 }
-      t.sales += r.gross_sales
-      t.channels += 1
-      totals.set(r.sku, t)
+      const tt = totals.get(r.sku) ?? { label: r.product_name ?? r.sku, sales: 0, channels: 0 }
+      tt.sales += r.gross_sales
+      tt.channels += 1
+      totals.set(r.sku, tt)
     }
     return [...totals.entries()]
       .sort((x, y) => y[1].channels - x[1].channels || y[1].sales - x[1].sales)
-      .map(([skuId, t]) => ({
+      .map(([skuId, tt]) => ({
         value: skuId,
-        label: `${t.label} (${t.channels} ${t.channels === 1 ? 'canal' : 'canales'})`,
+        label: `${tt.label} (${tt.channels} ${tt.channels === 1 ? 'canal' : 'canales'})`,
       }))
   }, [allRows])
   const sku = skuOptions.some((o) => o.value === pickSku) ? pickSku : (skuOptions[0]?.value ?? '')

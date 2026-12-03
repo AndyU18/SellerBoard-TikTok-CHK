@@ -298,7 +298,7 @@ export function leverGains(b: Baseline, elasticity: number, includeAds = false):
     { key: 'shipping', label: 'Envío -10%', c: { ...base, shippingPct: -10 } },
     { key: 'units', label: 'Unidades +10%', c: { ...base, unitsPct: 10 } },
   ]
-  return tries.map((t) => ({ key: t.key, label: t.label, gain: simulate(b, t.c).monthlyProfit - start }))
+  return tries.map((tt) => ({ key: tt.key, label: tt.label, gain: simulate(b, tt.c).monthlyProfit - start }))
 }
 
 export interface SavedScenario {

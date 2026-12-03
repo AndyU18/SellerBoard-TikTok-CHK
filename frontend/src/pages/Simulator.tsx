@@ -363,7 +363,7 @@ export function Simulator() {
                 title="Sensibilidad: ¿qué mueve más la utilidad?"
                 subtitle="Cuánto cambia la utilidad mensual si cada variable sube o baja 10% desde el escenario actual (comisión: 10% de la comisión)."
                 filename="simulador-tornado"
-                csv={tornado.map((t) => ({ Variable: t.label, 'Baja 10%': Math.round(t.down * 100) / 100, 'Sube 10%': Math.round(t.up * 100) / 100 }))}
+                csv={tornado.map((tt) => ({ Variable: tt.label, 'Baja 10%': Math.round(tt.down * 100) / 100, 'Sube 10%': Math.round(tt.up * 100) / 100 }))}
               >
                 <ResponsiveContainer width="100%" height={Math.max(220, tornado.length * 48)}>
                   <BarChart data={tornado} layout="vertical" stackOffset="sign" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
@@ -372,13 +372,13 @@ export function Simulator() {
                     <YAxis type="category" dataKey="label" width={92} tick={{ fontSize: 11 }} />
                     <Tooltip
                       content={({ active, payload }) => {
-                        const t = active ? (payload?.[0]?.payload as (typeof tornado)[number] | undefined) : undefined
-                        return t ? (
+                        const tt = active ? (payload?.[0]?.payload as (typeof tornado)[number] | undefined) : undefined
+                        return tt ? (
                           <TipBox
-                            title={t.label}
+                            title={tt.label}
                             rows={[
-                              { label: 'Baja 10%', value: signed(t.down) },
-                              { label: 'Sube 10%', value: signed(t.up) },
+                              { label: 'Baja 10%', value: signed(tt.down) },
+                              { label: 'Sube 10%', value: signed(tt.up) },
                             ]}
                           />
                         ) : null

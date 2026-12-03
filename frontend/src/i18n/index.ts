@@ -68,8 +68,10 @@ export function setLang(lang: Lang): Lang {
 document.documentElement.lang = getLang()
 
 /** Traduce una frase en español. En español (o sin traducción) devuelve el mismo texto, con las variables aplicadas. */
-export function t(text: string, vars?: Record<string, string | number>): string {
-  return i18next.t(text, { defaultValue: text, ...vars })
+export function t(text: string, vars?: Record<string, string | number | null | undefined>): string {
+  // Una variable sin valor se muestra vacía (nunca "undefined" en pantalla).
+  const clean = vars ? Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v ?? ''])) : undefined
+  return i18next.t(text, { defaultValue: text, ...clean })
 }
 
 /** Marca un texto que vive en una constante (menús, etiquetas): no lo traduce, solo lo registra para `t(...)`. */

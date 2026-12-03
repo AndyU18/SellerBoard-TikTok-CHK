@@ -147,7 +147,7 @@ export function Creatives() {
         <ChartCard
           title="Contenidos con más ventas"
           subtitle="Barras = ventas (base de comisión); línea = vistas de los últimos 60 días (eje derecho, solo videos). Clic para ver su fila."
-          csv={top.map((t) => ({ contenido: t.name, ventas: t.gmv, ordenes: t.orders, vistas: t.views, utilidad: t.profit }))}
+          csv={top.map((tt) => ({ contenido: tt.name, ventas: tt.gmv, ordenes: tt.orders, vistas: tt.views, utilidad: tt.profit }))}
           filename="creativos-top-ventas"
         >
           {top.length === 0 ? (
@@ -235,13 +235,13 @@ export function Creatives() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(data.data?.by_type ?? []).map((t) => (
-                <TableRow key={t.content_type}>
-                  <TableCell>{TYPE_LABEL[t.content_type] ?? t.content_type}</TableCell>
-                  <TableCell className="text-right">{count(t.contents)}</TableCell>
-                  <TableCell className="text-right">{count(t.orders)}</TableCell>
-                  <TableCell className="text-right">{money(t.gmv)}</TableCell>
-                  <TableCell className={`text-right ${tone(t.profit)}`}>{money(t.profit)}</TableCell>
+              {(data.data?.by_type ?? []).map((tt) => (
+                <TableRow key={tt.content_type}>
+                  <TableCell>{TYPE_LABEL[tt.content_type] ?? tt.content_type}</TableCell>
+                  <TableCell className="text-right">{count(tt.contents)}</TableCell>
+                  <TableCell className="text-right">{count(tt.orders)}</TableCell>
+                  <TableCell className="text-right">{money(tt.gmv)}</TableCell>
+                  <TableCell className={`text-right ${tone(tt.profit)}`}>{money(tt.profit)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

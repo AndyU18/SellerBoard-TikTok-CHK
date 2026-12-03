@@ -148,18 +148,18 @@ export function ProfitTable({ rows, totals, groupBy, loading, cogsBySku, onCogsC
     getSortedRowModel: getSortedRowModel(),
   })
 
-  const footer = (t: ProfitRow): Record<string, ReactNode> => ({
-    units: count(t.units),
-    gross_sales: money(t.gross_sales),
-    platform_fees: money(neg(t.platform_fees)),
-    shipping_cost: money(neg(t.shipping_cost)),
-    ad_spend: money(neg(t.ad_spend)),
-    refund_amount: money(neg(t.refund_amount)),
-    cogs: money(neg(t.cogs)),
-    net_profit: <span className={tone(t.net_profit)}>{money(t.net_profit)}</span>,
-    unit_profit: <span className={tone(t.unit_profit)}>{money(t.unit_profit)}</span>,
-    margin: percent(t.margin),
-    roi: percent(t.roi),
+  const footer = (tt: ProfitRow): Record<string, ReactNode> => ({
+    units: count(tt.units),
+    gross_sales: money(tt.gross_sales),
+    platform_fees: money(neg(tt.platform_fees)),
+    shipping_cost: money(neg(tt.shipping_cost)),
+    ad_spend: money(neg(tt.ad_spend)),
+    refund_amount: money(neg(tt.refund_amount)),
+    cogs: money(neg(tt.cogs)),
+    net_profit: <span className={tone(tt.net_profit)}>{money(tt.net_profit)}</span>,
+    unit_profit: <span className={tone(tt.unit_profit)}>{money(tt.unit_profit)}</span>,
+    margin: percent(tt.margin),
+    roi: percent(tt.roi),
   })
 
   return (

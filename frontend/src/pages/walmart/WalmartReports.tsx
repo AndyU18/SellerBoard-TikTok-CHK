@@ -215,9 +215,9 @@ export function WalmartReports() {
   const report = data.data
 
   const requests = useMemo(() => report?.requests ?? [], [report])
-  const countOf = (t: ReportType) => requests.filter((r) => r.report_type === t).length
+  const countOf = (tt: ReportType) => requests.filter((r) => r.report_type === tt).length
   const visible = useMemo(() => (filter === 'all' ? requests : requests.filter((r) => r.report_type === filter)), [requests, filter])
-  const missingTypes = report ? REPORT_TYPES.filter((t) => countOf(t) === 0) : []
+  const missingTypes = report ? REPORT_TYPES.filter((tt) => countOf(tt) === 0) : []
   const ready = requests.filter(isReady).length
   const loading = data.loading && !report
 
@@ -238,7 +238,7 @@ export function WalmartReports() {
         <Kpi title="Listas para ver" value={report ? count(ready) : loading ? 'Cargando…' : NO_VALUE} hint="Estado READY" />
         <Kpi
           title="Por tipo"
-          value={report ? REPORT_TYPES.map((t) => `${t} ${countOf(t)}`).join(' · ') : loading ? 'Cargando…' : NO_VALUE}
+          value={report ? REPORT_TYPES.map((tt) => `${tt} ${countOf(tt)}`).join(' · ') : loading ? 'Cargando…' : NO_VALUE}
         />
       </section>
 
@@ -246,9 +246,9 @@ export function WalmartReports() {
 
       {report && (
         <>
-          {missingTypes.map((t) => (
-            <Callout key={t} tone="info">
-              No hay solicitudes de reporte {t}; crear reportes requiere una acción de escritura que esta app no hace.
+          {missingTypes.map((tt) => (
+            <Callout key={tt} tone="info">
+              No hay solicitudes de reporte {tt}; crear reportes requiere una acción de escritura que esta app no hace.
             </Callout>
           ))}
 
@@ -261,7 +261,7 @@ export function WalmartReports() {
                   value={filter}
                   options={[
                     { value: 'all', label: 'Todos', count: requests.length },
-                    ...REPORT_TYPES.map((t) => ({ value: t, label: t, count: countOf(t) })),
+                    ...REPORT_TYPES.map((tt) => ({ value: tt, label: tt, count: countOf(tt) })),
                   ]}
                   onChange={setFilter}
                 />

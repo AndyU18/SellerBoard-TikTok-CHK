@@ -98,8 +98,8 @@ export function OrderProfit() {
 
   // El buscador espera 300 ms después de la última tecla antes de consultar.
   useEffect(() => {
-    const t = setTimeout(() => setQ(text.trim()), 300)
-    return () => clearTimeout(t)
+    const tt = setTimeout(() => setQ(text.trim()), 300)
+    return () => clearTimeout(tt)
   }, [text])
 
   const filterKey = [start, end, channelParam, account, q, onlyLoss, sort, driver, bin].join('|')

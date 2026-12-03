@@ -59,7 +59,7 @@ type Selection = { sections: Set<string>; tables: Set<string>; metrics: Set<stri
 function fullSelection(cat: ReportCatalog): Selection {
   return {
     sections: new Set(cat.sections.map((s) => s.id)),
-    tables: new Set(cat.sections.flatMap((s) => s.tables.map((t) => t.id))),
+    tables: new Set(cat.sections.flatMap((s) => s.tables.map((tt) => tt.id))),
     metrics: new Set(cat.metrics.map((m) => m.id)),
   }
 }
@@ -108,7 +108,7 @@ function SectionPicker({
     <ul className="divide-y rounded-md border">
       {cat.sections.map((s) => {
         const on = sel.sections.has(s.id)
-        const picked = s.tables.filter((t) => sel.tables.has(t.id)).length
+        const picked = s.tables.filter((tt) => sel.tables.has(tt.id)).length
         const expanded = open === s.id
         return (
           <li key={s.id} className="p-2">
@@ -136,16 +136,16 @@ function SectionPicker({
             {expanded && (
               <div className="mt-2 ml-6 space-y-2">
                 <div className="grid gap-1 sm:grid-cols-2">
-                  {s.tables.map((t) => (
-                    <label key={t.id} className="flex items-start gap-2 text-sm">
+                  {s.tables.map((tt) => (
+                    <label key={tt.id} className="flex items-start gap-2 text-sm">
                       <input
                         type="checkbox"
                         className="mt-1"
-                        checked={sel.tables.has(t.id)}
+                        checked={sel.tables.has(tt.id)}
                         disabled={!on}
-                        onChange={(e) => setSel({ ...sel, tables: toggle(sel.tables, t.id, e.target.checked) })}
+                        onChange={(e) => setSel({ ...sel, tables: toggle(sel.tables, tt.id, e.target.checked) })}
                       />
-                      <span>{t.name}</span>
+                      <span>{tt.name}</span>
                     </label>
                   ))}
                 </div>
@@ -212,18 +212,18 @@ function SheetPreview({ section }: { section: ReportSection }) {
         ))}
       </ul>
       {section.tables.length === 0 && <p className="text-muted-foreground text-sm">Sin tablas seleccionadas.</p>}
-      {section.tables.map((t) => {
-        const cols = columnsOf(t.rows)
-        const total = t.total_rows ?? t.rows.length
+      {section.tables.map((tt) => {
+        const cols = columnsOf(tt.rows)
+        const total = tt.total_rows ?? tt.rows.length
         return (
-          <div key={t.id} className="space-y-1">
+          <div key={tt.id} className="space-y-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 className="text-sm font-medium">{t.name}</h4>
+              <h4 className="text-sm font-medium">{tt.name}</h4>
               <span className="text-muted-foreground text-xs">
-                {total > t.rows.length ? `Mostrando ${t.rows.length} de ${total} filas` : `${total} fila(s)`}
+                {total > tt.rows.length ? `Mostrando ${tt.rows.length} de ${total} filas` : `${total} fila(s)`}
               </span>
             </div>
-            {t.rows.length === 0 ? (
+            {tt.rows.length === 0 ? (
               <p className="text-muted-foreground text-xs">(sin filas en el periodo)</p>
             ) : (
               <div className="max-h-96 overflow-auto rounded-md border">
@@ -238,7 +238,7 @@ function SheetPreview({ section }: { section: ReportSection }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {t.rows.map((row, i) => (
+                    {tt.rows.map((row, i) => (
                       <tr key={i} className="border-t">
                         {cols.map((c) => {
                           const v = row[c] ?? null
@@ -360,10 +360,10 @@ export function TikTokMonthlyReport() {
     ...compare,
   })
 
-  function applyTemplate(t: ReportTemplate) {
+  function applyTemplate(tt: ReportTemplate) {
     if (!cat) return
-    const c = t.config
-    const [start, end] = t.window
+    const c = tt.config
+    const [start, end] = tt.window
     if (isFullMonth(start, end)) {
       setCustom(false)
       setMonth(start.slice(0, 7))

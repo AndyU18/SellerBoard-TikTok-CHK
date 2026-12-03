@@ -12,6 +12,7 @@ import { api, CHANNEL_LABEL, type Filters, type SettlementRow } from '@/lib/api'
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 /** Lo que no cuadra en un estado de cuenta: ventas - comisiones - envío + ajustes - neto depositado. */
 const gap = (r: SettlementRow) => r.gross_amount - r.fees_amount - r.shipping_amount + r.adjustment_amount - r.net_payout
@@ -19,23 +20,23 @@ const monthOf = (r: SettlementRow) => (r.statement_date ?? r.payout_date ?? '').
 
 const LABEL_KIND: Record<LabelKind, { label: string; explain: string; pill: string }> = {
   order: {
-    label: 'Orden de venta',
+    label: msg('Orden de venta'),
     explain: 'Ya está en la utilidad de su orden.',
     pill: PILL.green,
   },
   sample: {
-    label: 'Muestra a creador',
+    label: msg('Muestra a creador'),
     explain: 'Su costo se ve en Muestras; no entra a la utilidad.',
     pill: PILL.blue,
   },
   shipment_without_order: {
-    label: 'Envío sin orden de venta',
+    label: msg('Envío sin orden de venta'),
     explain:
       'Hay envío pero la orden aún no se liquida (o se canceló). Suele ser dinero ya gastado con ingreso pendiente.',
     pill: PILL.amber,
   },
   unmatched: {
-    label: 'Sin coincidencia',
+    label: msg('Sin coincidencia'),
     explain: 'La etiqueta no corresponde a ninguna orden ni envío conocidos: órdenes viejas, otra tienda o un error.',
     pill: PILL.red,
   },
@@ -64,12 +65,12 @@ export function Reconciliation() {
     const net = sum((r) => r.net_payout)
     const other = net - (gross - fees - ship + adj)
     return [
-      { id: 'gross', label: 'Lo vendido', kind: 'total', value: gross },
-      { id: 'fees', label: 'Comisiones', kind: 'delta', value: -fees },
-      { id: 'shipping', label: 'Envío', kind: 'delta', value: -ship },
-      { id: 'adj', label: 'Reembolsos y ajustes', kind: 'delta', value: adj },
-      ...(Math.abs(other) >= 0.5 ? [{ id: 'other', label: 'Otras diferencias', kind: 'delta' as const, value: other }] : []),
-      { id: 'net', label: 'Lo liquidado', kind: 'total', value: net },
+      { id: 'gross', label: t('Lo vendido'), kind: 'total', value: gross },
+      { id: 'fees', label: t('Comisiones'), kind: 'delta', value: -fees },
+      { id: 'shipping', label: t('Envío'), kind: 'delta', value: -ship },
+      { id: 'adj', label: t('Reembolsos y ajustes'), kind: 'delta', value: adj },
+      ...(Math.abs(other) >= 0.5 ? [{ id: 'other', label: t('Otras diferencias'), kind: 'delta' as const, value: other }] : []),
+      { id: 'net', label: t('Lo liquidado'), kind: 'total', value: net },
     ]
   }, [statements])
 
@@ -83,7 +84,7 @@ export function Reconciliation() {
       net: (r) => r.net_payout,
     }
     const f = by[st.id] ?? by.gross
-    setDetail({ title: `Estados de cuenta con más peso en «${st.label}»`, rows: [...statements].sort((a, b) => f(b) - f(a)).slice(0, 15) })
+    setDetail({ title: t('Estados de cuenta con más peso en «{{label}}»', { label: st.label }), rows: [...statements].sort((a, b) => f(b) - f(a)).slice(0, 15) })
   }
 
   // Diferencias por mes y canal (suma de lo que no cuadra en cada estado de cuenta).
@@ -104,69 +105,67 @@ export function Reconciliation() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Conciliación y fugas</h1>
+      <h1 className="text-2xl font-semibold">{t('Conciliación y fugas')}</h1>
       <ErrorAlert message={data.error} />
       <ErrorAlert message={cash.error} />
 
       {((sm?.failed_payments ?? 0) > 0 || (sm?.stuck_payments ?? 0) > 0) && (
         <Callout tone="danger">
           <strong>
-            {money(sm?.failed_payments ?? 0)} en pagos fallidos y {money(sm?.stuck_payments ?? 0)} sin depositar tras{' '}
-            {d?.settlements.stuck_days} días.
-          </strong>{' '}
+            {t('{{money}} en pagos fallidos y {{money2}} sin depositar tras {{v}} días.', { money: money(sm?.failed_payments ?? 0), money2: money(sm?.stuck_payments ?? 0), v: d?.settlements.stuck_days })}</strong>{' '}
           Revisa la cuenta bancaria en el panel de cada plataforma.
         </Callout>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Etiquetas sin explicar"
+          title={t('Etiquetas sin explicar')}
           value={money(sm?.unassigned_labels_total ?? 0)}
-          hint={`${count(sm?.unassigned_labels_count ?? 0)} órdenes de Redo sin venta asociada`}
+          hint={t('{{count}} órdenes de Redo sin venta asociada', { count: count(sm?.unassigned_labels_count ?? 0) })}
           className={(sm?.unassigned_labels_total ?? 0) > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Líneas sin comisión"
+          title={t('Líneas sin comisión')}
           value={count(sm?.zero_fee_lines ?? 0)}
-          hint="venta con comisión $0 (posible dato faltante)"
+          hint={t('venta con comisión $0 (posible dato faltante)')}
           className={(sm?.zero_fee_lines ?? 0) > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Comisión anormal"
+          title={t('Comisión anormal')}
           value={count(sm?.high_fee_lines ?? 0)}
-          hint="más del doble de la tasa típica del canal"
+          hint={t('más del doble de la tasa típica del canal')}
           className={(sm?.high_fee_lines ?? 0) > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Canales con cambio de tasa"
+          title={t('Canales con cambio de tasa')}
           value={count(sm?.fee_drift_channels ?? 0)}
-          hint="2 puntos o más contra las semanas anteriores"
+          hint={t('2 puntos o más contra las semanas anteriores')}
           className={(sm?.fee_drift_channels ?? 0) > 0 ? 'text-red-600' : ''}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="De lo vendido a lo que realmente se liquida"
-          subtitle="Suma de los estados de cuenta del período global. Clic en una barra para ver qué estados pesan más."
+          title={t('De lo vendido a lo que realmente se liquida')}
+          subtitle={t('Suma de los estados de cuenta del período global. Clic en una barra para ver qué estados pesan más.')}
           csv={steps.map((x) => ({ concepto: x.label, tipo: x.kind === 'total' ? 'total' : 'cambio', monto: x.value }))}
           filename="conciliacion-cascada"
         >
           {steps.length === 0 ? (
-            <EmptyChart>{cash.loading ? 'Cargando…' : 'Sin estados de cuenta en este período.'}</EmptyChart>
+            <EmptyChart>{cash.loading ? t('Cargando…') : t('Sin estados de cuenta en este período.')}</EmptyChart>
           ) : (
             <Waterfall steps={steps} onStepClick={onStep} />
           )}
         </ChartCard>
 
         <ChartCard
-          title="Diferencias por mes y canal"
-          subtitle="Ventas - comisiones - envío + ajustes - neto depositado. Cerca de $0 = el estado cuadra. Clic en un mes para ver sus estados."
+          title={t('Diferencias por mes y canal')}
+          subtitle={t('Ventas - comisiones - envío + ajustes - neto depositado. Cerca de $0 = el estado cuadra. Clic en un mes para ver sus estados.')}
           csv={gaps.map((g) => ({ ...g }))}
           filename="conciliacion-diferencias"
         >
           {gaps.length === 0 ? (
-            <EmptyChart>{cash.loading ? 'Cargando…' : 'Sin estados de cuenta en este período.'}</EmptyChart>
+            <EmptyChart>{cash.loading ? t('Cargando…') : t('Sin estados de cuenta en este período.')}</EmptyChart>
           ) : (
             <ComboChart
               data={gaps}
@@ -175,7 +174,7 @@ export function Reconciliation() {
               series={channels.map((c, i) => ({ key: c, label: CHANNEL_LABEL[c] ?? c, type: 'bar' as const, color: PALETTE[i % PALETTE.length] }))}
               onPointClick={(r) => {
                 const month = String(r.month)
-                setDetail({ title: `Estados de cuenta de ${month}`, rows: statements.filter((x) => monthOf(x) === month) })
+                setDetail({ title: t('Estados de cuenta de {{month}}', { month }), rows: statements.filter((x) => monthOf(x) === month) })
               }}
             />
           )}
@@ -185,24 +184,24 @@ export function Reconciliation() {
       {detail && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base">{detail.title}</CardTitle>
+            <CardTitle className="text-base">{t(detail.title)}</CardTitle>
             <button type="button" onClick={() => setDetail(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
-              Cerrar
+              {t('Cerrar')}
             </button>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Canal</TableHead>
-                  <TableHead>Estado de cuenta</TableHead>
-                  <TableHead>Cierre</TableHead>
-                  <TableHead className="text-right">Ventas</TableHead>
-                  <TableHead className="text-right">Comisiones</TableHead>
-                  <TableHead className="text-right">Envío</TableHead>
-                  <TableHead className="text-right">Ajustes</TableHead>
-                  <TableHead className="text-right">Neto</TableHead>
-                  <TableHead className="text-right">Diferencia</TableHead>
+                  <TableHead>{t('Canal')}</TableHead>
+                  <TableHead>{t('Estado de cuenta')}</TableHead>
+                  <TableHead>{t('Cierre')}</TableHead>
+                  <TableHead className="text-right">{t('Ventas')}</TableHead>
+                  <TableHead className="text-right">{t('Comisiones')}</TableHead>
+                  <TableHead className="text-right">{t('Envío')}</TableHead>
+                  <TableHead className="text-right">{t('Ajustes')}</TableHead>
+                  <TableHead className="text-right">{t('Neto')}</TableHead>
+                  <TableHead className="text-right">{t('Diferencia')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -229,16 +228,16 @@ export function Reconciliation() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Cargos de etiquetas (Redo) según su orden</CardTitle>
+          <CardTitle>{t('Cargos de etiquetas (Redo) según su orden')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Qué significa</TableHead>
-                <TableHead className="text-right">Órdenes</TableHead>
-                <TableHead className="text-right">Monto</TableHead>
+                <TableHead>{t('Tipo')}</TableHead>
+                <TableHead>{t('Qué significa')}</TableHead>
+                <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                <TableHead className="text-right">{t('Monto')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -258,8 +257,8 @@ export function Reconciliation() {
       </Card>
 
       <ChartCard
-        title="Cargos de etiquetas por mes según su orden"
-        subtitle="Dinero cobrado por Redo y a qué corresponde. Lo amarillo y rojo es lo que no se explica con una venta."
+        title={t('Cargos de etiquetas por mes según su orden')}
+        subtitle={t('Dinero cobrado por Redo y a qué corresponde. Lo amarillo y rojo es lo que no se explica con una venta.')}
         csv={(d?.labels.by_month ?? []).map((m) => ({ ...m }))}
         filename="conciliacion-etiquetas-por-mes"
       >
@@ -278,23 +277,23 @@ export function Reconciliation() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Etiquetas más caras sin orden de venta</CardTitle>
+          <CardTitle>{t('Etiquetas más caras sin orden de venta')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Orden</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Cobrada</TableHead>
-                <TableHead className="text-right">Monto</TableHead>
+                <TableHead>{t('Orden')}</TableHead>
+                <TableHead>{t('Tipo')}</TableHead>
+                <TableHead>{t('Cobrada')}</TableHead>
+                <TableHead className="text-right">{t('Monto')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {(d?.labels.unmatched.length ?? 0) === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
-                    {data.loading ? 'Cargando…' : 'No hay etiquetas sin explicar.'}
+                    {data.loading ? t('Cargando…') : t('No hay etiquetas sin explicar.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -316,18 +315,18 @@ export function Reconciliation() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Tasa de comisión por canal</CardTitle>
+            <CardTitle>{t('Tasa de comisión por canal')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Canal</TableHead>
-                  <TableHead className="text-right">Líneas</TableHead>
-                  <TableHead className="text-right">Típica</TableHead>
-                  <TableHead className="text-right">Reciente</TableHead>
-                  <TableHead className="text-right">Anterior</TableHead>
-                  <TableHead className="text-right">Cambio</TableHead>
+                  <TableHead>{t('Canal')}</TableHead>
+                  <TableHead className="text-right">{t('Líneas')}</TableHead>
+                  <TableHead className="text-right">{t('Típica')}</TableHead>
+                  <TableHead className="text-right">{t('Reciente')}</TableHead>
+                  <TableHead className="text-right">{t('Anterior')}</TableHead>
+                  <TableHead className="text-right">{t('Cambio')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -352,24 +351,24 @@ export function Reconciliation() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Pagos fallidos y atorados</CardTitle>
+            <CardTitle>{t('Pagos fallidos y atorados')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Canal</TableHead>
-                  <TableHead>Estado de cuenta</TableHead>
-                  <TableHead>Cierre</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Monto</TableHead>
+                  <TableHead>{t('Canal')}</TableHead>
+                  <TableHead>{t('Estado de cuenta')}</TableHead>
+                  <TableHead>{t('Cierre')}</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
+                  <TableHead className="text-right">{t('Monto')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {payments.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin pagos fallidos ni atorados.'}
+                      {data.loading ? t('Cargando…') : t('Sin pagos fallidos ni atorados.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -398,24 +397,24 @@ export function Reconciliation() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Líneas con comisión anormal</CardTitle>
+            <CardTitle>{t('Líneas con comisión anormal')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Orden</TableHead>
+                  <TableHead>{t('Orden')}</TableHead>
                   <TableHead>SKU</TableHead>
-                  <TableHead className="text-right">Venta</TableHead>
-                  <TableHead className="text-right">Comisión</TableHead>
-                  <TableHead className="text-right">Tasa (típica)</TableHead>
+                  <TableHead className="text-right">{t('Venta')}</TableHead>
+                  <TableHead className="text-right">{t('Comisión')}</TableHead>
+                  <TableHead className="text-right">{t('Tasa (típica)')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(d?.fees.high_fee.length ?? 0) === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin comisiones fuera de lo normal.'}
+                      {data.loading ? t('Cargando…') : t('Sin comisiones fuera de lo normal.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -437,23 +436,23 @@ export function Reconciliation() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Líneas con comisión $0</CardTitle>
+            <CardTitle>{t('Líneas con comisión $0')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Orden</TableHead>
+                  <TableHead>{t('Orden')}</TableHead>
                   <TableHead>SKU</TableHead>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead className="text-right">Venta</TableHead>
+                  <TableHead>{t('Fecha')}</TableHead>
+                  <TableHead className="text-right">{t('Venta')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(d?.fees.zero_fee.length ?? 0) === 0 && (
                   <TableRow>
                     <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Todas las ventas traen comisión.'}
+                      {data.loading ? t('Cargando…') : t('Todas las ventas traen comisión.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -472,9 +471,7 @@ export function Reconciliation() {
       </div>
 
       <Hint>
-        Cada cargo de etiqueta se cruza por número de orden con tus ventas y con los envíos de la plataforma. Los “sin
-        orden de venta” no siempre son fuga: en TikTok Shop solo entran a la utilidad las órdenes ya liquidadas, así que
-        la etiqueta de una orden pendiente aparece aquí hasta que se liquide.
+        {t('Cada cargo de etiqueta se cruza por número de orden con tus ventas y con los envíos de la plataforma. Los “sin orden de venta” no siempre son fuga: en TikTok Shop solo entran a la utilidad las órdenes ya liquidadas, así que la etiqueta de una orden pendiente aparece aquí hasta que se liquide.')}
       </Hint>
     </div>
   )

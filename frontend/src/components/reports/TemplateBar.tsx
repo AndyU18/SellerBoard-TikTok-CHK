@@ -22,9 +22,9 @@ const PERIOD_LABEL: Record<PeriodMode, string> = {
 
 type Group = 'builtin' | 'mine' | 'shared'
 
-function groupOf(t: ReportTemplate): Group {
-  if (t.builtin) return 'builtin'
-  return t.can_edit ? 'mine' : 'shared'
+function groupOf(tt: ReportTemplate): Group {
+  if (tt.builtin) return 'builtin'
+  return tt.can_edit ? 'mine' : 'shared'
 }
 
 const GROUPS: { key: Group; label: string }[] = [
@@ -61,7 +61,7 @@ export function TemplateBar({
   const [form, setForm] = useState<FormState | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null)
-  const selected = templates?.find((t) => t.id === selectedId) ?? null
+  const selected = templates?.find((tt) => tt.id === selectedId) ?? null
 
   async function run(action: () => Promise<string>, done: string) {
     setBusy(true)
@@ -87,22 +87,22 @@ export function TemplateBar({
     void run(async () => (await tiktokReportApi.createTemplate(body)).id, `Plantilla «${body.name}» guardada.`)
   }
 
-  const saveChanges = (t: ReportTemplate) => {
+  const saveChanges = (tt: ReportTemplate) => {
     const body: TemplateInput = {
-      name: t.name,
-      description: t.description,
-      is_shared: t.is_shared,
-      config: buildConfig(t.config.period),
+      name: tt.name,
+      description: tt.description,
+      is_shared: tt.is_shared,
+      config: buildConfig(tt.config.period),
     }
-    void run(async () => (await tiktokReportApi.updateTemplate(t.id, body)).id, `«${t.name}» actualizada.`)
+    void run(async () => (await tiktokReportApi.updateTemplate(tt.id, body)).id, `«${tt.name}» actualizada.`)
   }
 
-  const remove = (t: ReportTemplate) => {
-    if (!window.confirm(`¿Borrar la plantilla «${t.name}»? No se puede deshacer.`)) return
+  const remove = (tt: ReportTemplate) => {
+    if (!window.confirm(`¿Borrar la plantilla «${tt.name}»? No se puede deshacer.`)) return
     void run(async () => {
-      await tiktokReportApi.deleteTemplate(t.id)
+      await tiktokReportApi.deleteTemplate(tt.id)
       return ''
-    }, `«${t.name}» borrada.`)
+    }, `«${tt.name}» borrada.`)
   }
 
   return (
@@ -118,14 +118,14 @@ export function TemplateBar({
           >
             <option value="">{loading ? 'Cargando…' : '— Elige una plantilla —'}</option>
             {GROUPS.map((g) => {
-              const items = (templates ?? []).filter((t) => groupOf(t) === g.key)
+              const items = (templates ?? []).filter((tt) => groupOf(tt) === g.key)
               if (!items.length) return null
               return (
                 <optgroup key={g.key} label={g.label}>
-                  {items.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                      {g.key === 'mine' && t.is_shared ? ' (compartida)' : ''}
+                  {items.map((tt) => (
+                    <option key={tt.id} value={tt.id}>
+                      {tt.name}
+                      {g.key === 'mine' && tt.is_shared ? ' (compartida)' : ''}
                     </option>
                   ))}
                 </optgroup>

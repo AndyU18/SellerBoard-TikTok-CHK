@@ -270,8 +270,8 @@ export function TikTokCreatorOpportunities() {
             <SortSelect value={sort} onChange={(v) => update({ sort: v })} />
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {TOGGLES.map((t) => (
-              <ToggleFilter key={t.key} label={t.label} checked={filters[t.key]} onChange={(v) => update({ [t.key]: v })} />
+            {TOGGLES.map((tt) => (
+              <ToggleFilter key={tt.key} label={tt.label} checked={filters[tt.key]} onChange={(v) => update({ [tt.key]: v })} />
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">

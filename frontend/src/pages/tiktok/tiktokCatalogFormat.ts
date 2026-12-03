@@ -33,6 +33,6 @@ export function matchesSearch(search: string, ...fields: (string | null | undefi
 
 /** Recorta un título largo para etiquetas de gráficas. */
 export function clip(text: string | null | undefined, max: number): string {
-  const t = text ?? NO_VALUE
-  return t.length > max ? `${t.slice(0, max - 1)}…` : t
+  const tt = text ?? NO_VALUE
+  return tt.length > max ? `${tt.slice(0, max - 1)}…` : tt
 }

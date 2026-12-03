@@ -7,7 +7,10 @@
  * ventas = sales · liquidación = settlement · bitácora = activity log · creativos = creatives · anuncio = ad ·
  * tope = cap · reembolsos = refunds · tarifas de la plataforma = platform fees · período = period.
  */
+import money from '@/i18n/en-money'
+
 const en: Record<string, string> = {
+  ...money,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',

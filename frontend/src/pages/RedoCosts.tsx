@@ -13,13 +13,14 @@ import { count, money } from '@/lib/format'
 import { daysFromPreset, redo, type RedoCostBucket, type RedoOrderRow, type RedoOrigin } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const ORIGIN_LABEL: Record<RedoOrigin, { label: string; pill: string }> = {
-  tiktok_shop: { label: 'TikTok Shop', pill: PILL.green },
-  walmart: { label: 'Walmart', pill: PILL.blue },
-  tiktok_pendiente: { label: 'TikTok (sin sincronizar)', pill: PILL.amber },
-  shopify: { label: 'Shopify (sin integrar)', pill: PILL.slate },
-  otro: { label: 'Otro', pill: PILL.slate },
+  tiktok_shop: { label: msg('TikTok Shop'), pill: PILL.green },
+  walmart: { label: msg('Walmart'), pill: PILL.blue },
+  tiktok_pendiente: { label: msg('TikTok (sin sincronizar)'), pill: PILL.amber },
+  shopify: { label: msg('Shopify (sin integrar)'), pill: PILL.slate },
+  otro: { label: msg('Otro'), pill: PILL.slate },
 }
 
 /** Rangos de costo que entrega la API (mismos textos que backend/app/redo_analytics.py BUCKETS). */
@@ -35,9 +36,9 @@ type SortKey = 'cost' | 'orders' | 'avg_cost' | 'cost_per_unit' | 'share_of_sale
 type Metric = 'avg_cost' | 'cost' | 'share_of_sales'
 
 const METRICS: { value: Metric; label: string }[] = [
-  { value: 'avg_cost', label: 'Costo promedio por orden' },
-  { value: 'cost', label: 'Costo total' },
-  { value: 'share_of_sales', label: '% de la venta' },
+  { value: 'avg_cost', label: msg('Costo promedio por orden') },
+  { value: 'cost', label: msg('Costo total') },
+  { value: 'share_of_sales', label: msg('% de la venta') },
 ]
 
 const channelName = (key: string) => CHANNEL_LABEL[key as Channel] ?? key
@@ -48,14 +49,14 @@ function OrdersTable({ rows, empty, focus }: { rows: RedoOrderRow[]; empty: stri
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Orden</TableHead>
-          <TableHead>Origen</TableHead>
-          <TableHead>Estado</TableHead>
-          <TableHead>Fecha</TableHead>
-          <TableHead className="text-right">Etiquetas</TableHead>
-          <TableHead className="text-right">Corrección</TableHead>
-          <TableHead className="text-right">Venta neta</TableHead>
-          <TableHead className="text-right">Costo</TableHead>
+          <TableHead>{t('Orden')}</TableHead>
+          <TableHead>{t('Origen')}</TableHead>
+          <TableHead>{t('Estado')}</TableHead>
+          <TableHead>{t('Fecha')}</TableHead>
+          <TableHead className="text-right">{t('Etiquetas')}</TableHead>
+          <TableHead className="text-right">{t('Corrección')}</TableHead>
+          <TableHead className="text-right">{t('Venta neta')}</TableHead>
+          <TableHead className="text-right">{t('Costo')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -76,7 +77,7 @@ function OrdersTable({ rows, empty, focus }: { rows: RedoOrderRow[]; empty: stri
             <TableCell>{o.date}</TableCell>
             <TableCell className="text-right">
               {count(o.labels)}
-              {o.voids > 0 && <span className="text-muted-foreground"> ({o.voids} anul.)</span>}
+              {o.voids > 0 && <span className="text-muted-foreground">{t(' ({{voids}} anul.)', { voids: o.voids })}</span>}
             </TableCell>
             <TableCell className={`text-right ${o.surcharge > 0 ? 'text-amber-600' : ''}`}>{money(o.surcharge)}</TableCell>
             <TableCell className="text-right">{money(o.net_sales)}</TableCell>
@@ -107,7 +108,7 @@ export function RedoCosts() {
   const [focusOrder, setFocusOrder] = useState<string | null>(null)
   const data = useAsync(() => redo.costs(days), [days])
   const d = data.data
-  const empty = (msg: string) => <EmptyChart>{data.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{data.loading ? t('Cargando…') : msg}</EmptyChart>
 
   const states = useMemo(() => {
     const rows = [...(d?.by_state ?? [])]
@@ -164,7 +165,7 @@ export function RedoCosts() {
     for (const o of [...(d?.top_orders ?? []), ...(d?.relabeled_orders ?? [])]) seen.set(o.order, o)
     return [...seen.values()].map((o) => ({
       id: o.order,
-      label: `Orden ${o.order}`,
+      label: t('Orden {{order}}', { order: o.order }),
       x: o.cost,
       y: o.surcharge,
       z: Math.max(o.net_sales ?? 0, 1),
@@ -177,28 +178,26 @@ export function RedoCosts() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Redo: costo por orden</h1>
+        <h1 className="text-2xl font-semibold">{t('Redo: costo por orden')}</h1>
         {d && (
-          <p className="text-muted-foreground text-xs">
-            Del {d.window.start} al {d.window.end} (período global: {days} días)
-          </p>
+          <p className="text-muted-foreground text-xs">{t('Del {{start}} al {{end}} (período global: {{days}} días)', { start: d.window.start, end: d.window.end, days })}</p>
         )}
       </div>
 
       <ErrorAlert message={data.error} />
-      {data.loading && !d && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {data.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
 
       {(d?.unmatched_orders ?? 0) > 0 && (
         <Callout tone="warning">
-          <strong>{count(d?.unmatched_orders)} órdenes con etiqueta no están en las ventas de la app</strong> (TikTok
+          <strong>{t('{{count}} órdenes con etiqueta no están en las ventas de la app', { count: count(d?.unmatched_orders) })}</strong> (TikTok
           sin sincronizar, Shopify sin integrar u otras), así que no aparecen en las tablas por canal y por estado.
           Las {count(d?.matched_orders)} restantes sí se pudieron comparar con su venta.
         </Callout>
       )}
 
       <ChartCard
-        title="Por canal de venta"
-        subtitle="Barras: costo total. Línea (eje derecho): costo promedio por orden."
+        title={t('Por canal de venta')}
+        subtitle={t('Barras: costo total. Línea (eje derecho): costo promedio por orden.')}
         filename="redo-por-canal"
         csv={channels.map((c) => ({
           Canal: c.name,
@@ -219,20 +218,20 @@ export function RedoCosts() {
               height={240}
               rightFormat={(v) => `$${v.toFixed(0)}`}
               series={[
-                { key: 'cost', label: 'Costo total', type: 'bar', color: '#2563eb', format: money },
-                { key: 'avg_cost', label: 'Costo promedio por orden', type: 'line', axis: 'right', color: '#dc2626', format: money },
+                { key: 'cost', label: t('Costo total'), type: 'bar', color: '#2563eb', format: money },
+                { key: 'avg_cost', label: t('Costo promedio por orden'), type: 'line', axis: 'right', color: '#dc2626', format: money },
               ]}
             />
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Canal</TableHead>
-                    <TableHead className="text-right">Órdenes</TableHead>
-                    <TableHead className="text-right">Costo</TableHead>
-                    <TableHead className="text-right">Costo promedio</TableHead>
-                    <TableHead className="text-right">Costo por unidad</TableHead>
-                    <TableHead className="text-right">% de la venta neta</TableHead>
+                    <TableHead>{t('Canal')}</TableHead>
+                    <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                    <TableHead className="text-right">{t('Costo')}</TableHead>
+                    <TableHead className="text-right">{t('Costo promedio')}</TableHead>
+                    <TableHead className="text-right">{t('Costo por unidad')}</TableHead>
+                    <TableHead className="text-right">{t('% de la venta neta')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -256,8 +255,8 @@ export function RedoCosts() {
       </ChartCard>
 
       <ChartCard
-        title="Mapa de EE. UU. por estado de destino"
-        subtitle="Elige la métrica; pasa el cursor para el detalle y haz clic en un estado para resaltar su fila en la tabla."
+        title={t('Mapa de EE. UU. por estado de destino')}
+        subtitle={t('Elige la métrica; pasa el cursor para el detalle y haz clic en un estado para resaltar su fila en la tabla.')}
         filename="redo-mapa-estados"
         csv={(d?.by_state ?? []).map((s) => ({
           Estado: s.key,
@@ -266,7 +265,7 @@ export function RedoCosts() {
           'Costo promedio': s.avg_cost,
           '% de la venta': s.share_of_sales == null ? null : Math.round(s.share_of_sales * 10000) / 100,
         }))}
-        actions={<Segmented label="Métrica del mapa" value={metric} options={METRICS} onChange={setMetric} />}
+        actions={<Segmented label={t('Métrica del mapa')} value={metric} options={METRICS} onChange={setMetric} />}
       >
         {mapData.length === 0 ? (
           empty('Sin datos por estado.')
@@ -286,8 +285,8 @@ export function RedoCosts() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>Por estado de destino</CardTitle>
-            {selState && <ActiveFilter label={`Resaltado: ${selState}`} onClear={() => setSelState(null)} />}
+            <CardTitle>{t('Por estado de destino')}</CardTitle>
+            {selState && <ActiveFilter label={t('Resaltado: {{selState}}', { selState })} onClear={() => setSelState(null)} />}
           </CardHeader>
           <CardContent className="max-h-[32rem] overflow-auto">
             <Table>
@@ -304,7 +303,7 @@ export function RedoCosts() {
                 {states.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin datos.'}
+                      {data.loading ? t('Cargando…') : t('Sin datos.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -333,8 +332,8 @@ export function RedoCosts() {
         </Card>
 
         <ChartCard
-          title="Órdenes por rango de costo"
-          subtitle="Haz clic en una barra para filtrar las tablas de órdenes de abajo a ese rango."
+          title={t('Órdenes por rango de costo')}
+          subtitle={t('Haz clic en una barra para filtrar las tablas de órdenes de abajo a ese rango.')}
           filename="redo-distribucion"
           csv={(d?.distribution ?? []).map((b) => ({ Rango: b.bucket, Ordenes: b.orders }))}
         >
@@ -345,21 +344,21 @@ export function RedoCosts() {
               data={d?.distribution ?? []}
               xKey="bucket"
               leftFormat={(v) => String(v)}
-              series={[{ key: 'orders', label: 'Órdenes', type: 'bar', color: '#2563eb', format: (v) => `${count(v)} órdenes` }]}
+              series={[{ key: 'orders', label: t('Órdenes'), type: 'bar', color: '#2563eb', format: (v) => `${count(v)} órdenes` }]}
               onPointClick={(row) => setBucket((b) => (b === row.bucket ? null : String(row.bucket)))}
             />
           )}
           {bucket && (
             <div className="mt-2">
-              <ActiveFilter label={`Rango: ${bucket}`} onClear={() => setBucket(null)} />
+              <ActiveFilter label={t('Rango: {{bucket}}', { bucket })} onClear={() => setBucket(null)} />
             </div>
           )}
         </ChartCard>
       </div>
 
       <ChartCard
-        title="Costo por orden frente a corrección del carrier"
-        subtitle="Cada burbuja es una orden (las 25 más caras y las re-etiquetadas). Tamaño = venta neta; color = origen. Clic para resaltarla en las tablas."
+        title={t('Costo por orden frente a corrección del carrier')}
+        subtitle={t('Cada burbuja es una orden (las 25 más caras y las re-etiquetadas). Tamaño = venta neta; color = origen. Clic para resaltarla en las tablas.')}
         filename="redo-dispersion"
         csv={bubbles.map((b) => ({ Orden: b.id, Origen: b.group, Costo: b.x, 'Correccion del carrier': b.y, 'Venta neta': b.z }))}
       >
@@ -379,7 +378,7 @@ export function RedoCosts() {
             />
             {focusOrder && (
               <div className="mt-2">
-                <ActiveFilter label={`Orden resaltada: ${focusOrder}`} onClear={() => setFocusOrder(null)} />
+                <ActiveFilter label={t('Orden resaltada: {{focusOrder}}', { focusOrder })} onClear={() => setFocusOrder(null)} />
               </div>
             )}
           </>
@@ -388,7 +387,7 @@ export function RedoCosts() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Las 25 órdenes más caras{bucket ? ` · ${bucket}` : ''}</CardTitle>
+          <CardTitle>{t('Las 25 órdenes más caras{{v}}', { v: bucket ? ` · ${bucket}` : '' })}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <OrdersTable rows={topOrders} focus={focusOrder} empty={data.loading ? 'Cargando…' : 'Sin órdenes en este periodo o rango.'} />
@@ -397,7 +396,7 @@ export function RedoCosts() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Órdenes re-etiquetadas{bucket ? ` · ${bucket}` : ''}</CardTitle>
+          <CardTitle>{t('Órdenes re-etiquetadas{{v}}', { v: bucket ? ` · ${bucket}` : '' })}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <OrdersTable
@@ -409,9 +408,7 @@ export function RedoCosts() {
       </Card>
 
       <Hint>
-        El costo de una orden suma sus etiquetas y correcciones del carrier y resta las anulaciones. Los estados en rojo
-        cuestan más de 1.25 veces el promedio (con al menos 5 órdenes). Re-etiquetada significa que se compró más de una
-        etiqueta para la misma orden.
+        {t('El costo de una orden suma sus etiquetas y correcciones del carrier y resta las anulaciones. Los estados en rojo cuestan más de 1.25 veces el promedio (con al menos 5 órdenes). Re-etiquetada significa que se compró más de una etiqueta para la misma orden.')}
       </Hint>
     </div>
   )

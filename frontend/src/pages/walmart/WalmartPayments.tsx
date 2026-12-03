@@ -12,6 +12,7 @@ import { useAsync } from '@/lib/useAsync'
 import { type PaymentsFigures, type PaymentsResponse, walmartPayments } from '@/lib/walmartPayments'
 
 import { CsvButton, PageTitle } from './walmartUi'
+import { t } from '@/i18n'
 
 const num = 'text-right whitespace-nowrap tabular-nums'
 const NO_SALES = 'No hay ventas de Walmart en este período.'
@@ -56,16 +57,16 @@ function MonthTable({ months }: { months: MonthFigures[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Mes</TableHead>
-          <TableHead className="text-right">Órdenes</TableHead>
-          <TableHead className="text-right">Ventas</TableHead>
-          <TableHead className="text-right">Comisión real</TableHead>
-          <TableHead className="text-right">Comisión estimada</TableHead>
-          <TableHead className="text-right">% efectivo</TableHead>
-          <TableHead className="text-right">Sin conciliar</TableHead>
-          <TableHead className="text-right">Reembolsos</TableHead>
-          <TableHead className="text-right">Etiquetas</TableHead>
-          <TableHead className="text-right">Neto esperado</TableHead>
+          <TableHead>{t('Mes')}</TableHead>
+          <TableHead className="text-right">{t('Órdenes')}</TableHead>
+          <TableHead className="text-right">{t('Ventas')}</TableHead>
+          <TableHead className="text-right">{t('Comisión real')}</TableHead>
+          <TableHead className="text-right">{t('Comisión estimada')}</TableHead>
+          <TableHead className="text-right">{t('% efectivo')}</TableHead>
+          <TableHead className="text-right">{t('Sin conciliar')}</TableHead>
+          <TableHead className="text-right">{t('Reembolsos')}</TableHead>
+          <TableHead className="text-right">{t('Etiquetas')}</TableHead>
+          <TableHead className="text-right">{t('Neto esperado')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -99,25 +100,25 @@ export function WalmartPayments() {
   const monthRows = data?.by_month ?? []
   const chartMonths = monthRows.map((m) => ({ ...m, label: monthLabel(m.month), pct: m.effective_pct }))
   const slices = (data?.by_adjustment ?? []).map((a) => ({ id: a.key, label: a.label, value: a.amount }))
-  const empty = (msg: string) => <EmptyChart>{report.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{report.loading ? t('Cargando…') : msg}</EmptyChart>
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Pagos y comisiones" scope={description} />
+      <PageTitle title={t('Pagos y comisiones')} scope={description} />
       <ErrorAlert message={report.error} />
       {data && <EstimateNotice data={data} />}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title="Comisión total" value={k ? money(k.fees) : '—'} hint={k ? `sobre ${money(k.sales)} de ventas` : undefined} />
-        <Kpi title="% efectivo de comisión" value={k ? pct1(k.effective_pct) : '—'} hint="comisión total / ventas" />
+        <Kpi title={t('Comisión total')} value={k ? money(k.fees) : '—'} hint={k ? `sobre ${money(k.sales)} de ventas` : undefined} />
+        <Kpi title={t('% efectivo de comisión')} value={k ? pct1(k.effective_pct) : '—'} hint={t('comisión total / ventas')} />
         <Kpi
-          title="Comisión estimada (sin conciliar)"
+          title={t('Comisión estimada (sin conciliar)')}
           value={k ? money(k.fees_estimated) : '—'}
           hint={k ? `${count(k.estimated_orders)} órdenes · ${pct1(k.estimated_fees_pct)} de la comisión` : undefined}
           className={k && k.estimated_orders ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Ajustes"
+          title={t('Ajustes')}
           value={k ? money(k.adjustments) : '—'}
           hint={k ? `Reembolsos ${money(k.refunds)} · Etiquetas ${money(k.shipping_labels)}` : undefined}
         />
@@ -125,8 +126,8 @@ export function WalmartPayments() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`Ventas y comisión por mes — ${description}`}
-          subtitle="Barras: ventas y comisión total. Línea (eje derecho): % efectivo de comisión."
+          title={t('Ventas y comisión por mes — {{description}}', { description })}
+          subtitle={t('Barras: ventas y comisión total. Línea (eje derecho): % efectivo de comisión.')}
           filename="walmart-ventas-comision"
           csv={monthRows.map(csvRow)}
         >
@@ -139,16 +140,16 @@ export function WalmartPayments() {
               height={260}
               rightFormat={axisPct}
               series={[
-                { key: 'sales', label: 'Ventas', type: 'bar', color: COLOR.blue, format: money },
-                { key: 'fees', label: 'Comisión', type: 'bar', color: COLOR.amber, format: money },
-                { key: 'pct', label: '% efectivo', type: 'line', axis: 'right', color: COLOR.bad, format: pct1 },
+                { key: 'sales', label: t('Ventas'), type: 'bar', color: COLOR.blue, format: money },
+                { key: 'fees', label: t('Comisión'), type: 'bar', color: COLOR.amber, format: money },
+                { key: 'pct', label: t('% efectivo'), type: 'line', axis: 'right', color: COLOR.bad, format: pct1 },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title={`Comisión real vs estimada — ${description}`}
-          subtitle="La estimada aún no está en un reporte de conciliación de Walmart (se infiere por el 15 % exacto)."
+          title={t('Comisión real vs estimada — {{description}}', { description })}
+          subtitle={t('La estimada aún no está en un reporte de conciliación de Walmart (se infiere por el 15 % exacto).')}
           filename="walmart-comision-real-estimada"
           csv={monthRows.map((m) => ({ Mes: m.month, Real: m.fees_actual, Estimada: m.fees_estimated }))}
         >
@@ -160,15 +161,15 @@ export function WalmartPayments() {
               xKey="label"
               height={260}
               series={[
-                { key: 'fees_actual', label: 'Real', type: 'bar', color: COLOR.good, stack: 'f', format: money },
-                { key: 'fees_estimated', label: 'Estimada', type: 'bar', color: COLOR.amber, stack: 'f', format: money },
+                { key: 'fees_actual', label: t('Real'), type: 'bar', color: COLOR.good, stack: 'f', format: money },
+                { key: 'fees_estimated', label: t('Estimada'), type: 'bar', color: COLOR.amber, stack: 'f', format: money },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title={`Ajustes por tipo — ${description}`}
-          subtitle="Reembolsos y cargos de etiqueta de Walmart. Otros ajustes del reporte no se guardan."
+          title={t('Ajustes por tipo — {{description}}', { description })}
+          subtitle={t('Reembolsos y cargos de etiqueta de Walmart. Otros ajustes del reporte no se guardan.')}
           filename="walmart-ajustes"
           csv={(data?.by_adjustment ?? []).map((a) => ({ Tipo: a.label, Monto: a.amount }))}
         >
@@ -176,12 +177,12 @@ export function WalmartPayments() {
         </ChartCard>
         <Card>
           <CardContent className="space-y-2 pt-4 text-sm">
-            <div className="font-medium">Neto esperado a cobrar</div>
+            <div className="font-medium">{t('Neto esperado a cobrar')}</div>
             <div className="text-2xl font-semibold tabular-nums">{k ? money(k.net_expected) : '—'}</div>
-            <Hint>Ventas − comisiones − reembolsos − etiquetas de Walmart. Es lo esperado, no un pago confirmado.</Hint>
+            <Hint>{t('Ventas − comisiones − reembolsos − etiquetas de Walmart. Es lo esperado, no un pago confirmado.')}</Hint>
             {data && (
               <div>
-                <div className="mt-3 font-medium">Qué falta para cuadrar con Walmart</div>
+                <div className="mt-3 font-medium">{t('Qué falta para cuadrar con Walmart')}</div>
                 <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-xs">
                   {data.missing.map((note) => (
                     <li key={note}>{note}</li>
@@ -196,13 +197,13 @@ export function WalmartPayments() {
       <Card>
         <CardContent className="space-y-3 overflow-x-auto pt-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Detalle por mes</span>
+            <span className="text-sm font-medium">{t('Detalle por mes')}</span>
             <CsvButton filename="walmart-pagos-comisiones.csv" rows={monthRows.map(csvRow)} />
           </div>
           {monthRows.length > 0 ? (
             <MonthTable months={monthRows} />
           ) : (
-            <p className="text-muted-foreground py-6 text-center text-sm">{report.loading ? 'Cargando…' : NO_SALES}</p>
+            <p className="text-muted-foreground py-6 text-center text-sm">{report.loading ? t('Cargando…') : NO_SALES}</p>
           )}
         </CardContent>
       </Card>

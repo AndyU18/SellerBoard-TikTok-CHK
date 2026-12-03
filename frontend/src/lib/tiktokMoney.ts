@@ -175,8 +175,8 @@ export function withdrawalAmountByStatus(rows: WithdrawalRow[]): { status: strin
 
 export type WarehouseKind = 'sales' | 'returns' | 'other'
 export function warehouseKind(type: string | null | undefined): WarehouseKind {
-  const t = (type ?? '').toUpperCase()
-  if (t.includes('RETURN')) return 'returns'
-  if (t.includes('SALES')) return 'sales'
+  const tt = (type ?? '').toUpperCase()
+  if (tt.includes('RETURN')) return 'returns'
+  if (tt.includes('SALES')) return 'sales'
   return 'other'
 }

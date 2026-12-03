@@ -60,8 +60,8 @@ export function TikTokOrders() {
   const [bin, setBin] = useState('')
 
   useEffect(() => {
-    const t = setTimeout(() => setQ(text.trim()), SEARCH_DELAY_MS)
-    return () => clearTimeout(t)
+    const tt = setTimeout(() => setQ(text.trim()), SEARCH_DELAY_MS)
+    return () => clearTimeout(tt)
   }, [text])
 
   const filterKey = [start, end, channelParam, account, q, onlyLoss, sort, driver, bin].join('|')

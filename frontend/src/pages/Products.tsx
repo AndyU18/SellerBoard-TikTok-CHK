@@ -280,12 +280,12 @@ export function Products() {
   }, [filtered, sort, applied.group])
 
   const groupTotals = useMemo(() => {
-    const t = new Map<string, { n: number; sales: number; profit: number }>()
+    const tt = new Map<string, { n: number; sales: number; profit: number }>()
     for (const { g, r } of ordered) {
-      const c = t.get(g) ?? { n: 0, sales: 0, profit: 0 }
-      t.set(g, { n: c.n + 1, sales: c.sales + r.sales, profit: c.profit + r.profit })
+      const c = tt.get(g) ?? { n: 0, sales: 0, profit: 0 }
+      tt.set(g, { n: c.n + 1, sales: c.sales + r.sales, profit: c.profit + r.profit })
     }
-    return t
+    return tt
   }, [ordered])
 
   const pages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE))
@@ -403,7 +403,7 @@ export function Products() {
         <ChartCard
           title="Top 10 productos por beneficio"
           subtitle="Beneficio neto del período; clic en una barra para filtrar la tabla"
-          csv={top10.map((t) => ({ sku: t.sku, producto: t.name, beneficio: t.profit }))}
+          csv={top10.map((tt) => ({ sku: tt.sku, producto: tt.name, beneficio: tt.profit }))}
           filename="top-productos-beneficio"
         >
           {top10.length === 0 ? (
@@ -422,8 +422,8 @@ export function Products() {
                   }}
                 />
                 <Bar dataKey="profit" cursor="pointer" onClick={(d: unknown) => pickProduct((d as { sku: string }).sku)}>
-                  {top10.map((t) => (
-                    <Cell key={t.sku} fill={t.profit >= 0 ? COLOR.good : COLOR.bad} />
+                  {top10.map((tt) => (
+                    <Cell key={tt.sku} fill={tt.profit >= 0 ? COLOR.good : COLOR.bad} />
                   ))}
                 </Bar>
               </BarChart>
@@ -556,16 +556,16 @@ export function Products() {
                 </tr>
               )}
               {visible.map(({ g, r }, i) => {
-                const t = groupTotals.get(g)
+                const tt = groupTotals.get(g)
                 const newGroup = applied.group !== 'none' && (i === 0 || visible[i - 1].g !== g)
                 const heat = r.margin == null ? undefined : heatColor(Math.max(0, Math.min(1, (r.margin + 0.1) / 0.5)))
                 const raw = r.id == null ? undefined : pending[r.id]
                 return (
                   <Fragment key={`${g}|${r.sku}`}>
-                    {newGroup && t && (
+                    {newGroup && tt && (
                       <tr className="bg-muted/50">
                         <td colSpan={colSpan} className="px-3 py-1.5 text-xs font-semibold">
-                          {g} <span className="text-muted-foreground font-normal">— {t.n} productos · ventas {money(t.sales)} · beneficio {money(t.profit)}</span>
+                          {g} <span className="text-muted-foreground font-normal">— {tt.n} productos · ventas {money(tt.sales)} · beneficio {money(tt.profit)}</span>
                         </td>
                       </tr>
                     )}

@@ -57,8 +57,8 @@ function bubblePoints(creators: MarketCreator[]): BubblePoint[] {
 function Distributions({ s }: { s: MarketSummary }) {
   const categories = useMemo<HBarRow[]>(() => s.by_category.slice(0, MAX_CATEGORIES).map((c) => ({ id: c.category, label: clip(c.category, CATEGORY_LABEL_MAX), creators: c.creators })), [s.by_category])
   const sizes = useMemo<HBarRow[]>(() => {
-    const byTier = new Map(s.by_size.map((t) => [t.tier, t.creators]))
-    return SIZE_TIERS.map((t) => ({ id: t.tier, label: sizeLabel(t.tier), creators: byTier.get(t.tier) ?? 0 }))
+    const byTier = new Map(s.by_size.map((tt) => [tt.tier, tt.creators]))
+    return SIZE_TIERS.map((tt) => ({ id: tt.tier, label: sizeLabel(tt.tier), creators: byTier.get(tt.tier) ?? 0 }))
   }, [s.by_size])
   const series = [{ key: 'creators', label: 'Creadores' }]
   return (

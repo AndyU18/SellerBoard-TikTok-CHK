@@ -16,6 +16,7 @@ import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead } fr
 import type { SortState } from '../walmart/walmartSort'
 import { maskedAccount, monthLabel, NUM_CELL, shortDate, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
+import { msg, t } from '@/i18n'
 
 const NO_PAYMENTS = 'No hay pagos de TikTok Shop en este período.'
 /** Cuántos pagos recientes se dibujan en las barras de cuadre (más no se leen). */
@@ -25,9 +26,9 @@ type SortKey = 'created_at' | 'amount' | 'reserve_amount' | 'exchange_rate' | 's
 const TEXT_KEYS: readonly SortKey[] = ['status']
 
 const RECONCILE_PILL: Record<ReconcileState, { label: string; className: string }> = {
-  ok: { label: 'Cuadra', className: PILL.green },
-  difference: { label: 'Con diferencia', className: PILL.red },
-  unverifiable: { label: 'Sin cuadre', className: PILL.slate },
+  ok: { label: msg('Cuadra'), className: PILL.green },
+  difference: { label: msg('Con diferencia'), className: PILL.red },
+  unverifiable: { label: msg('Sin cuadre'), className: PILL.slate },
 }
 
 const sortValue = (p: PaymentRow, key: SortKey): string | number | null => (key === 'status' ? statusLabel(p.status) : p[key])
@@ -84,13 +85,13 @@ function PaymentsTable({ rows, sort, onSort }: { rows: PaymentRow[]; sort: SortS
     <Table>
       <TableHeader>
         <TableRow>
-          <SortHead sortKey="created_at" label="Fecha" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="amount" label="Monto" sort={sort} onSort={onSort} />
-          <SortHead sortKey="reserve_amount" label="Retención" sort={sort} onSort={onSort} />
-          <SortHead sortKey="exchange_rate" label="Tipo de cambio" sort={sort} onSort={onSort} />
-          <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-          <TableHead>Cuenta</TableHead>
-          <SortHead sortKey="difference" label="Cuadre" sort={sort} onSort={onSort} />
+          <SortHead sortKey="created_at" label={t('Fecha')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="amount" label={t('Monto')} sort={sort} onSort={onSort} />
+          <SortHead sortKey="reserve_amount" label={t('Retención')} sort={sort} onSort={onSort} />
+          <SortHead sortKey="exchange_rate" label={t('Tipo de cambio')} sort={sort} onSort={onSort} />
+          <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+          <TableHead>{t('Cuenta')}</TableHead>
+          <SortHead sortKey="difference" label={t('Cuadre')} sort={sort} onSort={onSort} />
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -147,25 +148,25 @@ export function TikTokPayments() {
   }, [all, search, sort])
 
   const withDifference = rec ? rec.checkable - rec.reconciled : 0
-  const empty = (msg: string) => <EmptyChart>{report.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{report.loading ? t('Cargando…') : msg}</EmptyChart>
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Pagos a tu banco" scope={description} note="Lo que TikTok Shop depositó (o retiene) y si cuadra con tus liquidaciones." />
+      <PageTitle title={t('Pagos a tu banco')} scope={description} note={t('Lo que TikTok Shop depositó (o retiene) y si cuadra con tus liquidaciones.')} />
       <ErrorAlert message={report.error} />
       {data && <GapNotice rows={all} />}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title="Pagado" value={s ? money(s.paid_amount) : '—'} hint={s ? `${count(s.by_status.PAID ?? 0)} pagos completados` : undefined} />
-        <Kpi title="Retenido" value={s ? money(s.reserve_amount) : '—'} hint="reserva que TikTok guarda de cada pago" />
+        <Kpi title={t('Pagado')} value={s ? money(s.paid_amount) : '—'} hint={s ? `${count(s.by_status.PAID ?? 0)} pagos completados` : undefined} />
+        <Kpi title={t('Retenido')} value={s ? money(s.reserve_amount) : '—'} hint={t('reserva que TikTok guarda de cada pago')} />
         <Kpi
-          title="Pendiente"
+          title={t('Pendiente')}
           value={s ? money(s.pending_amount) : '—'}
-          hint="pagos aún no depositados"
+          hint={t('pagos aún no depositados')}
           className={s && s.pending_amount > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Pagos con diferencia"
+          title={t('Pagos con diferencia')}
           value={rec ? count(withDifference) : '—'}
           hint={rec ? `de ${count(rec.checkable)} que se pudieron cuadrar (±${money(rec.tolerance_usd)})` : undefined}
           className={withDifference > 0 ? 'text-red-600' : ''}
@@ -174,8 +175,8 @@ export function TikTokPayments() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`Pagos y retención por mes — ${description}`}
-          subtitle="Barras: pagado y retenido, según el mes en que TikTok creó el pago."
+          title={t('Pagos y retención por mes — {{description}}', { description })}
+          subtitle={t('Barras: pagado y retenido, según el mes en que TikTok creó el pago.')}
           filename="tiktok-pagos-mensuales"
           csv={months.map((m) => ({ Mes: m.month, Pagado: m.paid, Retenido: m.reserve }))}
         >
@@ -187,15 +188,15 @@ export function TikTokPayments() {
               xKey="label"
               height={260}
               series={[
-                { key: 'paid', label: 'Pagado', type: 'bar', color: COLOR.good, format: money },
-                { key: 'reserve', label: 'Retenido', type: 'bar', color: COLOR.amber, format: money },
+                { key: 'paid', label: t('Pagado'), type: 'bar', color: COLOR.good, format: money },
+                { key: 'reserve', label: t('Retenido'), type: 'bar', color: COLOR.amber, format: money },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title="Cuadre: liquidado vs pagado"
-          subtitle={`Por pago (últimos ${RECONCILE_BARS_MAX} con cuadre). Verde: coincide con las liquidaciones; rojo: hay diferencia.`}
+          title={t('Cuadre: liquidado vs pagado')}
+          subtitle={t('Por pago (últimos {{RECONCILE_BARS_MAX}} con cuadre). Verde: coincide con las liquidaciones; rojo: hay diferencia.', { RECONCILE_BARS_MAX })}
           filename="tiktok-cuadre-pagos"
           csv={reconcileBars.map((b) => ({ Pago: b.label, Liquidado: b.settled, Pagado: b.paidOk ?? b.paidOff, Diferencia: b.difference }))}
         >
@@ -207,9 +208,9 @@ export function TikTokPayments() {
               xKey="label"
               height={260}
               series={[
-                { key: 'settled', label: 'Liquidado', type: 'bar', color: COLOR.blue, format: money },
-                { key: 'paidOk', label: 'Pagado (cuadra)', type: 'bar', color: COLOR.good, format: money },
-                { key: 'paidOff', label: 'Pagado (con diferencia)', type: 'bar', color: COLOR.bad, format: money },
+                { key: 'settled', label: t('Liquidado'), type: 'bar', color: COLOR.blue, format: money },
+                { key: 'paidOk', label: t('Pagado (cuadra)'), type: 'bar', color: COLOR.good, format: money },
+                { key: 'paidOff', label: t('Pagado (con diferencia)'), type: 'bar', color: COLOR.bad, format: money },
               ]}
             />
           )}
@@ -217,18 +218,15 @@ export function TikTokPayments() {
       </div>
 
       {rec && rec.checkable > 0 && (
-        <Hint>
-          En los {count(rec.checkable)} pagos cuadrables TikTok pagó {money(rec.paid)} y las liquidaciones suman {money(rec.settled)}: diferencia
-          total {money(rec.difference)}. Positivo = TikTok pagó de más.
-        </Hint>
+        <Hint>{t('En los {{count}} pagos cuadrables TikTok pagó {{money}} y las liquidaciones suman {{money2}}: diferencia total {{money3}}. Positivo = TikTok pagó de más.', { count: count(rec.checkable), money: money(rec.paid), money2: money(rec.settled), money3: money(rec.difference) })}</Hint>
       )}
 
       <Card>
         <CardContent className="space-y-3 overflow-x-auto pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-medium">Detalle de pagos</span>
+            <span className="text-sm font-medium">{t('Detalle de pagos')}</span>
             <div className="flex items-center gap-2">
-              <SearchBox value={search} onChange={setSearch} placeholder="Buscar por ID, estado o cuenta" />
+              <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar por ID, estado o cuenta')} />
               <CsvButton filename="tiktok-pagos.csv" rows={rows.map(csvRow)} />
             </div>
           </div>

@@ -41,7 +41,7 @@ export const SIZE_TIERS: { from: number; tier: string; label: string }[] = [
   { from: 500_000, tier: 'macro', label: 'Macro (500 mil a 1 millón)' },
   { from: 1_000_000, tier: 'mega', label: 'Mega (1 millón o más)' },
 ]
-const SIZE_LABEL = Object.fromEntries(SIZE_TIERS.map((t) => [t.tier, t.label]))
+const SIZE_LABEL = Object.fromEntries(SIZE_TIERS.map((tt) => [tt.tier, tt.label]))
 export const sizeLabel = (tier: string) => SIZE_LABEL[tier] ?? humanize(tier)
 
 export const SORT_OPTIONS: { value: MarketSort; label: string }[] = [

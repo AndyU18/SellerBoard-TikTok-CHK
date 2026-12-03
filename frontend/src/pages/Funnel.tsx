@@ -34,11 +34,11 @@ type Delivery = { orders: number; shipped: number; delivered: number } | null
 /** Etapas del embudo con los datos que existen: tráfico de TikTok (impresiones, vistas, órdenes) y entregas del envío. */
 function stagesOf(f: FunnelResponse | null, delivery: Delivery): FunnelStage[] {
   if (!f) return []
-  const t = f.totals
+  const tt = f.totals
   const out: FunnelStage[] = [
-    { id: 'impressions', label: 'Impresiones de producto', value: t.impressions },
-    { id: 'page_views', label: 'Vistas de la página del producto', value: t.page_views },
-    { id: 'orders', label: 'Órdenes', value: t.orders },
+    { id: 'impressions', label: 'Impresiones de producto', value: tt.impressions },
+    { id: 'page_views', label: 'Vistas de la página del producto', value: tt.page_views },
+    { id: 'orders', label: 'Órdenes', value: tt.orders },
   ]
   if (delivery && delivery.delivered > 0) out.push({ id: 'delivered', label: 'Entregadas', value: delivery.delivered })
   return out
@@ -62,7 +62,7 @@ export function Funnel() {
   const deliveryPrev = useAsync(() => (prevFilters ? chartdataDinero.funnelDelivery(prevFilters) : Promise.resolve(null)), [prevFilters])
   const [picked, setPicked] = useState<FunnelStage | null>(null)
 
-  const t = data.data?.totals
+  const tt = data.data?.totals
   const stages = useMemo(() => stagesOf(data.data, delivery.data), [data.data, delivery.data])
   const prevStages = useMemo(() => stagesOf(before.data, deliveryPrev.data), [before.data, deliveryPrev.data])
   const hasPrev = prevStages.length > 0 && prevStages[0].value > 0
@@ -101,10 +101,10 @@ export function Funnel() {
       <ErrorAlert message={delivery.error} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Tasa de clics (CTR)" value={percent(t?.ctr)} hint="vistas de producto / impresiones" />
-        <Kpi title="Conversión" value={percent(t?.conversion)} hint="compradores / vistas de producto" />
-        <Kpi title="Ventas (GMV)" value={money(t?.gmv ?? 0)} hint={`${count(t?.orders ?? 0)} órdenes`} />
-        <Kpi title="Ticket promedio" value={money(t?.aov)} hint="GMV / órdenes" />
+        <Kpi title="Tasa de clics (CTR)" value={percent(tt?.ctr)} hint="vistas de producto / impresiones" />
+        <Kpi title="Conversión" value={percent(tt?.conversion)} hint="compradores / vistas de producto" />
+        <Kpi title="Ventas (GMV)" value={money(tt?.gmv ?? 0)} hint={`${count(tt?.orders ?? 0)} órdenes`} />
+        <Kpi title="Ticket promedio" value={money(tt?.aov)} hint="GMV / órdenes" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">

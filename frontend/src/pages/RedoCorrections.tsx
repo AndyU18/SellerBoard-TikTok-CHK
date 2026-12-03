@@ -12,6 +12,7 @@ import { count, money } from '@/lib/format'
 import { daysFromPreset, redo, type RedoSkuCorrection } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 type SortKey = 'sku' | 'shipped_orders' | 'orders_with_correction' | 'correction_rate' | 'correction_amount' | 'avg_correction' | 'correction_pct_of_labels'
 
@@ -32,7 +33,7 @@ function downloadCsv(rows: RedoSkuCorrection[]) {
     r.avg_correction == null ? '' : Math.round(r.avg_correction * 100) / 100,
     r.label_cost,
     r.correction_pct_of_labels == null ? '' : Math.round(r.correction_pct_of_labels * 10000) / 100,
-    r.top_reasons.map((t) => `${t.reason} (${t.count})`).join(' | '),
+    r.top_reasons.map((tt) => `${tt.reason} (${tt.count})`).join(' | '),
     r.flag ? 'sí' : 'no',
   ])
   const text = [head, ...body].map((line) => line.map(esc).join(',')).join('\n')
@@ -54,7 +55,7 @@ export function RedoCorrections() {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'correction_amount', dir: -1 })
   const [search, setSearch] = useState('')
   const [onlyFlagged, setOnlyFlagged] = useState(false)
-  const empty = (msg: string) => <EmptyChart>{data.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{data.loading ? t('Cargando…') : msg}</EmptyChart>
 
   const rows = useMemo(() => {
     const needle = search.trim().toLowerCase()
@@ -104,45 +105,41 @@ export function RedoCorrections() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Correcciones del carrier por SKU{scope ? ` · ${scope}` : ''}</h1>
+        <h1 className="text-2xl font-semibold">{t('Correcciones del carrier por SKU{{v}}', { v: scope ? ` · ${scope}` : '' })}</h1>
         {d && (
-          <p className="text-muted-foreground text-xs">
-            Del {d.window.start} al {d.window.end} (período global: {days} días)
-          </p>
+          <p className="text-muted-foreground text-xs">{t('Del {{start}} al {{end}} (período global: {{days}} días)', { start: d.window.start, end: d.window.end, days })}</p>
         )}
       </div>
 
       <ErrorAlert message={data.error} />
-      {data.loading && !d && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {data.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Correcciones totales"
+          title={t('Correcciones totales')}
           value={money(s?.total_corrections ?? 0)}
-          hint={`${count(s?.correction_count ?? 0)} cargos de corrección`}
+          hint={t('{{count}} cargos de corrección', { count: count(s?.correction_count ?? 0) })}
           className={(s?.total_corrections ?? 0) > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="SKUs para revisar"
+          title={t('SKUs para revisar')}
           value={count(s?.flagged_skus ?? 0)}
-          hint={`${thresholdOrders}+ órdenes y tasa de corrección de ${thresholdPct}% o más`}
+          hint={t('{{thresholdOrders}}+ órdenes y tasa de corrección de {{thresholdPct}}% o más', { thresholdOrders, thresholdPct })}
           className={(s?.flagged_skus ?? 0) > 0 ? 'text-red-600' : ''}
         />
-        <Kpi title="Monto en SKUs marcados" value={money(s?.flagged_amount ?? 0)} hint="correcciones atribuidas a esos productos" />
-        <Kpi title="% sobre etiquetas" value={pct1(s?.pct_of_labels)} hint={`sobre ${money(s?.label_cost ?? 0)} en etiquetas`} />
+        <Kpi title={t('Monto en SKUs marcados')} value={money(s?.flagged_amount ?? 0)} hint={t('correcciones atribuidas a esos productos')} />
+        <Kpi title={t('% sobre etiquetas')} value={pct1(s?.pct_of_labels)} hint={t('sobre {{money}} en etiquetas', { money: money(s?.label_cost ?? 0) })} />
       </div>
 
       {(s?.unattributed.count ?? 0) > 0 && (
         <Callout tone="info">
-          {money(s?.unattributed.amount ?? 0)} en {count(s?.unattributed.count)} correcciones no se pueden atribuir a un SKU: la orden no
-          está en las ventas de la app (o no tiene etiqueta en este período).
-        </Callout>
+          {t('{{money}} en {{count}} correcciones no se pueden atribuir a un SKU: la orden no está en las ventas de la app (o no tiene etiqueta en este período).', { money: money(s?.unattributed.amount ?? 0), count: count(s?.unattributed.count) })}</Callout>
       )}
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`SKUs con más correcciones ($) · ${scope}`}
-          subtitle={`Los ${TOP_BARS} productos con mayor monto de correcciones. En rojo, los marcados para revisar medidas.`}
+          title={t('SKUs con más correcciones ($) · {{scope}}', { scope })}
+          subtitle={t('Los {{TOP_BARS}} productos con mayor monto de correcciones. En rojo, los marcados para revisar medidas.', { TOP_BARS })}
           filename="redo-correcciones-top-sku"
           csv={topBars.map((r) => ({ SKU: r.sku, Producto: r.name, Correcciones: r.correction_amount, 'Tasa %': Math.round(r.correction_rate * 10000) / 100 }))}
         >
@@ -169,8 +166,8 @@ export function RedoCorrections() {
         </ChartCard>
 
         <ChartCard
-          title="Motivos de las correcciones"
-          subtitle="Monto por motivo que reporta el carrier (nota del cargo)."
+          title={t('Motivos de las correcciones')}
+          subtitle={t('Monto por motivo que reporta el carrier (nota del cargo).')}
           filename="redo-correcciones-motivos"
           csv={(s?.reasons ?? []).map((r) => ({ Motivo: r.reason, Veces: r.count, Monto: r.amount }))}
         >
@@ -179,8 +176,8 @@ export function RedoCorrections() {
       </div>
 
       <ChartCard
-        title="Órdenes enviadas frente a tasa de corrección"
-        subtitle={`Cada burbuja es un SKU; tamaño = monto de correcciones. La línea marca el umbral de ${thresholdPct}%: arriba de ella y con ${thresholdOrders}+ órdenes se marca el SKU.`}
+        title={t('Órdenes enviadas frente a tasa de corrección')}
+        subtitle={t('Cada burbuja es un SKU; tamaño = monto de correcciones. La línea marca el umbral de {{thresholdPct}}%: arriba de ella y con {{thresholdOrders}}+ órdenes se marca el SKU.', { thresholdPct, thresholdOrders })}
         filename="redo-correcciones-dispersion"
         csv={bubbles.map((b) => ({ SKU: b.id, 'Ordenes enviadas': b.x, 'Tasa de correccion': b.y, 'Monto': b.z }))}
       >
@@ -203,14 +200,14 @@ export function RedoCorrections() {
 
       <Card>
         <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>Detalle por SKU</CardTitle>
+          <CardTitle>{t('Detalle por SKU')}</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar SKU o nombre"
-              aria-label="Buscar SKU o nombre"
+              placeholder={t('Buscar SKU o nombre')}
+              aria-label={t('Buscar SKU o nombre')}
               className="h-9 w-full rounded-md border px-3 text-sm sm:w-56"
             />
             <label className="flex items-center gap-1.5 text-xs">
@@ -238,14 +235,14 @@ export function RedoCorrections() {
                 {head('correction_amount', 'Monto')}
                 {head('avg_correction', 'Promedio')}
                 {head('correction_pct_of_labels', '% etiquetas')}
-                <TableHead>Motivos principales</TableHead>
+                <TableHead>{t('Motivos principales')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={8} className="text-muted-foreground py-8 text-center">
-                    {data.loading ? 'Cargando…' : 'Ningún SKU coincide o no hay órdenes con etiqueta en este período.'}
+                    {data.loading ? t('Cargando…') : t('Ningún SKU coincide o no hay órdenes con etiqueta en este período.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -254,7 +251,7 @@ export function RedoCorrections() {
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs">{r.sku}</span>
-                      {r.flag && <Pill label="Revisar medidas" className={PILL.red} />}
+                      {r.flag && <Pill label={t('Revisar medidas')} className={PILL.red} />}
                     </div>
                     {r.name && <div className="text-muted-foreground max-w-xs truncate text-xs">{r.name}</div>}
                     {r.flag && r.suggestion && <div className="max-w-xs text-xs whitespace-normal text-red-700">{r.suggestion}</div>}
@@ -266,7 +263,7 @@ export function RedoCorrections() {
                   <TableCell className="text-right">{money(r.avg_correction)}</TableCell>
                   <TableCell className="text-right">{pct1(r.correction_pct_of_labels)}</TableCell>
                   <TableCell className="text-muted-foreground max-w-xs text-xs break-words whitespace-normal">
-                    {r.top_reasons.length === 0 ? '—' : r.top_reasons.map((t) => `${t.reason} (${count(t.count)})`).join(' · ')}
+                    {r.top_reasons.length === 0 ? '—' : r.top_reasons.map((tt) => `${tt.reason} (${count(tt.count)})`).join(' · ')}
                   </TableCell>
                 </TableRow>
               ))}
@@ -275,11 +272,7 @@ export function RedoCorrections() {
         </CardContent>
       </Card>
 
-      <Hint>
-        Una corrección es un recargo que el carrier cobra sobre la etiqueta cuando el peso o las medidas reales no coinciden con
-        lo declarado. Si una orden lleva varios SKU, el monto se reparte según la venta bruta de cada uno. Se marca un SKU con{' '}
-        {thresholdOrders}+ órdenes enviadas y {thresholdPct}% o más de ellas con corrección.
-      </Hint>
+      <Hint>{t('Una corrección es un recargo que el carrier cobra sobre la etiqueta cuando el peso o las medidas reales no coinciden con lo declarado. Si una orden lleva varios SKU, el monto se reparte según la venta bruta de cada uno. Se marca un SKU con {{thresholdOrders}}+ órdenes enviadas y {{thresholdPct}}% o más de ellas con corrección.', { thresholdOrders, thresholdPct })}</Hint>
     </div>
   )
 }

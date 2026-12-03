@@ -66,10 +66,10 @@ function sumImpact(items: ActionItem[]): number {
 function totalsByKind(open: ActionItem[]): ActionKindTotal[] {
   const m = new Map<string, ActionKindTotal>()
   for (const i of open) {
-    const t = m.get(i.kind) ?? { kind: i.kind, label: i.kind_label, count: 0, impact_usd: 0 }
-    t.count += 1
-    t.impact_usd += i.impact_usd
-    m.set(i.kind, t)
+    const tt = m.get(i.kind) ?? { kind: i.kind, label: i.kind_label, count: 0, impact_usd: 0 }
+    tt.count += 1
+    tt.impact_usd += i.impact_usd
+    m.set(i.kind, tt)
   }
   return [...m.values()].sort((a, b) => b.impact_usd - a.impact_usd)
 }
@@ -107,15 +107,15 @@ function KindChips({
       >
         Todas
       </button>
-      {totals.map((t) => (
+      {totals.map((tt) => (
         <button
-          key={t.kind}
+          key={tt.kind}
           type="button"
-          aria-pressed={selected === t.kind}
-          onClick={() => onSelect(selected === t.kind ? null : t.kind)}
-          className={`rounded-full border px-3 py-1 text-sm ${selected === t.kind ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+          aria-pressed={selected === tt.kind}
+          onClick={() => onSelect(selected === tt.kind ? null : tt.kind)}
+          className={`rounded-full border px-3 py-1 text-sm ${selected === tt.kind ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
         >
-          {t.label} · {count(t.count)} · {money(t.impact_usd)}
+          {tt.label} · {count(tt.count)} · {money(tt.impact_usd)}
         </button>
       ))}
     </div>
@@ -136,7 +136,7 @@ function KindChart({
       title="Dinero en juego por área"
       subtitle="Estimación a 30 días de las acciones abiertas. Clic en una barra para filtrar la lista."
       filename="acciones-dinero-por-area"
-      csv={totals.map((t) => ({ area: t.label, acciones: t.count, dinero_en_juego: Math.round(t.impact_usd * 100) / 100 }))}
+      csv={totals.map((tt) => ({ area: tt.label, acciones: tt.count, dinero_en_juego: Math.round(tt.impact_usd * 100) / 100 }))}
     >
       {totals.length === 0 ? (
         <EmptyChart>Sin acciones abiertas.</EmptyChart>
@@ -170,8 +170,8 @@ function KindChart({
                 if (kind) onSelect(selected === kind ? null : kind)
               }}
             >
-              {totals.map((t) => (
-                <Cell key={t.kind} fill={COLOR.bad} fillOpacity={selected && selected !== t.kind ? 0.3 : 1} />
+              {totals.map((tt) => (
+                <Cell key={tt.kind} fill={COLOR.bad} fillOpacity={selected && selected !== tt.kind ? 0.3 : 1} />
               ))}
             </Bar>
           </BarChart>
@@ -338,16 +338,16 @@ function ActionCard({
 function TabBar({ value, counts, onChange }: { value: Tab; counts: Record<Tab, number>; onChange: (t: Tab) => void }) {
   return (
     <div role="tablist" aria-label="Estado de las acciones" className="flex flex-wrap gap-1">
-      {TABS.map((t) => (
+      {TABS.map((tt) => (
         <button
-          key={t.value}
+          key={tt.value}
           type="button"
           role="tab"
-          aria-selected={value === t.value}
-          onClick={() => onChange(t.value)}
-          className={`rounded-md border px-3 py-1.5 text-sm ${value === t.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+          aria-selected={value === tt.value}
+          onClick={() => onChange(tt.value)}
+          className={`rounded-md border px-3 py-1.5 text-sm ${value === tt.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
         >
-          {t.label} <span className="opacity-70">({counts[t.value]})</span>
+          {tt.label} <span className="opacity-70">({counts[tt.value]})</span>
         </button>
       ))}
     </div>
@@ -470,7 +470,7 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
 
           <section className="space-y-3">
             <TabBar value={tab} counts={counts} onChange={setTab} />
-            <div role="tabpanel" aria-label={TABS.find((t) => t.value === tab)?.label} className="space-y-3">
+            <div role="tabpanel" aria-label={TABS.find((tt) => tt.value === tab)?.label} className="space-y-3">
               {visible.length === 0 ? (
                 <p className="text-muted-foreground rounded-md border border-dashed p-6 text-center text-sm">
                   {kind && byStatus[tab].length > 0 ? 'Ninguna acción de esta área en esta pestaña.' : EMPTY_TEXT[tab]}

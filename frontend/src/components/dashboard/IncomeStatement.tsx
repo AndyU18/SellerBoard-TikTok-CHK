@@ -68,7 +68,7 @@ export function IncomeStatement({ className = '' }: { className?: string }) {
 
   const totals = data.data?.totals ?? null
   const rows = useMemo(() => (totals ? buildRows(totals, data.data?.rows ?? []) : []), [totals, data.data])
-  const label = TABS.find((t) => t.id === tab)?.label ?? ''
+  const label = TABS.find((tt) => tt.id === tab)?.label ?? ''
   const csv: CsvRow[] = rows.flatMap((r) => [
     { concepto: r.label, monto: r.cells[0], porcentaje_ventas: r.cells[1] },
     ...(r.children ?? []).map((c) => ({
@@ -87,15 +87,15 @@ export function IncomeStatement({ className = '' }: { className?: string }) {
       className={className}
     >
       <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label="Período del estado de resultados">
-        {TABS.map((t) => (
+        {TABS.map((tt) => (
           <button
-            key={t.id}
+            key={tt.id}
             type="button"
-            aria-pressed={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`rounded border px-2 py-1 text-xs ${tab === t.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
+            aria-pressed={tab === tt.id}
+            onClick={() => setTab(tt.id)}
+            className={`rounded border px-2 py-1 text-xs ${tab === tt.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
           >
-            {t.label}
+            {tt.label}
           </button>
         ))}
       </div>

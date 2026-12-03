@@ -116,7 +116,7 @@ export const TIKTOK_MENU: TikTokMenuItem[] = [
 ]
 
 export const TIKTOK_DEFAULT_TAB: TikTokTab = 'overview'
-const VALID = new Set<string>(TIKTOK_MENU.map((t) => t.id))
+const VALID = new Set<string>(TIKTOK_MENU.map((tt) => tt.id))
 export const isTikTokTab = (value: string): value is TikTokTab => VALID.has(value)
 
 const STORAGE_KEY = 'chk.tiktok.tab'

@@ -138,13 +138,13 @@ export function TipBox({ title, rows }: { title?: ReactNode; rows: { label: Reac
 }
 
 /** Escala verde (alto) ↔ rojo (bajo) para mapas de calor. `t` va de 0 a 1. */
-export function heatColor(t: number): string {
-  const hue = 8 + Math.max(0, Math.min(1, t)) * 117 // 8 = rojo, 125 = verde
-  return `hsl(${hue} 62% ${88 - Math.abs(t - 0.5) * 36}%)`
+export function heatColor(tt: number): string {
+  const hue = 8 + Math.max(0, Math.min(1, tt)) * 117 // 8 = rojo, 125 = verde
+  return `hsl(${hue} 62% ${88 - Math.abs(tt - 0.5) * 36}%)`
 }
 
 /** Escala de un solo color (azul) para intensidades: 0 = claro, 1 = oscuro. */
-export function blueScale(t: number): string {
-  const x = Math.max(0, Math.min(1, t))
+export function blueScale(tt: number): string {
+  const x = Math.max(0, Math.min(1, tt))
   return `hsl(217 ${40 + x * 40}% ${96 - x * 52}%)`
 }

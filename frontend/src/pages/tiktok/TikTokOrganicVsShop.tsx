@@ -17,14 +17,14 @@ const LINK_STEPS = [
   'Vuelve aquí después de unos días: las ventas aparecerán asociadas a cada video orgánico cuando los ids coincidan.',
 ]
 
-function Totals({ t, matched }: { t: OrganicVsShop['totals']; matched: number }) {
+function Totals({ t: tt, matched }: { t: OrganicVsShop['totals']; matched: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <Kpi title="Videos con ventas" value={count(matched)} hint="aparecen en las ventas de TikTok Shop" />
-      <Kpi title="Ventas de la tienda" value={money(t.shop_gmv)} hint={`${count(t.shop_orders)} órdenes · ${count(t.shop_units)} unidades`} />
-      <Kpi title="Ventas por afiliados" value={money(t.affiliate_sales)} hint={`${count(t.affiliate_orders)} órdenes · ${count(t.affiliate_units)} unidades`} />
-      <Kpi title="Comisión de afiliados" value={money(t.affiliate_commission)} />
-      <Kpi title="Vistas en la tienda" value={count(t.shop_views)} hint="vistas del video como contenido de la tienda" />
+      <Kpi title="Ventas de la tienda" value={money(tt.shop_gmv)} hint={`${count(tt.shop_orders)} órdenes · ${count(tt.shop_units)} unidades`} />
+      <Kpi title="Ventas por afiliados" value={money(tt.affiliate_sales)} hint={`${count(tt.affiliate_orders)} órdenes · ${count(tt.affiliate_units)} unidades`} />
+      <Kpi title="Comisión de afiliados" value={money(tt.affiliate_commission)} />
+      <Kpi title="Vistas en la tienda" value={count(tt.shop_views)} hint="vistas del video como contenido de la tienda" />
     </div>
   )
 }

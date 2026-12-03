@@ -14,11 +14,12 @@ import { shortDate, weekKey } from '@/lib/chartdata_dinero'
 import { count, money, tone } from '@/lib/format'
 import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const STATUS: Record<string, { label: string; badge: string }> = {
-  paid: { label: 'Cobrado', badge: 'bg-green-100 text-green-800' },
-  processing: { label: 'Por cobrar', badge: 'bg-amber-100 text-amber-800' },
-  failed: { label: 'Fallido', badge: 'bg-red-100 text-red-800' },
+  paid: { label: msg('Cobrado'), badge: 'bg-green-100 text-green-800' },
+  processing: { label: msg('Por cobrar'), badge: 'bg-amber-100 text-amber-800' },
+  failed: { label: msg('Fallido'), badge: 'bg-red-100 text-red-800' },
 }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {
@@ -76,42 +77,40 @@ export function Cashflow() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Flujo de caja y liquidaciones</h1>
-      <ProductFilterNotice why="El flujo de caja son pagos y liquidaciones de la plataforma (dinero), que no se reparten por producto; se muestra todo lo de la tienda y el período." />
+      <h1 className="text-2xl font-semibold">{t('Flujo de caja y liquidaciones')}</h1>
+      <ProductFilterNotice why={t('El flujo de caja son pagos y liquidaciones de la plataforma (dinero), que no se reparten por producto; se muestra todo lo de la tienda y el período.')} />
 
       <ChannelOnlyNotice channels={['tiktok_shop']} what="Las liquidaciones" />
 
       <ErrorAlert message={data.error} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Cobrado" value={money(summary?.received ?? 0)} hint="ya depositado en tu banco" className="text-green-700" />
-        <Kpi title="Por cobrar" value={money(summary?.pending ?? 0)} hint="liquidado, pago en proceso" />
+        <Kpi title={t('Cobrado')} value={money(summary?.received ?? 0)} hint={t('ya depositado en tu banco')} className="text-green-700" />
+        <Kpi title={t('Por cobrar')} value={money(summary?.pending ?? 0)} hint={t('liquidado, pago en proceso')} />
         <Kpi
-          title="Pagos fallidos"
+          title={t('Pagos fallidos')}
           value={money(summary?.failed ?? 0)}
-          hint="revisa la cuenta bancaria en la plataforma"
+          hint={t('revisa la cuenta bancaria en la plataforma')}
           className={(summary?.failed ?? 0) > 0 ? 'text-red-600' : ''}
         />
-        <Kpi title="Estados de cuenta" value={count(summary?.statements ?? 0)} hint="en el periodo" />
+        <Kpi title={t('Estados de cuenta')} value={count(summary?.statements ?? 0)} hint={t('en el periodo')} />
       </div>
 
       <CashProjection payoutDate={nextPayout} />
 
       <ChartCard
-        title="Entradas y salidas por semana"
-        subtitle="Por fecha de pago. Entradas = ventas liquidadas; salidas = comisiones, envío y ajustes negativos; línea = neto depositado. Clic en una semana para filtrar la tabla."
+        title={t('Entradas y salidas por semana')}
+        subtitle={t('Por fecha de pago. Entradas = ventas liquidadas; salidas = comisiones, envío y ajustes negativos; línea = neto depositado. Clic en una semana para filtrar la tabla.')}
         csv={weekly.map((w) => ({ semana: w.week, entradas: w.inflow, salidas: w.outflow, neto: w.net, estados_de_cuenta: w.statements }))}
         filename="flujo-de-caja-semanal"
         actions={
           week ? (
-            <button type="button" onClick={() => setWeek(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
-              Semana {shortDate(week)} · quitar
-            </button>
+            <button type="button" onClick={() => setWeek(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">{t('Semana {{shortDate}} · quitar', { shortDate: shortDate(week) })}</button>
           ) : null
         }
       >
         {weekly.length === 0 ? (
-          <EmptyChart>{data.loading ? 'Cargando…' : 'Sin liquidaciones. Sincroniza TikTok Shop desde Importar.'}</EmptyChart>
+          <EmptyChart>{data.loading ? t('Cargando…') : t('Sin liquidaciones. Sincroniza TikTok Shop desde Importar.')}</EmptyChart>
         ) : (
           <ComboChart
             data={weekly}
@@ -119,29 +118,29 @@ export function Cashflow() {
             xFormat={(v) => shortDate(v)}
             onPointClick={(r) => setWeek(String(r.week))}
             series={[
-              { key: 'inflow', label: 'Entradas (ventas liquidadas)', type: 'bar', color: '#10b981', stack: 'f' },
-              { key: 'outflow', label: 'Salidas (comisiones, envío, ajustes)', type: 'bar', color: '#ef4444', stack: 'f' },
-              { key: 'net', label: 'Neto depositado', type: 'line', color: '#3b82f6' },
+              { key: 'inflow', label: t('Entradas (ventas liquidadas)'), type: 'bar', color: '#10b981', stack: 'f' },
+              { key: 'outflow', label: t('Salidas (comisiones, envío, ajustes)'), type: 'bar', color: '#ef4444', stack: 'f' },
+              { key: 'net', label: t('Neto depositado'), type: 'line', color: '#3b82f6' },
             ]}
           />
         )}
       </ChartCard>
 
       <ChartCard
-        title="Cobrado y por cobrar por mes"
+        title={t('Cobrado y por cobrar por mes')}
         csv={(data.data?.by_month ?? []).map((m) => ({ mes: m.month, cobrado: m.received, por_cobrar: m.pending }))}
         filename="cobrado-por-mes"
       >
         {(data.data?.by_month.length ?? 0) === 0 ? (
-          <EmptyChart>{data.loading ? 'Cargando…' : 'Sin liquidaciones. Sincroniza TikTok Shop desde Importar.'}</EmptyChart>
+          <EmptyChart>{data.loading ? t('Cargando…') : t('Sin liquidaciones. Sincroniza TikTok Shop desde Importar.')}</EmptyChart>
         ) : (
           <ComboChart
             data={data.data?.by_month ?? []}
             xKey="month"
             height={280}
             series={[
-              { key: 'received', label: 'Cobrado', type: 'bar', color: '#16a34a', stack: 'c' },
-              { key: 'pending', label: 'Por cobrar', type: 'bar', color: '#f59e0b', stack: 'c' },
+              { key: 'received', label: t('Cobrado'), type: 'bar', color: '#16a34a', stack: 'c' },
+              { key: 'pending', label: t('Por cobrar'), type: 'bar', color: '#f59e0b', stack: 'c' },
             ]}
           />
         )}
@@ -152,22 +151,22 @@ export function Cashflow() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Cierre</TableHead>
-                <TableHead>Pago</TableHead>
-                <TableHead>Canal</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Ingresos</TableHead>
-                <TableHead className="text-right">Comisiones</TableHead>
-                <TableHead className="text-right">Envío</TableHead>
-                <TableHead className="text-right">Ajustes</TableHead>
-                <TableHead className="text-right">Neto a depositar</TableHead>
+                <TableHead>{t('Cierre')}</TableHead>
+                <TableHead>{t('Pago')}</TableHead>
+                <TableHead>{t('Canal')}</TableHead>
+                <TableHead>{t('Estado')}</TableHead>
+                <TableHead className="text-right">{t('Ingresos')}</TableHead>
+                <TableHead className="text-right">{t('Comisiones')}</TableHead>
+                <TableHead className="text-right">{t('Envío')}</TableHead>
+                <TableHead className="text-right">{t('Ajustes')}</TableHead>
+                <TableHead className="text-right">{t('Neto a depositar')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={9} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin liquidaciones en este periodo.'}
+                    {data.loading ? t('Cargando…') : t('Sin liquidaciones en este periodo.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -181,7 +180,7 @@ export function Cashflow() {
                       <ChannelBadge channel={r.channel} />
                     </TableCell>
                     <TableCell>
-                      <span className={`rounded px-2 py-0.5 text-xs ${st.badge}`}>{st.label}</span>
+                      <span className={`rounded px-2 py-0.5 text-xs ${st.badge}`}>{t(st.label)}</span>
                     </TableCell>
                     <TableCell className="text-right">{money(r.gross_amount)}</TableCell>
                     <TableCell className="text-right">{money(r.fees_amount)}</TableCell>
@@ -197,8 +196,7 @@ export function Cashflow() {
       </Card>
 
       <p className="text-muted-foreground max-w-3xl text-xs">
-        Por ahora solo TikTok Shop informa sus estados de cuenta. Amazon, Walmart y Shopify aparecerán aquí cuando
-        tengan conector de liquidaciones. Los gastos de Redo (etiquetas) se pagan por separado y no están incluidos.
+        {t('Por ahora solo TikTok Shop informa sus estados de cuenta. Amazon, Walmart y Shopify aparecerán aquí cuando tengan conector de liquidaciones. Los gastos de Redo (etiquetas) se pagan por separado y no están incluidos.')}
       </p>
     </div>
   )

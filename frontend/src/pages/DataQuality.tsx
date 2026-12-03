@@ -124,7 +124,7 @@ function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavig
                 cursor={{ fill: 'rgba(148,163,184,0.15)' }}
                 content={({ active, payload }) => {
                   const p = active ? (payload?.[0]?.payload as (typeof skuRows)[number] | undefined) : undefined
-                  return p ? <TipBox title={p.sku} rows={p.titles.map((t) => ({ label: t, value: '1' }))} /> : null
+                  return p ? <TipBox title={p.sku} rows={p.titles.map((tt) => ({ label: tt, value: '1' }))} /> : null
                 }}
               />
               <Bar

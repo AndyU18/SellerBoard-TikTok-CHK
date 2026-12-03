@@ -22,8 +22,8 @@ export const dateRange = (from: string | null | undefined, to: string | null | u
 /** Fecha ISO a milisegundos; null si falta o no se entiende. */
 export function toMs(iso: string | null | undefined): number | null {
   if (!iso) return null
-  const t = new Date(iso).getTime()
-  return Number.isNaN(t) ? null : t
+  const tt = new Date(iso).getTime()
+  return Number.isNaN(tt) ? null : tt
 }
 
 /** Toma el primer porcentaje de un texto ("20% off", "Descuento 15 %") como fracción (0.2); null si no hay. */

@@ -23,9 +23,9 @@ const SERIES: ComboSeries[] = [
 ]
 
 const methodName = (m: ShippingMethod) => m.ship_method ?? 'Sin nombre'
-const templateName = (t: ShippingTemplate) => t.name ?? t.id
+const templateName = (tt: ShippingTemplate) => tt.name ?? tt.id
 const regionsText = (m: ShippingMethod) => m.regions.filter((r): r is string => !!r).join(', ') || NO_VALUE
-const isActive = (t: ShippingTemplate) => (t.status ?? '').toUpperCase() === ACTIVE_STATUS
+const isActive = (tt: ShippingTemplate) => (tt.status ?? '').toUpperCase() === ACTIVE_STATUS
 
 /** Frase corta de lo que se absorbe (o se gana) por pedido de 1 artículo. */
 function absorbedText(v: number | null): string {
@@ -47,10 +47,10 @@ function chargeBreakdown(m: ShippingMethod): string {
 }
 
 function csvRows(templates: ShippingTemplate[], avgLabel: number | null): CsvRecord[] {
-  return templates.flatMap((t) =>
-    t.methods.map((m) => ({
-      plantilla: templateName(t),
-      estado_plantilla: t.status,
+  return templates.flatMap((tt) =>
+    tt.methods.map((m) => ({
+      plantilla: templateName(tt),
+      estado_plantilla: tt.status,
       metodo: methodName(m),
       regiones: regionsText(m),
       dias_transito: m.transit_days,
@@ -126,7 +126,7 @@ export function WalmartShipping() {
 
   const templates = useMemo(() => report?.templates ?? [], [report])
   const avgLabel = report?.redo_label.avg_label_cost ?? null
-  const methods = useMemo(() => templates.flatMap((t) => t.methods.map((m) => ({ template: t, method: m }))), [templates])
+  const methods = useMemo(() => templates.flatMap((tt) => tt.methods.map((m) => ({ template: tt, method: m }))), [templates])
   const totalMethods = methods.length
   const freeMethods = report?.summary.free_shipping_methods ?? 0
 
@@ -206,8 +206,8 @@ export function WalmartShipping() {
           </div>
 
           <div className="space-y-4">
-            {templates.map((t) => (
-              <TemplateCard key={t.id} template={t} />
+            {templates.map((tt) => (
+              <TemplateCard key={tt.id} template={tt} />
             ))}
           </div>
         </>

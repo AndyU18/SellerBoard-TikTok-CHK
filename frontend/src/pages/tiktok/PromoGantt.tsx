@@ -45,7 +45,7 @@ export function PromoGantt({
   const min = Math.min(...bars.map((b) => b.start))
   const max = Math.max(...bars.map((b) => b.end), now)
   const span = Math.max(max - min, DAY_MS)
-  const pos = (t: number) => ((t - min) / span) * 100
+  const pos = (tt: number) => ((tt - min) / span) * 100
   const todayLeft = pos(now)
 
   return (

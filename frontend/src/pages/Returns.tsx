@@ -57,8 +57,8 @@ export function Returns() {
     if (!period) return true
     if (gran === 'month') return day.startsWith(period)
     const from = Date.parse(`${period}T00:00:00`)
-    const t = Date.parse(`${day}T00:00:00`)
-    return t >= from && t < from + 7 * 86_400_000
+    const tt = Date.parse(`${day}T00:00:00`)
+    return tt >= from && tt < from + 7 * 86_400_000
   }
   const sm = data.data?.summary
   const reasons = data.data?.by_reason ?? []

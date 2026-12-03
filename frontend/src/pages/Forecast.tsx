@@ -102,15 +102,15 @@ export function Forecast() {
   const forecast = useAsync(() => analytics.forecast(sc, { horizon, multiplier }), [sc, horizon, multiplier])
   const goals = useAsync(() => analytics.goals(`${month}-01`, multiplier), [month, multiplier, version])
 
-  const t = forecast.data?.totals
+  const tt = forecast.data?.totals
   const mfmt = METRIC[metric].format
   const axisFmt = metric === 'units' ? axisNumber : axisMoney
   // Ancho diario del rango: el rango del total es ±1.28 σ·√días, así que por día es el ancho total / √días.
   const half = useMemo(() => {
-    const tot = t?.[metric]
+    const tot = tt?.[metric]
     const h = forecast.data?.params.horizon_days ?? 0
     return tot && h > 0 ? Math.max(0, tot.forecast - tot.low) / Math.sqrt(h) : 0
-  }, [t, metric, forecast.data])
+  }, [tt, metric, forecast.data])
   const chart = useMemo(
     () =>
       (forecast.data?.series ?? []).map((p) => {
@@ -205,11 +205,11 @@ export function Forecast() {
           <Kpi
             key={k}
             title={`${METRIC[k].label} esperadas (${horizon} d)`}
-            value={t ? METRIC[k].format(t[k].forecast) : '—'}
+            value={tt ? METRIC[k].format(tt[k].forecast) : '—'}
             hint={
-              t ? `rango ${METRIC[k].format(t[k].low)} – ${METRIC[k].format(t[k].high)}${changeText(t[k].change)}` : undefined
+              tt ? `rango ${METRIC[k].format(tt[k].low)} – ${METRIC[k].format(tt[k].high)}${changeText(tt[k].change)}` : undefined
             }
-            className={k === 'net_profit' ? tone(t?.[k].forecast) : ''}
+            className={k === 'net_profit' ? tone(tt?.[k].forecast) : ''}
           />
         ))}
       </div>

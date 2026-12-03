@@ -37,7 +37,7 @@ export function Ads() {
     setSyncMsg(null)
     try {
       await ads.sync(days)
-      setTick((t) => t + 1)
+      setTick((tt) => tt + 1)
     } catch (e) {
       setSyncMsg(e instanceof Error ? e.message : String(e))
     } finally {

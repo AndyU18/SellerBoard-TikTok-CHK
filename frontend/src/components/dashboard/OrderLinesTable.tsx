@@ -23,11 +23,11 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
 
   // Espera a que el usuario deje de escribir antes de consultar.
   useEffect(() => {
-    const t = setTimeout(() => {
+    const tt = setTimeout(() => {
       setQ(text.trim())
       setPage(0)
     }, 300)
-    return () => clearTimeout(t)
+    return () => clearTimeout(tt)
   }, [text])
   // Al cambiar el alcance global se vuelve a la primera página.
   const scopeKey = [filters.start, filters.end, filters.channel, filters.account].join('|')

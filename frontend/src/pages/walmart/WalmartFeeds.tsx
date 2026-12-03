@@ -109,7 +109,7 @@ export function WalmartFeeds() {
   const empty = (msg: string) => <EmptyChart>{state.loading ? 'Cargando…' : msg}</EmptyChart>
 
   const typeRows = useMemo<HBarRow[]>(
-    () => (d?.by_type ?? []).map((t) => ({ id: t.feed_type, label: t.feed_type, succeeded: t.succeeded, failed: t.failed })),
+    () => (d?.by_type ?? []).map((tt) => ({ id: tt.feed_type, label: tt.feed_type, succeeded: tt.succeeded, failed: tt.failed })),
     [d?.by_type],
   )
   const perDay = useMemo(() => feedsPerDay(d?.recent ?? []), [d?.recent])
@@ -168,7 +168,7 @@ export function WalmartFeeds() {
           title="Artículos por tipo de carga"
           subtitle="Correctos y fallidos apilados por tipo de carga."
           filename="walmart-feeds-por-tipo"
-          csv={(d?.by_type ?? []).map((t) => ({ Tipo: t.feed_type, Cargas: t.feeds, Recibidos: t.received, Correctos: t.succeeded, Fallidos: t.failed, 'Tasa de éxito': t.success_rate }))}
+          csv={(d?.by_type ?? []).map((tt) => ({ Tipo: tt.feed_type, Cargas: tt.feeds, Recibidos: tt.received, Correctos: tt.succeeded, Fallidos: tt.failed, 'Tasa de éxito': tt.success_rate }))}
         >
           {typeRows.length === 0 ? (
             empty('Sin cargas en este período.')
