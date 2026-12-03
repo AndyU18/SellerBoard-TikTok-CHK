@@ -190,7 +190,7 @@ export function TikTokPriceHistory() {
                 setZoom(null)
               }}
             >
-              {!visible.some((s) => s.sku === sku) && <option value="">{sku ? `${sku} (fuera de la búsqueda)` : t('Sin productos')}</option>}
+              {!visible.some((s) => s.sku === sku) && <option value="">{sku ? t('{{sku}} (fuera de la búsqueda)', { sku }) : t('Sin productos')}</option>}
               {visible.map((s) => (
                 <option key={s.sku} value={s.sku}>
                   {s.sku} · {t('{{n}} unid.', { n: count(s.units) })}
@@ -267,7 +267,7 @@ export function TikTokPriceHistory() {
               <Stat
                 label={t('Unidades vendidas')}
                 value={count(d.stats.units)}
-                hint={t('{{money}} en {{count}} días con ventas{{v}}', { money: money(d.stats.revenue), count: count(d.stats.days_with_sales), v: d.stats.free_units ? ` · ${d.stats.free_units} de $0 aparte` : '' })}
+                hint={t('{{money}} en {{count}} días con ventas{{v}}', { money: money(d.stats.revenue), count: count(d.stats.days_with_sales), v: d.stats.free_units ? t(' · {{free_units}} de $0 aparte', { free_units: d.stats.free_units }) : '' })}
               />
             </div>
           )}
@@ -282,7 +282,7 @@ export function TikTokPriceHistory() {
 
           <ChartCard
             title={`${d.sku}${productName ? ` · ${productName}` : ''}`}
-            subtitle={t('{{start}} a {{end}} · por {{v}} · arrastra sobre la gráfica para acercar', { start: d.start, end: d.end, v: d.granularity === 'day' ? 'día' : d.granularity === 'week' ? 'semana' : d.granularity === 'month' ? 'mes' : 'trimestre' })}
+            subtitle={t('{{start}} a {{end}} · por {{v}} · arrastra sobre la gráfica para acercar', { start: d.start, end: d.end, v: d.granularity === 'day' ? t('día') : d.granularity === 'week' ? t('semana') : d.granularity === 'month' ? t('mes') : t('trimestre') })}
             csv={csv}
             filename={`precios-${d.sku}`}
             actions={

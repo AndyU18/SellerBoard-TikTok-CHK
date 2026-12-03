@@ -57,13 +57,13 @@ function waterfallSteps(r: CreatorProfitRow): WaterfallStep[] {
   const neg = (id: string, label: string, v: number): WaterfallStep => ({ id, label, kind: 'delta', value: -v })
   return [
     { id: 'sales', label: t('Ventas'), kind: 'total', value: r.sales },
-    neg('promo', 'Promo', r.promo),
-    neg('platform_fee', 'Plataforma', r.platform_fee),
+    neg('promo', t('Promo'), r.promo),
+    neg('platform_fee', t('Plataforma'), r.platform_fee),
     neg('commission', 'Afiliado', r.commission),
-    neg('shipping', 'Envío', r.shipping),
-    neg('refunds', 'Reembolsos', r.refunds),
-    neg('cogs', 'Producto', r.cogs),
-    neg('sample_cost', 'Muestras', r.sample_cost),
+    neg('shipping', t('Envío'), r.shipping),
+    neg('refunds', t('Reembolsos'), r.refunds),
+    neg('cogs', t('Producto'), r.cogs),
+    neg('sample_cost', t('Muestras'), r.sample_cost),
     { id: 'profit', label: t('Utilidad'), kind: 'total', value: r.profit },
   ]
 }
@@ -161,7 +161,7 @@ export function CreatorProfit() {
     Veredicto: r.verdict,
   }))
 
-  const empty = <EmptyChart>{data.loading ? t('Cargando…') : `No hay ${label.toLowerCase()}s con ventas de afiliados en este período.`}</EmptyChart>
+  const empty = <EmptyChart>{data.loading ? t('Cargando…') : t('No hay {{toLowerCase}}s con ventas de afiliados en este período.', { toLowerCase: label.toLowerCase() })}</EmptyChart>
 
   return (
     <div className="space-y-6">
@@ -190,7 +190,7 @@ export function CreatorProfit() {
           title={t('Utilidad de afiliados')}
           value={money(s?.affiliate_profit)}
           className={tone(s?.affiliate_profit)}
-          hint={s ? `Después de ${money(s.sample_cost)} en muestras` : undefined}
+          hint={s ? t('Después de {{money}} en muestras', { money: money(s.sample_cost) }) : undefined}
         />
         <Kpi title={t('% de ventas por afiliados')} value={pct1(s?.affiliate_share_of_sales)} hint={s ? `${money(s.affiliate_sales)} de ${money(s.total_sales)}` : undefined} />
         <Kpi
@@ -218,7 +218,7 @@ export function CreatorProfit() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={chosen ? `De ventas a utilidad: ${SHORT(chosen.label, 40)}` : 'De ventas a utilidad'}
+          title={chosen ? t('De ventas a utilidad: {{SHORT}}', { SHORT: SHORT(chosen.label, 40) }) : t('De ventas a utilidad')}
           subtitle={t('Elige {{toLowerCase}} en la tabla o en las barras. Clic en una barra para ver su peso sobre las ventas.', { toLowerCase: label.toLowerCase() })}
           filename="rentabilidad-cascada"
           csv={chosen ? waterfallSteps(chosen).map((x) => ({ Concepto: x.label, Monto: x.value.toFixed(2) })) : undefined}
@@ -229,7 +229,7 @@ export function CreatorProfit() {
               {step && (
                 <p className="text-muted-foreground mt-2 text-sm">
                   <strong>{t(step.label)}</strong>: {money(step.value)}
-                  {chosen.sales > 0 && ` (${((Math.abs(step.value) / chosen.sales) * 100).toFixed(1)}% de las ventas)`}
+                  {chosen.sales > 0 && t(' ({{toFixed}}% de las ventas)', { toFixed: ((Math.abs(step.value) / chosen.sales) * 100).toFixed(1) })}
                 </p>
               )}
             </>
@@ -252,9 +252,9 @@ export function CreatorProfit() {
             <BreakEvenBubble
               points={bubble}
               groups={Object.fromEntries(VERDICTS.map((v) => [v, { label: v, color: VERDICT_COLOR[v] }]))}
-              xLabel="Costo de muestras"
-              yLabel="Utilidad antes de muestras"
-              zLabel="Ventas"
+              xLabel={t('Costo de muestras')}
+              yLabel={t('Utilidad antes de muestras')}
+              zLabel={t('Ventas')}
               format={axisMoney}
               onPointClick={(p) => setSelected(p.id)}
             />
@@ -299,15 +299,15 @@ export function CreatorProfit() {
               <TableHeader>
                 <TableRow>
                   {th('label', label, false)}
-                  {th('orders', 'Órdenes')}
-                  {th('sales', 'Ventas')}
+                  {th('orders', t('Órdenes'))}
+                  {th('sales', t('Ventas'))}
                   {th('commission', 'Afiliado')}
-                  {th('cogs', 'Producto')}
-                  {th('sample_cost', 'Muestras')}
-                  {th('profit', 'Utilidad')}
-                  {th('margin', 'Margen')}
+                  {th('cogs', t('Producto'))}
+                  {th('sample_cost', t('Muestras'))}
+                  {th('profit', t('Utilidad'))}
+                  {th('margin', t('Margen'))}
                   {th('roi', 'ROI muestra')}
-                  {th('payback_orders', 'Pago en')}
+                  {th('payback_orders', t('Pago en'))}
                   <TableHead>{t('Veredicto')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -333,7 +333,7 @@ export function CreatorProfit() {
                     <TableCell className={`text-right font-medium whitespace-nowrap ${tone(r.profit)}`}>{money(r.profit)}</TableCell>
                     <TableCell className="text-right">{pct1(r.margin)}</TableCell>
                     <TableCell className="text-right">{r.roi == null ? '—' : `${r.roi.toFixed(1)}x`}</TableCell>
-                    <TableCell className="text-right">{r.payback_orders == null ? (r.sample_cost > 0 ? 'nunca' : '—') : `${r.payback_orders} órd.`}</TableCell>
+                    <TableCell className="text-right">{r.payback_orders == null ? (r.sample_cost > 0 ? 'nunca' : '—') : t('{{payback_orders}} órd.', { payback_orders: r.payback_orders })}</TableCell>
                     <TableCell>
                       <Pill label={r.verdict} className={VERDICT_PILL[r.verdict]} />
                     </TableCell>

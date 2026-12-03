@@ -11,9 +11,9 @@ import { dateRange, humanize, NO_VALUE } from './tiktokFormat'
 import { t } from '@/i18n'
 
 const OBSERVATIONAL_NOTE =
-  'El ROI es observacional: compara unidades por día durante la actividad contra los días previos y no separa el efecto de la temporada, la publicidad ni los creadores.'
+  t('El ROI es observacional: compara unidades por día durante la actividad contra los días previos y no separa el efecto de la temporada, la publicidad ni los creadores.')
 const SHOP_LEVEL_NOTE =
-  'Las actividades de nivel tienda no traen productos: su ROI se mide contra todas las ventas de TikTok Shop.'
+  t('Las actividades de nivel tienda no traen productos: su ROI se mide contra todas las ventas de TikTok Shop.')
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (

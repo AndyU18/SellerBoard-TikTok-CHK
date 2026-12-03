@@ -76,8 +76,7 @@ export function RedoBilling() {
       {data.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
 
       <Callout tone="info">
-        Las recargas de saldo <strong>{t('no son un costo')}</strong>: es dinero que adelantas a Redo y que se va consumiendo
-        con las etiquetas. El costo real son los cargos. Aquí puedes ver si el saldo alcanza y cada cuánto recargas.
+        {t('Las recargas de saldo')} <strong>{t('no son un costo')}</strong>{t(': es dinero que adelantas a Redo y que se va consumiendo con las etiquetas. El costo real son los cargos. Aquí puedes ver si el saldo alcanza y cada cuánto recargas.')}
       </Callout>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -91,7 +90,7 @@ export function RedoBilling() {
         <Kpi
           title={t('Última recarga')}
           value={money(tt?.last_amount)}
-          hint={tt?.last_at ? `el ${day(tt.last_at)}` : 'sin recargas'}
+          hint={tt?.last_at ? `el ${day(tt.last_at)}` : t('sin recargas')}
         />
         <Kpi
           title={t('Recargas fallidas')}
@@ -119,7 +118,7 @@ export function RedoBilling() {
             <div>
               <div className="text-muted-foreground text-xs">{t('Una recarga promedio dura')}</div>
               <div className="text-2xl font-semibold">
-                {burn?.days_per_topup != null ? `${burn.days_per_topup.toFixed(1)} días` : '—'}
+                {burn?.days_per_topup != null ? t('{{toFixed}} días', { toFixed: burn.days_per_topup.toFixed(1) }) : '—'}
               </div>
             </div>
           </div>
@@ -129,8 +128,8 @@ export function RedoBilling() {
               value={elapsedPct}
               text={
                 elapsedDays != null && burn?.days_per_topup != null
-                  ? `${elapsedDays.toFixed(1)} de ${burn.days_per_topup.toFixed(1)} días`
-                  : 'sin datos suficientes'
+                  ? t('{{toFixed}} de {{toFixed2}} días', { toFixed: elapsedDays.toFixed(1), toFixed2: burn.days_per_topup.toFixed(1) })
+                  : t('sin datos suficientes')
               }
               warn={elapsedPct != null && elapsedPct >= 80}
             />
@@ -140,7 +139,7 @@ export function RedoBilling() {
               text={
                 burn?.days_per_topup != null && tt?.avg_days_between != null
                   ? `dura ${burn.days_per_topup.toFixed(1)} d · recargas cada ${tt.avg_days_between.toFixed(1)} d`
-                  : 'sin datos suficientes'
+                  : t('sin datos suficientes')
               }
               warn={coverPct != null && coverPct < 100}
             />
@@ -158,7 +157,7 @@ export function RedoBilling() {
         csv={months.map((m) => ({ Mes: m.month, Cargos: m.charges, Recargas: m.topups, Brecha: m.gap }))}
       >
         {months.length === 0 ? (
-          empty('Sin movimientos todavía.')
+          empty(t('Sin movimientos todavía.'))
         ) : (
           <ComboChart
             data={months}
@@ -179,7 +178,7 @@ export function RedoBilling() {
         csv={cumulative.map((m) => ({ Mes: m.month, 'Cargos acumulados': m.charges, 'Recargas acumuladas': m.topups, 'Saldo estimado': m.balance }))}
       >
         {cumulative.length === 0 ? (
-          empty('Sin movimientos todavía.')
+          empty(t('Sin movimientos todavía.'))
         ) : (
           <ComboChart
             data={cumulative}
@@ -229,7 +228,7 @@ export function RedoBilling() {
         csv={recent.map((r) => ({ Fecha: r.date, Estado: r.status, Monto: r.amount }))}
       >
         {recent.length === 0 ? (
-          empty('Sin recargas.')
+          empty(t('Sin recargas.'))
         ) : (
           <ComboChart
             data={recent}

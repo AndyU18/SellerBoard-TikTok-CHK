@@ -15,16 +15,16 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const STATUS_LABEL: Record<string, string> = {
-  COMPLETED: 'Completada',
-  OPS_COMPLETED: 'Completada',
-  SHIPPED: 'Enviada',
+  COMPLETED: t('Completada'),
+  OPS_COMPLETED: t('Completada'),
+  SHIPPED: t('Enviada'),
   CONTENT_PENDING: 'Esperando contenido',
-  PENDING: 'Por aprobar',
-  REJECT_CANCELLED: 'Rechazada',
+  PENDING: t('Por aprobar'),
+  REJECT_CANCELLED: t('Rechazada'),
   UNFULFILL_CANCELLED: 'No surtida',
   UNFULFILLABLE_CANCELLED: 'No surtible',
-  WITHDRAW_CANCELLED: 'Retirada por el creador',
-  OVERDUE_CANCELLED: 'Vencida',
+  WITHDRAW_CANCELLED: t('Retirada por el creador'),
+  OVERDUE_CANCELLED: t('Vencida'),
 }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {
@@ -97,7 +97,7 @@ export function Samples() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('Muestras a creadores (ROI de gifting)')}</h1>
 
-      <ChannelOnlyNotice channels={['tiktok_shop']} what="Las muestras a creadores" />
+      <ChannelOnlyNotice channels={['tiktok_shop']} what={t('Las muestras a creadores')} />
 
       <ErrorAlert message={data.error} />
 
@@ -183,9 +183,9 @@ export function Samples() {
                 partial: { label: t('Vende pero no cubre'), color: '#f59e0b' },
                 none: { label: t('Sin ventas'), color: '#ef4444' },
               }}
-              xLabel="Costo de muestras"
+              xLabel={t('Costo de muestras')}
               yLabel="Utilidad generada"
-              zLabel="Órdenes"
+              zLabel={t('Órdenes')}
               format={money}
               onPointClick={(p) => setFocus(p.id)}
             />

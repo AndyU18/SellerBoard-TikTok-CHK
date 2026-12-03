@@ -1,11 +1,12 @@
 // Tipos y llamada de la rentabilidad real por creador, video y LIVE
 // (backend: app/creator_profit_api.py y app/creator_profit.py). Solo lectura.
 import { authFetch, parse, query } from '@/lib/api'
+import { t } from '@/i18n'
 
 export type ProfitLevel = 'creator' | 'video' | 'live'
 export type Verdict = 'Renovar' | 'Mantener' | 'Vigilar' | 'Cortar'
 
-export const LEVEL_LABEL: Record<ProfitLevel, string> = { creator: 'Creador', video: 'Video', live: 'LIVE' }
+export const LEVEL_LABEL: Record<ProfitLevel, string> = { creator: t('Creador'), video: t('Video'), live: 'LIVE' }
 
 export interface CreatorProfitRow {
   key: string

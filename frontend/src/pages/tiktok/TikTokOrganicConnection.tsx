@@ -25,7 +25,7 @@ const REQUIRED_SCOPES: { scope: string; why: string }[] = [
   { scope: 'video.list', why: msg('lista de videos y sus vistas, likes, comentarios y compartidos') },
 ]
 
-const ENV_LABEL = { production: 'Producción', sandbox: 'Sandbox (pruebas)' } as const
+const ENV_LABEL = { production: t('Producción'), sandbox: 'Sandbox (pruebas)' } as const
 
 const dateTime = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('es-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
@@ -92,7 +92,7 @@ function StatusCard({ status }: { status: OrganicStatus }) {
           )}
           <Pill label={status.configured ? 'Claves configuradas' : 'Faltan claves'} className={status.configured ? PILL.green : PILL.red} />
           <Pill
-            label={status.connected ? `${status.accounts.length} cuenta(s) conectada(s)` : 'Sin cuentas conectadas'}
+            label={status.connected ? `${status.accounts.length} cuenta(s) conectada(s)` : t('Sin cuentas conectadas')}
             className={status.connected ? PILL.green : PILL.slate}
           />
         </div>
@@ -224,27 +224,27 @@ export function TikTokOrganicConnection() {
       const next = await tiktokOrganic.authorizeUrl()
       setAuth(next)
       window.open(next.authorize_url, '_blank', 'noopener,noreferrer')
-      setNotice('Se abrió TikTok en otra pestaña. Inicia sesión con la cuenta que quieres conectar, autoriza y vuelve aquí con la URL a la que te redirija.')
+      setNotice(t('Se abrió TikTok en otra pestaña. Inicia sesión con la cuenta que quieres conectar, autoriza y vuelve aquí con la URL a la que te redirija.'))
     })
 
   const connect = () =>
     run('connect', async () => {
       const parsed = parseCallback(pasted)
-      if (!parsed) throw new Error('No encontré el código en lo que pegaste. Pega la URL completa a la que TikTok te redirigió.')
-      if (parsed.error) throw new Error(`TikTok no autorizó la cuenta: ${parsed.error}`)
+      if (!parsed) throw new Error(t('No encontré el código en lo que pegaste. Pega la URL completa a la que TikTok te redirigió.'))
+      if (parsed.error) throw new Error(t('TikTok no autorizó la cuenta: {{error}}', { error: parsed.error }))
       const state = parsed.state ?? auth?.state
-      if (!parsed.code || !state) throw new Error('Falta el código o el estado. Genera la autorización de nuevo y pega la URL completa.')
+      if (!parsed.code || !state) throw new Error(t('Falta el código o el estado. Genera la autorización de nuevo y pega la URL completa.'))
       await tiktokOrganic.connect(parsed.code, state)
       setPasted('')
       setAuth(null)
       setReload((n) => n + 1)
-      setNotice('Cuenta conectada. Su perfil y videos se guardan en la próxima sincronización (cada pocas horas, o con “Sincronizar ahora”).')
+      setNotice(t('Cuenta conectada. Su perfil y videos se guardan en la próxima sincronización (cada pocas horas, o con “Sincronizar ahora”).'))
     })
 
   const disconnect = (a: OrganicConnectedAccount) => {
-    const name = a.username ? `@${a.username}` : 'esta cuenta'
+    const name = a.username ? `@${a.username}` : t('esta cuenta')
     const openId = a.open_id
-    if (!openId || !window.confirm(`¿Desconectar ${name}? Se borra su autorización guardada en el servidor (no se pierde lo ya sincronizado).`)) return
+    if (!openId || !window.confirm(t('¿Desconectar {{name}}? Se borra su autorización guardada en el servidor (no se pierde lo ya sincronizado).', { name }))) return
     void run('disconnect', async () => {
       await tiktokOrganic.disconnect(openId)
       setReload((n) => n + 1)

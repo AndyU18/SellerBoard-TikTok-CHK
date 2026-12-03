@@ -133,7 +133,7 @@ export function SkuMatrix({ rows, hasComparison }: { rows: PortfolioRow[]; hasCo
                   <td className="px-2 py-1 text-right tabular-nums">{percent(r.share)}</td>
                   {hasComparison && (
                     <td className={`px-2 py-1 text-right tabular-nums ${r.growth == null ? 'text-muted-foreground' : r.growth >= 0 ? 'text-green-700' : 'text-red-700'}`}>
-                      {r.growth == null ? 'nuevo' : `${r.growth > 0 ? '+' : ''}${(r.growth * 100).toFixed(1)}%`}
+                      {r.growth == null ? t('nuevo') : `${r.growth > 0 ? '+' : ''}${(r.growth * 100).toFixed(1)}%`}
                     </td>
                   )}
                   <td className="px-2 py-1 text-center">

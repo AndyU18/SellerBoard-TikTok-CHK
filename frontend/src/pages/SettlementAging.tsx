@@ -146,7 +146,7 @@ function DifferencesTable({ rows }: { rows: SettlementDifference[] }) {
               <TableCell className={`text-right font-medium tabular-nums ${d.difference_usd < 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(d.difference_usd)}</TableCell>
               <TableCell className="text-muted-foreground max-w-xs text-xs">
                 {d.concepts.length === 0
-                  ? `Sin transacciones: TikTok solo trae un ajuste global de ${money(d.adjustment_usd)}, sin concepto.`
+                  ? t('Sin transacciones: TikTok solo trae un ajuste global de {{money}}, sin concepto.', { money: money(d.adjustment_usd) })
                   : d.concepts.map((c) => `${c.concept} ${money(c.amount_usd)}`).join(' · ')}
               </TableCell>
             </TableRow>
@@ -180,7 +180,7 @@ export function SettlementAging() {
         <h1 className="text-2xl font-semibold">{t('Dinero atorado en liquidaciones')}</h1>
         <p className="text-muted-foreground text-xs">
           {description}
-          {d && ` · al ${d.as_of} · plazo normal de liquidación: ${d.expected_days} días desde la entrega`}
+          {d && t(' · al {{as_of}} · plazo normal de liquidación: {{expected_days}} días desde la entrega', { as_of: d.as_of, expected_days: d.expected_days })}
         </p>
       </div>
 
@@ -197,7 +197,7 @@ export function SettlementAging() {
             hint={t('{{count}} órdenes con más de {{v}} días', { count: count(tt.overdue_orders), v: d?.expected_days })}
             className={tt.overdue_usd > 0 ? 'text-red-600' : ''}
           />
-          <Kpi title={t('Orden más vieja')} value={tt.orders ? `${count(tt.oldest_days)} días` : '—'} hint={t('Desde su entrega o envío')} />
+          <Kpi title={t('Orden más vieja')} value={tt.orders ? t('{{count}} días', { count: count(tt.oldest_days) }) : '—'} hint={t('Desde su entrega o envío')} />
           <Kpi
             title={t('Liquidaciones con diferencia')}
             value={count(tt.difference_count)}
@@ -213,9 +213,9 @@ export function SettlementAging() {
             title={t('Antigüedad del dinero pendiente')}
             subtitle={t('Clic en una barra para filtrar la tabla de órdenes; otro clic la quita.')}
             filename="liquidaciones-antiguedad"
-            csv={buckets.map((b) => ({ Dias: b.label, Atrasada: b.overdue ? 'si' : 'no', Ordenes: b.orders, 'Pendiente USD': b.pending_usd }))}
+            csv={buckets.map((b) => ({ Dias: b.label, Atrasada: b.overdue ? 'si' : t('no'), Ordenes: b.orders, 'Pendiente USD': b.pending_usd }))}
           >
-            {tt?.orders ? <BucketBars buckets={buckets} selected={bucket} onSelect={setBucket} /> : empty('No hay órdenes pendientes de liquidar.')}
+            {tt?.orders ? <BucketBars buckets={buckets} selected={bucket} onSelect={setBucket} /> : empty(t('No hay órdenes pendientes de liquidar.'))}
           </ChartCard>
 
           <ChartCard
@@ -227,7 +227,7 @@ export function SettlementAging() {
             {tt?.orders ? (
               <ComboChart data={buckets.map((b) => ({ key: b.key, label: b.label, tiktok_shop_usd: b.tiktok_shop_usd, affiliate_usd: b.affiliate_usd }))} xKey="label" xFormat={(v) => `${v} d`} series={SERIES} height={260} onPointClick={selectByLabel} />
             ) : (
-              empty('No hay órdenes pendientes de liquidar.')
+              empty(t('No hay órdenes pendientes de liquidar.'))
             )}
           </ChartCard>
         </div>
@@ -235,7 +235,7 @@ export function SettlementAging() {
 
       {d && (
         <ChartCard
-          title={picked ? `Órdenes más viejas · ${picked.label} días` : 'Órdenes más viejas sin liquidar'}
+          title={picked ? t('Órdenes más viejas · {{label}} días', { label: picked.label }) : t('Órdenes más viejas sin liquidar')}
           subtitle={t('{{count}} de las {{count2}} más viejas. El monto es un estimado.', { count: count(orders.length), count2: count(d.oldest_orders.length) })}
           filename="liquidaciones-ordenes-viejas"
           csv={orders.map((o) => ({ Orden: o.order_id, Origen: o.origin_label, Creador: o.creator, Desde: o.anchor_date, 'Tipo de fecha': o.anchor_kind, Dias: o.age_days, 'Estimado USD': o.estimated_usd }))}
@@ -247,7 +247,7 @@ export function SettlementAging() {
             )
           }
         >
-          {orders.length === 0 ? empty(picked ? 'Ninguna de las órdenes más viejas cae en esta cubeta.' : 'No hay órdenes pendientes de liquidar.') : <OrdersTable rows={orders} />}
+          {orders.length === 0 ? empty(picked ? t('Ninguna de las órdenes más viejas cae en esta cubeta.') : t('No hay órdenes pendientes de liquidar.')) : <OrdersTable rows={orders} />}
         </ChartCard>
       )}
 
@@ -258,7 +258,7 @@ export function SettlementAging() {
           filename="liquidaciones-diferencias"
           csv={d.differences.map((x) => ({ Liquidacion: x.external_id, Fecha: x.statement_date, Deposito: x.deposit_usd, Transacciones: x.transactions_usd, Diferencia: x.difference_usd, 'Ajuste global': x.adjustment_usd }))}
         >
-          {d.differences.length === 0 ? empty('Todos los depósitos cuadran con sus transacciones.') : <DifferencesTable rows={d.differences} />}
+          {d.differences.length === 0 ? empty(t('Todos los depósitos cuadran con sus transacciones.')) : <DifferencesTable rows={d.differences} />}
         </ChartCard>
       )}
 

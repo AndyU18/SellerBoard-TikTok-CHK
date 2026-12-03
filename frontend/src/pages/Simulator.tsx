@@ -115,7 +115,7 @@ function Compare({ title, before, after, format, higherIsBetter = true }: { titl
           <span className="text-2xl font-semibold tabular-nums">{format(after)}</span>
         </div>
         <div className={`text-right text-xs font-medium tabular-nums ${deltaTone(good)}`}>
-          {diff == null ? '—' : diff === 0 ? 'sin cambio' : `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))}`}
+          {diff == null ? '—' : diff === 0 ? t('sin cambio') : `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))}`}
         </div>
       </CardContent>
     </Card>
@@ -300,7 +300,7 @@ export function Simulator() {
                       </span>
                       {after.breakEvenPrice != null && (
                         <Pill
-                          label={after.price >= after.breakEvenPrice ? 'Precio sobre el equilibrio' : 'Precio bajo el equilibrio'}
+                          label={after.price >= after.breakEvenPrice ? t('Precio sobre el equilibrio') : t('Precio bajo el equilibrio')}
                           className={after.price >= after.breakEvenPrice ? PILL.green : PILL.red}
                         />
                       )}
@@ -323,8 +323,8 @@ export function Simulator() {
                   title={t('Utilidad mensual contra precio')}
                   subtitle={
                     curve.edge
-                      ? 'Con esta elasticidad no hay un precio óptimo: la utilidad sigue mejorando hacia un extremo del rango. Sube la elasticidad para ver el óptimo.'
-                      : `Con la elasticidad dada, el mejor precio es ${optimumLabel}.`
+                      ? t('Con esta elasticidad no hay un precio óptimo: la utilidad sigue mejorando hacia un extremo del rango. Sube la elasticidad para ver el óptimo.')
+                      : t('Con la elasticidad dada, el mejor precio es {{optimumLabel}}.', { optimumLabel })
                   }
                   filename="simulador-curva-precio"
                   csv={curve.points.map((p) => ({ 'Precio': Math.round(p.price * 100) / 100, 'Utilidad mensual': Math.round(p.monthlyProfit * 100) / 100 }))}
@@ -346,9 +346,9 @@ export function Simulator() {
                         }}
                       />
                       <ReferenceLine y={0} stroke={COLOR.neutral} />
-                      <ReferenceLine x={base.price} stroke={COLOR.neutral} strokeDasharray="4 3" label={{ value: 'Actual', position: 'insideTopLeft', fontSize: 11 }} />
-                      <ReferenceLine x={after.price} stroke={COLOR.blue} label={{ value: 'Propuesto', position: 'insideTopRight', fontSize: 11 }} />
-                      {!curve.edge && <ReferenceLine x={curve.best.price} stroke={COLOR.good} strokeDasharray="2 2" label={{ value: 'Óptimo', position: 'top', fontSize: 11 }} />}
+                      <ReferenceLine x={base.price} stroke={COLOR.neutral} strokeDasharray="4 3" label={{ value: t('Actual'), position: 'insideTopLeft', fontSize: 11 }} />
+                      <ReferenceLine x={after.price} stroke={COLOR.blue} label={{ value: t('Propuesto'), position: 'insideTopRight', fontSize: 11 }} />
+                      {!curve.edge && <ReferenceLine x={curve.best.price} stroke={COLOR.good} strokeDasharray="2 2" label={{ value: t('Óptimo'), position: 'top', fontSize: 11 }} />}
                       <Line type="monotone" dataKey="monthlyProfit" stroke={COLOR.blue} strokeWidth={2} dot={false} isAnimationActive={false} />
                     </LineChart>
                   </ResponsiveContainer>

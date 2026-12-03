@@ -94,9 +94,9 @@ export function CreatorDecisions() {
           <BreakEvenBubble
             points={points}
             groups={Object.fromEntries(ORDER.map((a) => [a, { label: ACTION[a].label, color: ACTION_COLOR[a] }]))}
-            xLabel="Costo de muestras"
+            xLabel={t('Costo de muestras')}
             yLabel="Utilidad generada"
-            zLabel="Órdenes"
+            zLabel={t('Órdenes')}
             format={money}
             onPointClick={(p) => {
               setAction('all')

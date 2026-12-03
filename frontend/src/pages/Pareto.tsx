@@ -122,7 +122,7 @@ export function Pareto() {
   const total = ORDER.filter((c) => c !== 'loss').reduce((s, c) => s + (summary[c]?.value ?? 0), 0)
   const chartRows = rows.filter((r) => r.abc_class !== 'loss').slice(0, CHART_LIMIT)
   const valueOf = (r: ParetoRow) => (metric === 'profit' ? r.net_profit : r.gross_sales)
-  const metricLabel = metric === 'profit' ? 'Utilidad' : 'Ventas'
+  const metricLabel = metric === 'profit' ? t('Utilidad') : t('Ventas')
   const curve: CurveRow[] = chartRows.map((r) => ({
     sku: r.sku,
     name: r.product_name ?? r.sku,
@@ -178,7 +178,7 @@ export function Pareto() {
                 <div className="text-2xl font-semibold">{t('{{v}} productos', { v: s?.products ?? 0 })}</div>
                 <div className={`text-sm ${tone(s?.value)}`}>
                   {money(s?.value ?? 0)}
-                  {c !== 'loss' && total > 0 && ` · ${percent((s?.value ?? 0) / total)} del total`}
+                  {c !== 'loss' && total > 0 && t(' · {{percent}} del total', { percent: percent((s?.value ?? 0) / total) })}
                 </div>
               </CardContent>
             </Card>
@@ -187,7 +187,7 @@ export function Pareto() {
       </div>
 
       <ChartCard
-        title={t('Curva de Pareto (top {{min}} por {{v}})', { min: Math.min(CHART_LIMIT, chartRows.length), v: metric === 'profit' ? 'utilidad' : 'ventas' })}
+        title={t('Curva de Pareto (top {{min}} por {{v}})', { min: Math.min(CHART_LIMIT, chartRows.length), v: metric === 'profit' ? t('utilidad') : t('ventas') })}
         subtitle={t('Barras: valor por producto. Línea: porcentaje acumulado (eje derecho). Toca una barra para ver el producto.')}
         csv={curve.map((r) => ({ sku: r.sku, producto: r.name, [metricLabel]: r.value, 'acumulado_%': Number(r.cumulative.toFixed(2)) }))}
         filename="pareto-curva"
@@ -210,9 +210,9 @@ export function Pareto() {
         ) : (
           <BubbleChart
             points={bubbles}
-            xLabel="Unidades"
-            yLabel="Margen"
-            zLabel="Ventas"
+            xLabel={t('Unidades')}
+            yLabel={t('Margen')}
+            zLabel={t('Ventas')}
             xFormat={count}
             yFormat={axisPct}
             zFormat={money}

@@ -56,7 +56,7 @@ const TOGGLES: { key: BooleanFilter; label: string }[] = [
 ]
 const INITIAL_FILTERS: Filters = { category: ALL, minCommission: 0, minUnits: 0, sort: 'score', onlyNew: false, onlyRelated: false, includeSuspect: false }
 /** Las columnas de la tabla que el backend sabe ordenar (siempre de mayor a menor). */
-const SORT_LABEL: Record<OpportunitySort, string> = { score: 'Puntaje', commission: 'Comisión por unidad', units: 'Unidades', price: 'Precio', newest: 'Más recientes' }
+const SORT_LABEL: Record<OpportunitySort, string> = { score: t('Puntaje'), commission: t('Comisión por unidad'), units: t('Unidades'), price: t('Precio'), newest: t('Más recientes') }
 const sortState = (key: OpportunitySort): SortState<OpportunitySort> => ({ key, dir: -1 })
 
 function ToggleFilter({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
@@ -184,9 +184,9 @@ const csvRow = (p: CreatorOpportunity) => ({
   Precio: p.suspect ? null : p.price,
   Unidades: p.suspect ? null : p.units_sold,
   Puntaje: p.score,
-  Nuevo: p.is_new ? 'Sí' : 'No',
-  'Ya vendemos algo así': p.relation.equivalent ? 'Sí' : 'No',
-  'Misma categoría': p.relation.sells_same_category ? 'Sí' : 'No',
+  Nuevo: p.is_new ? t('Sí') : 'No',
+  'Ya vendemos algo así': p.relation.equivalent ? t('Sí') : 'No',
+  'Misma categoría': p.relation.sells_same_category ? t('Sí') : 'No',
   Tienda: p.shop_name,
   Enlace: p.detail_link,
 })
@@ -251,7 +251,7 @@ export function TikTokCreatorOpportunities() {
       <CoverageNotice status={status.data} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title={t('Productos cargados')} value={coverage ? count(coverage.loaded) : NO_VALUE} hint={coverage?.total != null ? `de ${count(coverage.total)} en el catálogo` : 'total no informado por TikTok'} />
+        <Kpi title={t('Productos cargados')} value={coverage ? count(coverage.loaded) : NO_VALUE} hint={coverage?.total != null ? t('de {{count}} en el catálogo', { count: count(coverage.total) }) : t('total no informado por TikTok')} />
         <Kpi title={t('Comisión promedio')} value={pct1(summary.data?.avg_commission_rate)} hint={t('sin datos sospechosos')} />
         <Kpi title={t('Nuevos esta semana')} value={count(summary.data?.new_this_week.count)} />
         <Kpi title={t('Afines a nuestro negocio')} value={summary.data ? count(affineProducts) : NO_VALUE} hint={t('hogar, cocina, navidad o empaque')} />
@@ -259,7 +259,7 @@ export function TikTokCreatorOpportunities() {
 
       <Card>
         <CardHeader className="space-y-3">
-          <CardTitle>{t('Productos ({{count}}{{v}})', { count: count(total), v: clientFiltered ? ` entre los ${MAX_LIMIT} primeros` : '' })}</CardTitle>
+          <CardTitle>{t('Productos ({{count}}{{v}})', { count: count(total), v: clientFiltered ? t(' entre los {{MAX_LIMIT}} primeros', { MAX_LIMIT }) : '' })}</CardTitle>
           <div className="flex flex-wrap items-end gap-3">
             <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(0) }} placeholder={t('Buscar producto')} />
             <CategorySelect value={category} options={categories} onChange={(v) => update({ category: v })} />

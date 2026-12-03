@@ -15,7 +15,7 @@ import { count, money, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+const WEEKDAYS = [t('Lun'), t('Mar'), t('Mié'), t('Jue'), t('Vie'), t('Sáb'), t('Dom')]
 const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))
 
 /** Día de la semana (0 = lunes) y hora en la zona del navegador. */
@@ -107,7 +107,7 @@ export function Live() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('LIVE shopping')}</h1>
 
-      <ChannelOnlyNotice channels={['tiktok_shop']} what="LIVE shopping" />
+      <ChannelOnlyNotice channels={['tiktok_shop']} what={t('LIVE shopping')} />
 
       <ErrorAlert message={data.error} />
       <ErrorAlert message={all.error} />
@@ -145,7 +145,7 @@ export function Live() {
 
       <ChartCard
         title={t('Ventas por transmisión LIVE en el tiempo')}
-        subtitle={t('Barras = ventas, línea = compradores (TikTok no entrega espectadores). {{v}} Clic para ver las transmisiones.', { v: series.byWeek ? 'Agrupado por semana.' : 'Agrupado por día.' })}
+        subtitle={t('Barras = ventas, línea = compradores (TikTok no entrega espectadores). {{v}} Clic para ver las transmisiones.', { v: series.byWeek ? t('Agrupado por semana.') : t('Agrupado por día.') })}
         csv={series.rows.map((r) => ({ periodo: r.bucket, transmisiones: r.sessions, ventas: r.gmv, ordenes: r.orders, compradores: r.customers }))}
         filename="live-ventas-en-el-tiempo"
       >
@@ -159,7 +159,7 @@ export function Live() {
             rightFormat={axisNumber}
             onPointClick={(r) => {
               const row = series.rows.find((x) => x.bucket === r.bucket)
-              if (row) setDetail({ title: t('Transmisiones {{v}} {{shortDate}}', { v: series.byWeek ? 'de la semana del' : 'del', shortDate: shortDate(row.bucket) }), rows: row.rows })
+              if (row) setDetail({ title: t('Transmisiones {{v}} {{shortDate}}', { v: series.byWeek ? t('de la semana del') : t('del'), shortDate: shortDate(row.bucket) }), rows: row.rows })
             }}
             series={[
               { key: 'gmv', label: t('Ventas'), type: 'bar', color: '#3b82f6' },
@@ -171,7 +171,7 @@ export function Live() {
 
       <ChartCard
         title={t('Mejores franjas para transmitir')}
-        subtitle={t('Día × hora de inicio (hora de tu navegador).{{v}} Clic en una celda para ver sus transmisiones.', { v: bestSlots.length ? ` Mejores: ${bestSlots.map((b) => `${WEEKDAYS[b.d]} ${HOURS[b.h]}h (${money(b.gmv)})`).join(' · ')}.` : '' })}
+        subtitle={t('Día × hora de inicio (hora de tu navegador).{{v}} Clic en una celda para ver sus transmisiones.', { v: bestSlots.length ? t(' Mejores: {{list}}.', { list: bestSlots.map((b) => `${WEEKDAYS[b.d]} ${HOURS[b.h]}h (${money(b.gmv)})`).join(' · ') }) : '' })}
         csv={grid.flatMap((row, d) => row.map((c, h) => ({ dia: WEEKDAYS[d], hora: h, transmisiones: c.sessions, ventas: c.gmv })))}
         filename="live-franjas"
         actions={

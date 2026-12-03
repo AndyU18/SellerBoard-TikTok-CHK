@@ -11,7 +11,7 @@ import { shortDate } from './tiktokFormat'
 import { shortId } from './tiktokServiceFormat'
 import { t } from '@/i18n'
 
-export const PRIVACY_NOTICE = 'Esta pantalla solo usa cifras: no se guarda el texto de los mensajes ni datos de compradores.'
+export const PRIVACY_NOTICE = t('Esta pantalla solo usa cifras: no se guarda el texto de los mensajes ni datos de compradores.')
 
 /** Tope de conversaciones que TikTok permite listar (medido). */
 const LISTING_CAP = 1000
@@ -73,7 +73,7 @@ export function CopyId({ id }: { id: string }) {
 export function CoverageNotices({ sync, windowDays, firstDay, generatedAt }: { sync: CsSyncState; windowDays: number; firstDay: string | null; generatedAt: string }) {
   const notices: { key: string; text: string }[] = []
   if (sync.initial_load_complete === false) {
-    const missing = sync.pending_remaining ? ` Faltan ${count(sync.pending_remaining)} conversaciones por revisar.` : ''
+    const missing = sync.pending_remaining ? t(' Faltan {{count}} conversaciones por revisar.', { count: count(sync.pending_remaining) }) : ''
     notices.push({ key: 'load', text: t('La carga inicial de conversaciones sigue en curso: las cifras pueden estar incompletas.{{missing}}', { missing }) })
   }
   if ((sync.conversations_listed ?? 0) >= LISTING_CAP) {

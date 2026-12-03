@@ -26,7 +26,7 @@ import { BadgePill, LoadingNote, SecurityHeader } from './securityUi'
 import { t } from '@/i18n'
 
 const CAPTURE_CONFIRM =
-  'Se renovará una vez el token del vendedor de TikTok Shop y se guardarán los NOMBRES de sus permisos (nunca el token). ¿Continuar?'
+  t('Se renovará una vez el token del vendedor de TikTok Shop y se guardarán los NOMBRES de sus permisos (nunca el token). ¿Continuar?')
 const LEVEL_TEXT_TONE: Readonly<Record<ScopeLevel, string>> = { read: 'text-emerald-600', write: 'text-amber-600', delete: 'text-red-600' }
 
 /** Plataforma que se abre primero: la que tiene más permisos de escritura sobrantes; si no hay, la primera. */
@@ -209,7 +209,7 @@ function PlatformDetail({ data, platform, canEdit, onCaptured }: { data: ScopesR
   return (
     <div className="space-y-4">
       <div className="text-muted-foreground text-sm">
-        {platform.source === 'captured' && `Permisos leídos de la plataforma el ${dateTime(platform.captured_at)}.`}
+        {platform.source === 'captured' && t('Permisos leídos de la plataforma el {{dateTime}}.', { dateTime: dateTime(platform.captured_at) })}
         {platform.source === 'declared' && t('Permisos declarados: la plataforma no informa los suyos, por eso no están verificados.')}
         {platform.source === 'not_captured' && t('Aún no se capturaron los permisos concedidos.')}
       </div>

@@ -17,7 +17,7 @@ const STATUS_PILL: Record<ActionLogRow['status'], { label: string; className: st
 /** Resumen corto de lo pedido y del estado de antes, sin identificadores de personas. */
 function summary(row: ActionLogRow): string {
   const r = row.request
-  if (row.action === 'set_status') return `${r.operation === 'ENABLE' ? 'Encender' : 'Pausar'} ${row.target_ids.join(', ')}`
+  if (row.action === 'set_status') return `${r.operation === 'ENABLE' ? t('Encender') : t('Pausar')} ${row.target_ids.join(', ')}`
   if (row.action === 'update_budget') {
     const before = Array.isArray(row.before) ? (row.before[0] as { budget?: number } | undefined)?.budget : undefined
     return `${row.target_ids.join(', ')}: ${before != null ? `$${before} → ` : ''}$${String(r.budget)}`

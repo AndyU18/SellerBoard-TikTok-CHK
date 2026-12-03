@@ -12,9 +12,9 @@ const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm disabled:opacity-60 
 const OWNER = 'owner'
 
 const STATUS: Record<UserStatus, { label: string; pill: string; explain: string }> = {
-  active: { label: msg('Activo'), pill: PILL.green, explain: 'Tiene acceso según su rol.' },
-  pending: { label: msg('Pendiente'), pill: PILL.amber, explain: 'Se registró pero aún no tiene rol: no puede ver datos.' },
-  disabled: { label: msg('Desactivado'), pill: PILL.red, explain: 'Sin acceso aunque tenga rol.' },
+  active: { label: msg('Activo'), pill: PILL.green, explain: t('Tiene acceso según su rol.') },
+  pending: { label: msg('Pendiente'), pill: PILL.amber, explain: t('Se registró pero aún no tiene rol: no puede ver datos.') },
+  disabled: { label: msg('Desactivado'), pill: PILL.red, explain: t('Sin acceso aunque tenga rol.') },
 }
 
 /** Cambio que espera confirmación del administrador. */
@@ -27,12 +27,12 @@ const who = (u: UserRow) => u.full_name || u.email || u.id
 function describe(change: Change, roles: RoleInfo[]): string {
   if (change.kind === 'active')
     return change.isActive
-      ? `¿Reactivar a ${who(change.user)}? Recuperará el acceso de su rol.`
-      : `¿Desactivar a ${who(change.user)}? Perderá el acceso de inmediato.`
+      ? t('¿Reactivar a {{who}}? Recuperará el acceso de su rol.', { who: who(change.user) })
+      : t('¿Desactivar a {{who}}? Perderá el acceso de inmediato.', { who: who(change.user) })
   const name = roles.find((r) => r.code === change.role)?.name
   return change.role
-    ? `¿Dar el rol «${name ?? change.role}» a ${who(change.user)}? Reemplaza su rol actual.`
-    : `¿Quitar el rol a ${who(change.user)}? Quedará pendiente y sin acceso a los datos.`
+    ? t('¿Dar el rol «{{v}}» a {{who}}? Reemplaza su rol actual.', { v: name ?? change.role, who: who(change.user) })
+    : t('¿Quitar el rol a {{who}}? Quedará pendiente y sin acceso a los datos.', { who: who(change.user) })
 }
 
 export function Users() {
@@ -55,12 +55,12 @@ export function Users() {
     try {
       if (change.kind === 'role') await usersApi.setRole(change.user.id, change.role)
       else await usersApi.setActive(change.user.id, change.isActive)
-      setSaved(`Cambio guardado para ${who(change.user)}.`)
+      setSaved(t('Cambio guardado para {{who}}.', { who: who(change.user) }))
       setChange(null)
       setVersion((v) => v + 1)
     } catch (e) {
       // Los mensajes del backend ya son claros (p. ej. «Debe quedar al menos un Dueño activo»).
-      setActionError(e instanceof Error ? e.message : 'No se pudo guardar el cambio')
+      setActionError(e instanceof Error ? e.message : t('No se pudo guardar el cambio'))
       setChange(null)
     } finally {
       setSaving(false)
@@ -70,9 +70,9 @@ export function Users() {
   /** ¿Puede el administrador cambiar el rol de este usuario desde aquí? */
   function lockReason(u: UserRow): string | null {
     if (!d) return null
-    if (!canManage) return 'No tienes permiso para administrar usuarios'
-    if (u.roles.includes(OWNER) && !d.me.can_manage_owner) return 'Solo un Dueño puede cambiar a otro Dueño'
-    if (u.id === d.me.id && u.roles.includes(OWNER)) return 'No puedes quitarte tu propio acceso de Dueño'
+    if (!canManage) return t('No tienes permiso para administrar usuarios')
+    if (u.roles.includes(OWNER) && !d.me.can_manage_owner) return t('Solo un Dueño puede cambiar a otro Dueño')
+    if (u.id === d.me.id && u.roles.includes(OWNER)) return t('No puedes quitarte tu propio acceso de Dueño')
     return null
   }
 

@@ -168,7 +168,7 @@ export function OrderProfit() {
   const binLabel = d?.histogram.find((b) => b.key === bin)?.label
 
   const download = () => {
-    const header = ['Fecha', 'Orden', 'Canal', 'Tienda', 'Estado', 'Unidades', 'Ventas brutas', 'Promo', 'Comisiones', 'Envío', 'Reembolsos', 'COGS', 'Utilidad', 'Margen', 'Causa principal']
+    const header = [t('Fecha'), t('Orden'), t('Canal'), t('Tienda'), t('Estado'), t('Unidades'), t('Ventas brutas'), t('Promo'), t('Comisiones'), t('Envío'), t('Reembolsos'), 'COGS', t('Utilidad'), t('Margen'), t('Causa principal')]
     const line = (r: OrderProfitRow) => [
       r.date, r.order, channelName(r.channel), r.account, r.state, r.units,
       r.gross_sales.toFixed(2), r.promo.toFixed(2), r.fees.toFixed(2), r.shipping.toFixed(2),
@@ -185,7 +185,7 @@ export function OrderProfit() {
   }
 
   const empty = (msg: string) => <EmptyChart>{table.loading ? t('Cargando…') : msg}</EmptyChart>
-  const none = 'No hay órdenes con estos filtros.'
+  const none = t('No hay órdenes con estos filtros.')
 
   return (
     <div className="space-y-6">
@@ -196,7 +196,7 @@ export function OrderProfit() {
       <ErrorAlert message={table.error ?? worst.error} />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title={t('Órdenes')} value={sm ? count(sm.orders) : '—'} hint={sm ? `${count(sm.loss_orders)} con pérdida` : undefined} />
+        <Kpi title={t('Órdenes')} value={sm ? count(sm.orders) : '—'} hint={sm ? t('{{count}} con pérdida', { count: count(sm.loss_orders) }) : undefined} />
         <Kpi title={t('Con pérdida')} value={sm ? pct1(sm.loss_pct) : '—'} tone={sm && (sm.loss_pct ?? 0) > 0 ? 'bad' : 'plain'} hint={t('de todas las órdenes del filtro')} />
         <Kpi title={t('Pérdida total')} value={sm ? money(-sm.loss_total) : '—'} tone={sm && sm.loss_total > 0 ? 'bad' : 'plain'} hint={t('suma de las órdenes con utilidad negativa')} />
         <Kpi
@@ -237,7 +237,7 @@ export function OrderProfit() {
           csv={(d?.by_driver ?? []).map((x) => ({ Causa: x.label, Órdenes: x.orders, Monto: x.amount }))}
         >
           {slices.length === 0 ? (
-            empty('No hay órdenes con pérdida en este filtro.')
+            empty(t('No hay órdenes con pérdida en este filtro.'))
           ) : (
             <Donut
               slices={slices}
@@ -278,9 +278,9 @@ export function OrderProfit() {
           ) : (
             <BubbleChart
               points={points}
-              xLabel="Ventas netas"
-              yLabel="Utilidad"
-              zLabel="Unidades"
+              xLabel={t('Ventas netas')}
+              yLabel={t('Utilidad')}
+              zLabel={t('Unidades')}
               xFormat={money}
               yFormat={money}
               zFormat={count}

@@ -6,6 +6,7 @@ import { useScope } from '@/lib/scope'
 import { MAX_WINDOW_DAYS, MIN_WINDOW_DAYS, type CsCategory, type CsRole, type CsStatus } from '@/lib/tiktokService'
 
 import { NO_VALUE } from './tiktokFormat'
+import { t } from '@/i18n'
 
 /** Pestañas de este espacio a las que el panorama enlaza con `onOpenTab`. */
 export type CsTabId = 'csConversations' | 'csResponseTimes' | 'csCategories' | 'csBacklog'
@@ -15,18 +16,18 @@ export const SELLER_CENTER_URL = 'https://seller-us.tiktok.com/'
 export const CATEGORY_ORDER: readonly CsCategory[] = ['complaint', 'return_refund', 'shipping_tracking', 'order_status', 'product_question', 'other']
 
 export const CATEGORY_LABEL: Record<CsCategory, string> = {
-  complaint: 'Queja',
-  return_refund: 'Devolución o reembolso',
-  shipping_tracking: 'Envío y rastreo',
-  order_status: 'Estado del pedido',
-  product_question: 'Pregunta de producto',
-  other: 'Otros',
+  complaint: t('Queja'),
+  return_refund: t('Devolución o reembolso'),
+  shipping_tracking: t('Envío y rastreo'),
+  order_status: t('Estado del pedido'),
+  product_question: t('Pregunta de producto'),
+  other: t('Otros'),
 }
 
 export const STATUS_LABEL: Record<CsStatus, string> = {
-  waiting_seller: 'Espera al vendedor',
-  waiting_buyer: 'Espera al comprador',
-  closed: 'Cerrada',
+  waiting_seller: t('Espera al vendedor'),
+  waiting_buyer: t('Espera al comprador'),
+  closed: t('Cerrada'),
 }
 
 export const STATUS_TONE: Record<CsStatus, string> = {
@@ -35,7 +36,7 @@ export const STATUS_TONE: Record<CsStatus, string> = {
   closed: PILL.slate,
 }
 
-const ROLE_LABEL: Record<CsRole, string> = { buyer: 'Comprador', seller: 'Vendedor', bot: 'Bot', system: 'Sistema' }
+const ROLE_LABEL: Record<CsRole, string> = { buyer: t('Comprador'), seller: t('Vendedor'), bot: t('Bot'), system: t('Sistema') }
 
 export const categoryLabel = (category: string) => CATEGORY_LABEL[category as CsCategory] ?? category
 export const statusLabel = (status: string) => STATUS_LABEL[status as CsStatus] ?? status

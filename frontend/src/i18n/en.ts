@@ -18,7 +18,9 @@ import tiktok3 from '@/i18n/en-tiktok3'
 import walmart from '@/i18n/en-walmart'
 import components from '@/i18n/en-components'
 import alerts from '@/i18n/en-alerts'
+import gaps from '@/i18n/en-gaps'
 import lib from '@/i18n/en-lib'
+import { t } from '@/i18n'
 
 const en: Record<string, string> = {
   ...money,
@@ -33,6 +35,7 @@ const en: Record<string, string> = {
   ...components,
   ...alerts,
   ...lib,
+  ...gaps,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',
@@ -140,7 +143,7 @@ const en: Record<string, string> = {
   'Activa «Comparar» en la barra de filtros para colorear por crecimiento.': 'Turn on “Compare” in the filter bar to color by growth.',
   'Matriz volumen / margen': 'Volume / margin matrix',
   'Estrellas, tráfico, nicho y perros según las medianas del portafolio': 'Stars, traffic, niche and dogs based on the portfolio medians',
-  'Pareto 80/20': 'Pareto 80/20',
+  'Pareto 80/20': t('Pareto 80/20'),
   'Qué productos sostienen la venta': 'Which products drive sales',
   'De la venta a la utilidad': 'From sales to profit',
   'Cascada por concepto, contra el período de comparación si lo activas': 'Waterfall by line item, against the comparison period if you turn it on',
@@ -200,7 +203,7 @@ const en: Record<string, string> = {
     'The week before is compared with the week from the change (only days inside the chosen period). Units rising or falling after a price change does not prove the price was the cause.',
 
   // ---- TikTok Ads: general
-  'TikTok Ads': 'TikTok Ads',
+  'TikTok Ads': t('TikTok Ads'),
   'Campañas, reportes, audiencias, creatividades, píxeles y leads de tu cuenta publicitaria (Marketing API de TikTok for Business). Lo que modifica TikTok pide confirmación y queda en la bitácora.':
     'Campaigns, reports, audiences, creatives, pixels and leads from your ad account (TikTok for Business Marketing API). Anything that changes TikTok asks for confirmation and is recorded in the activity log.',
   Anunciante: 'Advertiser',
@@ -290,7 +293,7 @@ const en: Record<string, string> = {
   // ---- TikTok Ads: creativos
   Cambiar: 'Change',
   Creativos: 'Creatives',
-  Videos: 'Videos',
+  Videos: t('Videos'),
   Imágenes: 'Images',
   'Portfolios creativos': 'Creative portfolios',
   'Buscar por nombre o ID': 'Search by name or ID',
@@ -346,7 +349,7 @@ const en: Record<string, string> = {
   'Permisos de la API': 'API permissions',
   'Comprueba qué módulos de la Marketing API acepta tu token.': 'Checks which Marketing API modules your token accepts.',
   Módulo: 'Module',
-  Total: 'Total',
+  Total: t('Total'),
   'Esta cuenta no tiene píxeles. Créalo en TikTok Ads Manager → Events (el pixel de TikTok Shop se conecta desde Seller Center) y aparecerá aquí.':
     'This account has no pixels. Create one in TikTok Ads Manager → Events (the TikTok Shop pixel is connected from Seller Center) and it will appear here.',
   Píxel: 'Pixel',
@@ -382,8 +385,8 @@ const en: Record<string, string> = {
   Resumen: 'Summary',
   'Resumen ejecutivo': 'Executive summary',
   Canales: 'Channels',
-  TikTok: 'TikTok',
-  Walmart: 'Walmart',
+  TikTok: t('TikTok'),
+  Walmart: t('Walmart'),
   'Análisis visual': 'Visual analysis',
   'Centro de acciones': 'Action center',
   Alertas: 'Alerts',
@@ -391,8 +394,8 @@ const en: Record<string, string> = {
   'Pronóstico y metas': 'Forecast and goals',
   'Estado de resultados': 'Income statement',
   Rentabilidad: 'Profitability',
-  'Pareto ABC': 'Pareto ABC',
-  Versus: 'Versus',
+  'Pareto ABC': t('Pareto ABC'),
+  Versus: t('Versus'),
   Precios: 'Pricing',
   Aranceles: 'Tariffs',
   'Utilidad por orden': 'Profit per order',
@@ -449,7 +452,7 @@ const en: Record<string, string> = {
   'Creadores y contenido': 'Creators and content',
   'Pagos a tu banco': 'Payouts to your bank',
   Retiros: 'Withdrawals',
-  Webhooks: 'Webhooks',
+  Webhooks: t('Webhooks'),
   'TikTok orgánico': 'TikTok organic',
   Rendimiento: 'Performance',
   'Mejores horarios': 'Best times',
@@ -457,7 +460,7 @@ const en: Record<string, string> = {
   'Orgánico vs ventas': 'Organic vs. sales',
   Conexión: 'Connection',
   'Oportunidades de productos': 'Product opportunities',
-  'TikTok Creator': 'TikTok Creator',
+  'TikTok Creator': t('TikTok Creator'),
   'Panorama de afiliados': 'Affiliate overview',
   'Pedidos de afiliado': 'Affiliate orders',
   Vitrina: 'Showcase',
@@ -530,7 +533,7 @@ const en: Record<string, string> = {
   Barras: 'Bars',
   Línea: 'Line',
   Área: 'Area',
-  Auto: 'Auto',
+  Auto: t('Auto'),
   'Automática (hoy: {{v}})': 'Automatic (today: {{v}})',
   '{{start}} a {{end}} · por {{g}}{{cmp}}': '{{start}} to {{end}} · by {{g}}{{cmp}}',
   ' · contra {{start}} a {{end}}': ' · versus {{start}} to {{end}}',
@@ -613,9 +616,9 @@ const en: Record<string, string> = {
     'VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not set in frontend/.env.local.',
 
   // ---- Identificadores y códigos (se escriben igual en los dos idiomas)
-  Profit: 'Profit',
-  TEST12345: 'TEST12345',
-  'https://…/video.mp4': 'https://…/video.mp4',
+  Profit: t('Profit'),
+  TEST12345: t('TEST12345'),
+  'https://…/video.mp4': t('https://…/video.mp4'),
 }
 
 export default en

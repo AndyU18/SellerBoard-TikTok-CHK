@@ -109,10 +109,10 @@ function TopList({ items }: { items: MarketCreator[] }) {
 function SyncStatus({ status }: { status: MarketStatus }) {
   const { coverage, last_sync: sync, routes, unavailable } = status
   const facts: [string, string][] = [
-    ['Creadores cargados', count(coverage.creators)],
-    ['Activos', count(coverage.creators_active)],
-    ['Con GMV exacto', `${count(coverage.creators_with_gmv)} (${pct1(exactGmvShare(status))})`],
-    ['Con ficha leída (engagement)', count(coverage.creators_with_detail)],
+    [t('Creadores cargados'), count(coverage.creators)],
+    [t('Activos'), count(coverage.creators_active)],
+    [t('Con GMV exacto'), `${count(coverage.creators_with_gmv)} (${pct1(exactGmvShare(status))})`],
+    [t('Con ficha leída (engagement)'), count(coverage.creators_with_detail)],
     ['Colaboraciones abiertas', count(coverage.open_collaborations)],
     ['Colaboraciones dirigidas', count(coverage.target_collaborations)],
   ]
@@ -120,7 +120,7 @@ function SyncStatus({ status }: { status: MarketStatus }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-base">{t('Cobertura y sincronización')}</CardTitle>
-        <p className="text-muted-foreground text-xs">{t('Última sincronización: {{v}}.', { v: sync ? `${shortDateTime(sync.finished_at ?? sync.started_at)} (${sync.status})` : 'ninguna registrada' })}</p>
+        <p className="text-muted-foreground text-xs">{t('Última sincronización: {{v}}.', { v: sync ? `${shortDateTime(sync.finished_at ?? sync.started_at)} (${sync.status})` : t('ninguna registrada') })}</p>
       </CardHeader>
       <CardContent className="space-y-4">
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
@@ -192,7 +192,7 @@ export function TikTokMarketInsights({ onOpenTab }: { onOpenTab?: (tab: string) 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi title={t('Creadores cargados')} value={count(s.creators)} />
             <Kpi title={t('Candidatos fuertes')} value={count(s.candidates)} />
-            <Kpi title={t('Nuevos esta semana')} value={count(s.new)} hint={s.new === 0 ? 'carga inicial: aún no hay nuevos' : undefined} />
+            <Kpi title={t('Nuevos esta semana')} value={count(s.new)} hint={s.new === 0 ? t('carga inicial: aún no hay nuevos') : undefined} />
             <Kpi title={t('A evitar')} value={count(s.excluded)} className={s.excluded > 0 ? 'text-red-600' : ''} />
           </div>
 
@@ -205,7 +205,7 @@ export function TikTokMarketInsights({ onOpenTab }: { onOpenTab?: (tab: string) 
             filename="tiktok-mercado-burbujas"
             csv={points.map((p) => ({ Creador: p.label, Seguidores: p.x, 'Engagement (%) (unidad asumida)': Number(p.y.toFixed(2)), Puntaje: p.z, Grupo: p.group }))}
           >
-            <BubbleChart points={points} xLabel="Seguidores" yLabel="Engagement*" zLabel="Puntaje" xFormat={axisNumber} yFormat={(v) => `${v.toFixed(0)} %`} zFormat={(v) => v.toFixed(0)} />
+            <BubbleChart points={points} xLabel={t('Seguidores')} yLabel={t('Engagement*')} zLabel={t('Puntaje')} xFormat={axisNumber} yFormat={(v) => `${v.toFixed(0)} %`} zFormat={(v) => v.toFixed(0)} />
           </ChartCard>
           <Hint>{ENGAGEMENT_NOTE}</Hint>
 

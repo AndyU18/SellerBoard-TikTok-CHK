@@ -38,7 +38,7 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…`
 export function HBars({
   data,
   format,
-  valueLabel = 'Valor',
+  valueLabel = t('Valor'),
   onBarClick,
   selected,
   legend,

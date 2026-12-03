@@ -116,7 +116,7 @@ export function ChartCard({
 }
 
 /** Mensaje cuando no hay datos que graficar. */
-export function EmptyChart({ children = 'Sin datos en este período.' }: { children?: ReactNode }) {
+export function EmptyChart({ children = t('Sin datos en este período.') }: { children?: ReactNode }) {
   return <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">{children}</div>
 }
 

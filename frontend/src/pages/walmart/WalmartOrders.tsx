@@ -23,7 +23,7 @@ const PAGE = 25
 const SEARCH_DELAY_MS = 300
 /** El resumen y las gráficas vienen aparte de las filas: basta pedir una. */
 const OVERVIEW_ROWS = 1
-const NO_ORDERS = 'No hay órdenes de Walmart en este período.'
+const NO_ORDERS = t('No hay órdenes de Walmart en este período.')
 const SORT_OPTIONS: { value: OrderSort; label: string }[] = [
   { value: 'profit_asc', label: msg('Peor utilidad') },
   { value: 'profit_desc', label: msg('Mejor utilidad') },
@@ -138,14 +138,14 @@ export function WalmartOrders() {
         <Kpi
           title={t('Con pérdida')}
           value={sm ? pct1(sm.loss_pct) : '—'}
-          hint={sm ? `${count(sm.loss_orders)} órdenes` : undefined}
+          hint={sm ? t('{{count}} órdenes', { count: count(sm.loss_orders) }) : undefined}
           className={sm && (sm.loss_pct ?? 0) > 0 ? 'text-red-600' : ''}
         />
         <Kpi title={t('Ticket promedio')} value={money(avgTicket)} hint={t('ventas netas por orden')} />
         <Kpi
           title={t('Cancelaciones')}
           value={returns.data ? count(returns.data.summary.cancellations) : '—'}
-          hint={returns.data ? `${count(returns.data.summary.seller_cancellations)} del vendedor` : undefined}
+          hint={returns.data ? t('{{count}} del vendedor', { count: count(returns.data.summary.seller_cancellations) }) : undefined}
         />
       </div>
 
@@ -201,7 +201,7 @@ export function WalmartOrders() {
           csv={(ov?.by_driver ?? []).map((x) => ({ Causa: x.label, Órdenes: x.orders, Monto: x.amount }))}
         >
           {slices.length === 0 ? (
-            waitingOverview('No hay órdenes con pérdida en este período.')
+            waitingOverview(t('No hay órdenes con pérdida en este período.'))
           ) : (
             <Donut
               slices={slices}

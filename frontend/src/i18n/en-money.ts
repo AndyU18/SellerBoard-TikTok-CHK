@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés del bloque «Dinero» y «Redo»: flujo de caja, liquidaciones, conciliación, pagos, retiros y etiquetas de envío. */
 const money: Record<string, string> = {
   // ---- Flujo de caja
@@ -191,7 +192,7 @@ const money: Record<string, string> = {
     'A correction is a surcharge the carrier applies to the label when the real weight or measurements do not match what was declared. If an order has several SKUs, the amount is split by each one’s gross sales. A SKU is flagged with {{thresholdOrders}}+ shipped orders and {{thresholdPct}}% or more of them with a correction.',
 
   // ---- Redo: costo por orden
-  'TikTok Shop': 'TikTok Shop',
+  'TikTok Shop': t('TikTok Shop'),
   'TikTok (sin sincronizar)': 'TikTok (not synced)',
   'Shopify (sin integrar)': 'Shopify (not integrated)',
   Otro: 'Other',
@@ -276,7 +277,7 @@ const money: Record<string, string> = {
 
   // ---- Dinero atorado y desglose de liquidación
   '{{label}} días: {{count}} órdenes, {{money}}': '{{label}} days: {{count}} orders, {{money}}',
-  '{{label}} d': '{{label}} d',
+  '{{label}} d': t('{{label}} d'),
   '{{count}} órdenes': '{{count}} orders',
   'En plazo': 'On time',
   Atrasada: 'Overdue',
@@ -403,7 +404,7 @@ const money: Record<string, string> = {
   'Comisión real vs estimada — {{description}}': 'Actual vs. estimated fee — {{description}}',
   'La estimada aún no está en un reporte de conciliación de Walmart (se infiere por el 15 % exacto).':
     'The estimated one is not yet in a Walmart reconciliation report (inferred from the exact 15%).',
-  Real: 'Actual',
+  Real: t('Actual'),
   Estimada: 'Estimated',
   'Ajustes por tipo — {{description}}': 'Adjustments by type — {{description}}',
   'Reembolsos y cargos de etiqueta de Walmart. Otros ajustes del reporte no se guardan.': 'Refunds and Walmart label charges. Other adjustments in the report are not stored.',

@@ -229,7 +229,7 @@ export function TikTokCsConversations() {
               ))}
             </TableBody>
           </Table>
-          {visible.length === 0 && <EmptyRows loading={loading} message="Ninguna conversación coincide con los filtros." />}
+          {visible.length === 0 && <EmptyRows loading={loading} message={t('Ninguna conversación coincide con los filtros.')} />}
           {rows.length > PAGE_SIZE && <Pager page={current} pages={pages} onPage={setPage} />}
         </CardContent>
       </Card>

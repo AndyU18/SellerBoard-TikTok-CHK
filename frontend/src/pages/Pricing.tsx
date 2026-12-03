@@ -136,8 +136,7 @@ export function Pricing() {
           <ErrorAlert message={floor.error} />
           {(sm?.loss ?? 0) > 0 && (
             <Callout tone="danger">
-              <strong>{t('{{count}} productos se venden por debajo de su precio de equilibrio.', { count: count(sm?.loss ?? 0) })}</strong> Cada
-              unidad que venden pierde dinero con las comisiones, el envío y el costo de los últimos {days} días.
+              <strong>{t('{{count}} productos se venden por debajo de su precio de equilibrio.', { count: count(sm?.loss ?? 0) })}</strong> {t('Cada unidad que venden pierde dinero con las comisiones, el envío y el costo de los últimos {{days}} días.', { days })}
             </Callout>
           )}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -173,9 +172,9 @@ export function Pricing() {
               ) : (
                 <BubbleChart
                   points={bubbles}
-                  xLabel="Precio cobrado"
-                  yLabel="Margen"
-                  zLabel="Ventas"
+                  xLabel={t('Precio cobrado')}
+                  yLabel={t('Margen')}
+                  zLabel={t('Ventas')}
                   xFormat={axisMoney}
                   yFormat={axisPct}
                   zFormat={money}

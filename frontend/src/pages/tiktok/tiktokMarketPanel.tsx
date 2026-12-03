@@ -65,7 +65,7 @@ export function MarketCreatorPanel({ c, onClose, onOpenTab }: { c: MarketCreator
         <Fact label={t('Región')} value={c.region ?? NO_VALUE} />
         <Fact label={t('GMV (rango de TikTok)')} value={gmvText(c)} />
         <Fact label={t('Unidades vendidas (rango)')} value={unitsRangeText(c)} />
-        <Fact label={t('Engagement*')} value={c.has_detail ? engagementText(c) : 'Ficha sin leer'} />
+        <Fact label={t('Engagement*')} value={c.has_detail ? engagementText(c) : t('Ficha sin leer')} />
         <Fact label="GPM" value={c.gpm == null ? NO_VALUE : money(c.gpm)} />
         {c.brand_collaboration_count != null && <Fact label={t('Colaboraciones con marcas')} value={count(c.brand_collaboration_count)} />}
         {growth != null && <Fact label={t('Crecimiento de seguidores')} value={`${growth > 0 ? '+' : ''}${pct1(growth)}`} />}

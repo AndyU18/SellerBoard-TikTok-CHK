@@ -20,7 +20,7 @@ const METRICS: Record<MapMetric, { label: string; value: (r: ShippingRow) => num
   share: { label: msg('% de la venta'), value: (r) => r.shipping_share ?? 0, format: (v) => pct1(v) },
   contribution: { label: msg('Contribución'), value: (r) => r.contribution, format: money },
 }
-const CHANNEL_LABEL: Record<string, string> = { tiktok_shop: 'TikTok Shop', walmart: 'Walmart', shopify: 'Shopify', amazon: 'Amazon' }
+const CHANNEL_LABEL: Record<string, string> = { tiktok_shop: t('TikTok Shop'), walmart: t('Walmart'), shopify: 'Shopify', amazon: 'Amazon' }
 
 /** Cuánto del precio se va en el envío, por estado de destino y por producto. */
 export function ShippingProfit() {
@@ -50,13 +50,13 @@ export function ShippingProfit() {
     id: r.key,
     label: CHANNEL_LABEL[r.key] ?? r.key,
     value: r.shipping_per_order ?? 0,
-    extra: `${money(r.shipping)} en ${count(r.orders)} órdenes · ${pct1(r.shipping_share)} de la venta`,
+    extra: t('{{money}} en {{count}} órdenes · {{pct1}} de la venta', { money: money(r.shipping), count: count(r.orders), pct1: pct1(r.shipping_share) }),
   }))
   const bandBars = (breakdown.data?.by_band ?? []).map((r) => ({
     id: r.key,
     label: r.key,
     value: r.orders,
-    extra: `${money(r.shipping)} de envío · ${pct1(r.shipping_share)} de la venta`,
+    extra: t('{{money}} de envío · {{pct1}} de la venta', { money: money(r.shipping), pct1: pct1(r.shipping_share) }),
   }))
 
   return (
@@ -104,8 +104,8 @@ export function ShippingProfit() {
             describe={(name, value) => {
               const r = byCode.get(stateCode(name) ?? '')
               return r
-                ? `${name}: ${M.format(value ?? 0)} ${M.label.toLowerCase()} · ${count(r.orders)} órdenes · envío ${pct1(r.shipping_share)} de la venta · margen ${pct1(r.margin)}`
-                : `${name}: sin órdenes`
+                ? t('{{name}}: {{format}} {{toLowerCase}} · {{count}} órdenes · envío {{pct1}} de la venta · margen {{pct12}}', { name, format: M.format(value ?? 0), toLowerCase: M.label.toLowerCase(), count: count(r.orders), pct1: pct1(r.shipping_share), pct12: pct1(r.margin) })
+                : t('{{name}}: sin órdenes', { name })
             }}
           />
         </AsyncBody>
@@ -118,7 +118,7 @@ export function ShippingProfit() {
           filename="envio-por-canal"
         >
           <AsyncBody state={breakdown} empty={channelBars.length === 0}>
-            <HBars data={channelBars} format={money} valueLabel="Envío por orden" axisFormat={axisMoney} />
+            <HBars data={channelBars} format={money} valueLabel={t('Envío por orden')} axisFormat={axisMoney} />
           </AsyncBody>
         </ChartCard>
         <ChartCard
@@ -128,7 +128,7 @@ export function ShippingProfit() {
           filename="envio-por-rango"
         >
           <AsyncBody state={breakdown} empty={bandBars.every((b) => b.value === 0)}>
-            <HBars data={bandBars} format={count} valueLabel="Órdenes" />
+            <HBars data={bandBars} format={count} valueLabel={t('Órdenes')} />
           </AsyncBody>
         </ChartCard>
       </div>

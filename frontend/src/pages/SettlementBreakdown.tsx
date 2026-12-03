@@ -101,7 +101,7 @@ export function SettlementBreakdown() {
         <h1 className="text-2xl font-semibold">{t('Desglose de la liquidación de TikTok')}</h1>
         <p className="text-muted-foreground text-xs">
           {description}
-          {d && ` · del ${d.start} al ${d.end}, comparado con ${d.previous_start} a ${d.previous_end}`}
+          {d && t(' · del {{start}} al {{end}}, comparado con {{previous_start}} a {{previous_end}}', { start: d.start, end: d.end, previous_start: d.previous_start, previous_end: d.previous_end })}
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export function SettlementBreakdown() {
           <Kpi
             title={t('Comisiones')}
             value={money(sum.fees)}
-            hint={sum.fees_change_pct == null ? undefined : `${sum.fees_change_pct > 0 ? '+' : ''}${sum.fees_change_pct.toFixed(1)}% vs período anterior`}
+            hint={sum.fees_change_pct == null ? undefined : t('{{v}}{{toFixed}}% vs período anterior', { v: sum.fees_change_pct > 0 ? '+' : '', toFixed: sum.fees_change_pct.toFixed(1) })}
             className={sum.fees_change_pct != null && sum.fees_change_pct > 0 ? 'text-red-600' : ''}
           />
           <Kpi
@@ -127,7 +127,7 @@ export function SettlementBreakdown() {
           <Kpi
             title={t('Concepto más grande')}
             value={sum.biggest_concept ? shortName(sum.biggest_concept.name) : '—'}
-            hint={sum.biggest_concept ? `${money(sum.biggest_concept.cost)} · ${pctText(sum.biggest_concept.pct_of_sales)} de la venta` : undefined}
+            hint={sum.biggest_concept ? t('{{money}} · {{pctText}} de la venta', { money: money(sum.biggest_concept.cost), pctText: pctText(sum.biggest_concept.pct_of_sales) }) : undefined}
             className="text-lg"
           />
           <Kpi title={t('Depósitos netos')} value={money(sum.net_payout)} hint={t('Envío: {{money}}', { money: money(sum.shipping) })} />
@@ -157,11 +157,11 @@ export function SettlementBreakdown() {
         }
       >
         {statements.length === 0 ? (
-          empty('Sin liquidaciones con desglose en este período.')
+          empty(t('Sin liquidaciones con desglose en este período.'))
         ) : wf.error ? (
           <ErrorAlert message={wf.error} />
         ) : !w ? (
-          empty('Cargando…')
+          empty(t('Cargando…'))
         ) : (
           <div className="space-y-2">
             <div className="text-muted-foreground text-xs">{t('Liquidación {{external_id}}{{v}} · comisiones {{money}} ({{pctText}} de la venta)', { external_id: w.external_id, v: w.status ? ` · ${w.status}` : '', money: money(w.fees), pctText: pctText(w.fee_pct) })}</div>
@@ -183,7 +183,7 @@ export function SettlementBreakdown() {
           csv={(d?.by_month ?? []).map((m) => ({ Mes: m.month, Ventas: m.sales, Comisiones: m.fees, '% efectivo': m.fee_pct, ...Object.fromEntries(feeConcepts.map((c) => [c.name, m.concepts[c.code] ?? 0])) }))}
         >
           {monthly.length === 0 ? (
-            empty('Sin liquidaciones en este período.')
+            empty(t('Sin liquidaciones en este período.'))
           ) : (
             <ComboChart data={monthly} xKey="month" xFormat={monthLabel} series={series} rightFormat={(v) => `${v.toFixed(0)}%`} />
           )}
@@ -195,7 +195,7 @@ export function SettlementBreakdown() {
           filename="liquidacion-conceptos"
           csv={slices.map((s) => ({ Concepto: s.label, Costo: s.value }))}
         >
-          {slices.length === 0 ? empty('Sin costos en este período.') : <Donut slices={slices} format={money} centerLabel="Total" />}
+          {slices.length === 0 ? empty(t('Sin costos en este período.')) : <Donut slices={slices} format={money} centerLabel={t('Total')} />}
         </ChartCard>
       </div>
 
@@ -214,7 +214,7 @@ export function SettlementBreakdown() {
         }))}
       >
         {(d?.by_concept ?? []).length === 0 ? (
-          empty('Sin datos en este período.')
+          empty(t('Sin datos en este período.'))
         ) : (
           <div className="overflow-x-auto">
             <Table>

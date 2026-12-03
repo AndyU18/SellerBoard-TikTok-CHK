@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés del hub de Walmart: resumen, pedidos por surtir, cargas (feeds), calidad del listado, desempeño, reportes, repricer, envío y WFS. */
 const walmart: Record<string, string> = {
   // ---- Cargas (Feeds)
@@ -19,7 +20,7 @@ const walmart: Record<string, string> = {
   '{{count}} artículos fallidos': '{{count}} failed items',
   'Artículos procesados': 'Items processed',
   'de {{count}} recibidos': 'of {{count}} received',
-  '{{count}}{{v}} artículos fallidos. Revisa la lista de abajo: corrige los datos y vuelve a enviarlas.': '{{count}}{{v}} failed items. Check the list below: fix the data and resubmit them.',
+  '{{count}} {{v}} artículos fallidos. Revisa la lista de abajo: corrige los datos y vuelve a enviarlas.': '{{count}} {{v}} failed items. Check the list below: fix the data and resubmit them.',
   'Artículos por tipo de carga': 'Items by feed type',
   'Correctos y fallidos apilados por tipo de carga.': 'Successful and failed items stacked by feed type.',
   'Cargas por día': 'Feeds per day',
@@ -250,10 +251,10 @@ const walmart: Record<string, string> = {
   // ---- Cabecera del hub
   'Por surtir': 'To fulfill',
   'Inventario WFS': 'WFS inventory',
-  Repricer: 'Repricer',
+  Repricer: t('Repricer'),
   'Estado de cargas': 'Feed status',
   'Plantillas de envío': 'Shipping templates',
-  'Walmart · {{label}}': 'Walmart · {{label}}',
+  'Walmart · {{label}}': t('Walmart · {{label}}'),
   'Secciones de Walmart': 'Walmart sections',
 
   // ---- Pagos (texto mixto)

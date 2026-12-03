@@ -10,10 +10,10 @@ import { msg, t } from '@/i18n'
 
 const PERIODS = [7, 14, 30]
 const SUGGESTIONS = [
-  '¿Por qué bajó la utilidad esta semana?',
-  '¿Qué productos pierden dinero y qué debería hacer con ellos?',
-  '¿Qué debo reponer primero?',
-  '¿Cómo va mi flujo de caja?',
+  t('¿Por qué bajó la utilidad esta semana?'),
+  t('¿Qué productos pierden dinero y qué debería hacer con ellos?'),
+  t('¿Qué debo reponer primero?'),
+  t('¿Cómo va mi flujo de caja?'),
 ]
 const PRIVACY = msg(
   'Tus cifras (ventas, costos, SKU) se envían a Anthropic para responder; no se envían datos de clientes.'
@@ -312,7 +312,7 @@ function WeeklyCard({ configured }: { configured: boolean }) {
         {report && (
           <>
             <p className="text-xs text-muted-foreground">
-              {report.ai ? `Redactado por IA (${report.model ?? 'modelo'}).` : t('Informe automático, sin IA.')}
+              {report.ai ? t('Redactado por IA ({{v}}).', { v: report.model ?? t('modelo') }) : t('Informe automático, sin IA.')}
             </p>
             <RichText text={report.report} />
           </>

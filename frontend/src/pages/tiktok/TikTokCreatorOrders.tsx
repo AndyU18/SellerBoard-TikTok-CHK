@@ -24,7 +24,7 @@ import { NUM_CELL, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
 import { t } from '@/i18n'
 
-const NO_MATCH = 'Ningún pedido coincide con la búsqueda.'
+const NO_MATCH = t('Ningún pedido coincide con la búsqueda.')
 
 type SortKey = 'created_at' | 'order_id' | 'status' | 'commission_amount'
 const TEXT_KEYS: readonly SortKey[] = ['order_id', 'status']
@@ -122,7 +122,7 @@ export function TikTokCreatorOrders() {
       )}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title={t('Pedidos')} value={summary ? count(summary.orders) : '—'} hint={data ? `últimos ${count(data.days)} días` : undefined} />
+        <Kpi title={t('Pedidos')} value={summary ? count(summary.orders) : '—'} hint={data ? t('últimos {{count}} días', { count: count(data.days) }) : undefined} />
         <Kpi title={t('Comisión total')} value={summary ? money(summary.commission) : '—'} hint={t('suma de las comisiones de todos los pedidos')} />
         <Kpi
           title={t('Pendiente')}

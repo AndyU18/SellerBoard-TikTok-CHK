@@ -15,7 +15,7 @@ import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+const WEEKDAYS = [t('Lunes'), t('Martes'), t('Miércoles'), t('Jueves'), t('Viernes'), t('Sábado'), t('Domingo')]
 const shortDay = (v: string | number) => String(v).slice(5)
 const ratio = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(2)}x`)
 /** Referencia de TACOS: por encima de esto la publicidad se come demasiado de la venta. */
@@ -55,7 +55,7 @@ export function Ads() {
         <div>
           <h1 className="text-2xl font-semibold">{t('Publicidad (TikTok Ads)')}</h1>
           {d && (
-            <p className="text-muted-foreground text-xs">{t('Del {{start}} al {{end}}{{v}}', { start: d.window.start, end: d.window.end, v: d.last_sync ? ` · última sincronización: ${d.last_sync.slice(0, 16).replace('T', ' ')}` : ' · sin sincronizaciones' })}
+            <p className="text-muted-foreground text-xs">{t('Del {{start}} al {{end}}{{v}}', { start: d.window.start, end: d.window.end, v: d.last_sync ? t(' · última sincronización: {{replace}}', { replace: d.last_sync.slice(0, 16).replace('T', ' ') }) : t('· sin sincronizaciones') })}
             </p>
           )}
         </div>
@@ -150,7 +150,7 @@ export function Ads() {
                   y={TACOS_TARGET}
                   stroke={COLOR.bad}
                   strokeDasharray="5 4"
-                  label={{ value: 'Referencia', fontSize: 10, fill: COLOR.bad, position: 'insideTopRight' }}
+                  label={{ value: t('Referencia'), fontSize: 10, fill: COLOR.bad, position: 'insideTopRight' }}
                 />
                 <Line type="monotone" dataKey="tacos" stroke={COLOR.amber} strokeWidth={2} dot={{ r: 3, fill: '#fff', strokeWidth: 2 }} />
               </LineChart>
@@ -178,7 +178,7 @@ export function Ads() {
         csv={(d?.by_weekday ?? []).map((v, i) => ({ dia: WEEKDAYS[i], gasto: v }))}
       >
         {hasWeekday ? (
-          <HeatGrid rowLabels={['Gasto']} colLabels={WEEKDAYS.map((w) => w.slice(0, 3))} values={[d?.by_weekday ?? []]} format={money} />
+          <HeatGrid rowLabels={[t('Gasto')]} colLabels={WEEKDAYS.map((w) => w.slice(0, 3))} values={[d?.by_weekday ?? []]} format={money} />
         ) : (
           <EmptyChart>{loading ? t('Cargando…') : t('Sin gasto en este período.')}</EmptyChart>
         )}

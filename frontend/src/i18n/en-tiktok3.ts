@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés del hub de TikTok, parte 3: orgánico (rendimiento, horarios, videos, vs tienda), resumen de la tienda, paquetes, historial de precios, productos, promociones, SKU, almacenes y cabecera de Ads. */
 const tiktok3: Record<string, string> = {
   // ---- Orgánico: resumen / rendimiento
@@ -64,7 +65,7 @@ const tiktok3: Record<string, string> = {
   'Video / fecha': 'Video / date',
   'Crecimiento 7 d': '7-day growth',
   'TikTok orgánico · Videos': 'Organic TikTok · Videos',
-  '{{count}} videos': '{{count}} videos',
+  '{{count}} videos': t('{{count}} videos'),
   Ordenar: 'Sort',
   'Buscar en el texto del video': 'Search in the video text',
   'Ningún video coincide con la búsqueda.': 'No video matches the search.',
@@ -81,7 +82,7 @@ const tiktok3: Record<string, string> = {
   'vistas del video como contenido de la tienda': 'views of the video as store content',
   'Cómo lograr que tus videos aparezcan en las ventas': 'How to get your videos to show up in sales',
   'Videos orgánicos con ventas': 'Organic videos with sales',
-  Video: 'Video',
+  Video: t('Video'),
   'Vistas orgánicas': 'Organic views',
   'Ventas tienda': 'Store sales',
   'Órdenes tienda': 'Store orders',
@@ -253,7 +254,7 @@ const tiktok3: Record<string, string> = {
   Audiencias: 'Audiences',
   Creatividades: 'Creatives',
   'Píxeles y eventos': 'Pixels and events',
-  Leads: 'Leads',
+  Leads: t('Leads'),
   Automatización: 'Automation',
   Bitácora: 'Audit log',
   'Tope de presupuesto: ${{budget_cap}}': 'Budget cap: ${{budget_cap}}',

@@ -1,20 +1,21 @@
+import { t } from '@/i18n'
 // Formatos de Pagos, Retiros y Almacenes de TikTok: etiquetas de estado, fechas y cuenta enmascarada.
 export const NUM_CELL = 'text-right whitespace-nowrap tabular-nums'
 
 const STATUS_LABEL: Record<string, string> = {
-  PAID: 'Pagado',
-  PENDING: 'Pendiente',
-  PROCESSING: 'En proceso',
-  FAILED: 'Fallido',
-  DECLINED: 'Rechazado',
-  REJECTED: 'Rechazado',
-  RETURNED: 'Devuelto',
-  CANCELLED: 'Cancelado',
-  SUCCESS: 'Completado',
-  SUCCEEDED: 'Completado',
-  COMPLETED: 'Completado',
-  ENABLED: 'Activo',
-  DISABLED: 'Inactivo',
+  PAID: t('Pagado'),
+  PENDING: t('Pendiente'),
+  PROCESSING: t('En proceso'),
+  FAILED: t('Fallido'),
+  DECLINED: t('Rechazado'),
+  REJECTED: t('Rechazado'),
+  RETURNED: t('Devuelto'),
+  CANCELLED: t('Cancelado'),
+  SUCCESS: t('Completado'),
+  SUCCEEDED: t('Completado'),
+  COMPLETED: t('Completado'),
+  ENABLED: t('Activo'),
+  DISABLED: t('Inactivo'),
 }
 
 /** Texto en español de un estado de TikTok; los desconocidos se muestran tal cual. */

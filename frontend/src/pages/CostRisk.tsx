@@ -23,7 +23,7 @@ const TABLE_ROWS = 200
 /** Un SKU cuyo margen ajustado (con el costo estimado) baja de este valor se resalta en rojo. */
 const THIN_MARGIN = 0.1
 const ESTIMATE_WARNING =
-  'El costo de estos SKU es una estimación, no un dato real: se calcula con el peso mediano del costo sobre la venta de los SKU que sí tienen costo. Úsalo para decidir qué cargar primero, no como cifra contable.'
+  t('El costo de estos SKU es una estimación, no un dato real: se calcula con el peso mediano del costo sobre la venta de los SKU que sí tienen costo. Úsalo para decidir qué cargar primero, no como cifra contable.')
 
 const csvCell = (v: string | number | null | undefined): string => {
   const s = v == null ? '' : String(v)
@@ -36,7 +36,7 @@ function matches(row: CostRiskSku, text: string): boolean {
 }
 
 function downloadCsv(rows: CostRiskSku[], days: number) {
-  const header = ['Prioridad', 'SKU', 'Producto', 'Unidades', 'Ventas netas', 'Utilidad reportada', 'Costo estimado por unidad', 'Utilidad ajustada', 'Utilidad en riesgo', '% acumulado de ventas sin costo']
+  const header = [t('Prioridad'), 'SKU', t('Producto'), t('Unidades'), t('Ventas netas'), t('Utilidad reportada'), t('Costo estimado por unidad'), t('Utilidad ajustada'), t('Utilidad en riesgo'), t('% acumulado de ventas sin costo')]
   const line = (r: CostRiskSku) => [
     r.priority, r.sku, r.name, r.units, r.net_sales.toFixed(2), r.reported_profit.toFixed(2),
     r.est_unit_cost.toFixed(2), r.adjusted_profit.toFixed(2), r.profit_at_risk.toFixed(2),
@@ -82,7 +82,7 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
   )
 
   const empty = (msg: string) => <EmptyChart>{data.loading ? t('Cargando…') : msg}</EmptyChart>
-  const noData = 'Ningún SKU con ventas le falta el costo.'
+  const noData = t('Ningún SKU con ventas le falta el costo.')
   const worse = sm && sm.overstated_pct != null && sm.overstated_pct > 0
 
   return (
@@ -103,17 +103,17 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
           title={t('Utilidad que depende de SKU sin costo')}
           value={sm ? pct1(sm.pct_profit_missing) : '—'}
           className={worse ? 'text-red-600' : ''}
-          hint={sm ? `${pct1(sm.pct_sales_missing)} de las ventas · ${money(sm.reported_profit_missing)} de utilidad reportada` : undefined}
+          hint={sm ? t('{{pct1}} de las ventas · {{money}} de utilidad reportada', { pct1: pct1(sm.pct_sales_missing), money: money(sm.reported_profit_missing) }) : undefined}
         />
         <Kpi
           title={t('Utilidad reportada vs ajustada')}
           value={sm ? `${money(sm.reported_profit_total)} → ${money(sm.adjusted_profit_total)}` : '—'}
-          hint={sm ? `Inflada en ${money(sm.profit_at_risk)} (${pct1(sm.overstated_pct)}) · costo estimado ${pct1(sm.cost_ratio)} de la venta${sm.cost_ratio_source === 'fallback' ? ' (valor de respaldo: pocos SKU con costo)' : ''}` : undefined}
+          hint={sm ? t('Inflada en {{money}} ({{pct1}}) · costo estimado {{pct12}} de la venta{{v}}', { money: money(sm.profit_at_risk), pct1: pct1(sm.overstated_pct), pct12: pct1(sm.cost_ratio), v: sm.cost_ratio_source === 'fallback' ? t('(valor de respaldo: pocos SKU con costo)') : '' }) : undefined}
         />
         <Kpi
           title={t('SKU sin costo')}
           value={sm ? count(sm.missing_skus) : '—'}
-          hint={sm && sm.missing_skus > 0 ? `Cargar los primeros 5 cubre ${pct1(sm.coverage['5'])} de sus ventas; 10, ${pct1(sm.coverage['10'])}` : undefined}
+          hint={sm && sm.missing_skus > 0 ? t('Cargar los primeros 5 cubre {{pct1}} de sus ventas; 10, {{pct12}}', { pct1: pct1(sm.coverage['5']), pct12: pct1(sm.coverage['10']) }) : undefined}
         />
       </div>
 
@@ -174,9 +174,9 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
           ) : (
             <BubbleChart
               points={points}
-              xLabel="Ventas netas"
-              yLabel="Utilidad en riesgo"
-              zLabel="Unidades"
+              xLabel={t('Ventas netas')}
+              yLabel={t('Utilidad en riesgo')}
+              zLabel={t('Unidades')}
               xFormat={money}
               yFormat={money}
               zFormat={count}
@@ -206,7 +206,7 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
 
       <div className="text-sm">
         <strong>{count(visible.length)}</strong> {t('SKU en la tabla, en orden de prioridad de carga')}
-        {visible.length > TABLE_ROWS && ` (se muestran los primeros ${TABLE_ROWS}; el CSV trae todos)`}
+        {visible.length > TABLE_ROWS && t(' (se muestran los primeros {{TABLE_ROWS}}; el CSV trae todos)', { TABLE_ROWS })}
       </div>
 
       <Card>
@@ -230,7 +230,7 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
               {visible.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={10} className="text-muted-foreground py-10 text-center">
-                    {data.loading ? t('Cargando…') : skus.length === 0 ? noData : 'Ningún SKU coincide con la búsqueda.'}
+                    {data.loading ? t('Cargando…') : skus.length === 0 ? noData : t('Ningún SKU coincide con la búsqueda.')}
                   </TableCell>
                 </TableRow>
               )}

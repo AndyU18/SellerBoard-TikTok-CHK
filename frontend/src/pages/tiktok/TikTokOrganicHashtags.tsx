@@ -42,14 +42,14 @@ function TagTable({ kind, rows }: { kind: TagKind; rows: TagRow[] }) {
     const needle = search.trim().toLowerCase()
     return rows.filter((r) => !needle || r.tag.includes(needle)).sort((a, b) => compareValues(a[sort.key], b[sort.key], sort.dir))
   }, [rows, search, sort])
-  const csv = sorted.map((r) => ({ [kind === 'hashtags' ? 'Hashtag' : 'Mención']: `${prefix(kind)}${r.tag}`, Videos: r.videos, 'Vistas medias': r.avg_views, 'Vistas totales': r.total_views, Engagement: pct(r.engagement) }))
+  const csv = sorted.map((r) => ({ [kind === 'hashtags' ? 'Hashtag' : t('Mención')]: `${prefix(kind)}${r.tag}`, Videos: r.videos, 'Vistas medias': r.avg_views, 'Vistas totales': r.total_views, Engagement: pct(r.engagement) }))
   const onSort = (key: SortKey) => setSort((cur) => nextSort(cur, key, TEXT_KEYS))
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <CardTitle>{t('Detalle')}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={search} onChange={setSearch} placeholder={kind === 'hashtags' ? 'Buscar hashtag' : 'Buscar mención'} />
+          <SearchBox value={search} onChange={setSearch} placeholder={kind === 'hashtags' ? 'Buscar hashtag' : t('Buscar mención')} />
           <CsvButton filename={`tiktok-organico-${kind}.csv`} rows={csv} />
         </div>
       </CardHeader>
@@ -57,7 +57,7 @@ function TagTable({ kind, rows }: { kind: TagKind; rows: TagRow[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <SortHead sortKey="tag" label={kind === 'hashtags' ? 'Hashtag' : 'Mención'} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="tag" label={kind === 'hashtags' ? 'Hashtag' : t('Mención')} sort={sort} onSort={onSort} right={false} />
               <SortHead sortKey="videos" label={t('Videos')} sort={sort} onSort={onSort} />
               <SortHead sortKey="avg_views" label={t('Vistas medias')} sort={sort} onSort={onSort} />
               <SortHead sortKey="total_views" label={t('Vistas totales')} sort={sort} onSort={onSort} />
@@ -102,7 +102,7 @@ export function TikTokOrganicHashtags({ onOpenTab }: OrganicTabProps) {
   return (
     <OrganicPage
       title={t('TikTok orgánico · Hashtags y duración')}
-      note={state.data ? `${count(state.data.videos)} videos publicados en los últimos ${state.data.days} días` : undefined}
+      note={state.data ? t('{{count}} videos publicados en los últimos {{days}} días', { count: count(state.data.videos), days: state.data.days }) : undefined}
       state={state}
       isEmpty={(d) => d.videos === 0}
       scopedToPeriod
@@ -122,8 +122,8 @@ export function TikTokOrganicHashtags({ onOpenTab }: OrganicTabProps) {
                 {t('{{count}} de {{count2}} videos no tienen hashtags en el texto. Los hashtags ayudan a que TikTok clasifique el video: prueba a incluir algunos.', { count: count(d.videos_without_hashtags), count2: count(d.videos) })}</Callout>
             )}
             <Segmented value={kind} options={KIND_OPTIONS.map((o) => ({ ...o, count: d[o.value].length }))} onChange={setKind} label={t('Tipo de etiqueta')} />
-            <ChartCard title={t('{{v}} con más vistas medias', { v: kind === 'hashtags' ? 'Hashtags' : 'Menciones' })} subtitle={t('Los {{TOP_BARS}} primeros. Compara con cuántos videos lo usan en la tabla.', { TOP_BARS })} filename={`tiktok-organico-${kind}-vistas`}>
-              {bars.length ? <HBarChart rows={bars} series={[{ key: 'avg_views', label: t('Vistas medias') }]} format={axisNumber} labelWidth={120} /> : <EmptyChart>{t('No hay {{v}} en los videos del período.', { v: kind === 'hashtags' ? 'hashtags' : 'menciones' })}</EmptyChart>}
+            <ChartCard title={t('{{v}} con más vistas medias', { v: kind === 'hashtags' ? t('Hashtags') : t('Menciones') })} subtitle={t('Los {{TOP_BARS}} primeros. Compara con cuántos videos lo usan en la tabla.', { TOP_BARS })} filename={`tiktok-organico-${kind}-vistas`}>
+              {bars.length ? <HBarChart rows={bars} series={[{ key: 'avg_views', label: t('Vistas medias') }]} format={axisNumber} labelWidth={120} /> : <EmptyChart>{t('No hay {{v}} en los videos del período.', { v: kind === 'hashtags' ? t('hashtags') : t('menciones') })}</EmptyChart>}
             </ChartCard>
             {rows.length > 0 && <TagTable key={kind} kind={kind} rows={rows} />}
             <ChartCard

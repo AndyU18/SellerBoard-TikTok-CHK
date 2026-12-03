@@ -104,7 +104,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
   }
 
   async function removeRule(r: Rule) {
-    if (!window.confirm(`¿Borrar la regla «${r.name}»?`)) return
+    if (!window.confirm(t('¿Borrar la regla «{{name}}»?', { name: r.name }))) return
     try {
       await tiktokAds.deleteRule(r.id)
       setVersion((v) => v + 1)
@@ -139,8 +139,8 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
     p.action === 'budget_pct'
       ? `${formatMoney(Number(p.from))} → ${formatMoney(Number(p.to))}`
       : p.action === 'notify'
-        ? 'Aviso'
-        : `${p.from === 'ENABLE' ? 'Activa' : 'Pausada'} → ${p.to === 'ENABLE' ? 'Activa' : 'Pausada'}`
+        ? t('Aviso')
+        : `${p.from === 'ENABLE' ? t('Activa') : t('Pausada')} → ${p.to === 'ENABLE' ? t('Activa') : t('Pausada')}`
 
   return (
     <div className="space-y-4">
@@ -157,7 +157,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
             type="button"
             size="sm"
             disabled={!manage}
-            title={manage ? undefined : 'Requiere el permiso ads.manage'}
+            title={manage ? undefined : t('Requiere el permiso ads.manage')}
             onClick={() => {
               setForm(blank())
               setEditing(null)

@@ -76,7 +76,7 @@ export function UsTileMap({
   const tip = hovered
     ? describe
       ? describe(hovered.name, hovered.value, hovered.extra)
-      : `${hovered.name}: ${hovered.value == null ? 'sin datos' : format(hovered.value)}`
+      : `${hovered.name}: ${hovered.value == null ? t('sin datos') : format(hovered.value)}`
     : ''
 
   return (

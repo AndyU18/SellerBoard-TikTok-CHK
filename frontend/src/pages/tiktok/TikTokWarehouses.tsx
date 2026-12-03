@@ -13,17 +13,17 @@ import { PageTitle } from '../walmart/walmartUi'
 import { StatusPill } from './tiktokMoneyUi'
 import { t } from '@/i18n'
 
-const KIND_LABEL: Record<WarehouseKind, string> = { sales: 'Ventas', returns: 'Devoluciones', other: 'Otros' }
+const KIND_LABEL: Record<WarehouseKind, string> = { sales: t('Ventas'), returns: t('Devoluciones'), other: t('Otros') }
 const KIND_PILL: Record<WarehouseKind, string> = { sales: PILL.blue, returns: PILL.orange, other: PILL.slate }
 const KIND_HINT: Record<WarehouseKind, string> = {
-  sales: 'desde donde salen los pedidos',
-  returns: 'a donde llegan las devoluciones',
-  other: 'otro tipo de almacén',
+  sales: t('desde donde salen los pedidos'),
+  returns: t('a donde llegan las devoluciones'),
+  other: t('otro tipo de almacén'),
 }
 const PRIVACY_NOTE =
-  'Solo se guardan la ciudad, el estado y el código postal de cada almacén: no se almacenan calles ni datos de contacto.'
+  t('Solo se guardan la ciudad, el estado y el código postal de cada almacén: no se almacenan calles ni datos de contacto.')
 
-const place = (w: WarehouseRow): string => [w.city, [w.state, w.postal_code].filter(Boolean).join(' '), w.region_code].filter(Boolean).join(', ') || 'Ubicación no disponible'
+const place = (w: WarehouseRow): string => [w.city, [w.state, w.postal_code].filter(Boolean).join(' '), w.region_code].filter(Boolean).join(', ') || t('Ubicación no disponible')
 
 function WarehouseCard({ w }: { w: WarehouseRow }) {
   const kind = warehouseKind(w.type)
@@ -80,7 +80,7 @@ export function TikTokWarehouses() {
         {mapData.length === 0 ? (
           <EmptyChart>{report.loading ? t('Cargando…') : t('Ningún almacén tiene un estado de EE. UU. registrado.')}</EmptyChart>
         ) : (
-          <UsTileMap data={mapData} format={count} describe={(state, value) => `${state}: ${count(value ?? 0)} almacén(es)`} />
+          <UsTileMap data={mapData} format={count} describe={(state, value) => t('{{state}}: {{count}} almacén(es)', { state, count: count(value ?? 0) })} />
         )}
       </ChartCard>
 

@@ -100,7 +100,7 @@ export function WalmartWfs() {
     'Cobertura (días)': r.cover_days,
     Estado: STATUS[r.status].label,
     'Stock del vendedor': r.seller_fulfilled_stock,
-    'En otro inventario': r.stocked_elsewhere ? 'sí' : 'no',
+    'En otro inventario': r.stocked_elsewhere ? t('sí') : t('no'),
   }))
   const onSort = (key: SortKey) => setSort((cur) => nextSort(cur, key, TEXT_KEYS))
 
@@ -109,7 +109,7 @@ export function WalmartWfs() {
       <PageTitle
         title={t('Inventario de WFS (Fulfillment)')}
         scope={scope}
-        note={d ? `Cobertura con las ventas de ${d.days} días; poco stock = menos de ${d.low_cover_days} días${s?.snapshot_at ? ` · foto ${s.snapshot_at.slice(0, 16).replace('T', ' ')}` : ''}` : undefined}
+        note={d ? t('Cobertura con las ventas de {{days}} días; poco stock = menos de {{low_cover_days}} días{{v}}', { days: d.days, low_cover_days: d.low_cover_days, v: s?.snapshot_at ? t(' · foto {{date}}', { date: s.snapshot_at.slice(0, 16).replace('T', ' ') }) : '' }) : undefined}
       />
 
       <ErrorAlert message={state.error} />
@@ -145,7 +145,7 @@ export function WalmartWfs() {
           csv={coverRows.map((r) => ({ SKU: r.label, 'Cobertura (días)': Math.round(Number(r.cover) * 10) / 10, Estado: STATUS[r.status as WfsStatus].label }))}
         >
           {coverRows.length === 0 ? (
-            empty('Ningún SKU con ventas para calcular cobertura.')
+            empty(t('Ningún SKU con ventas para calcular cobertura.'))
           ) : (
             <HBarChart
               rows={coverRows}
@@ -166,7 +166,7 @@ export function WalmartWfs() {
           filename="walmart-wfs-estado"
           csv={statusSlices.map((x) => ({ Estado: x.label, SKU: x.value }))}
         >
-          {all.length === 0 ? empty('Sin existencias WFS.') : <Donut slices={statusSlices} format={count} centerLabel="SKU" onSliceClick={(x) => setStatusFilter(x.id as WfsStatus)} />}
+          {all.length === 0 ? empty(t('Sin existencias WFS.')) : <Donut slices={statusSlices} format={count} centerLabel="SKU" onSliceClick={(x) => setStatusFilter(x.id as WfsStatus)} />}
         </ChartCard>
       </div>
 

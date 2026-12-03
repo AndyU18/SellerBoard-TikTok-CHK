@@ -17,16 +17,16 @@ export type RecommendedAction = 'capture' | 'remove' | 'trim' | 'verify' | 'none
 /** Nombres de las plataformas (espejo de PLATFORM_LABELS del backend); un id nuevo se muestra tal cual. */
 const PLATFORM_LABELS: Readonly<Record<string, string>> = {
   tiktok_shop: 'TikTok Shop (vendedor)',
-  tiktok_creator: 'TikTok Creator',
+  tiktok_creator: t('TikTok Creator'),
   tiktok_organic: msg('TikTok orgánico'),
-  tiktok_ads: 'TikTok Ads',
-  walmart: 'Walmart',
+  tiktok_ads: t('TikTok Ads'),
+  walmart: t('Walmart'),
   redo: 'Redo',
-  supabase: 'Supabase (base de datos)',
+  supabase: t('Supabase (base de datos)'),
   anthropic: 'IA (Anthropic)',
   smtp: 'Correo (SMTP)',
-  slack: 'Slack',
-  digest_webhook: 'Webhook del resumen',
+  slack: t('Slack'),
+  digest_webhook: t('Webhook del resumen'),
 }
 
 export const platformLabel = (id: string): string => t(PLATFORM_LABELS[id] ?? id)
@@ -222,7 +222,7 @@ export function urgentSteps(o: SecurityOverview): UrgentStep[] {
     steps.push({
       id: 'git',
       title: t('Haz que git ignore los archivos con secretos'),
-      detail: pl(o.files_not_git_ignored.length, '1 archivo podría subirse a un repositorio: {{files}}.', '{{n}} archivos podrían subirse a un repositorio: {{files}}.', { files: o.files_not_git_ignored.join(', ') }),
+      detail: pl(o.files_not_git_ignored.length, t('1 archivo podría subirse a un repositorio: {{files}}.'), t('{{n}} archivos podrían subirse a un repositorio: {{files}}.'), { files: o.files_not_git_ignored.join(', ') }),
       tab: 'credentials',
       tabLabel: t('Ver credenciales'),
     })
@@ -231,7 +231,7 @@ export function urgentSteps(o: SecurityOverview): UrgentStep[] {
     steps.push({
       id: 'rotation',
       title: t('Rota las credenciales expuestas'),
-      detail: pl(o.pending_rotation_count, '1 plataforma sigue pendiente de rotar: {{list}}.', '{{n}} plataformas siguen pendientes de rotar: {{list}}.', { list: o.pending_rotation.map(platformLabel).join(', ') }),
+      detail: pl(o.pending_rotation_count, t('1 plataforma sigue pendiente de rotar: {{list}}.'), t('{{n}} plataformas siguen pendientes de rotar: {{list}}.'), { list: o.pending_rotation.map(platformLabel).join(', ') }),
       tab: 'rotation',
       tabLabel: t('Ir a la rotación'),
     })
@@ -240,7 +240,7 @@ export function urgentSteps(o: SecurityOverview): UrgentStep[] {
     steps.push({
       id: 'scopes',
       title: t('Quita los permisos de escritura que la app no usa'),
-      detail: pl(o.unused_write_scopes, '1 permiso en {{list}}. Se desmarcan en el portal de la plataforma.', '{{n}} permisos en {{list}}. Se desmarcan en el portal de la plataforma.', { list: o.platforms_with_unused_write.map(platformLabel).join(', ') }),
+      detail: pl(o.unused_write_scopes, t('1 permiso en {{list}}. Se desmarcan en el portal de la plataforma.'), t('{{n}} permisos en {{list}}. Se desmarcan en el portal de la plataforma.'), { list: o.platforms_with_unused_write.map(platformLabel).join(', ') }),
       tab: 'scopes',
       tabLabel: t('Ver permisos'),
     })
@@ -250,7 +250,7 @@ export function urgentSteps(o: SecurityOverview): UrgentStep[] {
     steps.push({
       id: 'expiry',
       title: t('Reautoriza antes de que venza el acceso'),
-      detail: pl(o.upcoming_expirations.length, '1 token vence pronto o ya venció. El primero: {{name}} ({{platform}}).', '{{n}} tokens vencen pronto o ya vencieron. El primero: {{name}} ({{platform}}).', { name: next.name, platform: platformLabel(next.platform) }),
+      detail: pl(o.upcoming_expirations.length, t('1 token vence pronto o ya venció. El primero: {{name}} ({{platform}}).'), t('{{n}} tokens vencen pronto o ya vencieron. El primero: {{name}} ({{platform}}).'), { name: next.name, platform: platformLabel(next.platform) }),
       tab: 'credentials',
       tabLabel: t('Ver vencimientos'),
     })

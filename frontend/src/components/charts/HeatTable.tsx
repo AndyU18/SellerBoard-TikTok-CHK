@@ -22,7 +22,7 @@ export function HeatTable({
   columns,
   rows,
   format,
-  firstColumn = 'Producto',
+  firstColumn = t('Producto'),
   colorBy = 'row',
   showChange = true,
   onRowClick,

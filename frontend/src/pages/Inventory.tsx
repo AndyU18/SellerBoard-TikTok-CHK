@@ -84,7 +84,7 @@ export function Inventory() {
       label: r.product_name ?? r.sku,
       value: Math.min(d, 120),
       color: d < low ? SEMAFORO.red : d < low * 2 ? SEMAFORO.amber : SEMAFORO.green,
-      extra: `${d.toFixed(0)} días · ${r.sku}`,
+      extra: t('{{toFixed}} días · {{sku}}', { toFixed: d.toFixed(0), sku: r.sku }),
     }
   })
   const selectedRow = all.find((r) => rowKey(r) === picked) ?? coverRows[0]
@@ -110,7 +110,7 @@ export function Inventory() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('Inventario y publicaciones')}</h1>
-      <ChannelOnlyNotice channels={['walmart']} what="El inventario" />
+      <ChannelOnlyNotice channels={['walmart']} what={t('El inventario')} />
 
       <ErrorAlert message={data.error} />
 
@@ -158,7 +158,7 @@ export function Inventory() {
             <HBars
               data={coverBars}
               format={(v) => `${v.toFixed(0)} d`}
-              valueLabel="Días de inventario"
+              valueLabel={t('Días de inventario')}
               selected={selectedRow ? rowKey(selectedRow) : null}
               onBarClick={(b) => pick(b.id)}
               legend={[
@@ -201,7 +201,7 @@ export function Inventory() {
           filename="capital-por-estado"
         >
           <AsyncBody state={data} empty={valueSlices.every((s) => s.value === 0)}>
-            <ColorDonut slices={valueSlices} format={money} centerLabel="a precio de venta" selected={only === 'all' ? null : only} onSliceClick={(s) => setOnly(only === s.id ? 'all' : (s.id as StockStatus))} />
+            <ColorDonut slices={valueSlices} format={money} centerLabel={t('a precio de venta')} selected={only === 'all' ? null : only} onSliceClick={(s) => setOnly(only === s.id ? 'all' : (s.id as StockStatus))} />
           </AsyncBody>
         </ChartCard>
       </div>

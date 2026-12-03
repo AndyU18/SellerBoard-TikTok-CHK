@@ -51,7 +51,7 @@ export function Waterfall({
               <TipBox
                 title={d.label}
                 rows={[
-                  { label: d.kind === 'total' ? 'Total' : 'Cambio', value: money(d.value) },
+                  { label: d.kind === 'total' ? t('Total') : t('Cambio'), value: money(d.value) },
                   { label: t('Acumulado'), value: money(d.end) },
                 ]}
               />

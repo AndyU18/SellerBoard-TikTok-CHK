@@ -58,7 +58,7 @@ export function ReturnsCost() {
         filename="costo-devoluciones-por-motivo"
       >
         <AsyncBody state={data} empty={costSlices.every((s) => s.value <= 0)}>
-          <Donut slices={costSlices} format={money} centerLabel="costo real" />
+          <Donut slices={costSlices} format={money} centerLabel={t('costo real')} />
         </AsyncBody>
       </ChartCard>
       <div className="grid gap-4 xl:grid-cols-2">

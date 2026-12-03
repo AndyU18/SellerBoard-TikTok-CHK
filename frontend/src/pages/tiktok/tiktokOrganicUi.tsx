@@ -22,8 +22,8 @@ export interface OrganicTabProps {
 }
 
 const LIMITS_NOTE =
-  'TikTok solo entrega las cifras actuales de cada video y de la cuenta: el historial (crecimiento, series) se arma con una foto diaria desde que se conectó la cuenta. ' +
-  'La API no da demografía de la audiencia, impresiones, alcance ni retención.'
+  t('TikTok solo entrega las cifras actuales de cada video y de la cuenta: el historial (crecimiento, series) se arma con una foto diaria desde que se conectó la cuenta.') +
+  t('La API no da demografía de la audiencia, impresiones, alcance ni retención.')
 
 export function TrackingNote({ since }: { since: string | null }) {
   return (
@@ -41,12 +41,12 @@ export function NoDataState({ onOpenTab, scopedToPeriod = false }: OrganicTabPro
   const connected = !!s?.connected && !s.needs_reauthorization
   const waiting = connected && !s?.last_snapshot_date
   const message = !connected
-    ? 'Conecta la cuenta de TikTok de CHK para empezar a ver seguidores, videos y su rendimiento. Se hace una sola vez y es de solo lectura.'
+    ? t('Conecta la cuenta de TikTok de CHK para empezar a ver seguidores, videos y su rendimiento. Se hace una sola vez y es de solo lectura.')
     : waiting
-      ? 'La cuenta ya está conectada. La primera sincronización guarda tus videos; en cuanto termine verás los datos aquí.'
+      ? t('La cuenta ya está conectada. La primera sincronización guarda tus videos; en cuanto termine verás los datos aquí.')
       : scopedToPeriod
-        ? 'No hay videos publicados en el período elegido. Prueba con un período más largo en los filtros de arriba.'
-        : 'Todavía no hay videos sincronizados. Vuelve en un rato.'
+        ? t('No hay videos publicados en el período elegido. Prueba con un período más largo en los filtros de arriba.')
+        : t('Todavía no hay videos sincronizados. Vuelve en un rato.')
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-3 py-10 text-center">

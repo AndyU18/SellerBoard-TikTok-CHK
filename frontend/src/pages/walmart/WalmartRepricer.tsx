@@ -30,19 +30,19 @@ const ISSUE: Record<RepricerIssueType, { label: string; pill: string; color: str
     label: msg('Vendido bajo el piso'),
     pill: PILL.red,
     color: COLOR.bad,
-    explain: 'El precio al que realmente se vende está por debajo del precio mínimo real: cada venta pierde dinero.',
+    explain: t('El precio al que realmente se vende está por debajo del precio mínimo real: cada venta pierde dinero.'),
   },
   repricer_floor_below_min: {
     label: msg('Piso del repricer bajo el mínimo real'),
     pill: PILL.orange,
     color: '#f97316',
-    explain: 'El repricer tiene un piso, pero es menor que lo que necesitas cobrar: puede bajar el precio hasta perder dinero.',
+    explain: t('El repricer tiene un piso, pero es menor que lo que necesitas cobrar: puede bajar el precio hasta perder dinero.'),
   },
   no_repricer_floor: {
     label: msg('Sin piso en el repricer'),
     pill: PILL.amber,
     color: COLOR.amber,
-    explain: 'El SKU no tiene precio mínimo en el repricer: nada impide que lo baje por debajo de tu costo.',
+    explain: t('El SKU no tiene precio mínimo en el repricer: nada impide que lo baje por debajo de tu costo.'),
   },
 }
 
@@ -110,7 +110,7 @@ function FloorBubble({ points, height = 340 }: { points: FloorPoint[]; height?: 
   const top = Math.max(1, ...points.map((p) => Math.max(p.x, p.y)))
   const kinds = [...ISSUE_ORDER, OK_KEY] as const
   const color = (k: FloorPoint['kind']) => (k === OK_KEY ? COLOR.good : ISSUE[k].color)
-  const label = (k: FloorPoint['kind']) => (k === OK_KEY ? 'Sin problema' : ISSUE[k].label)
+  const label = (k: FloorPoint['kind']) => (k === OK_KEY ? t('Sin problema') : ISSUE[k].label)
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
@@ -130,8 +130,8 @@ function FloorBubble({ points, height = 340 }: { points: FloorPoint[]; height?: 
       <ResponsiveContainer width="100%" height={height}>
         <ScatterChart margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis type="number" dataKey="x" name="Precio realizado" tickFormatter={axisMoney} tick={{ fontSize: 11 }} domain={[0, 'auto']} label={{ value: 'Precio realizado', position: 'insideBottom', offset: -4, fontSize: 11 }} />
-          <YAxis type="number" dataKey="y" name="Precio mínimo real" tickFormatter={axisMoney} tick={{ fontSize: 11 }} width={60} domain={[0, 'auto']} label={{ value: 'Precio mínimo real', angle: -90, position: 'insideLeft', fontSize: 11 }} />
+          <XAxis type="number" dataKey="x" name="Precio realizado" tickFormatter={axisMoney} tick={{ fontSize: 11 }} domain={[0, 'auto']} label={{ value: t('Precio realizado'), position: 'insideBottom', offset: -4, fontSize: 11 }} />
+          <YAxis type="number" dataKey="y" name="Precio mínimo real" tickFormatter={axisMoney} tick={{ fontSize: 11 }} width={60} domain={[0, 'auto']} label={{ value: t('Precio mínimo real'), angle: -90, position: 'insideLeft', fontSize: 11 }} />
           <ZAxis type="number" dataKey="z" range={[BUBBLE_SIZE, BUBBLE_SIZE]} />
           <ReferenceLine segment={[{ x: 0, y: 0 }, { x: top, y: top }]} stroke="#94a3b8" strokeDasharray="5 5" ifOverflow="extendDomain" />
           <Tooltip
@@ -185,7 +185,7 @@ function StrategiesTable({ strategies }: { strategies: RepricerStrategy[] }) {
             <TableCell className="font-medium">{s.strategy}</TableCell>
             <TableCell>{strategyType(s)}</TableCell>
             <TableCell>
-              <Pill label={s.enabled ? 'Activa' : 'Inactiva'} className={s.enabled ? PILL.green : PILL.slate} />
+              <Pill label={s.enabled ? t('Activa') : 'Inactiva'} className={s.enabled ? PILL.green : PILL.slate} />
             </TableCell>
             <TableCell className="text-right" title={t('{{count}} aparecen en el último reporte ITEM', { count: count(s.assigned_in_report) })}>
               {count(s.assigned_count)}
@@ -195,7 +195,7 @@ function StrategiesTable({ strategies }: { strategies: RepricerStrategy[] }) {
                 {STRATEGY_FLAGS.map((f) => (
                   <li key={f.key} className={s[f.key] ? '' : 'text-muted-foreground'}>
                     <span aria-hidden="true">{s[f.key] ? '✓' : s[f.key] === false ? '✗' : '·'}</span>{' '}
-                    <span className="sr-only">{s[f.key] ? t('Sí:') : s[f.key] === false ? 'No: ' : 'Sin dato: '}</span>
+                    <span className="sr-only">{s[f.key] ? t('Sí:') : s[f.key] === false ? 'No: ' : t('Sin dato:')}</span>
                     {t(f.label)}
                   </li>
                 ))}
@@ -287,7 +287,7 @@ export function WalmartRepricer() {
   const maxGap = gaps.length ? Math.max(...gaps) : null
   const summary = report?.summary
   const loading = data.loading && !report
-  const placeholder = loading ? 'Cargando…' : '—'
+  const placeholder = loading ? t('Cargando…') : '—'
 
   return (
     <div className="space-y-6 p-6">
@@ -305,17 +305,17 @@ export function WalmartRepricer() {
 
       <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi title={t('Estrategias')} value={summary ? count(summary.strategies) : placeholder} hint={summary ? `${count(summary.enabled)} activas` : undefined} />
-        <Kpi title={t('SKU asignados')} value={summary ? count(summary.assigned_total) : placeholder} hint={summary ? `${count(summary.assigned_in_report)} aparecen en el reporte ITEM` : undefined} />
+        <Kpi title={t('SKU asignados')} value={summary ? count(summary.assigned_total) : placeholder} hint={summary ? t('{{count}} aparecen en el reporte ITEM', { count: count(summary.assigned_in_report) }) : undefined} />
         <Kpi
           title={t('SKU con problema')}
           value={summary ? count(summary.with_issue) : placeholder}
-          hint={summary ? `de ${count(summary.assigned_in_report)} analizados` : undefined}
+          hint={summary ? t('de {{count}} analizados', { count: count(summary.assigned_in_report) }) : undefined}
           className={summary && summary.with_issue > 0 ? 'text-red-600' : ''}
         />
         <Kpi
           title={t('Brecha contra el mínimo real')}
           value={summary ? money(avgGap) : placeholder}
-          hint={maxGap != null ? `Promedio por SKU con problema · la mayor es ${money(maxGap)}` : 'Dólares que faltan para llegar al piso'}
+          hint={maxGap != null ? t('Promedio por SKU con problema · la mayor es {{money}}', { money: money(maxGap) }) : t('Dólares que faltan para llegar al piso')}
           className={avgGap != null && avgGap > 0 ? 'text-red-600' : ''}
         />
       </section>
@@ -336,7 +336,7 @@ export function WalmartRepricer() {
           <ChartCard
             title={t('Precio realizado vs precio mínimo real')}
             subtitle={t('Cada burbuja es un SKU asignado al repricer. Sobre la diagonal el piso real supera lo que se cobra: se pierde dinero.')}
-            csv={points.map((p) => ({ sku: p.id, precio_realizado: p.x.toFixed(2), precio_minimo_real: p.y.toFixed(2), falta_para_el_piso: p.gap?.toFixed(2), estado: p.kind === OK_KEY ? 'Sin problema' : ISSUE[p.kind].label }))}
+            csv={points.map((p) => ({ sku: p.id, precio_realizado: p.x.toFixed(2), precio_minimo_real: p.y.toFixed(2), falta_para_el_piso: p.gap?.toFixed(2), estado: p.kind === OK_KEY ? t('Sin problema') : ISSUE[p.kind].label }))}
             filename="walmart-repricer-dispersion"
           >
             <FloorBubble points={points} />

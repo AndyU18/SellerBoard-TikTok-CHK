@@ -17,9 +17,9 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const TYPE_LABEL: Record<string, string> = {
-  VIDEO: 'Video',
+  VIDEO: t('Video'),
   LIVE: 'LIVE',
-  SHOP: 'Tienda del creador',
+  SHOP: t('Tienda del creador'),
   LINKSHARE: 'Enlace compartido',
 }
 
@@ -107,7 +107,7 @@ export function Creatives() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('Creativos y videos virales')}</h1>
 
-      <ChannelOnlyNotice channels={['tiktok_shop']} what="Creativos y videos virales" />
+      <ChannelOnlyNotice channels={['tiktok_shop']} what={t('Creativos y videos virales')} />
 
       <ErrorAlert message={data.error} />
       <ErrorAlert message={weekly.error} />
@@ -176,9 +176,9 @@ export function Creatives() {
         >
           <BubbleChart
             points={points}
-            xLabel="Vistas"
-            yLabel="Ventas"
-            zLabel="Órdenes"
+            xLabel={t('Vistas')}
+            yLabel={t('Ventas')}
+            zLabel={t('Órdenes')}
             xFormat={axisNumber}
             yFormat={money}
             zFormat={(v) => count(v)}
@@ -208,7 +208,7 @@ export function Creatives() {
             columns={heat.cols}
             rows={heat.rows}
             format={metric === 'gmv' ? money : (v) => count(v)}
-            firstColumn="Contenido"
+            firstColumn={t('Contenido')}
             onRowClick={(r) => setFocus(r.id)}
           />
         )}

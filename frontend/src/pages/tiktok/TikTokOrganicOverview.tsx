@@ -31,11 +31,11 @@ const VIEWS_SERIES: ComboSeries[] = [
 ]
 
 function growthText(growth: OrganicGrowth | null | undefined): string {
-  return growth ? `${signed(growth.delta)}${growth.pct == null ? '' : ` (${growth.pct > 0 ? '+' : ''}${growth.pct.toFixed(1)}%)`}` : 'sin historial'
+  return growth ? `${signed(growth.delta)}${growth.pct == null ? '' : ` (${growth.pct > 0 ? '+' : ''}${growth.pct.toFixed(1)}%)`}` : t('sin historial')
 }
 
 function ProfileCard({ account }: { account: OrganicAccount }) {
-  const name = account.display_name || account.username || 'Cuenta de TikTok'
+  const name = account.display_name || account.username || t('Cuenta de TikTok')
   return (
     <Card>
       <CardContent className="flex items-start gap-4">
@@ -70,14 +70,14 @@ function KpiGrid({ o }: { o: OrganicOverview }) {
       <Kpi title={t('Seguidores')} value={count(o.followers)} hint={followersHint} />
       <Kpi title={t('Siguiendo')} value={count(o.following)} />
       <Kpi title={t('Likes totales de la cuenta')} value={count(o.likes_total)} />
-      <Kpi title={t('Videos')} value={count(o.videos_tracked)} hint={o.videos_reported == null ? undefined : `${count(o.videos_reported)} reportados por TikTok`} />
+      <Kpi title={t('Videos')} value={count(o.videos_tracked)} hint={o.videos_reported == null ? undefined : t('{{count}} reportados por TikTok', { count: count(o.videos_reported) })} />
       <Kpi title={t('Vistas totales')} value={count(o.total_views)} hint={t('{{count}} likes · {{count2}} comentarios · {{count3}} compartidos', { count: count(o.total_likes), count2: count(o.total_comments), count3: count(o.total_shares) })} />
       <Kpi title={t('Engagement')} value={pct(o.engagement)} hint={t('(likes + comentarios + compartidos) / vistas')} />
       <Kpi title={t('Vistas: mediana y promedio')} value={avgViews(o.median_views)} hint={t('promedio {{avgViews}} por video', { avgViews: avgViews(o.avg_views) })} />
       <Kpi
         title={t('Publicaciones por semana')}
         value={o.posting.posts_per_week.toFixed(1)}
-        hint={t('{{count}} videos en {{days}} d{{v}}', { count: count(o.posting.videos_published), days: o.posting.days, v: lastPost == null ? '' : ` · último hace ${lastPost} d` })}
+        hint={t('{{count}} videos en {{days}} d{{v}}', { count: count(o.posting.videos_published), days: o.posting.days, v: lastPost == null ? '' : t(' · último hace {{lastPost}} d', { lastPost }) })}
       />
     </div>
   )

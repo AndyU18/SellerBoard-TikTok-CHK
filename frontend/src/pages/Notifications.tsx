@@ -34,14 +34,14 @@ const CHANNELS: { key: NotificationChannel; label: string; vars: string[]; hint:
   },
 ]
 
-const KIND: Record<string, string> = { daily: 'Diario', weekly: 'Semanal', test: 'Prueba' }
-const CHANNEL_LABEL: Record<string, string> = { email: 'Correo', slack: 'Slack', webhook: 'Webhook' }
+const KIND: Record<string, string> = { daily: t('Diario'), weekly: t('Semanal'), test: t('Prueba') }
+const CHANNEL_LABEL: Record<string, string> = { email: t('Correo'), slack: t('Slack'), webhook: 'Webhook' }
 const STATUS: Record<NotificationStatus, { label: string; badge: string }> = {
   sent: { label: msg('Enviado'), badge: 'bg-green-100 text-green-800' },
   failed: { label: msg('Falló'), badge: 'bg-red-100 text-red-800' },
   skipped: { label: msg('Omitido'), badge: 'bg-slate-100 text-slate-700' },
 }
-const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+const WEEKDAYS = ['lunes', 'martes', t('miércoles'), 'jueves', 'viernes', t('sábado'), 'domingo']
 
 const when = (iso: string) => new Date(iso).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })
 

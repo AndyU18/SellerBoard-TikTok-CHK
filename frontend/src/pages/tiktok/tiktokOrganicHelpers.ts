@@ -2,10 +2,11 @@
 import { count, percent } from '@/lib/format'
 import { tiktokOrganicData, type OrganicVideo } from '@/lib/tiktokOrganicData'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 /** Pestaña de la pantalla de Conexión (la usa `onOpenTab`). */
 export const CONNECTION_TAB = 'organicConnection'
-const DEFAULT_PLACEHOLDER = 'Video sin título'
+const DEFAULT_PLACEHOLDER = t('Video sin título')
 const SECONDS_PER_MINUTE = 60
 const TRACKING_LOOKBACK_DAYS = 365
 

@@ -10,8 +10,8 @@ import { tiktokAds, type AdStatus, type AdsContext, type Entity, type Level } fr
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const LEVEL_LABEL: Record<Level, string> = { campaign: 'Campañas', adgroup: 'Grupos de anuncios', ad: 'Anuncios' }
-const LEVEL_ONE: Record<Level, string> = { campaign: 'Campaña', adgroup: 'Grupo de anuncios', ad: 'Anuncio' }
+const LEVEL_LABEL: Record<Level, string> = { campaign: t('Campañas'), adgroup: t('Grupos de anuncios'), ad: t('Anuncios') }
+const LEVEL_ONE: Record<Level, string> = { campaign: t('Campaña'), adgroup: t('Grupo de anuncios'), ad: t('Anuncio') }
 const RANGES = [7, 14, 30]
 
 type Pending =
@@ -97,7 +97,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
     } else if (pending.kind === 'budget') {
       await tiktokAds.updateBudget(ctx.advertiserId, level as 'campaign' | 'adgroup', pending.entity.id, pending.budget)
       setBudgetEdit(null)
-      setNotice(`Presupuesto de «${pending.entity.name ?? pending.entity.id}» actualizado a ${formatMoney(pending.budget)}.`)
+      setNotice(t('Presupuesto de «{{v}}» actualizado a {{formatMoney}}.', { v: pending.entity.name ?? pending.entity.id, formatMoney: formatMoney(pending.budget) }))
     } else {
       const out = await tiktokAds.createCampaign(ctx.advertiserId, {
         name: pending.name,
@@ -115,9 +115,9 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
   const needsBudget = form.budgetMode !== 'BUDGET_MODE_INFINITE'
   const formBudget = Number(form.budget)
   const createInvalid = !form.name.trim() || (needsBudget && !(formBudget > 0)) || (cap != null && formBudget > cap)
-  const writeTitle = ctx.canWrite ? undefined : 'No tienes permiso de escritura (o el servidor está congelado)'
+  const writeTitle = ctx.canWrite ? undefined : t('No tienes permiso de escritura (o el servidor está congelado)')
   const dialogTitle =
-    pending?.kind === 'create' ? 'Crear campaña' : pending?.kind === 'budget' ? 'Cambiar presupuesto' : pending?.operation === 'ENABLE' ? 'Encender' : 'Pausar'
+    pending?.kind === 'create' ? t('Crear campaña') : pending?.kind === 'budget' ? t('Cambiar presupuesto') : pending?.operation === 'ENABLE' ? t('Encender') : t('Pausar')
   const enabling = pending?.kind === 'status' && pending.operation === 'ENABLE'
 
   return (
@@ -243,7 +243,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
           </div>
           {rows.length === 0 ? (
             <Callout tone="info">
-              {data.data.items.length === 0 ? `Esta cuenta no tiene ${LEVEL_LABEL[level].toLowerCase()} todavía.` : t('Ningún resultado con ese filtro.')}
+              {data.data.items.length === 0 ? t('Esta cuenta no tiene {{toLowerCase}} todavía.', { toLowerCase: LEVEL_LABEL[level].toLowerCase() }) : t('Ningún resultado con ese filtro.')}
             </Callout>
           ) : (
             <DataTable
@@ -338,7 +338,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
         title={dialogTitle}
         lines={pending ? lines(pending) : []}
         danger={enabling}
-        note={enabling ? 'Encender hace que TikTok empiece a gastar presupuesto.' : undefined}
+        note={enabling ? t('Encender hace que TikTok empiece a gastar presupuesto.') : undefined}
         onConfirm={execute}
         onClose={() => setPending(null)}
       />

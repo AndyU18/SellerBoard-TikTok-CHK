@@ -69,7 +69,7 @@ function RequestsTable({ rows, selectedId, onSelect }: { rows: ReportRequest[]; 
               <div className="text-muted-foreground font-mono text-xs">{r.request_id}</div>
             </TableCell>
             <TableCell>
-              <Pill label={r.status ?? 'Sin estado'} className={STATUS_PILL[(r.status ?? '').toUpperCase()] ?? PILL.slate} />
+              <Pill label={r.status ?? t('Sin estado')} className={STATUS_PILL[(r.status ?? '').toUpperCase()] ?? PILL.slate} />
             </TableCell>
             <TableCell>{formatDate(r.submitted_at)}</TableCell>
             <TableCell>{formatDate(r.generated_at)}</TableCell>
@@ -80,7 +80,7 @@ function RequestsTable({ rows, selectedId, onSelect }: { rows: ReportRequest[]; 
                 size="sm"
                 disabled={!isReady(r)}
                 aria-pressed={selectedId === r.request_id}
-                title={isReady(r) ? undefined : 'Solo se pueden ver reportes ya generados (READY)'}
+                title={isReady(r) ? undefined : t('Solo se pueden ver reportes ya generados (READY)')}
                 onClick={() => onSelect(r.request_id)}
               >
                 {t('Vista previa')}
@@ -235,11 +235,11 @@ export function WalmartReports() {
       <ErrorAlert message={data.error} />
 
       <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-3">
-        <Kpi title={t('Solicitudes')} value={report ? count(requests.length) : loading ? 'Cargando…' : NO_VALUE} />
-        <Kpi title={t('Listas para ver')} value={report ? count(ready) : loading ? 'Cargando…' : NO_VALUE} hint={t('Estado READY')} />
+        <Kpi title={t('Solicitudes')} value={report ? count(requests.length) : loading ? t('Cargando…') : NO_VALUE} />
+        <Kpi title={t('Listas para ver')} value={report ? count(ready) : loading ? t('Cargando…') : NO_VALUE} hint={t('Estado READY')} />
         <Kpi
           title={t('Por tipo')}
-          value={report ? REPORT_TYPES.map((tt) => `${tt} ${countOf(tt)}`).join(' · ') : loading ? 'Cargando…' : NO_VALUE}
+          value={report ? REPORT_TYPES.map((tt) => `${tt} ${countOf(tt)}`).join(' · ') : loading ? t('Cargando…') : NO_VALUE}
         />
       </section>
 

@@ -25,7 +25,7 @@ function ImportCard({ onDone }: { onDone: () => void }) {
   async function submit() {
     const file = input.current?.files?.[0]
     if (!file) {
-      setError('Elige primero un archivo .xlsx')
+      setError(t('Elige primero un archivo .xlsx'))
       return
     }
     setBusy(true)
@@ -35,7 +35,7 @@ function ImportCard({ onDone }: { onDone: () => void }) {
       setResult(await analytics.importLanded(file, apply))
       onDone()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo importar el archivo')
+      setError(e instanceof Error ? e.message : t('No se pudo importar el archivo'))
     } finally {
       setBusy(false)
     }
@@ -72,7 +72,7 @@ function ImportCard({ onDone }: { onDone: () => void }) {
             {result.receipts_inserted != null &&
               `, ${count(result.receipts_inserted)} recepciones nuevas y ${count(result.receipts_updated ?? 0)} actualizadas`}
             {result.products_costed != null &&
-              `. ${count(result.products_costed)} productos con costo (${count(result.cost_changes ?? 0)} cambios)`}
+              t('. {{count}} productos con costo ({{count2}} cambios)', { count: count(result.products_costed), count2: count(result.cost_changes ?? 0) })}
             .
             {(result.skus_without_product ?? 0) > 0 && (
               <span className="text-muted-foreground">
@@ -212,16 +212,16 @@ export function Tariffs() {
           subtitle={t('Mercancía, aranceles y flete de todos los contenedores cargados.')}
           filename="composicion-costo-importado"
           csv={[
-            { componente: 'Mercancía (fábrica)', monto: totals.goods },
-            { componente: 'Aranceles', monto: totals.duties },
-            { componente: 'Flete', monto: totals.freight },
+            { componente: t('Mercancía (fábrica)'), monto: totals.goods },
+            { componente: t('Aranceles'), monto: totals.duties },
+            { componente: t('Flete'), monto: totals.freight },
           ]}
         >
           {data.loading && !data.data ? (
             <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : (
             <Donut
-              centerLabel="costo total"
+              centerLabel={t('costo total')}
               format={money}
               slices={[
                 { id: 'goods', label: t('Mercancía (fábrica)'), value: totals.goods },

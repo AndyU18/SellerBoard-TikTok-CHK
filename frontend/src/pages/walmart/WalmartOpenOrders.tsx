@@ -31,7 +31,7 @@ function formatDate(iso: string | null): string {
 
 /** "Vencido hace 5.2 h", "Faltan 12.0 h", "Faltan 3.5 d". */
 function formatHoursLeft(hours: number | null): string {
-  if (hours == null) return 'Sin plazo'
+  if (hours == null) return t('Sin plazo')
   const abs = Math.abs(hours)
   const text = abs >= HOURS_PER_DAY * 2 ? `${(abs / HOURS_PER_DAY).toFixed(1)} d` : `${abs.toFixed(1)} h`
   return hours < 0 ? `Vencido hace ${text}` : `Faltan ${text}`
@@ -64,7 +64,7 @@ function csvRows(rows: OpenOrder[]): CsvRow[] {
 function FreshnessBadge({ cached, asOf, ttl }: { cached: boolean; asOf: string; ttl: number }) {
   return (
     <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
-      <Pill label={cached ? 'De caché' : 'En vivo'} className={cached ? PILL.amber : PILL.green} />
+      <Pill label={cached ? t('De caché') : t('En vivo')} className={cached ? PILL.amber : PILL.green} />
       <span>{t('Consultado a las {{format}}.{{v}}', { format: TIME_FORMAT.format(new Date(asOf)), v: cached ? t(' Walmart se consulta como máximo cada {{ttl}} s; pulsa Actualizar pasado ese tiempo para ver cambios.', { ttl }) : '' })}
       </span>
     </p>

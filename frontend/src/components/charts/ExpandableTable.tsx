@@ -19,7 +19,7 @@ export type TreeRow = {
  * Tabla expandible estilo estado de resultados: las filas con `children` se abren y cierran
  * (por ejemplo "Ventas" se abre por canal o por SKU).
  */
-export function ExpandableTable({ columns, rows, firstColumn = 'Concepto' }: { columns: string[]; rows: TreeRow[]; firstColumn?: string }) {
+export function ExpandableTable({ columns, rows, firstColumn = t('Concepto') }: { columns: string[]; rows: TreeRow[]; firstColumn?: string }) {
   const [open, setOpen] = useState<Set<string>>(new Set())
   const toggle = (id: string) =>
     setOpen((prev) => {

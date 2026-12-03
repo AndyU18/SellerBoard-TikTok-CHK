@@ -18,7 +18,7 @@ import { maskedAccount, monthLabel, NUM_CELL, shortDate, statusLabel } from './t
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
 import { msg, t } from '@/i18n'
 
-const NO_PAYMENTS = 'No hay pagos de TikTok Shop en este período.'
+const NO_PAYMENTS = t('No hay pagos de TikTok Shop en este período.')
 /** Cuántos pagos recientes se dibujan en las barras de cuadre (más no se leen). */
 const RECONCILE_BARS_MAX = 18
 
@@ -167,7 +167,7 @@ export function TikTokPayments() {
         <Kpi
           title={t('Pagos con diferencia')}
           value={rec ? count(withDifference) : '—'}
-          hint={rec ? `de ${count(rec.checkable)} que se pudieron cuadrar (±${money(rec.tolerance_usd)})` : undefined}
+          hint={rec ? t('de {{count}} que se pudieron cuadrar (±{{money}})', { count: count(rec.checkable), money: money(rec.tolerance_usd) }) : undefined}
           className={withDifference > 0 ? 'text-red-600' : ''}
         />
       </div>
@@ -200,7 +200,7 @@ export function TikTokPayments() {
           csv={reconcileBars.map((b) => ({ Pago: b.label, Liquidado: b.settled, Pagado: b.paidOk ?? b.paidOff, Diferencia: b.difference }))}
         >
           {reconcileBars.length === 0 ? (
-            empty('Ningún pago tiene todas sus liquidaciones importadas todavía.')
+            empty(t('Ningún pago tiene todas sus liquidaciones importadas todavía.'))
           ) : (
             <ComboChart
               data={reconcileBars}
@@ -232,7 +232,7 @@ export function TikTokPayments() {
           {rows.length > 0 ? (
             <PaymentsTable rows={rows} sort={sort} onSort={(k) => setSort((cur) => nextSort(cur, k, TEXT_KEYS))} />
           ) : (
-            <EmptyRows loading={report.loading} message={all.length ? 'Ningún pago coincide con la búsqueda.' : NO_PAYMENTS} />
+            <EmptyRows loading={report.loading} message={all.length ? t('Ningún pago coincide con la búsqueda.') : NO_PAYMENTS} />
           )}
         </CardContent>
       </Card>

@@ -65,7 +65,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
       await tiktokAds.saveReport({ name: saveName.trim(), is_shared: shared, definition: { level, metrics, daily, days } })
       setSaveName('')
       setSavedVersion((v) => v + 1)
-      setSavedMessage('Reporte guardado. Al aplicarlo se recalcula el periodo hasta hoy.')
+      setSavedMessage(t('Reporte guardado. Al aplicarlo se recalcula el periodo hasta hoy.'))
     } catch (e) {
       setSavedMessage(e instanceof Error ? e.message : String(e))
     }
@@ -81,7 +81,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
   }
 
   async function remove(r: SavedReport) {
-    if (!window.confirm(`¿Borrar el reporte «${r.name}»?`)) return
+    if (!window.confirm(t('¿Borrar el reporte «{{name}}»?', { name: r.name }))) return
     try {
       await tiktokAds.deleteSavedReport(r.id)
       setSavedVersion((v) => v + 1)
@@ -245,7 +245,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
                       {r.is_shared && <span className="text-muted-foreground ml-2 text-xs">{t('compartido{{v}}', { v: r.owner_email ? ` · ${r.owner_email}` : '' })}</span>}
                     </div>
                     <div className="text-muted-foreground text-xs">
-                      {t('{{v}} · {{length}} métricas · últimos {{days}} días{{v2}}', { v: LEVELS.find((l) => l.id === r.definition.level)?.label, length: r.definition.metrics.length, days: r.definition.days, v2: r.definition.daily ? ' · por día' : '' })}
+                      {t('{{v}} · {{length}} métricas · últimos {{days}} días{{v2}}', { v: LEVELS.find((l) => l.id === r.definition.level)?.label, length: r.definition.metrics.length, days: r.definition.days, v2: r.definition.daily ? t('· por día') : '' })}
                     </div>
                   </div>
                   <Button type="button" size="sm" variant="outline" onClick={() => apply(r)}>

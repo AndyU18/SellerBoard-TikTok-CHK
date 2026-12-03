@@ -135,7 +135,7 @@ export function TikTokOrganicPerformance({ onOpenTab }: OrganicTabProps) {
               filename="tiktok-organico-vistas-engagement"
               csv={points.map((p) => ({ Video: p.label, Vistas: p.x, Engagement: pct(p.y), 'Duración (s)': p.z, Grupo: p.group }))}
             >
-              <BubbleChart points={points} xLabel="Vistas" yLabel="Engagement" zLabel="Duración (s)" xFormat={axisNumber} yFormat={axisPct} zFormat={(v) => clock(v)} />
+              <BubbleChart points={points} xLabel={t('Vistas')} yLabel={t('Engagement')} zLabel={t('Duración (s)')} xFormat={axisNumber} yFormat={axisPct} zFormat={(v) => clock(v)} />
             </ChartCard>
           </div>
           {selected && <OrganicVideoPanel video={selected} onClose={() => setSelected(null)} />}

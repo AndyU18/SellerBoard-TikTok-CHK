@@ -15,12 +15,12 @@ import { guideFor } from './tiktokWebhookEvents'
 import { t } from '@/i18n'
 
 const PURPOSE =
-  'Un webhook es un aviso en vivo: TikTok Shop llama a una dirección tuya cada vez que ocurre algo (una orden, una devolución, un paquete), en lugar de que la app consulte cada 6 horas.'
+  t('Un webhook es un aviso en vivo: TikTok Shop llama a una dirección tuya cada vez que ocurre algo (una orden, una devolución, un paquete), en lugar de que la app consulte cada 6 horas.')
 const READ_ONLY_NOTE =
-  'Esta app es de solo lectura: no crea ni borra suscripciones. Se activan en el panel de TikTok Shop Partner Center, indicando la dirección que recibirá los avisos.'
+  t('Esta app es de solo lectura: no crea ni borra suscripciones. Se activan en el panel de TikTok Shop Partner Center, indicando la dirección que recibirá los avisos.')
 
 function SubscribedPill({ subscribed }: { subscribed: boolean }) {
-  return <Pill label={subscribed ? 'Suscrito' : 'Sin suscribir'} className={subscribed ? PILL.green : PILL.amber} />
+  return <Pill label={subscribed ? 'Suscrito' : t('Sin suscribir')} className={subscribed ? PILL.green : PILL.amber} />
 }
 
 export function TikTokWebhooks() {
@@ -55,7 +55,7 @@ export function TikTokWebhooks() {
         <Kpi
           title={t('Recomendados pendientes')}
           value={data ? count(recommendedPending) : '—'}
-          hint={data ? `de ${count(recommended.length)} recomendados` : undefined}
+          hint={data ? t('de {{count}} recomendados', { count: count(recommended.length) }) : undefined}
           className={recommendedPending > 0 ? 'text-amber-600' : ''}
         />
       </div>
@@ -85,7 +85,7 @@ export function TikTokWebhooks() {
               </TableBody>
             </Table>
           ) : (
-            <EmptyRows loading={report.loading} message="No hay suscripciones: hoy todo se actualiza consultando a TikTok Shop cada 6 horas." />
+            <EmptyRows loading={report.loading} message={t('No hay suscripciones: hoy todo se actualiza consultando a TikTok Shop cada 6 horas.')} />
           )}
         </CardContent>
       </Card>
@@ -114,7 +114,7 @@ export function TikTokWebhooks() {
                       <div className="font-medium">{t(e.title)}</div>
                       <div className="text-muted-foreground font-mono text-xs">{e.event_type}</div>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">{e.group}</TableCell>
+                    <TableCell className="whitespace-nowrap">{t(e.group)}</TableCell>
                     <TableCell className="min-w-64 text-sm">{e.why}</TableCell>
                     <TableCell>
                       <Pill label={e.recommended ? 'Recomendado' : 'Opcional'} className={e.recommended ? PILL.blue : PILL.slate} />
@@ -127,7 +127,7 @@ export function TikTokWebhooks() {
               </TableBody>
             </Table>
           ) : (
-            <EmptyRows loading={report.loading} message="No hay eventos documentados disponibles." />
+            <EmptyRows loading={report.loading} message={t('No hay eventos documentados disponibles.')} />
           )}
           {data && <p className="text-muted-foreground mt-3 text-xs">{data.documented_events_note}</p>}
         </CardContent>

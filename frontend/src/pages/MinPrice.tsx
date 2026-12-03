@@ -31,7 +31,7 @@ const STATUS: Record<MinPriceStatus, { label: string; pill: string }> = {
   insufficient: { label: msg('Pocas ventas'), pill: PILL.slate },
 }
 
-const BASIS_LABEL: Record<ShippingBasis, string> = { real: 'real', estimated: 'estimado', none: 'sin dato' }
+const BASIS_LABEL: Record<ShippingBasis, string> = { real: 'real', estimated: t('estimado'), none: t('sin dato') }
 
 type MapMetric = 'min_price' | 'shipping_unit'
 const MAP_METRICS: { value: MapMetric; label: string }[] = [
@@ -45,7 +45,7 @@ type Sort = { key: SortKey; dir: 1 | -1 }
 const COLUMNS: { key: SortKey; label: string; align?: 'right' }[] = [
   { key: 'sku', label: msg('SKU') },
   { key: 'channel', label: msg('Canal') },
-  { key: 'units', label: 'Unid.', align: 'right' },
+  { key: 'units', label: t('Unid.'), align: 'right' },
   { key: 'realized_price', label: msg('Precio realizado'), align: 'right' },
   { key: 'shipping_unit', label: msg('Envío / u.'), align: 'right' },
   { key: 'min_price', label: msg('Precio mínimo'), align: 'right' },
@@ -139,8 +139,8 @@ function FloorBubble({ points, onPointClick, height = 340 }: { points: FloorPoin
       <ResponsiveContainer width="100%" height={height}>
         <ScatterChart margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis type="number" dataKey="x" name="Precio realizado" tickFormatter={axisMoney} tick={{ fontSize: 11 }} domain={[0, 'auto']} label={{ value: 'Precio realizado', position: 'insideBottom', offset: -4, fontSize: 11 }} />
-          <YAxis type="number" dataKey="y" name="Precio mínimo" tickFormatter={axisMoney} tick={{ fontSize: 11 }} width={60} domain={[0, 'auto']} label={{ value: 'Precio mínimo', angle: -90, position: 'insideLeft', fontSize: 11 }} />
+          <XAxis type="number" dataKey="x" name="Precio realizado" tickFormatter={axisMoney} tick={{ fontSize: 11 }} domain={[0, 'auto']} label={{ value: t('Precio realizado'), position: 'insideBottom', offset: -4, fontSize: 11 }} />
+          <YAxis type="number" dataKey="y" name="Precio mínimo" tickFormatter={axisMoney} tick={{ fontSize: 11 }} width={60} domain={[0, 'auto']} label={{ value: t('Precio mínimo'), angle: -90, position: 'insideLeft', fontSize: 11 }} />
           <ZAxis type="number" dataKey="z" range={[60, 500]} name="Unidades" />
           <ReferenceLine segment={[{ x: 0, y: 0 }, { x: top, y: top }]} stroke="#94a3b8" strokeDasharray="5 5" ifOverflow="extendDomain" />
           <Tooltip
@@ -185,11 +185,11 @@ function FloorBubble({ points, onPointClick, height = 340 }: { points: FloorPoin
 /** Desglose de la fórmula del piso: de dónde sale el precio mínimo del SKU elegido. */
 function FloorBreakdown({ row, margin }: { row: MinPriceRow; margin: number }) {
   const lines: [string, string][] = [
-    ['Costo del producto (COGS)', money(row.cogs_unit)],
-    [`Envío por unidad (${BASIS_LABEL[row.shipping_basis]})`, money(row.shipping_unit)],
-    ['Reembolsos por unidad', money(row.refund_unit)],
-    ['Comisión de la plataforma', pct1(row.fee_rate)],
-    ['Margen objetivo', pct1(margin)],
+    [t('Costo del producto (COGS)'), money(row.cogs_unit)],
+    [t('Envío por unidad ({{v}})', { v: BASIS_LABEL[row.shipping_basis] }), money(row.shipping_unit)],
+    [t('Reembolsos por unidad'), money(row.refund_unit)],
+    [t('Comisión de la plataforma'), pct1(row.fee_rate)],
+    [t('Margen objetivo'), pct1(margin)],
   ]
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
@@ -228,7 +228,7 @@ function StateTable({ states, selected, onSelect }: { states: MinPriceState[]; s
                 {s.loses_money && <span className="ml-2 text-xs text-red-700">{t('pierde')}</span>}
               </TableCell>
               <TableCell className="text-right">{count(s.units)}</TableCell>
-              <TableCell className="text-right" title={s.shipping_basis === 'sku' ? 'Pocas etiquetas: promedio del SKU' : 'Promedio real del estado'}>
+              <TableCell className="text-right" title={s.shipping_basis === 'sku' ? t('Pocas etiquetas: promedio del SKU') : t('Promedio real del estado')}>
                 {money(s.shipping_unit)}
                 {s.shipping_basis === 'sku' && '*'}
               </TableCell>
@@ -249,7 +249,7 @@ function SkuDetail({ row, margin }: { row: MinPriceRow; margin: number }) {
     () =>
       row.states.flatMap((s) => {
         const value = metric === 'min_price' ? s.min_price : s.shipping_unit
-        return value == null ? [] : [{ state: s.state, value, extra: `${s.units} u. · cobrado ${money(s.realized_price)}` }]
+        return value == null ? [] : [{ state: s.state, value, extra: t('{{units}} u. · cobrado {{money}}', { units: s.units, money: money(s.realized_price) }) }]
       }),
     [row, metric],
   )
@@ -261,7 +261,7 @@ function SkuDetail({ row, margin }: { row: MinPriceRow; margin: number }) {
     envio_unitario: s.shipping_unit.toFixed(2),
     precio_minimo: s.min_price?.toFixed(2),
     precio_realizado: s.realized_price.toFixed(2),
-    pierde_dinero: s.loses_money ? 'sí' : 'no',
+    pierde_dinero: s.loses_money ? t('sí') : t('no'),
   }))
 
   return (
@@ -279,7 +279,7 @@ function SkuDetail({ row, margin }: { row: MinPriceRow; margin: number }) {
         <CardContent className="space-y-3">
           <FloorBreakdown row={row} margin={margin} />
           {row.loss_states.length > 0 && (
-            <Callout tone="danger">{t('Pierde dinero en {{length}}{{v}}: {{join}}.', { length: row.loss_states.length, v: row.loss_states.length === 1 ? 'estado' : 'estados', join: row.loss_states.join(', ') })}</Callout>
+            <Callout tone="danger">{t('Pierde dinero en {{length}}{{v}}: {{join}}.', { length: row.loss_states.length, v: row.loss_states.length === 1 ? t('estado') : t('estados'), join: row.loss_states.join(', ') })}</Callout>
           )}
           {row.shipping_basis !== 'real' && (
             <Callout tone="info">{t('Este SKU no tiene etiquetas de Redo en el período: el envío es {{v}}, el piso puede quedar corto.', { v: BASIS_LABEL[row.shipping_basis] })}</Callout>
@@ -307,7 +307,7 @@ function SkuDetail({ row, margin }: { row: MinPriceRow; margin: number }) {
               format={money}
               selected={stateName}
               onStateClick={setStateName}
-              describe={(name, value, extra) => `${name}: ${value == null ? 'sin ventas' : money(value)}${extra ? ` · ${extra}` : ''}`}
+              describe={(name, value, extra) => `${name}: ${value == null ? t('sin ventas') : money(value)}${extra ? ` · ${extra}` : ''}`}
             />
             {picked && (
               <p className="mt-2 text-sm">
@@ -443,13 +443,13 @@ export function MinPrice({ onNavigate }: { onNavigate?: (page: string) => void }
       <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-3">
         <Kpi
           title={t('SKU bajo el mínimo')}
-          value={summary ? `${summary.below_skus} de ${summary.skus}` : data.loading ? 'Cargando…' : '—'}
-          hint={summary ? `${summary.skus_real_shipping} con envío real · ${summary.skus_estimated_shipping} con envío estimado` : undefined}
+          value={summary ? `${summary.below_skus} de ${summary.skus}` : data.loading ? t('Cargando…') : '—'}
+          hint={summary ? t('{{skus_real_shipping}} con envío real · {{skus_estimated_shipping}} con envío estimado', { skus_real_shipping: summary.skus_real_shipping, skus_estimated_shipping: summary.skus_estimated_shipping }) : undefined}
           className={summary && summary.below_skus > 0 ? 'text-red-600' : ''}
         />
         <Kpi
           title={t('Pérdida estimada')}
-          value={summary ? money(summary.estimated_loss) : data.loading ? 'Cargando…' : '—'}
+          value={summary ? money(summary.estimated_loss) : data.loading ? t('Cargando…') : '—'}
           hint={t('Faltante de cobro de las ventas bajo su piso en {{days}} días', { days })}
           className={summary && summary.estimated_loss > 0 ? 'text-red-600' : ''}
         />

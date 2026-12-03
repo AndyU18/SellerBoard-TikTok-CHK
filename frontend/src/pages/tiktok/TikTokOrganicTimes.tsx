@@ -80,7 +80,7 @@ export function TikTokOrganicTimes({ onOpenTab }: OrganicTabProps) {
   return (
     <OrganicPage
       title={t('TikTok orgánico · Mejores horarios para publicar')}
-      note={d ? `${count(d.videos)} videos publicados en los últimos ${d.days} días · zona horaria ${d.timezone}` : undefined}
+      note={d ? t('{{count}} videos publicados en los últimos {{days}} días · zona horaria {{timezone}}', { count: count(d.videos), days: d.days, timezone: d.timezone }) : undefined}
       state={state}
       isEmpty={(x) => x.videos === 0}
       scopedToPeriod
@@ -91,7 +91,7 @@ export function TikTokOrganicTimes({ onOpenTab }: OrganicTabProps) {
           <TrackingNote since={since} />
           {lowSampleShown && <Callout tone="warning">{t('Hay franjas con pocos videos (menos de 3): úsalas como pista, no como regla. Con más publicaciones el resultado se vuelve más confiable.')}</Callout>}
           <div className="grid gap-4 xl:grid-cols-3">
-            <ChartCard title={t('Mejores franjas')} subtitle={t('Día y hora de publicación con más vistas medias')} filename="tiktok-organico-mejores-franjas" csv={x.best_slots.map((s) => ({ Día: s.weekday_name, Hora: hourLabel(s.hour), 'Vistas medias': s.avg_views, Videos: s.videos, 'Muestra baja': s.low_sample ? 'sí' : 'no' }))}>
+            <ChartCard title={t('Mejores franjas')} subtitle={t('Día y hora de publicación con más vistas medias')} filename="tiktok-organico-mejores-franjas" csv={x.best_slots.map((s) => ({ Día: s.weekday_name, Hora: hourLabel(s.hour), 'Vistas medias': s.avg_views, Videos: s.videos, 'Muestra baja': s.low_sample ? t('sí') : t('no') }))}>
               <BestSlots slots={x.best_slots} />
             </ChartCard>
             <ChartCard

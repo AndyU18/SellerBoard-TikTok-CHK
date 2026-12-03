@@ -43,8 +43,8 @@ export function DepletionChart({
       title={t('Proyección de agotamiento')}
       subtitle={
         cover == null
-          ? `${name} (${sku}) no tiene ventas recientes: el stock no baja.`
-          : `${name} (${sku}): ${count(stock)} unidades a ${daily.toFixed(2)} por día se agotan en ${cover.toFixed(0)} días (${shortDate(Math.round(cover))}).`
+          ? t('{{name}} ({{sku}}) no tiene ventas recientes: el stock no baja.', { name, sku })
+          : t('{{name}} ({{sku}}): {{count}} unidades a {{toFixed}} por día se agotan en {{toFixed2}} días ({{shortDate}}).', { name, sku, count: count(stock), toFixed: daily.toFixed(2), toFixed2: cover.toFixed(0), shortDate: shortDate(Math.round(cover)) })
       }
       csv={csv}
       filename={`proyeccion-${sku}`}
@@ -65,10 +65,10 @@ export function DepletionChart({
             />
             <Area type="linear" dataKey="stock" stroke={COLOR.blue} fill={COLOR.blue} fillOpacity={0.15} strokeWidth={2} />
             {reorderPoint != null && reorderPoint > 0 && (
-              <ReferenceLine y={reorderPoint} stroke={COLOR.amber} strokeDasharray="4 4" label={{ value: 'Punto de pedido', fontSize: 10, position: 'insideTopRight' }} />
+              <ReferenceLine y={reorderPoint} stroke={COLOR.amber} strokeDasharray="4 4" label={{ value: t('Punto de pedido'), fontSize: 10, position: 'insideTopRight' }} />
             )}
             {depletesAt != null && (
-              <ReferenceLine x={depletesAt} stroke={COLOR.bad} strokeDasharray="4 4" label={{ value: `Se agota ${shortDate(depletesAt)}`, fontSize: 10, position: 'top', fill: COLOR.bad }} />
+              <ReferenceLine x={depletesAt} stroke={COLOR.bad} strokeDasharray="4 4" label={{ value: t('Se agota {{shortDate}}', { shortDate: shortDate(depletesAt) }), fontSize: 10, position: 'top', fill: COLOR.bad }} />
             )}
             {orderOffset != null && orderOffset >= 0 && orderOffset <= horizon && (
               <ReferenceLine x={orderOffset} stroke={COLOR.good} strokeDasharray="4 4" label={{ value: `Pedir ${shortDate(orderOffset)}`, fontSize: 10, position: 'insideTopLeft', fill: COLOR.good }} />

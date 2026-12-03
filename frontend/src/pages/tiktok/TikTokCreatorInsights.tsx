@@ -49,9 +49,9 @@ const COMMISSION_BUCKETS: { from: number; to: number; label: string }[] = [
   { from: 30, to: Infinity, label: msg('30 % o más') },
 ]
 
-const GROUP_EQUIVALENT = 'Ya vendemos algo así'
-const GROUP_AFFINE = 'Afín a nuestro negocio'
-const GROUP_OTHER = 'Sin relación'
+const GROUP_EQUIVALENT = t('Ya vendemos algo así')
+const GROUP_AFFINE = t('Afín a nuestro negocio')
+const GROUP_OTHER = t('Sin relación')
 
 const affinityGroup = (p: CreatorOpportunity): string => (p.relation.equivalent ? GROUP_EQUIVALENT : p.affinity_groups.length > 0 || relatesToOurCatalog(p) ? GROUP_AFFINE : GROUP_OTHER)
 
@@ -94,7 +94,7 @@ function CategoryChart({ categories, onSelect }: { categories: CategorySummary[]
   return (
     <ChartCard
       title={t('Oportunidades por categoría')}
-      subtitle={onSelect ? 'Un clic en una barra abre las oportunidades de esa categoría.' : `Las ${MAX_CATEGORIES} categorías con más productos.`}
+      subtitle={onSelect ? t('Un clic en una barra abre las oportunidades de esa categoría.') : t('Las {{MAX_CATEGORIES}} categorías con más productos.', { MAX_CATEGORIES })}
       filename="tiktok-creator-categorias"
       csv={categories.map((c) => ({ Categoría: c.category, Productos: c.products, 'Comisión promedio (%)': c.avg_commission_rate == null ? null : Number((c.avg_commission_rate * FRACTION_TO_PERCENT).toFixed(2)), 'Afines a nuestro negocio': c.affine }))}
       actions={<Segmented value={metric} options={CATEGORY_METRICS} onChange={setMetric} label={t('Métrica por categoría')} />}
@@ -264,7 +264,7 @@ export function TikTokCreatorInsights({ onOpenTab }: { onOpenTab?: (tab: string)
             filename="tiktok-creator-burbujas"
             csv={points.map((p) => ({ Producto: p.label, 'Comisión (%)': Number(p.x.toFixed(2)), Unidades: p.y, Precio: p.z, Afinidad: p.group }))}
           >
-            <BubbleChart points={points} xLabel="Comisión" yLabel="Unidades vendidas" zLabel="Precio" xFormat={(v) => `${v.toFixed(0)} %`} yFormat={axisNumber} zFormat={money} />
+            <BubbleChart points={points} xLabel={t('Comisión')} yLabel={t('Unidades vendidas')} zLabel={t('Precio')} xFormat={(v) => `${v.toFixed(0)} %`} yFormat={axisNumber} zFormat={money} />
           </ChartCard>
 
           <div className="grid gap-4 xl:grid-cols-2">

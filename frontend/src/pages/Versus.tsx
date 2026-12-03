@@ -145,7 +145,7 @@ export function Versus() {
       .sort((x, y) => y[1].channels - x[1].channels || y[1].sales - x[1].sales)
       .map(([skuId, tt]) => ({
         value: skuId,
-        label: `${tt.label} (${tt.channels} ${tt.channels === 1 ? 'canal' : 'canales'})`,
+        label: `${tt.label} (${tt.channels} ${tt.channels === 1 ? t('canal') : 'canales'})`,
       }))
   }, [allRows])
   const sku = skuOptions.some((o) => o.value === pickSku) ? pickSku : (skuOptions[0]?.value ?? '')
@@ -206,7 +206,7 @@ export function Versus() {
       const cur = byDay(trendCur.data?.rows, filters.start)
       const prev = byDay(trendPrev.data?.rows, prevRange?.start)
       const n = Math.max(-1, ...cur.keys(), ...prev.keys()) + 1
-      return Array.from({ length: n }, (_, i) => withDiff(`Día ${i + 1}`, cur.get(i) ?? 0, prev.get(i) ?? 0))
+      return Array.from({ length: n }, (_, i) => withDiff(t('Día {{v}}', { v: i + 1 }), cur.get(i) ?? 0, prev.get(i) ?? 0))
     }
     const all = trendEntities.data?.rows ?? []
     const scoped = mode === 'sku_channels' ? all.filter((r) => r.sku === sku) : all
@@ -222,12 +222,12 @@ export function Versus() {
   const trendCsv: CsvRow[] = trend.map((r) => ({ periodo: r.x, [nameA]: r.A, [nameB]: r.B, diferencia: r.diff }))
   const ready = rowA && rowB
   const chartData = [
-    { name: 'Ventas', key: 'gross_sales' as const },
-    { name: 'Utilidad neta', key: 'net_profit' as const },
+    { name: t('Ventas'), key: 'gross_sales' as const },
+    { name: t('Utilidad neta'), key: 'net_profit' as const },
   ].map((m) => ({ name: m.name, A: num(rowA, m.key) ?? 0, B: num(rowB, m.key) ?? 0 }))
 
   const ignoresScope = mode === 'channel' || mode === 'sku_channels'
-  const scopeName = scope.account || (scope.channel === 'all' ? 'todos los canales' : CHANNEL_LABEL[scope.channel])
+  const scopeName = scope.account || (scope.channel === 'all' ? t('todos los canales') : CHANNEL_LABEL[scope.channel])
 
   return (
     <div className="space-y-6">
@@ -307,8 +307,8 @@ export function Versus() {
       {(mode === 'product' || mode === 'account') && (
         <p className="text-muted-foreground text-sm">
           {t('{{v}} Cambia el canal o la tienda arriba para verlos en otro lugar.', { v: mode === 'product'
-            ? `Compara dos productos dentro de ${scopeName}.`
-            : `Compara tiendas de ${scope.channel === 'all' ? 'todos los canales' : CHANNEL_LABEL[scope.channel]}.` })}</p>
+            ? t('Compara dos productos dentro de {{scopeName}}.', { scopeName })
+            : t('Compara tiendas de {{v}}.', { v: scope.channel === 'all' ? t('todos los canales') : CHANNEL_LABEL[scope.channel] }) })}</p>
       )}
       {mode !== 'period' && !loading && options.length < 2 && (
         <p className="text-muted-foreground text-sm">
@@ -384,7 +384,7 @@ export function Versus() {
         </div>
 
         <ChartCard
-          title={mode === 'period' ? 'Período actual vs anterior, día por día' : 'Evolución de las dos opciones'}
+          title={mode === 'period' ? t('Período actual vs anterior, día por día') : t('Evolución de las dos opciones')}
           subtitle={t('Líneas: A y B. Barras: diferencia (A − B). Toca la leyenda para ocultar una serie.')}
           csv={trendCsv}
           filename="versus-evolucion"

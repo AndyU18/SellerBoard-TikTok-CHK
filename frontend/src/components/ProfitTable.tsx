@@ -63,7 +63,7 @@ export function ProfitTable({ rows, totals, groupBy, loading, cogsBySku, onCogsC
   const columns = useMemo<ColumnDef<ProfitRow>[]>(() => {
     const label: ColumnDef<ProfitRow> = {
       id: 'label',
-      header: groupBy === 'channel' ? 'Canal' : groupBy === 'account' ? 'Cuenta' : 'Producto',
+      header: groupBy === 'channel' ? t('Canal') : groupBy === 'account' ? t('Cuenta') : t('Producto'),
       accessorFn: (r) => r.product_name ?? r.sku ?? r.account ?? r.channel ?? '',
       cell: ({ row }) => {
         const r = row.original

@@ -17,15 +17,15 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const STATUS_LABEL: Record<string, string> = {
-  RETURN_OR_REFUND_REQUEST_COMPLETE: 'Completada',
-  RETURN_OR_REFUND_REQUEST_PENDING: 'Pendiente',
-  RETURN_OR_REFUND_REQUEST_CANCEL: 'Retirada',
-  AWAITING_BUYER_SHIP: 'Esperando al comprador',
-  BUYER_SHIPPED_ITEM: 'En camino de vuelta',
+  RETURN_OR_REFUND_REQUEST_COMPLETE: t('Completada'),
+  RETURN_OR_REFUND_REQUEST_PENDING: t('Pendiente'),
+  RETURN_OR_REFUND_REQUEST_CANCEL: t('Retirada'),
+  AWAITING_BUYER_SHIP: t('Esperando al comprador'),
+  BUYER_SHIPPED_ITEM: t('En camino de vuelta'),
   REPLACEMENT_REQUEST_COMPLETE: 'Reemplazo completo',
-  complete: 'Completa',
+  complete: t('Completa'),
 }
-const INITIATOR: Record<string, string> = { buyer: 'Comprador', seller: 'Vendedor', system: 'Sistema', operator: 'Plataforma' }
+const INITIATOR: Record<string, string> = { buyer: t('Comprador'), seller: t('Vendedor'), system: t('Sistema'), operator: t('Plataforma') }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {
   return (
@@ -104,7 +104,7 @@ export function Returns() {
       </div>
 
       <ChartCard
-        title={t('Tendencia de devoluciones (por {{v}})', { v: gran === 'week' ? 'semana' : 'mes' })}
+        title={t('Tendencia de devoluciones (por {{v}})', { v: gran === 'week' ? t('semana') : t('mes') })}
         subtitle={t('Devoluciones en barras y tasa de devolución en línea (eje derecho). Clic en un punto para filtrar los casos recientes.')}
         csv={trendRows.map((r) => ({
           periodo: r.period,
@@ -151,7 +151,7 @@ export function Returns() {
             filename={block.title}
           >
             <AsyncBody state={data} empty={block.rows.length === 0}>
-              <HBars data={reasonBars(block.rows)} format={count} valueLabel="Casos" />
+              <HBars data={reasonBars(block.rows)} format={count} valueLabel={t('Casos')} />
             </AsyncBody>
           </ChartCard>
         ))}

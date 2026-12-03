@@ -21,7 +21,7 @@ export function ProductImage({
     return (
       <span
         role="img"
-        aria-label={t('Sin imagen: {{v}}', { v: title ?? 'producto' })}
+        aria-label={t('Sin imagen: {{v}}', { v: title ?? t('producto') })}
         className={`${className} flex shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm font-semibold text-slate-500`}
       >
         {initials(title)}
@@ -31,7 +31,7 @@ export function ProductImage({
   return (
     <img
       src={src}
-      alt={title ?? 'Producto de TikTok Shop'}
+      alt={title ?? t('Producto de TikTok Shop')}
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailedSrc(src)}

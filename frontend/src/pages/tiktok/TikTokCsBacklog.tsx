@@ -79,7 +79,7 @@ function DoNow({ rows }: { rows: CsConversation[] }) {
 
 function AgentsCard({ loading, error, agents }: { loading: boolean; error: string | null; agents: CsAgents | null }) {
   const official = agents?.official_last_7_days
-  const status = agents?.status === 'accepting_chats' ? 'Aceptan chats' : agents?.status === 'not_accepting_chats' ? 'No aceptan chats' : agents ? 'Sin información' : loading ? 'Cargando…' : NO_VALUE
+  const status = agents?.status === 'accepting_chats' ? 'Aceptan chats' : agents?.status === 'not_accepting_chats' ? 'No aceptan chats' : agents ? t('Sin información') : loading ? t('Cargando…') : NO_VALUE
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">

@@ -25,17 +25,17 @@ const PENALTY: Record<QualitySeverity, number> = { critical: 20, warning: 8, inf
 
 /** Área a la que pertenece cada revisión (para el puntaje por área). */
 const AREA_OF: Record<string, string> = {
-  missing_cost: 'Costos y catálogo',
-  duplicate_skus: 'Costos y catálogo',
-  nameless_products: 'Costos y catálogo',
-  unassigned_lines: 'Costos y catálogo',
-  unassigned_labels: 'Conciliación',
-  zero_fee_lines: 'Conciliación',
-  settlements: 'Conciliación',
-  return_unknown_skus: 'Devoluciones',
-  unknown_stock_skus: 'Inventario',
-  orders_without_state: 'Órdenes',
-  syncs: 'Sincronización',
+  missing_cost: t('Costos y catálogo'),
+  duplicate_skus: t('Costos y catálogo'),
+  nameless_products: t('Costos y catálogo'),
+  unassigned_lines: t('Costos y catálogo'),
+  unassigned_labels: t('Conciliación'),
+  zero_fee_lines: t('Conciliación'),
+  settlements: t('Conciliación'),
+  return_unknown_skus: t('Devoluciones'),
+  unknown_stock_skus: t('Inventario'),
+  orders_without_state: t('Órdenes'),
+  syncs: t('Sincronización'),
 }
 
 const lightColor = (score: number) => (score >= 90 ? COLOR.good : score >= 70 ? COLOR.amber : COLOR.bad)
@@ -44,7 +44,7 @@ const lightLabel = (score: number) => (score >= 90 ? 'Verde' : score >= 70 ? 'Am
 function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavigate?: (page: string) => void }) {
   const areas = useMemo(() => {
     const m = new Map<string, number>()
-    for (const c of checks) m.set(AREA_OF[c.id] ?? 'Otros', (m.get(AREA_OF[c.id] ?? 'Otros') ?? 100) - PENALTY[c.severity])
+    for (const c of checks) m.set(AREA_OF[c.id] ?? t('Otros'), (m.get(AREA_OF[c.id] ?? t('Otros')) ?? 100) - PENALTY[c.severity])
     return [...m.entries()].map(([area, score]) => ({ area, score: Math.max(0, score) })).sort((a, b) => a.score - b.score)
   }, [checks])
 
@@ -103,7 +103,7 @@ function QualityCharts({ checks, onNavigate }: { checks: QualityCheck[]; onNavig
         filename="calidad-problemas-por-gravedad"
         csv={bySeverity.map((s) => ({ gravedad: s.label, revisiones: s.value }))}
       >
-        <Donut slices={bySeverity} format={(v) => String(v)} centerLabel="revisiones con problemas" />
+        <Donut slices={bySeverity} format={(v) => String(v)} centerLabel={t('revisiones con problemas')} />
       </ChartCard>
 
       <ChartCard

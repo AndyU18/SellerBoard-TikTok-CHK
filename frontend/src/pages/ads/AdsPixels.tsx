@@ -105,7 +105,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
             <ul className="divide-y rounded-md border text-sm">
               {data.data?.custom_conversions.map((c, i) => (
                 <li key={i} className="p-2">
-                  {String(c.name ?? c.custom_conversion_name ?? c.custom_conversion_id ?? `Conversión ${i + 1}`)}
+                  {String(c.name ?? c.custom_conversion_name ?? c.custom_conversion_id ?? t('Conversión {{v}}', { v: i + 1 }))}
                 </li>
               ))}
             </ul>
@@ -187,7 +187,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
           { label: t('Código de prueba'), value: form.testCode.trim() },
           { label: t('Evento'), value: form.event },
           { label: t('Valor'), value: form.value === '' ? '—' : `${form.value} ${form.currency}` },
-          { label: t('Datos del cliente'), value: form.email || form.phone ? 'Sí (se envían en SHA-256)' : 'No' },
+          { label: t('Datos del cliente'), value: form.email || form.phone ? t('Sí (se envían en SHA-256)') : 'No' },
         ]}
         confirmLabel={t('Enviar evento de prueba')}
         onConfirm={send}

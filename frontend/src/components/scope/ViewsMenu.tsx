@@ -67,7 +67,7 @@ export function ViewsMenu() {
               run(async () => {
                 await insights.updateView(current.id, { name: current.name, description: current.description, is_shared: current.is_shared, config: scope.toConfig() })
                 setVersion((n) => n + 1)
-                setMessage('Vista actualizada con los filtros de ahora.')
+                setMessage(t('Vista actualizada con los filtros de ahora.'))
               })
             }
           >
@@ -79,7 +79,7 @@ export function ViewsMenu() {
             size="sm"
             onClick={() =>
               run(async () => {
-                if (!window.confirm(`¿Borrar la vista «${current.name}»?`)) return
+                if (!window.confirm(t('¿Borrar la vista «{{name}}»?', { name: current.name }))) return
                 await insights.deleteView(current.id)
                 setSelected('')
                 setVersion((n) => n + 1)

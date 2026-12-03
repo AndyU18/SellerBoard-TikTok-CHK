@@ -5,7 +5,7 @@ import { msg, t } from '@/i18n'
 
 /** Permiso que exige el backend para marcar rotaciones y renovar el token del vendedor. */
 export const EDIT_PERMISSION = 'settings.edit'
-export const NO_EDIT_PERMISSION_HINT = 'Tu usuario solo puede consultar esta pantalla: para hacer cambios necesitas el permiso de editar la configuración.'
+export const NO_EDIT_PERMISSION_HINT = t('Tu usuario solo puede consultar esta pantalla: para hacer cambios necesitas el permiso de editar la configuración.')
 
 /** Días restantes a partir de los cuales un vencimiento se marca en rojo / ámbar. */
 export const EXPIRY_DANGER_DAYS = 7
@@ -33,9 +33,9 @@ export const LEVEL_BADGE: Readonly<Record<ScopeLevel, Badge>> = {
 export const LEVEL_ORDER: readonly ScopeLevel[] = ['read', 'write', 'delete']
 
 export const LEVEL_EXPLANATION: Readonly<Record<ScopeLevel, string>> = {
-  read: 'Solo consulta datos: la app los necesita para mostrarte las pantallas.',
-  write: 'Puede crear o cambiar datos de la tienda. Esta app nunca lo hace.',
-  delete: 'Puede borrar datos de la tienda. Esta app nunca lo hace.',
+  read: t('Solo consulta datos: la app los necesita para mostrarte las pantallas.'),
+  write: t('Puede crear o cambiar datos de la tienda. Esta app nunca lo hace.'),
+  delete: t('Puede borrar datos de la tienda. Esta app nunca lo hace.'),
 }
 
 interface RiskStyle {
@@ -58,7 +58,7 @@ export const RISK_ORDER: readonly RiskLevel[] = ['high', 'medium', 'low']
 export function expiryBadge(daysLeft: number | null, expired: boolean): Badge {
   if (expired) return { label: t('Vencido'), className: PILL.red }
   if (daysLeft == null) return { label: t('Sin vencimiento'), className: PILL.slate }
-  const label = `${Math.max(0, Math.floor(daysLeft))} días`
+  const label = t('{{max}} días', { max: Math.max(0, Math.floor(daysLeft)) })
   if (daysLeft <= EXPIRY_DANGER_DAYS) return { label, className: PILL.red }
   if (daysLeft <= EXPIRY_WARNING_DAYS) return { label, className: PILL.amber }
   return { label, className: PILL.green }
@@ -71,4 +71,4 @@ export const gitBadge = (ignored: boolean | null): Badge =>
       ? { label: t('Git NO lo ignora'), className: PILL.red }
       : { label: t('Git: sin verificar'), className: PILL.slate }
 
-export const yesNo = (value: boolean): string => (value ? 'Sí' : 'No')
+export const yesNo = (value: boolean): string => (value ? t('Sí') : 'No')

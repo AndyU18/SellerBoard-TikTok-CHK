@@ -251,7 +251,7 @@ function Upload({ ctx }: { ctx: AdsContext }) {
   async function send() {
     if (mode === 'url') await tiktokAds.uploadByUrl(ctx.advertiserId, { kind, url: url.trim(), file_name: name.trim() })
     else if (file) await tiktokAds.uploadFile(ctx.advertiserId, kind, file)
-    setNotice('Archivo enviado a la biblioteca de TikTok. Puede tardar unos minutos en aparecer (TikTok lo revisa).')
+    setNotice(t('Archivo enviado a la biblioteca de TikTok. Puede tardar unos minutos en aparecer (TikTok lo revisa).'))
     setUrl('')
     setName('')
     setFile(null)
@@ -309,7 +309,7 @@ function Upload({ ctx }: { ctx: AdsContext }) {
         open={confirm}
         title={t('Subir creativo')}
         lines={[
-          { label: t('Tipo'), value: kind === 'video' ? 'Video' : 'Imagen' },
+          { label: t('Tipo'), value: kind === 'video' ? t('Video') : 'Imagen' },
           { label: t('Origen'), value: mode === 'url' ? url.trim() : `${file?.name ?? ''} (${bytes(file?.size ?? null)})` },
           ...(mode === 'url' ? [{ label: t('Nombre'), value: name.trim() }] : []),
         ]}

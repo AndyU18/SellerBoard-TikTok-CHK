@@ -27,7 +27,7 @@ export function buildRows(tt: ProfitRow, channels: ProfitRow[]): TreeRow[] {
   })
   return [
     {
-      ...line('sales', 'Ventas', tt.gross_sales, { bold: true }),
+      ...line('sales', t('Ventas'), tt.gross_sales, { bold: true }),
       children: channels
         .filter((c) => c.channel)
         .map((c) => ({
@@ -37,18 +37,18 @@ export function buildRows(tt: ProfitRow, channels: ProfitRow[]): TreeRow[] {
         })),
     },
     { id: 'units', label: t('Unidades'), cells: [count(tt.units), ''] },
-    line('refunds', 'Reembolsos', tt.refund_amount, { cost: true }),
-    line('promo', 'Promo', tt.promo, { cost: true }),
-    line('ads', 'Publicidad', tt.ad_spend, { cost: true }),
-    line('shipping', 'Envío', tt.shipping_cost, { cost: true }),
-    line('fees', 'Tarifas de plataforma', tt.platform_fees, { cost: true }),
-    line('cogs', 'Costo de los bienes', tt.cogs, { cost: true }),
-    line('gross', 'Ganancia bruta', grossProfit(tt), { bold: true }),
-    line('indirect', 'Gastos indirectos', tt.allocated_expenses, { cost: true }),
-    line('net', 'Ganancia neta', tt.net_profit, { bold: true }),
+    line('refunds', t('Reembolsos'), tt.refund_amount, { cost: true }),
+    line('promo', t('Promo'), tt.promo, { cost: true }),
+    line('ads', t('Publicidad'), tt.ad_spend, { cost: true }),
+    line('shipping', t('Envío'), tt.shipping_cost, { cost: true }),
+    line('fees', t('Tarifas de plataforma'), tt.platform_fees, { cost: true }),
+    line('cogs', t('Costo de los bienes'), tt.cogs, { cost: true }),
+    line('gross', t('Ganancia bruta'), grossProfit(tt), { bold: true }),
+    line('indirect', t('Gastos indirectos'), tt.allocated_expenses, { cost: true }),
+    line('net', t('Ganancia neta'), tt.net_profit, { bold: true }),
     ratio('tacos', 'TACOS', tt.tacos),
-    ratio('refund-rate', 'Tasa de reembolso', sales > 0 ? tt.refund_amount / sales : null),
-    ratio('margin', 'Margen', tt.margin),
+    ratio('refund-rate', t('Tasa de reembolso'), sales > 0 ? tt.refund_amount / sales : null),
+    ratio('margin', t('Margen'), tt.margin),
     ratio('roi', 'ROI', tt.roi),
   ]
 }

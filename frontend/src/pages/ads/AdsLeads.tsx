@@ -82,7 +82,7 @@ export function AdsLeads({ ctx }: { ctx: AdsContext }) {
         title={t('Descargar leads')}
         lines={[
           { label: t('Formulario'), value: target?.name ?? target?.id ?? '' },
-          { label: t('Contenido'), value: 'Datos de personas (nombre, correo, teléfono…)' },
+          { label: t('Contenido'), value: t('Datos de personas (nombre, correo, teléfono…)') },
         ]}
         note={t('Se pide a TikTok que prepare la descarga (puede tardar unos segundos) y el CSV se guarda en tu equipo.')}
         confirmLabel={t('Pedir y descargar CSV')}

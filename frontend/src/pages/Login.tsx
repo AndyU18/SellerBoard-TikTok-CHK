@@ -27,7 +27,7 @@ export function Login() {
       } else {
         const { data, error } = await supabase.auth.signUp({ email, password })
         if (error) setError(error.message)
-        else if (!data.session) setNotice('Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.')
+        else if (!data.session) setNotice(t('Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.'))
       }
     } finally {
       setBusy(false)

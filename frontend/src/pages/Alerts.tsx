@@ -16,14 +16,14 @@ const SEVERITY: Record<AlertSeverity, { label: string; box: string; badge: strin
 }
 
 const CATEGORY: Record<string, string> = {
-  sync: 'Sincronización',
-  profit: 'Utilidad',
-  costs: 'Costos',
-  inventory: 'Inventario',
-  performance: 'Desempeño del vendedor',
-  returns: 'Devoluciones',
-  logistics: 'Logística',
-  cashflow: 'Flujo de caja',
+  sync: t('Sincronización'),
+  profit: t('Utilidad'),
+  costs: t('Costos'),
+  inventory: t('Inventario'),
+  performance: t('Desempeño del vendedor'),
+  returns: t('Devoluciones'),
+  logistics: t('Logística'),
+  cashflow: t('Flujo de caja'),
 }
 
 const RUN_STATUS: Record<string, { label: string; badge: string }> = {
@@ -105,7 +105,7 @@ export function Alerts() {
           {sync.data && (
             <p className="text-muted-foreground text-sm">
               {sync.data.auto_enabled
-                ? `Activa: cada ${interval(sync.data.interval_minutes)} se vuelven a leer los últimos ${sync.data.days} días de cada plataforma (solo lectura).`
+                ? t('Activa: cada {{interval}} se vuelven a leer los últimos {{days}} días de cada plataforma (solo lectura).', { interval: interval(sync.data.interval_minutes), days: sync.data.days })
                 : t('Apagada. Actívala con CHK_AUTO_SYNC=true en el .env del backend y reinícialo.')}
             </p>
           )}

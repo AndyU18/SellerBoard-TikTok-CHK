@@ -42,7 +42,7 @@ function useDebounced<T>(value: T, delay: number): T {
   return debounced
 }
 
-const growthLabel = (v: OrganicVideoListItem) => (v.recent_growth ? `${signed(v.recent_growth.delta)} vistas (${v.recent_growth.days} d)` : 'sin historial aún')
+const growthLabel = (v: OrganicVideoListItem) => (v.recent_growth ? `${signed(v.recent_growth.delta)} vistas (${v.recent_growth.days} d)` : t('sin historial aún'))
 
 function VideoCard({ video, onOpen }: { video: OrganicVideoListItem; onOpen: () => void }) {
   const title = videoTitle(video)

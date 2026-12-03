@@ -41,7 +41,7 @@ export function OpportunityBadges({ p }: { p: CreatorOpportunity }) {
 
 function coverageMessage(c: CatalogCoverage): string {
   const share = c.pct != null ? ` (${pct1(c.pct)})` : ''
-  return `Solo están cargados ${count(c.loaded)} de ${count(c.total)} productos${share}. TikTok entrega 20 por consulta y deja ver como máximo ${count(c.visible_cap)}; los resultados describen solo lo cargado.`
+  return t('Solo están cargados {{count}} de {{count2}} productos{{share}}. TikTok entrega 20 por consulta y deja ver como máximo {{count3}}; los resultados describen solo lo cargado.', { count: count(c.loaded), count2: count(c.total), share, count3: count(c.visible_cap) })
 }
 
 /** Aviso cuando el catálogo cargado es parcial o la cuenta no está conectada. Sin aviso si todo está completo. */

@@ -103,7 +103,7 @@ export function WaterfallPlus({ current, previous }: { current: Totals | null; p
                 <TipBox
                   title={s.label}
                   rows={[
-                    { label: s.cost ? 'Resta' : 'Total', value: money(s.value) },
+                    { label: s.cost ? 'Resta' : t('Total'), value: money(s.value) },
                     { label: t('De la venta'), value: percent(s.ofSales) },
                     ...(s.prev != null ? [{ label: t('Período anterior'), value: money(s.prev) }] : []),
                     ...(s.change != null ? [{ label: t('Variación'), value: `${s.change > 0 ? '+' : ''}${(s.change * 100).toFixed(1)}%` }] : []),
@@ -155,7 +155,7 @@ export function WaterfallPlus({ current, previous }: { current: Totals | null; p
       {detail ? (
         <div className="rounded-md border bg-slate-50 p-2 text-sm dark:bg-slate-800">
           <strong>{t(detail.label)}</strong>: {money(detail.value)}
-          {detail.ofSales != null && ` (${percent(detail.ofSales)} de la venta)`}
+          {detail.ofSales != null && t(' ({{percent}} de la venta)', { percent: percent(detail.ofSales) })}
           {detail.prev != null && ` · antes ${money(detail.prev)}`}
           {detail.change != null && ` · ${detail.change > 0 ? '+' : ''}${(detail.change * 100).toFixed(1)}%`}
           <button type="button" className="ml-3 text-xs underline" onClick={() => setPicked(null)}>

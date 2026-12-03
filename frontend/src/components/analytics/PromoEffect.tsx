@@ -70,11 +70,11 @@ export function PromoEffect() {
     { key: 'discount', label: t('Descuento en días de promoción (%)'), type: 'bar', axis: 'right', color: COLOR.amber, format: (v) => `${v.toFixed(1)}%` },
     { key: 'sales', label: t('Ventas netas por día'), type: 'line', color: '#2563eb' },
     { key: 'units', label: t('Unidades por día'), type: 'line', axis: 'right', color: '#059669', format: (v) => v.toFixed(0) },
-    { key: 'during', label: t('Durante la promoción'), type: 'area', axis: 'right', color: '#f59e0b', format: () => 'sí' },
+    { key: 'during', label: t('Durante la promoción'), type: 'area', axis: 'right', color: '#f59e0b', format: () => t('sí') },
     ...(selected
       ? ([
-          { key: 'before', label: t('Antes (7 días)'), type: 'area', axis: 'right', color: '#64748b', format: () => 'sí' },
-          { key: 'after', label: t('Después (7 días)'), type: 'area', axis: 'right', color: '#8b5cf6', format: () => 'sí' },
+          { key: 'before', label: t('Antes (7 días)'), type: 'area', axis: 'right', color: '#64748b', format: () => t('sí') },
+          { key: 'after', label: t('Después (7 días)'), type: 'area', axis: 'right', color: '#8b5cf6', format: () => t('sí') },
         ] as ComboSeries[])
       : []),
   ]
@@ -139,7 +139,7 @@ export function PromoEffect() {
           ventas_netas: x.net_sales,
           unidades: x.units,
           descuento_pct: +(x.depth * 100).toFixed(2),
-          en_promocion: x.promo ? 'sí' : 'no',
+          en_promocion: x.promo ? t('sí') : t('no'),
         }))}
       >
         {timeline.loading && !timeline.data ? (
@@ -228,16 +228,16 @@ export function PromoEffect() {
             <div className="grid gap-x-6 gap-y-1 sm:grid-cols-3">
               {(
                 [
-                  ['Antes', selected.before],
-                  ['Durante', selected.during],
-                  ['Después', selected.after],
+                  [t('Antes'), selected.before],
+                  [t('Durante'), selected.during],
+                  [t('Después'), selected.after],
                 ] as const
               ).map(([name, w]) => (
                 <div key={name}>
                   <div className="text-muted-foreground text-xs">
                     {t('{{name}} ({{days}} días)', { name, days: w.days })}</div>
                   <div>
-                    {t('{{v}} · {{money}}/día', { v: w.units_per_day == null ? '—' : `${w.units_per_day.toFixed(1)} unid./día`, money: money(w.sales_per_day) })}</div>
+                    {t('{{v}} · {{money}}/día', { v: w.units_per_day == null ? '—' : t('{{toFixed}} unid./día', { toFixed: w.units_per_day.toFixed(1) }), money: money(w.sales_per_day) })}</div>
                 </div>
               ))}
             </div>

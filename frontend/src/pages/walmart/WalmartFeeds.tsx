@@ -16,7 +16,7 @@ import { type FeedView, walmartQuality } from '@/lib/walmartQuality'
 import { CsvButton, PageTitle, SearchBox } from './walmartUi'
 import { msg, t } from '@/i18n'
 
-const UNKNOWN_TYPE = 'Sin tipo'
+const UNKNOWN_TYPE = t('Sin tipo')
 const DAY_LENGTH = 10 // "YYYY-MM-DD" dentro de una fecha ISO
 const STACK = 'items'
 
@@ -31,7 +31,7 @@ const STATUS_PILL: Record<string, { label: string; className: string }> = {
 
 function StatusPill({ status }: { status: string | null }) {
   const key = (status ?? '').toUpperCase()
-  const p = STATUS_PILL[key] ?? { label: status ?? 'Sin estado', className: PILL.slate }
+  const p = STATUS_PILL[key] ?? { label: status ?? t('Sin estado'), className: PILL.slate }
   return <Pill label={p.label} className={p.className} />
 }
 
@@ -136,7 +136,7 @@ export function WalmartFeeds() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={t('Estado de cargas (Feeds)')} scope={scope} note={d ? `Cargas de los últimos ${d.days} días (período global)` : undefined} />
+      <PageTitle title={t('Estado de cargas (Feeds)')} scope={scope} note={d ? t('Cargas de los últimos {{days}} días (período global)', { days: d.days }) : undefined} />
 
       <ErrorAlert message={state.error} />
       {state.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
@@ -160,7 +160,7 @@ export function WalmartFeeds() {
 
       {failing.length > 0 && (
         <Callout tone="danger">
-          {t('{{count}}{{v}} artículos fallidos. Revisa la lista de abajo: corrige los datos y vuelve a enviarlas.', { count: count(failing.length), v: failing.length === 1 ? 'carga trae' : 'cargas traen' })}</Callout>
+          {t('{{count}} {{v}} artículos fallidos. Revisa la lista de abajo: corrige los datos y vuelve a enviarlas.', { count: count(failing.length), v: failing.length === 1 ? t('carga trae') : t('cargas traen') })}</Callout>
       )}
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -171,7 +171,7 @@ export function WalmartFeeds() {
           csv={(d?.by_type ?? []).map((tt) => ({ Tipo: tt.feed_type, Cargas: tt.feeds, Recibidos: tt.received, Correctos: tt.succeeded, Fallidos: tt.failed, 'Tasa de éxito': tt.success_rate }))}
         >
           {typeRows.length === 0 ? (
-            empty('Sin cargas en este período.')
+            empty(t('Sin cargas en este período.'))
           ) : (
             <HBarChart
               rows={typeRows}
@@ -192,7 +192,7 @@ export function WalmartFeeds() {
           filename="walmart-feeds-por-dia"
           csv={perDay.map((r) => ({ Fecha: r.date, Cargas: r.feeds, 'Con fallos': r.with_failures }))}
         >
-          {perDay.length === 0 ? empty('Sin cargas en este período.') : <ComboChart data={perDay} xKey="date" series={DAY_SERIES} xFormat={shortDay} leftFormat={count} height={280} />}
+          {perDay.length === 0 ? empty(t('Sin cargas en este período.')) : <ComboChart data={perDay} xKey="date" series={DAY_SERIES} xFormat={shortDay} leftFormat={count} height={280} />}
         </ChartCard>
       </div>
 

@@ -244,9 +244,9 @@ export function PriceUnitsScatter({ data }: { data: PriceHistory }) {
             domain={['auto', 'auto']}
             tickFormatter={(v: number) => `$${v}`}
             tick={{ fontSize: 11 }}
-            label={{ value: 'Precio pagado medio del día', position: 'insideBottom', offset: -8, fontSize: 11 }}
+            label={{ value: t('Precio pagado medio del día'), position: 'insideBottom', offset: -8, fontSize: 11 }}
           />
-          <YAxis type="number" dataKey="units" name="Unidades" tick={{ fontSize: 11 }} width={40} label={{ value: 'Unidades', angle: -90, position: 'insideLeft', fontSize: 11 }} />
+          <YAxis type="number" dataKey="units" name="Unidades" tick={{ fontSize: 11 }} width={40} label={{ value: t('Unidades'), angle: -90, position: 'insideLeft', fontSize: 11 }} />
           <ZAxis range={[60, 60]} />
           <Tooltip
             cursor={{ strokeDasharray: '3 3' }}
@@ -279,8 +279,8 @@ export function PriceUnitsScatter({ data }: { data: PriceHistory }) {
           ? t('El precio casi no cambió, así que no hay relación que medir.')
           : t('Correlación precio–unidades: {{r}} ({{strength}}; {{direction}}).', {
               r: r.toFixed(2),
-              strength: t(Math.abs(r) < 0.3 ? 'débil' : Math.abs(r) < 0.6 ? 'moderada' : 'fuerte'),
-              direction: t(r < 0 ? 'a más precio, menos unidades' : 'a más precio, más unidades'),
+              strength: t(Math.abs(r) < 0.3 ? t('débil') : Math.abs(r) < 0.6 ? t('moderada') : t('fuerte')),
+              direction: t(r < 0 ? t('a más precio, menos unidades') : t('a más precio, más unidades')),
             })}{' '}
         {t('Es una asociación entre días, no una prueba de causa: una promoción de la plataforma o la temporada también mueven las unidades.')}
       </p>

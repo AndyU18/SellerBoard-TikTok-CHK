@@ -6,7 +6,7 @@ import { insights, type Family } from '@/lib/insights'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const FAMILY_LABEL: Record<Family, string> = { victoria: 'Victoria Cast Iron', navidad: 'Navidad (XMAS)' }
+const FAMILY_LABEL: Record<Family, string> = { victoria: t('Victoria Cast Iron'), navidad: t('Navidad (XMAS)') }
 const MAX_SHOWN = 200
 
 /** Selección múltiple de SKU con búsqueda. Si hay una familia elegida, solo muestra los de esa familia. */
@@ -36,7 +36,7 @@ export function SkuPicker({ value, family, onChange }: { value: string[]; family
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Buscar SKU o nombre…')} aria-label={t('Buscar producto')} autoFocus />
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
-              {options.loading ? t('Cargando…') : `${visible.length} producto(s)${visible.length > MAX_SHOWN ? ` (se muestran ${MAX_SHOWN})` : ''}`}
+              {options.loading ? t('Cargando…') : `${visible.length} producto(s)${visible.length > MAX_SHOWN ? t(' (se muestran {{MAX_SHOWN}})', { MAX_SHOWN }) : ''}`}
             </span>
             <span className="flex gap-2">
               <button type="button" className="underline" onClick={() => onChange(Array.from(new Set([...value, ...visible.slice(0, MAX_SHOWN).map((s) => s.sku)])))}>

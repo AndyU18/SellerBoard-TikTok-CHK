@@ -79,7 +79,7 @@ export function Reorder() {
       label: r.product_name ?? r.sku,
       value: Math.min(d, 180),
       color: d < lead ? SEMAFORO.red : d < lead + safety ? SEMAFORO.amber : SEMAFORO.green,
-      extra: `${d.toFixed(0)} días · ${r.sku}`,
+      extra: t('{{toFixed}} días · {{sku}}', { toFixed: d.toFixed(0), sku: r.sku }),
     }
   })
   const selectedRow = all.find((r) => rowKey(r) === picked) ?? coverRows[0]
@@ -107,22 +107,22 @@ export function Reorder() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold">{t('Reposición e inventario parado')}</h1>
         <div className="flex flex-wrap items-end gap-4">
-          <NumberField label={t('Tiempo de entrega')} value={lead} min={1} max={365} suffix="días" onCommit={setLead} />
-          <NumberField label={t('Colchón')} value={safety} min={0} max={180} suffix="días" onCommit={setSafety} />
-          <NumberField label={t('Cubrir después')} value={cover} min={7} max={365} suffix="días" onCommit={setCover} />
+          <NumberField label={t('Tiempo de entrega')} value={lead} min={1} max={365} suffix={t('días')} onCommit={setLead} />
+          <NumberField label={t('Colchón')} value={safety} min={0} max={180} suffix={t('días')} onCommit={setSafety} />
+          <NumberField label={t('Cubrir después')} value={cover} min={7} max={365} suffix={t('días')} onCommit={setCover} />
           <NumberField
             label={t('Temporada')}
             value={multiplier}
             min={0.1}
             max={10}
             step={0.1}
-            suffix="× demanda"
+            suffix={t('× demanda')}
             onCommit={setMultiplier}
           />
         </div>
       </div>
 
-      <ChannelOnlyNotice channels={['walmart']} what="La reposición" />
+      <ChannelOnlyNotice channels={['walmart']} what={t('La reposición')} />
       <ErrorAlert message={data.error} />
 
       {(sm?.late ?? 0) > 0 && (
@@ -166,7 +166,7 @@ export function Reorder() {
             <HBars
               data={coverBars}
               format={(v) => `${v.toFixed(0)} d`}
-              valueLabel="Días de inventario"
+              valueLabel={t('Días de inventario')}
               selected={selectedRow ? rowKey(selectedRow) : null}
               onBarClick={(b) => pick(b.id)}
               legend={[
@@ -220,7 +220,7 @@ export function Reorder() {
             <ColorDonut
               slices={capitalSlices}
               format={money}
-              centerLabel="al costo"
+              centerLabel={t('al costo')}
               selected={status === 'ok' || status === 'overstock' || status === 'dead' ? status : null}
               onSliceClick={(s) => setStatus(status === s.id ? 'all' : (s.id as ReorderStatus))}
             />

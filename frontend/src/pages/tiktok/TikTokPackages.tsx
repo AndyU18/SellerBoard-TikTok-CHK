@@ -23,7 +23,7 @@ const MIN_STUCK_DAYS = 1
 const MAX_STUCK_DAYS = 60
 const FEATURED_STUCK = 5
 
-const STATUS_LABEL: Record<string, string> = { COMPLETED: 'Entregado', CANCELLED: 'Cancelado' }
+const STATUS_LABEL: Record<string, string> = { COMPLETED: t('Entregado'), CANCELLED: t('Cancelado') }
 const statusLabel = (status: string | null) => (status ? (STATUS_LABEL[status] ?? humanize(status)) : NO_VALUE)
 
 type SortKey = 'package' | 'tracking' | 'status' | 'orders' | 'created' | 'movement' | 'days'
@@ -31,7 +31,7 @@ const TEXT_KEYS: readonly SortKey[] = ['package', 'tracking', 'status']
 const INITIAL_SORT: SortState<SortKey> = { key: 'days', dir: -1 }
 
 const daysText = (v: number | null | undefined) => (v == null ? NO_VALUE : `${v.toFixed(1)} d`)
-const trackingOf = (p: StuckPackage) => p.tracking_number ?? 'Sin rastreo'
+const trackingOf = (p: StuckPackage) => p.tracking_number ?? t('Sin rastreo')
 
 function sortValue(p: StuckPackage, key: SortKey): string | number | null {
   switch (key) {
@@ -182,7 +182,7 @@ export function TikTokPackages() {
   const stuck = useMemo(() => report?.stuck ?? [], [report])
 
   const loading = data.loading && !report
-  const placeholder = loading ? 'Cargando…' : NO_VALUE
+  const placeholder = loading ? t('Cargando…') : NO_VALUE
 
   return (
     <div className="space-y-6 p-6">
@@ -201,7 +201,7 @@ export function TikTokPackages() {
         <Kpi
           title={t('Atascados')}
           value={summary ? count(summary.stuck) : placeholder}
-          hint={summary ? `Más de ${summary.stuck_days} días sin movimiento` : undefined}
+          hint={summary ? t('Más de {{stuck_days}} días sin movimiento', { stuck_days: summary.stuck_days }) : undefined}
           className={summary && summary.stuck > 0 ? 'text-red-700' : ''}
         />
       </section>
@@ -209,7 +209,7 @@ export function TikTokPackages() {
       {summary && <Callout tone="info">{summary.delivered_at_note}</Callout>}
 
       <div className="flex flex-wrap items-end gap-3">
-        <NumberField label={t('Días sin movimiento para marcar atascado')} value={stuckDays} min={MIN_STUCK_DAYS} max={MAX_STUCK_DAYS} suffix="días" onCommit={setStuckDays} />
+        <NumberField label={t('Días sin movimiento para marcar atascado')} value={stuckDays} min={MIN_STUCK_DAYS} max={MAX_STUCK_DAYS} suffix={t('días')} onCommit={setStuckDays} />
         {data.loading && report && <span className="text-muted-foreground pb-2 text-xs">{t('Actualizando…')}</span>}
       </div>
 

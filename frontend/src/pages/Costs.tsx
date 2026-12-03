@@ -73,10 +73,10 @@ export function Costs() {
       setSaved(null)
       try {
         await api.updateCogs(p.id, value, validFrom || undefined)
-        setSaved(`${p.sku}: costo ${money(value)} guardado${validFrom ? ` desde ${validFrom}` : ''}.`)
+        setSaved(t('{{sku}}: costo {{money}} guardado{{v}}.', { sku: p.sku, money: money(value), v: validFrom ? t(' desde {{date}}', { date: validFrom }) : '' }))
         setVersion((v) => v + 1)
       } catch (e) {
-        setSaveError(e instanceof Error ? e.message : 'No se pudo guardar el costo')
+        setSaveError(e instanceof Error ? e.message : t('No se pudo guardar el costo'))
       }
     },
     [validFrom],
@@ -100,7 +100,7 @@ export function Costs() {
 
       {(products.error || saveError) && (
         <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          {saveError ?? `No se pudo cargar: ${products.error}`}
+          {saveError ?? t('No se pudo cargar: {{error}}', { error: products.error })}
         </div>
       )}
       {saved && (

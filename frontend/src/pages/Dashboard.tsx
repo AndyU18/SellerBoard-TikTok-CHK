@@ -240,7 +240,7 @@ export function Dashboard() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <ChartCard
-          title={t('Evolución {{v}} — {{description}}', { v: interval === 'day' ? 'diaria' : 'mensual', description })}
+          title={t('Evolución {{v}} — {{description}}', { v: interval === 'day' ? t('diaria') : t('mensual'), description })}
         subtitle={t('Barras: utilidad, publicidad y reembolsos. Líneas: ventas y unidades (eje derecho). Toca un período para ver su cascada abajo; toca la leyenda para ocultar series.')}
         csv={comboCsv}
         filename="resumen-evolucion"
@@ -276,7 +276,7 @@ export function Dashboard() {
       <div className="grid gap-4 xl:grid-cols-[1fr_22rem]">
         <ChartCard
           title={t('De ventas a utilidad neta — {{description}}', { description })}
-          subtitle={t('{{v}} · toca una barra para ver el detalle por canal', { v: active ? `Período ${fmtPeriod(active)}` : 'Todo el período' })}
+          subtitle={t('{{v}} · toca una barra para ver el detalle por canal', { v: active ? t('Período {{fmtPeriod}}', { fmtPeriod: fmtPeriod(active) }) : t('Todo el período') })}
           csv={steps.map((s) => ({ concepto: s.label, monto: s.value }))}
           filename="resumen-cascada"
         >
@@ -287,7 +287,7 @@ export function Dashboard() {
           )}
         </ChartCard>
 
-        <ChartCard title={conceptInfo ? `Detalle: ${conceptInfo.label} — ${description}` : 'Detalle del concepto'} csv={concept ? channelCsv : undefined} filename="resumen-detalle-concepto">
+        <ChartCard title={conceptInfo ? `Detalle: ${conceptInfo.label} — ${description}` : t('Detalle del concepto')} csv={concept ? channelCsv : undefined} filename="resumen-detalle-concepto">
           {!conceptInfo || !scopedTotals ? (
             <EmptyChart>{t('Toca una barra de la cascada.')}</EmptyChart>
           ) : (
@@ -295,7 +295,7 @@ export function Dashboard() {
               <div>
                 <div className="text-2xl font-semibold tabular-nums">{money(scopedTotals[conceptInfo.key])}</div>
                 <div className="text-muted-foreground text-xs">
-                  {sales > 0 ? `${percent(scopedTotals[conceptInfo.key] / sales)} de las ventas` : t('Sin ventas en el período')}
+                  {sales > 0 ? t('{{percent}} de las ventas', { percent: percent(scopedTotals[conceptInfo.key] / sales) }) : t('Sin ventas en el período')}
                 </div>
               </div>
               <ul className="divide-y">
@@ -348,12 +348,12 @@ export function Dashboard() {
       </ChartCard>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <ProductList title={t('Top 5 productos por utilidad')} rows={topProducts} empty="Sin ventas en este periodo." />
-        <ProductList title={t('Productos con pérdida')} rows={lossProducts} empty="Ningún producto pierde dinero en este periodo." />
+        <ProductList title={t('Top 5 productos por utilidad')} rows={topProducts} empty={t('Sin ventas en este periodo.')} />
+        <ProductList title={t('Productos con pérdida')} rows={lossProducts} empty={t('Ningún producto pierde dinero en este periodo.')} />
       </div>
 
       <ChartCard
-        title={t('Utilidad neta por canal ({{v}}) — {{description}}', { v: interval === 'day' ? 'diaria' : 'mensual', description })}
+        title={t('Utilidad neta por canal ({{v}}) — {{description}}', { v: interval === 'day' ? t('diaria') : t('mensual'), description })}
         csv={channelChart.map((r) => ({ ...r }) as CsvRow)}
         filename="resumen-utilidad-por-canal"
       >

@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { t } from '@/i18n'
 
 export type Channel = 'amazon' | 'tiktok_shop' | 'walmart' | 'shopify'
 export type GroupBy = 'channel' | 'product' | 'channel_product' | 'account'
@@ -6,8 +7,8 @@ export type GroupBy = 'channel' | 'product' | 'channel_product' | 'account'
 export const CHANNELS: Channel[] = ['amazon', 'tiktok_shop', 'walmart', 'shopify']
 export const CHANNEL_LABEL: Record<Channel, string> = {
   amazon: 'Amazon',
-  tiktok_shop: 'TikTok Shop',
-  walmart: 'Walmart',
+  tiktok_shop: t('TikTok Shop'),
+  walmart: t('Walmart'),
   shopify: 'Shopify',
 }
 export const CHANNEL_COLOR: Record<Channel, string> = {

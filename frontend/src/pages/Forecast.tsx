@@ -70,7 +70,7 @@ function GoalCard({ goal, onDelete }: { goal: GoalProgress; onDelete: (id: numbe
         <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
           <span>
             {goal.days_left > 0 && goal.required_per_day != null
-              ? `Faltan ${goal.days_left} días: necesitas ${m.format(Math.max(0, goal.required_per_day))} por día.`
+              ? t('Faltan {{days_left}} días: necesitas {{format}} por día.', { days_left: goal.days_left, format: m.format(Math.max(0, goal.required_per_day)) })
               : t('El mes ya cerró.')}
           </span>
           <Button variant="ghost" size="sm" onClick={() => onDelete(goal.id)}>
@@ -135,7 +135,7 @@ export function Forecast() {
     () =>
       (goals.data?.goals ?? []).map((g) => ({
         id: String(g.id),
-        label: `${METRIC[g.metric].label} · ${g.channel ? CHANNEL_LABEL[g.channel] : 'Todos'}`,
+        label: `${METRIC[g.metric].label} · ${g.channel ? CHANNEL_LABEL[g.channel] : t('Todos')}`,
         done: g.attainment ?? 0,
         projected: g.projected_attainment ?? 0,
       })),
@@ -146,7 +146,7 @@ export function Forecast() {
     setGoalError(null)
     const value = Number(target)
     if (!target || Number.isNaN(value) || value < 0) {
-      setGoalError('Escribe una meta numérica')
+      setGoalError(t('Escribe una meta numérica'))
       return
     }
     try {
@@ -154,7 +154,7 @@ export function Forecast() {
       setTarget('')
       setVersion((v) => v + 1)
     } catch (e) {
-      setGoalError(e instanceof Error ? e.message : 'No se pudo guardar la meta')
+      setGoalError(e instanceof Error ? e.message : t('No se pudo guardar la meta'))
     }
   }
 
@@ -164,7 +164,7 @@ export function Forecast() {
       await analytics.deleteGoal(id)
       setVersion((v) => v + 1)
     } catch (e) {
-      setGoalError(e instanceof Error ? e.message : 'No se pudo quitar la meta')
+      setGoalError(e instanceof Error ? e.message : t('No se pudo quitar la meta'))
     }
   }
 
@@ -191,7 +191,7 @@ export function Forecast() {
             min={0.1}
             max={10}
             step={0.1}
-            suffix="× el ritmo actual"
+            suffix={t('× el ritmo actual')}
             onCommit={setMultiplier}
           />
         </div>
@@ -219,7 +219,7 @@ export function Forecast() {
         filename={`pronostico-${metric}`}
         csv={(forecast.data?.series ?? []).map((p) => ({
           fecha: p.date,
-          tipo: p.forecast ? 'pronóstico' : 'real',
+          tipo: p.forecast ? t('pronóstico') : 'real',
           valor: p[metric],
         }))}
         actions={<Segmented label={t('Métrica')} value={metric} options={METRIC_OPTIONS} onChange={setMetric} />}
@@ -257,7 +257,7 @@ export function Forecast() {
           filename="avance-metas"
           csv={(goals.data?.goals ?? []).map((g) => ({
             metrica: METRIC[g.metric].label,
-            canal: g.channel ? CHANNEL_LABEL[g.channel] : 'Todos',
+            canal: g.channel ? CHANNEL_LABEL[g.channel] : t('Todos'),
             meta: g.target,
             real: g.actual,
             proyectado: g.projected,
@@ -368,7 +368,7 @@ export function Forecast() {
         </CardContent>
       </Card>
 
-      <Hint>{t('El pronóstico proyecta el ritmo reciente (promedio que pesa más los últimos días{{v}}) por el factor de temporada que elijas; el rango son ±1.28 desviaciones estándar (aprox. percentiles 10 y 90). No conoce promociones futuras ni agotamientos de inventario. En las metas, “proyectado al cierre” suma lo logrado en el mes más el ritmo de las últimas 4 semanas para los días que faltan.', { v: forecast.data?.weekday_adjusted ? ', ajustado por día de la semana' : '' })}</Hint>
+      <Hint>{t('El pronóstico proyecta el ritmo reciente (promedio que pesa más los últimos días{{v}}) por el factor de temporada que elijas; el rango son ±1.28 desviaciones estándar (aprox. percentiles 10 y 90). No conoce promociones futuras ni agotamientos de inventario. En las metas, “proyectado al cierre” suma lo logrado en el mes más el ritmo de las últimas 4 semanas para los días que faltan.', { v: forecast.data?.weekday_adjusted ? t(', ajustado por día de la semana') : '' })}</Hint>
     </div>
   )
 }

@@ -2,7 +2,7 @@
 import { PILL } from '@/components/analytics/ui'
 
 import { humanize } from './tiktokFormat'
-import { msg } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 export type PromoGroup = 'active' | 'scheduled' | 'ended'
 
@@ -27,7 +27,7 @@ const STATUS: Record<string, { label: string; group: PromoGroup }> = {
   DEACTIVATED: { label: msg('Desactivada'), group: 'ended' },
 }
 
-export const GROUP_LABEL: Record<PromoGroup, string> = { active: 'Activas', scheduled: 'Programadas', ended: 'Terminadas' }
+export const GROUP_LABEL: Record<PromoGroup, string> = { active: t('Activas'), scheduled: t('Programadas'), ended: t('Terminadas') }
 
 /** Estado desconocido: se trata como terminado para no inflar las activas. */
 export function statusStyle(status: string | null): StatusStyle {

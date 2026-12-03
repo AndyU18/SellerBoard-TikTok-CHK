@@ -36,7 +36,7 @@ export function OrderStatusCard() {
   return (
     <ChartCard
       title={t('Estado de las órdenes (TikTok Shop)')}
-      subtitle={d ? `${d.start} a ${d.end} · ${count(d.total_orders)} órdenes` : 'Incluye canceladas, sin pagar y muestras'}
+      subtitle={d ? t('{{start}} a {{end}} · {{count}} órdenes', { start: d.start, end: d.end, count: count(d.total_orders) }) : t('Incluye canceladas, sin pagar y muestras')}
       csv={csv}
       filename="estado-ordenes"
     >

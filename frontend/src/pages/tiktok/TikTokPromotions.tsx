@@ -194,7 +194,7 @@ export function TikTokPromotions() {
   )
 
   const loading = data.loading && !report
-  const placeholder = loading ? 'Cargando…' : NO_VALUE
+  const placeholder = loading ? t('Cargando…') : NO_VALUE
 
   return (
     <div className="space-y-6 p-6">
@@ -207,13 +207,13 @@ export function TikTokPromotions() {
       <ErrorAlert message={data.error} />
 
       <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title={t('Actividades activas')} value={report ? count(groups.active) : placeholder} hint={report ? `${count(report.summary.activities)} en el período` : undefined} />
+        <Kpi title={t('Actividades activas')} value={report ? count(groups.active) : placeholder} hint={report ? t('{{count}} en el período', { count: count(report.summary.activities) }) : undefined} />
         <Kpi title={t('Programadas')} value={report ? count(groups.scheduled) : placeholder} />
         <Kpi title={t('Terminadas')} value={report ? count(groups.ended) : placeholder} />
         <Kpi
           title={t('ROI promedio')}
           value={report ? pct1(avgRoi) : placeholder}
-          hint={report ? 'Aumento promedio de unidades por día' : undefined}
+          hint={report ? t('Aumento promedio de unidades por día') : undefined}
           className={avgRoi == null ? '' : avgRoi >= 0 ? 'text-green-700' : 'text-red-700'}
         />
       </section>
@@ -265,9 +265,9 @@ export function TikTokPromotions() {
             >
               <BubbleChart
                 points={bubbles}
-                xLabel="Descuento"
-                yLabel="Aumento de unidades/día"
-                zLabel="Ventas durante"
+                xLabel={t('Descuento')}
+                yLabel={t('Aumento de unidades/día')}
+                zLabel={t('Ventas durante')}
                 xFormat={axisPct}
                 yFormat={axisPct}
                 zFormat={money}

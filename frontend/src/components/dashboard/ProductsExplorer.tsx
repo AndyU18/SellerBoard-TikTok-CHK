@@ -18,8 +18,8 @@ import { useAsync } from '@/lib/useAsync'
 import { msg, t } from '@/i18n'
 
 const GROUPS: { id: GroupBy; label: string; noun: string }[] = [
-  { id: 'product', label: msg('Producto'), noun: 'producto' },
-  { id: 'channel', label: msg('Canal'), noun: 'canal' },
+  { id: 'product', label: msg('Producto'), noun: t('producto') },
+  { id: 'channel', label: msg('Canal'), noun: t('canal') },
   { id: 'account', label: msg('Tienda'), noun: 'tienda' },
   {
     id: 'channel_product',
@@ -283,7 +283,7 @@ function DetailPanel({ row, series, description, onClose }: { row: ProfitRow; se
           }))}
           filename={`estado-resultados-${rowName(row)}`}
         >
-          <ExpandableTable columns={['Monto', '% ventas']} rows={statement} />
+          <ExpandableTable columns={[t('Monto'), t('% ventas')]} rows={statement} />
         </ChartCard>
       </aside>
     </div>
@@ -387,8 +387,8 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
     <div className="mr-2 flex gap-1" role="group" aria-label={t('Vista de la tabla')}>
       {(
         [
-          ['products', 'Productos'],
-          ['lines', 'Artículos del pedido'],
+          ['products', t('Productos')],
+          ['lines', t('Artículos del pedido')],
         ] as const
       ).map(([id, label]) => (
         <button
@@ -476,7 +476,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={cols.length + 2} className="text-muted-foreground py-10 text-center">
-                    {grouped.loading ? t('Cargando…') : search ? 'Ningún resultado coincide con la búsqueda.' : 'Sin datos para este filtro.'}
+                    {grouped.loading ? t('Cargando…') : search ? t('Ningún resultado coincide con la búsqueda.') : t('Sin datos para este filtro.')}
                   </TableCell>
                 </TableRow>
               )}

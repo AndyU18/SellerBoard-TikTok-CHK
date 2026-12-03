@@ -8,10 +8,10 @@ import { t } from '@/i18n'
 
 const ABC_COLOR: Record<PortfolioRow['abc'], string> = { A: '#3b82f6', B: '#f59e0b', C: '#94a3b8', loss: '#ef4444' }
 const ABC_LABEL: Record<PortfolioRow['abc'], string> = {
-  A: 'A · hasta el 80 % de las ventas',
-  B: 'B · del 80 % al 95 %',
-  C: 'C · el resto',
-  loss: 'Con utilidad negativa',
+  A: t('A · hasta el 80 % de las ventas'),
+  B: t('B · del 80 % al 95 %'),
+  C: t('C · el resto'),
+  loss: t('Con utilidad negativa'),
 }
 const MAX_BARS = 40
 
@@ -52,7 +52,7 @@ export function ParetoCurve({ rows, aProducts }: { rows: PortfolioRow[]; aProduc
                     { label: t('Ventas'), value: money(r.gross_sales) },
                     { label: t('Peso'), value: percent(r.share) },
                     { label: t('Acumulado'), value: percent(r.cumulative_share) },
-                    { label: t('Clase'), value: r.abc === 'loss' ? 'Pérdida' : r.abc, color: ABC_COLOR[r.abc] },
+                    { label: t('Clase'), value: r.abc === 'loss' ? t('Pérdida') : r.abc, color: ABC_COLOR[r.abc] },
                   ]}
                 />
               )

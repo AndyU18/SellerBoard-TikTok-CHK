@@ -45,12 +45,12 @@ function Card({
 /** Texto de lo que se está viendo: "TikTok Shop · tiktok_shop_us · Últimos 90 días". */
 export function useScopeDescription(): string {
   const scope = useScope()
-  const channel = scope.channel === 'all' ? 'Todos los canales' : CHANNEL_LABEL[scope.channel]
-  const store = scope.account ? scope.account : scope.channel === 'all' ? '' : 'todas las tiendas'
+  const channel = scope.channel === 'all' ? t('Todos los canales') : CHANNEL_LABEL[scope.channel]
+  const store = scope.account ? scope.account : scope.channel === 'all' ? '' : t('todas las tiendas')
   const period =
-    scope.preset === 'custom' && scope.start && scope.end ? `${scope.start} a ${scope.end}` : (PRESETS.find((p) => p.value === scope.preset)?.label ?? '')
-  const family = scope.family === 'victoria' ? 'Victoria' : scope.family === 'navidad' ? 'Navidad' : ''
-  const skus = scope.skus.length ? `${scope.skus.length} producto(s)` : ''
+    scope.preset === 'custom' && scope.start && scope.end ? t('{{start}} a {{end}}', { start: scope.start, end: scope.end }) : t(PRESETS.find((p) => p.value === scope.preset)?.label ?? '')
+  const family = scope.family === 'victoria' ? 'Victoria' : scope.family === 'navidad' ? t('Navidad') : ''
+  const skus = scope.skus.length ? t('{{n}} producto(s)', { n: scope.skus.length }) : ''
   return [channel, store, period, family, skus].filter(Boolean).join(' · ')
 }
 
@@ -118,10 +118,10 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
               <Card title={t('Publicidad')} value={money(-now.ad_spend)} tone="bad" delta={d('ad_spend')} goodWhenUp={false} hint={t('TACOS {{v}}', { v: now.tacos == null ? '—' : percent(now.tacos) })} />
               <Card title={t('Ganancia neta')} value={money(now.net_profit)} tone={now.net_profit >= 0 ? 'good' : 'bad'} delta={d('net_profit')} hint={t('Margen {{v}} · ROI {{v2}}', { v: now.margin == null ? '—' : percent(now.margin), v2: now.roi == null ? '—' : percent(now.roi) })} />
               <Card title={t('Costos de envío')} value={money(-now.shipping_cost)} tone="bad" delta={d('shipping_cost')} goodWhenUp={false} hint={t('{{v}} por unidad', { v: now.units ? money(now.shipping_cost / now.units) : '—' })} />
-              <Card title={t('Tarifas de la plataforma')} value={money(-now.platform_fees)} tone="bad" delta={d('platform_fees')} goodWhenUp={false} hint={net ? `${percent(now.platform_fees / net)} de las ventas netas` : undefined} />
+              <Card title={t('Tarifas de la plataforma')} value={money(-now.platform_fees)} tone="bad" delta={d('platform_fees')} goodWhenUp={false} hint={net ? t('{{percent}} de las ventas netas', { percent: percent(now.platform_fees / net) }) : undefined} />
               <Card title={t('Costo de mercancía (COGS)')} value={money(-now.cogs)} tone="bad" delta={d('cogs')} goodWhenUp={false} hint={t('Costo por SKU')} />
               <Card title={t('Margen de contribución')} value={money(contribution)} tone={contribution >= 0 ? 'good' : 'bad'} hint={t('Margen bruto {{v}}', { v: net ? percent(contribution / net) : '—' })} />
-              <Card title={t('Por liquidar')} value={pending.data ? money(pending.data.summary.pending) : '—'} hint={pending.data ? `Cobrado ${money(pending.data.summary.received)}` : 'Depósitos proyectados'} />
+              <Card title={t('Por liquidar')} value={pending.data ? money(pending.data.summary.pending) : '—'} hint={pending.data ? `Cobrado ${money(pending.data.summary.received)}` : t('Depósitos proyectados')} />
             </div>
           )}
         </>

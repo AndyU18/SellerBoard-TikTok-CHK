@@ -27,7 +27,7 @@ const TAB_OPTIONS: { value: Tab; label: string }[] = [
   { value: 'target', label: COLLAB_KIND_LABEL.target },
 ]
 const INITIAL_SORT: SortState<SortKey> = { key: 'creators', dir: -1 }
-const ONGOING_NOTE = 'La API de TikTok solo admite el estado ONGOING (en curso) para las colaboraciones dirigidas; no se pueden consultar con otro estado.'
+const ONGOING_NOTE = t('La API de TikTok solo admite el estado ONGOING (en curso) para las colaboraciones dirigidas; no se pueden consultar con otro estado.')
 
 const sortValue = (c: Collaboration, key: SortKey): string | number | null => {
   switch (key) {
@@ -46,7 +46,7 @@ const sortValue = (c: Collaboration, key: SortKey): string | number | null => {
 
 function creatorsText(c: Collaboration): string {
   const parts = [`${count(collabCreators(c))} creadores`]
-  if (c.showcase_creators != null) parts.push(`${count(c.showcase_creators)} con vitrina`)
+  if (c.showcase_creators != null) parts.push(t('{{count}} con vitrina', { count: count(c.showcase_creators) }))
   if (c.kind === 'target' && c.invited != null && c.creators != null) parts.push(`${count(c.invited)} invitados`)
   return parts.join(' · ')
 }
@@ -57,7 +57,7 @@ function CollabTable({ rows, sort, onSort, open }: { rows: Collaboration[]; sort
       <Table>
         <TableHeader>
           <TableRow>
-            <SortHead sortKey="title" label={open ? 'Producto' : 'Colaboración'} sort={sort} onSort={onSort} right={false} />
+            <SortHead sortKey="title" label={open ? t('Producto') : t('Colaboración')} sort={sort} onSort={onSort} right={false} />
             {open && <SortHead sortKey="commission" label={t('Comisión')} sort={sort} onSort={onSort} />}
             <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
             <SortHead sortKey="start" label={t('Fechas')} sort={sort} onSort={onSort} right={false} />
@@ -150,7 +150,7 @@ export function TikTokMarketCollaborations() {
                   {COLLAB_KIND_LABEL[tab]} ({count(rows.length)})
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-2">
-                  <SearchBox value={search} onChange={setSearch} placeholder={open ? 'Buscar producto' : 'Buscar colaboración'} />
+                  <SearchBox value={search} onChange={setSearch} placeholder={open ? t('Buscar producto') : t('Buscar colaboración')} />
                   <CsvButton filename={`tiktok-colaboraciones-${tab}.csv`} rows={rows.map(csvRow)} />
                 </div>
               </CardHeader>

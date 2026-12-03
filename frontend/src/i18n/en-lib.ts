@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés de los formateadores y constantes de lib/ y de las páginas de TikTok Ads, seguridad, simulador, estados de promoción, tamaños de creadores y eventos de webhook. */
 const lib: Record<string, string> = {
   // ---- App / sesión
@@ -24,7 +25,7 @@ const lib: Record<string, string> = {
   Promoción: 'Promotion',
   'Precio +5%': 'Price +5%',
   'Costo -10%': 'Cost -10%',
-  'Promo -25%': 'Promo -25%',
+  'Promo -25%': t('Promo -25%'),
   'Comisión -1 pt': 'Fee -1 pt',
   'Envío -10%': 'Shipping -10%',
   'Unidades +10%': 'Units +10%',
@@ -92,7 +93,7 @@ const lib: Record<string, string> = {
   Biblioteca: 'Library',
   'Rendimiento y fatiga': 'Performance and fatigue',
   Subir: 'Upload',
-  'Videos ({{length}})': 'Videos ({{length}})',
+  'Videos ({{length}})': t('Videos ({{length}})'),
   '{{v}}–{{min}} de {{length}}': '{{v}}–{{min}} of {{length}}',
   'Imágenes ({{length}})': 'Images ({{length}})',
   '{{n}} días': '{{n}} days',
@@ -166,7 +167,7 @@ const lib: Record<string, string> = {
   'Generación de leads': 'Lead generation',
   'Promoción de app': 'App promotion',
   'Ventas de producto (Shop)': 'Product sales (Shop)',
-  Interacción: 'Engagement',
+  Interacción: t('Engagement'),
   'Total de la campaña': 'Campaign total',
   'Encender / pausar': 'Turn on / pause',
   'Cambiar presupuesto': 'Change budget',
@@ -179,7 +180,7 @@ const lib: Record<string, string> = {
   'Ver permisos': 'View permissions',
   'Ver vencimientos': 'View expirations',
   sí: 'yes',
-  no: 'no',
+  no: t('no'),
   Pausar: 'Pause',
   'Cambiar presupuesto (%)': 'Change budget (%)',
   'Solo avisar': 'Notify only',

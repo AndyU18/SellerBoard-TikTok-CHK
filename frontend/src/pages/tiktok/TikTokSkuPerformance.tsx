@@ -25,7 +25,7 @@ const TEXT_KEYS: readonly SortKey[] = ['seller_sku', 'title', 'master_sku']
 const TOP_BARS = 15
 const LABEL_MAX = 24
 /** El primer grupo toma el azul y el segundo el rojo de la paleta del kit. */
-const GROUP_HEALTHY = `Margen desde ${MARGIN_GOOD * 100}%`
+const GROUP_HEALTHY = t('Margen desde {{v}}%', { v: MARGIN_GOOD * 100 })
 const GROUP_LOW = 'Margen bajo o negativo'
 
 const SERIES = [
@@ -92,7 +92,7 @@ export function TikTokSkuPerformance() {
       <PageTitle
         title={t('Rendimiento por SKU')}
         scope={scope}
-        note={d?.window ? `Foto del ${d.window.snapshot_date} (ventana ${d.window.start} a ${d.window.end})` : undefined}
+        note={d?.window ? t('Foto del {{snapshot_date}} (ventana {{start}} a {{end}})', { snapshot_date: d.window.snapshot_date, start: d.window.start, end: d.window.end }) : undefined}
       />
 
       <ErrorAlert message={state.error} />
@@ -129,7 +129,7 @@ export function TikTokSkuPerformance() {
               filename="tiktok-sku-unidades-margen"
               csv={bubbles.map((b) => ({ SKU: b.label, Unidades: b.x, Margen: b.y, GMV: b.z }))}
             >
-              <BubbleChart points={bubbles} xLabel="Unidades vendidas" yLabel="Margen" zLabel="GMV" xFormat={axisNumber} yFormat={pct1} zFormat={money} yRef={0} />
+              <BubbleChart points={bubbles} xLabel={t('Unidades vendidas')} yLabel={t('Margen')} zLabel="GMV" xFormat={axisNumber} yFormat={pct1} zFormat={money} yRef={0} />
             </ChartCard>
           </div>
 

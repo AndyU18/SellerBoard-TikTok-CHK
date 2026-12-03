@@ -120,7 +120,7 @@ const SPACE_TITLE: Record<string, string> = {
 export function TikTokHub({ tab, onTab }: { tab: TikTokTab; onTab: (tab: TikTokTab) => void }) {
   const current = TIKTOK_MENU.find((m) => m.id === tab) ?? TIKTOK_MENU[0]
   const Content = SCREENS[current.id]
-  const space = SPACE_TITLE[current.group] ?? 'TikTok Shop'
+  const space = SPACE_TITLE[current.group] ?? t('TikTok Shop')
   const organic = current.group === 'TikTok orgánico'
   const account = useSelectedOrganicAccount()
 

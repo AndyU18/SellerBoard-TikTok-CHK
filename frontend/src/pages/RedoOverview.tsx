@@ -13,7 +13,7 @@ import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+const WEEKDAYS = [t('Lun'), t('Mar'), t('Mié'), t('Jue'), t('Vie'), t('Sáb'), t('Dom')]
 const DAY_MS = 86_400_000
 
 const isoLocal = (d: Date) =>
@@ -21,17 +21,17 @@ const isoLocal = (d: Date) =>
 const parseDay = (s: string) => new Date(`${s}T00:00:00`)
 
 const ORIGIN: Record<RedoOrigin, { explain: string; pill: string }> = {
-  tiktok_shop: { explain: 'Ya está en las ventas de la app.', pill: PILL.green },
-  walmart: { explain: 'Ya está en las ventas de la app.', pill: PILL.green },
+  tiktok_shop: { explain: t('Ya está en las ventas de la app.'), pill: PILL.green },
+  walmart: { explain: t('Ya está en las ventas de la app.'), pill: PILL.green },
   tiktok_pendiente: {
-    explain: 'Parece una orden de TikTok que la app todavía no ha sincronizado. Se acomodará sola al sincronizar.',
+    explain: t('Parece una orden de TikTok que la app todavía no ha sincronizado. Se acomodará sola al sincronizar.'),
     pill: PILL.amber,
   },
   shopify: {
-    explain: 'Orden de Shopify: esa tienda aún no está integrada, por eso no hay venta con la que compararla.',
+    explain: t('Orden de Shopify: esa tienda aún no está integrada, por eso no hay venta con la que compararla.'),
     pill: PILL.blue,
   },
-  otro: { explain: 'No coincide con ninguna venta conocida (órdenes viejas, otra tienda o sin número de orden).', pill: PILL.slate },
+  otro: { explain: t('No coincide con ninguna venta conocida (órdenes viejas, otra tienda o sin número de orden).'), pill: PILL.slate },
 }
 
 const shortDay = (v: string | number) => String(v).slice(5)
@@ -93,7 +93,7 @@ export function RedoOverview() {
       <div>
         <h1 className="text-2xl font-semibold">{t('Redo: gasto en envíos')}</h1>
         {d && (
-          <p className="text-muted-foreground text-xs">{t('Del {{start}} al {{end}} (período global: {{days}} días){{v}}', { start: d.window.start, end: d.window.end, days, v: d.last_charge ? ` · último cargo: ${d.last_charge.slice(0, 10)}` : '' })}
+          <p className="text-muted-foreground text-xs">{t('Del {{start}} al {{end}} (período global: {{days}} días){{v}}', { start: d.window.start, end: d.window.end, days, v: d.last_charge ? t(' · último cargo: {{slice}}', { slice: d.last_charge.slice(0, 10) }) : '' })}
           </p>
         )}
       </div>
@@ -159,7 +159,7 @@ export function RedoOverview() {
         }))}
       >
         {monthly.length === 0 ? (
-          empty('Aún no hay cargos de Redo.')
+          empty(t('Aún no hay cargos de Redo.'))
         ) : (
           <ComboChart
             data={monthly}
@@ -182,7 +182,7 @@ export function RedoOverview() {
         csv={daily.map((r) => ({ Fecha: r.date, 'Gasto neto': r.net, 'Promedio 7 dias': r.avg7 }))}
       >
         {daily.length === 0 ? (
-          empty('Sin cargos en este período.')
+          empty(t('Sin cargos en este período.'))
         ) : (
           <ComboChart
             data={daily}
@@ -202,9 +202,9 @@ export function RedoOverview() {
           title={t('Por tipo de cargo')}
           subtitle={t('Solo costos (los créditos y ajustes de saldo no entran).')}
           filename="redo-tipo-de-cargo"
-          csv={(d?.by_subtype ?? []).map((s) => ({ Tipo: s.label, Cargos: s.count, Monto: s.amount, 'Es costo': s.is_cost ? 'sí' : 'no' }))}
+          csv={(d?.by_subtype ?? []).map((s) => ({ Tipo: s.label, Cargos: s.count, Monto: s.amount, 'Es costo': s.is_cost ? t('sí') : t('no') }))}
         >
-          {costSlices.length === 0 ? empty('Sin cargos en este período.') : <Donut slices={costSlices} format={money} centerLabel="costo total" />}
+          {costSlices.length === 0 ? empty(t('Sin cargos en este período.')) : <Donut slices={costSlices} format={money} centerLabel={t('costo total')} />}
         </ChartCard>
 
         <ChartCard
@@ -217,7 +217,7 @@ export function RedoOverview() {
               : []
           }
         >
-          {heat ? <HeatGrid rowLabels={WEEKDAYS} colLabels={heat.cols} values={heat.values} format={money} /> : empty('Sin cargos en este período.')}
+          {heat ? <HeatGrid rowLabels={WEEKDAYS} colLabels={heat.cols} values={heat.values} format={money} /> : empty(t('Sin cargos en este período.'))}
         </ChartCard>
       </div>
 
@@ -301,7 +301,7 @@ export function RedoOverview() {
         csv={(d?.coverage ?? []).map((c) => ({ Origen: c.label, Ordenes: c.orders, Monto: c.amount }))}
       >
         <div className="space-y-4">
-          {covSlices.length === 0 ? empty('Sin órdenes con etiqueta en este período.') : <Donut slices={covSlices} format={count} centerLabel="órdenes" />}
+          {covSlices.length === 0 ? empty(t('Sin órdenes con etiqueta en este período.')) : <Donut slices={covSlices} format={count} centerLabel={t('órdenes')} />}
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>

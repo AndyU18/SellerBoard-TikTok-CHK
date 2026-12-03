@@ -80,7 +80,7 @@ export function Cashflow() {
       <h1 className="text-2xl font-semibold">{t('Flujo de caja y liquidaciones')}</h1>
       <ProductFilterNotice why={t('El flujo de caja son pagos y liquidaciones de la plataforma (dinero), que no se reparten por producto; se muestra todo lo de la tienda y el período.')} />
 
-      <ChannelOnlyNotice channels={['tiktok_shop']} what="Las liquidaciones" />
+      <ChannelOnlyNotice channels={['tiktok_shop']} what={t('Las liquidaciones')} />
 
       <ErrorAlert message={data.error} />
 

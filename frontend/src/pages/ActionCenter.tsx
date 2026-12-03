@@ -40,10 +40,10 @@ const TABS: { value: Tab; label: string }[] = [
 ]
 
 const EMPTY_TEXT: Record<Tab, string> = {
-  open: 'Sin acciones pendientes, buen trabajo.',
-  snoozed: 'No hay acciones pospuestas.',
-  done: 'Aún no marcas acciones como hechas.',
-  dismissed: 'No hay acciones descartadas.',
+  open: t('Sin acciones pendientes, buen trabajo.'),
+  snoozed: t('No hay acciones pospuestas.'),
+  done: t('Aún no marcas acciones como hechas.'),
+  dismissed: t('No hay acciones descartadas.'),
 }
 
 /** Cambios que una actualización optimista aplica sobre la acción mientras la API responde. */
@@ -196,7 +196,7 @@ function StatusComposer({
 }) {
   const [note, setNote] = useState('')
   const [days, setDays] = useState<number>(SNOOZE_OPTIONS[1])
-  const label = { done: 'Marcar como hecha', dismissed: 'Descartar', snoozed: 'Posponer' }[status]
+  const label = { done: 'Marcar como hecha', dismissed: t('Descartar'), snoozed: t('Posponer') }[status]
   return (
     <div className="bg-muted/40 space-y-3 rounded-md border p-3" role="group" aria-label={label}>
       {status === 'snoozed' && (
@@ -410,7 +410,7 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
           const { [key]: _failed, ...rest } = o
           return rest
         })
-        setSaveError(`No se pudo guardar el cambio: ${e instanceof Error ? e.message : String(e)}`)
+        setSaveError(t('No se pudo guardar el cambio: {{v}}', { v: e instanceof Error ? e.message : String(e) }))
       })
       .finally(() =>
         setBusy((b) => {

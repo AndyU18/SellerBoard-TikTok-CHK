@@ -32,7 +32,7 @@ const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const CHIP = 'rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800'
 const PREVIEW_ROWS = 25
 
-const SCOPE_TEXT: Record<FilterScope, string> = { full: 'sí', partial: 'parcial', store: 'nivel tienda' }
+const SCOPE_TEXT: Record<FilterScope, string> = { full: t('sí'), partial: 'parcial', store: t('nivel tienda') }
 
 function pad(n: number): string {
   return String(n).padStart(2, '0')
@@ -221,7 +221,7 @@ function SheetPreview({ section }: { section: ReportSection }) {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h4 className="text-sm font-medium">{tt.name}</h4>
               <span className="text-muted-foreground text-xs">
-                {total > tt.rows.length ? `Mostrando ${tt.rows.length} de ${total} filas` : `${total} fila(s)`}
+                {total > tt.rows.length ? t('Mostrando {{length}} de {{total}} filas', { length: tt.rows.length, total }) : `${total} fila(s)`}
               </span>
             </div>
             {tt.rows.length === 0 ? (
@@ -340,12 +340,12 @@ export function TikTokMonthlyReport() {
   const request: ReportRequest | null = filters ? { ...filters, start: win.start, end: win.end, ...compare } : null
 
   const problems: string[] = []
-  if (!win.start || !win.end) problems.push('Elige la ventana del reporte.')
-  else if (win.start > win.end) problems.push('La fecha inicial no puede ser posterior a la final.')
-  if (compareCustom && (!prev.start || !prev.end)) problems.push('Completa las dos fechas de la comparación.')
-  else if (compareCustom && prev.start > prev.end) problems.push('La comparación tiene las fechas al revés.')
-  if (channels !== null && channels.length === 0) problems.push('Marca al menos un canal de atribución.')
-  if (sel && sel.sections.size === 0) problems.push('Elige al menos una hoja.')
+  if (!win.start || !win.end) problems.push(t('Elige la ventana del reporte.'))
+  else if (win.start > win.end) problems.push(t('La fecha inicial no puede ser posterior a la final.'))
+  if (compareCustom && (!prev.start || !prev.end)) problems.push(t('Completa las dos fechas de la comparación.'))
+  else if (compareCustom && prev.start > prev.end) problems.push(t('La comparación tiene las fechas al revés.'))
+  if (channels !== null && channels.length === 0) problems.push(t('Marca al menos un canal de atribución.'))
+  if (sel && sel.sections.size === 0) problems.push(t('Elige al menos una hoja.'))
   const blocked = !request || problems.length > 0
   const stale = report !== null && request !== null && JSON.stringify(request) !== reportKey
 
@@ -397,7 +397,7 @@ export function TikTokMonthlyReport() {
       setReportKey(JSON.stringify(request))
       setTab(r.sections[0]?.id ?? null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo generar la vista previa')
+      setError(e instanceof Error ? e.message : t('No se pudo generar la vista previa'))
     } finally {
       setLoading(false)
     }
@@ -516,7 +516,7 @@ export function TikTokMonthlyReport() {
               className="text-sm text-blue-700 hover:underline dark:text-blue-300"
               aria-expanded={showAdvanced}
               onClick={() => setShowAdvanced(!showAdvanced)}
-            >{t('Filtros avanzados: SKU y canal{{v}} {{v2}}', { v: advancedCount > 0 ? ` (${advancedCount} activo/s)` : '', v2: showAdvanced ? '▲' : '▼' })}
+            >{t('Filtros avanzados: SKU y canal{{v}} {{v2}}', { v: advancedCount > 0 ? t(' ({{n}} activo/s)', { n: advancedCount }) : '', v2: showAdvanced ? '▲' : '▼' })}
             </button>
             {showAdvanced && cat && (
               <div className="mt-3 grid gap-3 lg:grid-cols-[2fr_1fr]">

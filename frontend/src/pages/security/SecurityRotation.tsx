@@ -13,10 +13,10 @@ import { LoadingNote, PortalLink, ReadOnlyNotice, SecurityHeader } from './secur
 import { t } from '@/i18n'
 
 const NOTE_MAX_LENGTH = 500
-const NOTE_PLACEHOLDER = 'Nota opcional (por ejemplo, "regenerada el lunes"). No escribas claves aquí.'
-const REOPEN_CONFIRM = '¿Reabrir esta rotación? La plataforma volverá a quedar pendiente de rotar.'
-const EXPOSED_REASON = 'Esta credencial se compartió en el chat con el asistente, así que se considera comprometida hasta que la cambies.'
-const PRESENT_REASON = 'Hay credenciales de esta plataforma en el servidor: conviene cambiarlas si alguna vez salieron de ahí.'
+const NOTE_PLACEHOLDER = t('Nota opcional (por ejemplo, "regenerada el lunes"). No escribas claves aquí.')
+const REOPEN_CONFIRM = t('¿Reabrir esta rotación? La plataforma volverá a quedar pendiente de rotar.')
+const EXPOSED_REASON = t('Esta credencial se compartió en el chat con el asistente, así que se considera comprometida hasta que la cambies.')
+const PRESENT_REASON = t('Hay credenciales de esta plataforma en el servidor: conviene cambiarlas si alguna vez salieron de ahí.')
 
 /** Lo que cambia una fila al marcarla o reabrirla; se aplica en pantalla antes de que el servidor responda. */
 type RotationState = Pick<RotationRow, 'rotated' | 'rotated_at' | 'rotated_by_email' | 'note'>

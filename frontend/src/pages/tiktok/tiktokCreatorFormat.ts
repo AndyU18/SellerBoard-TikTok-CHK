@@ -6,14 +6,14 @@ import { count, money } from '@/lib/format'
 import type { CreatorOpportunity, OpportunitySort, ScoreConstants } from '@/lib/tiktokCreatorCatalog'
 
 import { NO_VALUE } from './tiktokFormat'
-import { msg } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 /** La pantalla de Panorama deja aquí la categoría elegida y la de Oportunidades la lee al montar. */
 export const CREATOR_CATEGORY_KEY = 'chk.creator.category'
 /** Pestaña a la que lleva el clic de una categoría (la define el menú de TikTok). */
 export const OPPORTUNITIES_TAB = 'creatorOpportunities'
 /** Así llama el backend a los productos sin categoría; no sirve como filtro. */
-export const NO_CATEGORY = 'Sin categoría'
+export const NO_CATEGORY = t('Sin categoría')
 
 export const PAGE_SIZE = 20
 export const SEARCH_DEBOUNCE_MS = 400
@@ -30,7 +30,7 @@ export const SORT_OPTIONS: { value: OpportunitySort; label: string }[] = [
 ]
 
 /** Nombre legible de cada grupo de afinidad que define el backend. */
-const AFFINITY_GROUP_LABEL: Record<string, string> = { hogar: 'Hogar', cocina: 'Cocina', navidad: 'Navidad', empaque: 'Empaque' }
+const AFFINITY_GROUP_LABEL: Record<string, string> = { hogar: t('Hogar'), cocina: t('Cocina'), navidad: t('Navidad'), empaque: t('Empaque') }
 export const affinityGroupLabel = (group: string) => AFFINITY_GROUP_LABEL[group] ?? group
 
 export type ScoreTier = 'high' | 'mid' | 'low'
@@ -42,9 +42,9 @@ export const relatesToOurCatalog = (p: CreatorOpportunity) => p.relation.sells_s
 /** Explica de dónde salió el factor de afinidad según las constantes del backend. */
 export function affinityReason(value: number, constants: ScoreConstants): string {
   const { category, title } = constants.affinity
-  if (value === category) return 'Una palabra clave de nuestro negocio aparece en la categoría'
-  if (value === title) return 'Una palabra clave de nuestro negocio aparece solo en el título'
-  return 'No se parece a lo que vendemos (hogar, cocina, navidad o empaque)'
+  if (value === category) return t('Una palabra clave de nuestro negocio aparece en la categoría')
+  if (value === title) return t('Una palabra clave de nuestro negocio aparece solo en el título')
+  return t('No se parece a lo que vendemos (hogar, cocina, navidad o empaque)')
 }
 
 /** Solo enlaces web: evita `javascript:` u otros esquemas que pudieran venir en un dato externo. */

@@ -12,9 +12,9 @@ import { dateOnly, expiryBadge, NO_VALUE, yesNo } from './securityFormat'
 import { BadgePill, GitPill, LoadingNote, SecurityHeader } from './securityUi'
 import { t } from '@/i18n'
 
-const COPIES_WARNING = 'Las copias y respaldos contienen secretos viejos: bórralos cuando rotes la credencial.'
-const BACKUP_WARNING = 'Los respaldos de la app incluyen archivos de credenciales: protégelos como si fueran las claves mismas.'
-const ENV_LOCATION = 'Variable de entorno'
+const COPIES_WARNING = t('Las copias y respaldos contienen secretos viejos: bórralos cuando rotes la credencial.')
+const BACKUP_WARNING = t('Los respaldos de la app incluyen archivos de credenciales: protégelos como si fueran las claves mismas.')
+const ENV_LOCATION = t('Variable de entorno')
 
 const locationText = (c: CredentialItem) => (c.location === 'env' ? `${ENV_LOCATION} (${c.file})` : c.file)
 
@@ -38,7 +38,7 @@ function csvRows(platforms: PlatformCredentials[]): CsvRow[] {
       Tipo: c.kind_label,
       Presente: yesNo(c.present),
       Ubicación: locationText(c),
-      'Git lo ignora': c.git_ignored == null ? 'Sin verificar' : yesNo(c.git_ignored),
+      'Git lo ignora': c.git_ignored == null ? t('Sin verificar') : yesNo(c.git_ignored),
       Vence: c.expires_at ?? '',
       'Días restantes': c.days_left ?? '',
       Copias: c.copies.map((x) => x.file).join(' | '),
@@ -98,7 +98,7 @@ function CredentialTable({ items }: { items: CredentialItem[] }) {
             </TableCell>
             <TableCell className="align-top whitespace-normal">{c.kind_label}</TableCell>
             <TableCell className="align-top">
-              <Pill label={c.present ? 'Presente' : 'Ausente'} className={c.present ? PILL.blue : PILL.slate} />
+              <Pill label={c.present ? t('Presente') : 'Ausente'} className={c.present ? PILL.blue : PILL.slate} />
             </TableCell>
             <TableCell className="align-top whitespace-normal">{locationText(c)}</TableCell>
             <TableCell className="align-top">{c.present ? <GitPill ignored={c.git_ignored} /> : <span className="text-muted-foreground">{NO_VALUE}</span>}</TableCell>
@@ -121,7 +121,7 @@ function PlatformCard({ platform }: { platform: PlatformCredentials }) {
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="text-base">{t(platform.label)}</CardTitle>
-        <Pill label={platform.present ? 'Con credenciales' : 'Sin credenciales'} className={platform.present ? PILL.blue : PILL.slate} />
+        <Pill label={platform.present ? t('Con credenciales') : t('Sin credenciales')} className={platform.present ? PILL.blue : PILL.slate} />
       </CardHeader>
       <CardContent className="space-y-3">
         {hasCopies && <Callout tone="warning">{COPIES_WARNING}</Callout>}

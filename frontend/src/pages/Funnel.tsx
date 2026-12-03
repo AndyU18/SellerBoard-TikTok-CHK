@@ -14,7 +14,7 @@ import { count, money, percent, previousRange } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const SOURCE_LABEL: Record<string, string> = { VIDEO: 'Videos', LIVE: 'LIVE', PRODUCT_CARD: 'Tarjeta de producto' }
+const SOURCE_LABEL: Record<string, string> = { VIDEO: t('Videos'), LIVE: 'LIVE', PRODUCT_CARD: t('Tarjeta de producto') }
 
 function Kpi({ title, value, hint }: { title: string; value: string; hint?: string }) {
   return (
@@ -96,7 +96,7 @@ export function Funnel() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('Embudo de tráfico y conversión')}</h1>
 
-      <ChannelOnlyNotice channels={['tiktok_shop']} what="El embudo de tráfico" />
+      <ChannelOnlyNotice channels={['tiktok_shop']} what={t('El embudo de tráfico')} />
 
       <ErrorAlert message={data.error} />
       <ErrorAlert message={delivery.error} />
@@ -147,7 +147,7 @@ export function Funnel() {
 
         <ChartCard
           title={t('Contra el período anterior')}
-          subtitle={hasPrev ? 'Tasa de paso entre etapas: este período vs el anterior de la misma duración.' : 'Elige 30 o 90 días arriba para comparar; el tráfico de TikTok solo se guarda 90 días.'}
+          subtitle={hasPrev ? t('Tasa de paso entre etapas: este período vs el anterior de la misma duración.') : t('Elige 30 o 90 días arriba para comparar; el tráfico de TikTok solo se guarda 90 días.')}
           csv={csv}
           filename="embudo-comparacion"
         >

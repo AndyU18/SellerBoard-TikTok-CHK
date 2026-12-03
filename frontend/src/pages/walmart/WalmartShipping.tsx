@@ -23,17 +23,17 @@ const SERIES: ComboSeries[] = [
   { key: 'label', label: msg('Lo que cuesta la etiqueta (Redo)'), type: 'bar', color: COLOR.amber },
 ]
 
-const methodName = (m: ShippingMethod) => m.ship_method ?? 'Sin nombre'
+const methodName = (m: ShippingMethod) => m.ship_method ?? t('Sin nombre')
 const templateName = (tt: ShippingTemplate) => tt.name ?? tt.id
 const regionsText = (m: ShippingMethod) => m.regions.filter((r): r is string => !!r).join(', ') || NO_VALUE
 const isActive = (tt: ShippingTemplate) => (tt.status ?? '').toUpperCase() === ACTIVE_STATUS
 
 /** Frase corta de lo que se absorbe (o se gana) por pedido de 1 artículo. */
 function absorbedText(v: number | null): string {
-  if (v == null) return 'Sin etiquetas para comparar'
-  if (v > 0) return `Absorbes ${money(v)} por pedido`
-  if (v < 0) return `Cobras ${money(-v)} más de lo que cuesta`
-  return 'Cubre justo el costo'
+  if (v == null) return t('Sin etiquetas para comparar')
+  if (v > 0) return t('Absorbes {{money}} por pedido', { money: money(v) })
+  if (v < 0) return t('Cobras {{money}} más de lo que cuesta', { money: money(-v) })
+  return t('Cubre justo el costo')
 }
 
 const absorbedClass = (v: number | null) => (v == null ? 'text-muted-foreground' : v > 0 ? 'font-medium text-red-700' : 'text-green-700')
@@ -41,10 +41,10 @@ const absorbedClass = (v: number | null) => (v == null ? 'text-muted-foreground'
 function chargeBreakdown(m: ShippingMethod): string {
   const parts = [
     m.flat_charge != null && `fija ${money(m.flat_charge)}`,
-    m.charge_per_item != null && `por artículo ${money(m.charge_per_item)}`,
-    m.charge_per_weight != null && `por peso ${money(m.charge_per_weight)}${m.weight_unit ? ` / ${m.weight_unit}` : ''}`,
+    m.charge_per_item != null && t('por artículo {{money}}', { money: money(m.charge_per_item) }),
+    m.charge_per_weight != null && t('por peso {{money}}{{v}}', { money: money(m.charge_per_weight), v: m.weight_unit ? ` / ${m.weight_unit}` : '' }),
   ].filter(Boolean)
-  return parts.length ? parts.join(' · ') : 'Sin tarifa'
+  return parts.length ? parts.join(' · ') : t('Sin tarifa')
 }
 
 function csvRows(templates: ShippingTemplate[], avgLabel: number | null): CsvRecord[] {
@@ -104,7 +104,7 @@ function TemplateCard({ template }: { template: ShippingTemplate }) {
           <CardTitle className="text-base">{templateName(template)}</CardTitle>
           <p className="text-muted-foreground mt-1 text-xs">{[template.type, template.rate_model_type].filter(Boolean).join(' · ') || t('Sin tipo')}</p>
         </div>
-        <Pill label={template.status ?? 'Sin estado'} className={isActive(template) ? PILL.green : PILL.slate} />
+        <Pill label={template.status ?? t('Sin estado')} className={isActive(template) ? PILL.green : PILL.slate} />
       </CardHeader>
       <CardContent className="overflow-x-auto">
         {template.methods.length > 0 ? (
@@ -146,7 +146,7 @@ export function WalmartShipping() {
   const absorbing = methods.filter(({ method }) => (method.absorbed_vs_label ?? 0) > 0)
   const worst = absorbing.reduce<number>((max, { method }) => Math.max(max, method.absorbed_vs_label ?? 0), 0)
   const loading = data.loading && !report
-  const placeholder = loading ? 'Cargando…' : NO_VALUE
+  const placeholder = loading ? t('Cargando…') : NO_VALUE
 
   return (
     <div className="space-y-6 p-6">
@@ -163,14 +163,14 @@ export function WalmartShipping() {
         <Kpi title={t('Métodos de envío')} value={report ? count(totalMethods) : placeholder} />
         <Kpi
           title={t('Envío gratis al comprador')}
-          value={report ? (freeMethods > 0 ? 'Sí' : 'No') : placeholder}
-          hint={report ? (freeMethods > 0 ? `${count(freeMethods)} de ${count(totalMethods)} métodos no cobran envío` : 'Todos los métodos cobran envío') : undefined}
+          value={report ? (freeMethods > 0 ? t('Sí') : 'No') : placeholder}
+          hint={report ? (freeMethods > 0 ? t('{{count}} de {{count2}} métodos no cobran envío', { count: count(freeMethods), count2: count(totalMethods) }) : t('Todos los métodos cobran envío')) : undefined}
           className={freeMethods > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
           title={t('Costo de etiqueta (Redo)')}
           value={report ? money(avgLabel) : placeholder}
-          hint={report ? `Promedio de ${count(report.redo_label.orders)} pedidos de Walmart en ${days} días` : undefined}
+          hint={report ? t('Promedio de {{count}} pedidos de Walmart en {{days}} días', { count: count(report.redo_label.orders), days }) : undefined}
         />
       </section>
 
@@ -179,8 +179,8 @@ export function WalmartShipping() {
       {avgLabel != null && totalMethods > 0 && (
         <Callout tone={absorbing.length > 0 ? 'danger' : 'info'}>
           {absorbing.length > 0
-            ? `${count(absorbing.length)} de ${count(totalMethods)} métodos cobran menos de lo que cuesta la etiqueta (${money(avgLabel)} en promedio): el vendedor absorbe hasta ${money(worst)} por pedido de 1 artículo.`
-            : `Todos los métodos cobran al menos lo que cuesta la etiqueta (${money(avgLabel)} en promedio): no se absorbe envío en pedidos de 1 artículo.`}
+            ? t('{{count}} de {{count2}} métodos cobran menos de lo que cuesta la etiqueta ({{money}} en promedio): el vendedor absorbe hasta {{money2}} por pedido de 1 artículo.', { count: count(absorbing.length), count2: count(totalMethods), money: money(avgLabel), money2: money(worst) })
+            : t('Todos los métodos cobran al menos lo que cuesta la etiqueta ({{money}} en promedio): no se absorbe envío en pedidos de 1 artículo.', { money: money(avgLabel) })}
         </Callout>
       )}
 

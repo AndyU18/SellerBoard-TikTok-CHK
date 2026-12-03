@@ -21,23 +21,23 @@ const monthOf = (r: SettlementRow) => (r.statement_date ?? r.payout_date ?? '').
 const LABEL_KIND: Record<LabelKind, { label: string; explain: string; pill: string }> = {
   order: {
     label: msg('Orden de venta'),
-    explain: 'Ya está en la utilidad de su orden.',
+    explain: t('Ya está en la utilidad de su orden.'),
     pill: PILL.green,
   },
   sample: {
     label: msg('Muestra a creador'),
-    explain: 'Su costo se ve en Muestras; no entra a la utilidad.',
+    explain: t('Su costo se ve en Muestras; no entra a la utilidad.'),
     pill: PILL.blue,
   },
   shipment_without_order: {
     label: msg('Envío sin orden de venta'),
     explain:
-      'Hay envío pero la orden aún no se liquida (o se canceló). Suele ser dinero ya gastado con ingreso pendiente.',
+      t('Hay envío pero la orden aún no se liquida (o se canceló). Suele ser dinero ya gastado con ingreso pendiente.'),
     pill: PILL.amber,
   },
   unmatched: {
     label: msg('Sin coincidencia'),
-    explain: 'La etiqueta no corresponde a ninguna orden ni envío conocidos: órdenes viejas, otra tienda o un error.',
+    explain: t('La etiqueta no corresponde a ninguna orden ni envío conocidos: órdenes viejas, otra tienda o un error.'),
     pill: PILL.red,
   },
 }
@@ -381,7 +381,7 @@ export function Reconciliation() {
                     <TableCell>{s.statement_date ?? '—'}</TableCell>
                     <TableCell>
                       <Pill
-                        label={s.status === 'failed' ? 'Fallido' : 'Sin depositar'}
+                        label={s.status === 'failed' ? t('Fallido') : t('Sin depositar')}
                         className={s.status === 'failed' ? PILL.red : PILL.amber}
                       />
                     </TableCell>

@@ -13,9 +13,9 @@ import { OrganicPage, TrackingNote, type OrganicTabProps } from './tiktokOrganic
 import { t } from '@/i18n'
 
 const LINK_STEPS = [
-  'Al publicar un video en TikTok, agrega el enlace de producto de tu tienda (carrito amarillo) para el producto que aparece.',
-  'Pide a los afiliados y creadores que usen tu enlace de producto: así la venta queda con el id del video.',
-  'Vuelve aquí después de unos días: las ventas aparecerán asociadas a cada video orgánico cuando los ids coincidan.',
+  t('Al publicar un video en TikTok, agrega el enlace de producto de tu tienda (carrito amarillo) para el producto que aparece.'),
+  t('Pide a los afiliados y creadores que usen tu enlace de producto: así la venta queda con el id del video.'),
+  t('Vuelve aquí después de unos días: las ventas aparecerán asociadas a cada video orgánico cuando los ids coincidan.'),
 ]
 
 function Totals({ t: tt, matched }: { t: OrganicVsShop['totals']; matched: number }) {

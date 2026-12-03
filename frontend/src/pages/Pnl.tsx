@@ -51,9 +51,9 @@ const ratio = (n: number, d: number) => (d ? n / d : null)
 const pctText = (v: number | null) => (v == null ? '—' : `${(v * 100).toFixed(1)}%`)
 
 const RECURRENCE: Record<Recurrence, string> = {
-  one_time: 'Una vez',
-  monthly: 'Mensual',
-  annual: 'Anual (1/12 por mes)',
+  one_time: t('Una vez'),
+  monthly: t('Mensual'),
+  annual: t('Anual (1/12 por mes)'),
 }
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
@@ -86,7 +86,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
     setError(null)
     const amount = Number(form.amount)
     if (!form.description.trim() || !form.amount || Number.isNaN(amount) || amount < 0) {
-      setError('Escribe una descripción y un monto válido')
+      setError(t('Escribe una descripción y un monto válido'))
       return
     }
     try {
@@ -103,7 +103,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
       setVersion((v) => v + 1)
       onChange()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo guardar el gasto')
+      setError(e instanceof Error ? e.message : t('No se pudo guardar el gasto'))
     }
   }
 
@@ -114,7 +114,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
       setVersion((v) => v + 1)
       onChange()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo quitar el gasto')
+      setError(e instanceof Error ? e.message : t('No se pudo quitar el gasto'))
     }
   }
 
@@ -308,7 +308,7 @@ export function Pnl() {
     return [...monthCols, { total: d.summary, byChannel, units: monthCols.reduce((s, c) => s + c.units, 0), unitsBy }]
   }, [d, months, unitsData.data])
 
-  const columns = [...months.map((m) => m.month.slice(0, 7)), 'Total']
+  const columns = [...months.map((m) => m.month.slice(0, 7)), t('Total')]
   const channelsPresent = CHANNELS.filter((ch) => cols.some((c) => c.byChannel.has(ch)))
 
   const tree = useMemo<TreeRow[]>(() => {
@@ -343,26 +343,26 @@ export function Pnl() {
       negative: cols.map((c) => (get(c.total) ?? 0) < 0),
     })
     return [
-      line('gross_sales', 'Ventas'),
+      line('gross_sales', t('Ventas')),
       {
         id: 'units',
         label: t('Unidades'),
         cells: cols.map((c) => count(c.units)),
         children: channelsPresent.map((ch) => ({ id: `units:${ch}`, label: CHANNEL_LABEL[ch], cells: cols.map((c) => count(c.unitsBy.get(ch) ?? 0)) })),
       },
-      line('promo', 'Promociones', { cost: true }),
-      line('platform_fees', 'Comisiones de la plataforma', { cost: true }),
-      line('shipping_cost', 'Envío', { cost: true }),
-      line('refund_amount', 'Reembolsos', { cost: true }),
-      line('cogs', 'Costo de bienes', { cost: true }),
-      line('gross_profit', 'Ganancia bruta', { bold: true }),
-      line('ad_spend', 'Publicidad', { cost: true }),
-      line('expenses', 'Gastos indirectos', { cost: true }),
-      line('net_profit', 'Ganancia neta', { bold: true }),
-      kpi('tacos', 'TACOS (publicidad / ventas)', (r) => ratio(r.ad_spend, r.gross_sales)),
-      kpi('refund_rate', 'Tasa de reembolso', (r) => ratio(r.refund_amount, r.gross_sales)),
-      kpi('margin', 'Margen (sobre ventas netas)', (r) => r.margin),
-      kpi('roi', 'ROI (ganancia / costo de bienes)', (r) => ratio(r.net_profit, r.cogs)),
+      line('promo', t('Promociones'), { cost: true }),
+      line('platform_fees', t('Comisiones de la plataforma'), { cost: true }),
+      line('shipping_cost', t('Envío'), { cost: true }),
+      line('refund_amount', t('Reembolsos'), { cost: true }),
+      line('cogs', t('Costo de bienes'), { cost: true }),
+      line('gross_profit', t('Ganancia bruta'), { bold: true }),
+      line('ad_spend', t('Publicidad'), { cost: true }),
+      line('expenses', t('Gastos indirectos'), { cost: true }),
+      line('net_profit', t('Ganancia neta'), { bold: true }),
+      kpi('tacos', t('TACOS (publicidad / ventas)'), (r) => ratio(r.ad_spend, r.gross_sales)),
+      kpi('refund_rate', t('Tasa de reembolso'), (r) => ratio(r.refund_amount, r.gross_sales)),
+      kpi('margin', t('Margen (sobre ventas netas)'), (r) => r.margin),
+      kpi('roi', t('ROI (ganancia / costo de bienes)'), (r) => ratio(r.net_profit, r.cogs)),
     ]
   }, [cols, channelsPresent])
 
@@ -372,13 +372,13 @@ export function Pnl() {
     const cost = (id: string, label: string, v: number): WaterfallStep => ({ id, label, kind: 'delta', value: neg(v) })
     return [
       { id: 'gross_sales', label: t('Ventas'), kind: 'total', value: s.gross_sales },
-      cost('promo', 'Promociones', s.promo),
-      cost('platform_fees', 'Comisiones', s.platform_fees),
-      cost('shipping_cost', 'Envío', s.shipping_cost),
-      cost('refund_amount', 'Reembolsos', s.refund_amount),
-      cost('cogs', 'Costo de bienes', s.cogs),
-      cost('ad_spend', 'Publicidad', s.ad_spend),
-      cost('expenses', 'Gastos indirectos', s.expenses),
+      cost('promo', t('Promociones'), s.promo),
+      cost('platform_fees', t('Comisiones'), s.platform_fees),
+      cost('shipping_cost', t('Envío'), s.shipping_cost),
+      cost('refund_amount', t('Reembolsos'), s.refund_amount),
+      cost('cogs', t('Costo de bienes'), s.cogs),
+      cost('ad_spend', t('Publicidad'), s.ad_spend),
+      cost('expenses', t('Gastos indirectos'), s.expenses),
       { id: 'net_profit', label: t('Ganancia neta'), kind: 'total', value: s.net_profit },
     ]
   }, [d, months])
@@ -408,7 +408,7 @@ export function Pnl() {
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
-      setDownloadError(e instanceof Error ? e.message : 'No se pudo descargar')
+      setDownloadError(e instanceof Error ? e.message : t('No se pudo descargar'))
     }
   }
 
@@ -454,7 +454,7 @@ export function Pnl() {
           {step && d && (
             <p className="mt-2 text-sm">
               <strong>{t(step.label)}:</strong> {money(step.value)}
-              {d.summary.gross_sales ? ` · ${pctText(Math.abs(step.value) / d.summary.gross_sales)} de las ventas` : ''}
+              {d.summary.gross_sales ? t(' · {{pctText}} de las ventas', { pctText: pctText(Math.abs(step.value) / d.summary.gross_sales) }) : ''}
             </p>
           )}
         </ChartCard>

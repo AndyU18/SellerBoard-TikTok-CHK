@@ -70,8 +70,8 @@ export function CashProjection({ payoutDate }: { payoutDate?: string | null }) {
         <Kpi title={t('Por cobrar hoy')} value={money(sm?.pending_total ?? 0)} hint={t('estados de cuenta en proceso')} />
         <Kpi
           title={t('Rezago de pago')}
-          value={`${d?.lag_days ?? '—'} días`}
-          hint={d?.lag_measured ? 'mediana medida en tus pagos' : 'estimado: aún no hay pagos de los que medir'}
+          value={t('{{v}} días', { v: d?.lag_days ?? '—' })}
+          hint={d?.lag_measured ? t('mediana medida en tus pagos') : t('estimado: aún no hay pagos de los que medir')}
         />
         <Kpi
           title={t('Recibido en 30 días')}
@@ -81,7 +81,7 @@ export function CashProjection({ payoutDate }: { payoutDate?: string | null }) {
       </div>
       <ChartCard
         title={t('Saldo proyectado y depósitos esperados')}
-        subtitle={t('Barras: depósitos por día. Línea: acumulado esperado (eje derecho) contra lo ya liquidado (área).{{v}}', { v: marker ? ' La línea punteada marca la próxima liquidación.' : '' })}
+        subtitle={t('Barras: depósitos por día. Línea: acumulado esperado (eje derecho) contra lo ya liquidado (área).{{v}}', { v: marker ? t('La línea punteada marca la próxima liquidación.') : '' })}
         csv={chart.map((r) => ({
           fecha: r.date,
           ya_liquidado: r.known,
@@ -126,14 +126,14 @@ export function CashProjection({ payoutDate }: { payoutDate?: string | null }) {
                   <Line yAxisId="right" type="monotone" dataKey="cumExpected" name={label('cumExpected')} stroke="#f59e0b" strokeWidth={2} dot={{ r: 3, fill: '#fff', strokeWidth: 2 }} />
                 )}
                 {marker && (
-                  <ReferenceLine yAxisId="left" x={marker} stroke="#64748b" strokeDasharray="4 4" label={{ value: 'Próxima liquidación', position: 'insideTopLeft', fontSize: 11, fill: '#475569' }} />
+                  <ReferenceLine yAxisId="left" x={marker} stroke="#64748b" strokeDasharray="4 4" label={{ value: t('Próxima liquidación'), position: 'insideTopLeft', fontSize: 11, fill: '#475569' }} />
                 )}
               </ComposedChart>
             </ResponsiveContainer>
           </div>
         )}
       </ChartCard>
-      <Hint>{t('“Ya liquidado” son estados de cuenta cerrados que aún no se depositan, en su fecha de pago. “Por el ritmo reciente” supone que lo que se liquidó por día en las últimas 4 semanas sigue igual y se paga con el mismo rezago. Lo recibido es mayor que la utilidad porque la plataforma no descuenta el costo de tu producto. Solo cubre canales que informan liquidaciones ({{v}}).', { v: d?.channels_covered.join(', ') || 'ninguno por ahora' })}</Hint>
+      <Hint>{t('“Ya liquidado” son estados de cuenta cerrados que aún no se depositan, en su fecha de pago. “Por el ritmo reciente” supone que lo que se liquidó por día en las últimas 4 semanas sigue igual y se paga con el mismo rezago. Lo recibido es mayor que la utilidad porque la plataforma no descuenta el costo de tu producto. Solo cubre canales que informan liquidaciones ({{v}}).', { v: d?.channels_covered.join(', ') || t('ninguno por ahora') })}</Hint>
     </section>
   )
 }

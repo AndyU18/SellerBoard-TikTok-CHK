@@ -239,7 +239,7 @@ function AlertBadge() {
   return (
     <span
       className={`ml-auto rounded-full px-2 py-0.5 text-xs font-medium text-white ${critical ? 'bg-red-600' : 'bg-amber-500'}`}
-      title={critical ? `${critical} alertas críticas` : `${total} alertas de atención`}
+      title={critical ? t('{{critical}} alertas críticas', { critical }) : t('{{total}} alertas de atención', { total })}
     >
       {total}
     </span>

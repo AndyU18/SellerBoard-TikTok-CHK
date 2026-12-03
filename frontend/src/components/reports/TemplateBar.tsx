@@ -16,9 +16,9 @@ import { msg, t } from '@/i18n'
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 
 const PERIOD_LABEL: Record<PeriodMode, string> = {
-  previous_month: 'Mes anterior (se recalcula cada mes)',
-  current_month: 'Mes en curso hasta hoy',
-  custom: 'Fechas fijas (las de ahora)',
+  previous_month: t('Mes anterior (se recalcula cada mes)'),
+  current_month: t('Mes en curso hasta hoy'),
+  custom: t('Fechas fijas (las de ahora)'),
 }
 
 type Group = 'builtin' | 'mine' | 'shared'
@@ -72,7 +72,7 @@ export function TemplateBar({
       setMessage({ tone: 'info', text: done })
       setForm(null)
     } catch (e) {
-      setMessage({ tone: 'danger', text: e instanceof Error ? e.message : 'No se pudo guardar' })
+      setMessage({ tone: 'danger', text: e instanceof Error ? e.message : t('No se pudo guardar') })
     } finally {
       setBusy(false)
     }
@@ -99,7 +99,7 @@ export function TemplateBar({
   }
 
   const remove = (tt: ReportTemplate) => {
-    if (!window.confirm(`¿Borrar la plantilla «${tt.name}»? No se puede deshacer.`)) return
+    if (!window.confirm(t('¿Borrar la plantilla «{{name}}»? No se puede deshacer.', { name: tt.name }))) return
     void run(async () => {
       await tiktokReportApi.deleteTemplate(tt.id)
       return ''
@@ -158,7 +158,7 @@ export function TemplateBar({
       </div>
       {selected && (
         <p className="text-muted-foreground text-xs">
-          {t('{{v}}Periodo: {{v2}} → {{v3}} a {{v4}}{{v5}}', { v: selected.description ? `${selected.description} · ` : '', v2: PERIOD_LABEL[selected.config.period], v3: selected.window[0], v4: selected.window[1], v5: selected.owner_email && !selected.builtin ? ` · de ${selected.owner_email}` : '' })}
+          {t('{{v}}Periodo: {{v2}} → {{v3}} a {{v4}}{{v5}}', { v: selected.description ? `${selected.description} · ` : '', v2: PERIOD_LABEL[selected.config.period], v3: selected.window[0], v4: selected.window[1], v5: selected.owner_email && !selected.builtin ? t(' · de {{owner_email}}', { owner_email: selected.owner_email }) : '' })}
         </p>
       )}
       {error && <Callout tone="danger">{error}</Callout>}

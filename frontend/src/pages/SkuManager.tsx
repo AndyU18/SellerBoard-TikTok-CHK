@@ -35,7 +35,7 @@ function ConfirmMerge({
     setBusy(true)
     setError(null)
     try {
-      onDone(await skus.merge(pending.source, pending.target, 'Fusión desde el Gestor de SKU'))
+      onDone(await skus.merge(pending.source, pending.target, t('Fusión desde el Gestor de SKU')))
     } catch (e) {
       setError(errorText(e))
       setBusy(false)
@@ -116,7 +116,7 @@ function GroupCard({ group, onMerge }: { group: DuplicateGroup; onMerge: (p: Pen
                 <TableCell className="text-right">{money(m.sales)}</TableCell>
                 <TableCell>{m.channels.join(', ') || '—'}</TableCell>
                 <TableCell>
-                  <Pill label={m.has_cost ? 'Con costo' : 'Sin costo'} className={m.has_cost ? PILL.green : PILL.amber} />
+                  <Pill label={m.has_cost ? t('Con costo') : t('Sin costo')} className={m.has_cost ? PILL.green : PILL.amber} />
                 </TableCell>
                 <TableCell className="text-right">{count(m.listings)}</TableCell>
                 <TableCell className="text-right">
@@ -143,9 +143,9 @@ function ManualMerge({ onMerge }: { onMerge: (p: Pending) => void }) {
   const known = new Set((products.data ?? []).map((p) => p.sku))
   const problem =
     source && target && source === target
-      ? 'El origen y el destino deben ser distintos.'
+      ? t('El origen y el destino deben ser distintos.')
       : (source && !known.has(source)) || (target && !known.has(target))
-        ? 'Elige SKU de la lista de productos existentes.'
+        ? t('Elige SKU de la lista de productos existentes.')
         : null
   const ready = !!source && !!target && !problem
 

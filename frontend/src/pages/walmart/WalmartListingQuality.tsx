@@ -40,12 +40,12 @@ function light(score: number | null | undefined): Light {
 
 /** Qué mejora cada componente (texto de ayuda para el equipo de listados). */
 const IMPROVES: Record<QualityComponentKey, string> = {
-  offer_score: 'Mejora con ofertas completas y vigentes: precio, existencias y envío configurados en cada artículo.',
-  rating_review_score: 'Sube con más reseñas y mejores calificaciones: pide opiniones tras la entrega y resuelve rápido las quejas.',
-  content_score: 'Sube con títulos, descripciones, imágenes y atributos completos y de buena calidad.',
-  price_score: 'Mejora al acercar el precio al de la competencia en el mismo artículo (revisa el repricer).',
-  shipping_score: 'Mejora con envío rápido y gratuito, plantillas de envío correctas y WFS en los SKU principales.',
-  transactibility_score: 'Sube cuando el artículo se puede comprar sin fricciones: publicado, con stock y sin bloqueos.',
+  offer_score: t('Mejora con ofertas completas y vigentes: precio, existencias y envío configurados en cada artículo.'),
+  rating_review_score: t('Sube con más reseñas y mejores calificaciones: pide opiniones tras la entrega y resuelve rápido las quejas.'),
+  content_score: t('Sube con títulos, descripciones, imágenes y atributos completos y de buena calidad.'),
+  price_score: t('Mejora al acercar el precio al de la competencia en el mismo artículo (revisa el repricer).'),
+  shipping_score: t('Mejora con envío rápido y gratuito, plantillas de envío correctas y WFS en los SKU principales.'),
+  transactibility_score: t('Sube cuando el artículo se puede comprar sin fricciones: publicado, con stock y sin bloqueos.'),
 }
 
 const pts = (v: number | null | undefined) => (v == null ? '—' : v.toFixed(1))
@@ -137,7 +137,7 @@ export function WalmartListingQuality() {
       <PageTitle
         title={t('Calidad del listado')}
         scope={scope}
-        note={d ? `Historial de los últimos ${d.days} días (período global)` : undefined}
+        note={d ? t('Historial de los últimos {{days}} días (período global)', { days: d.days }) : undefined}
       />
 
       <ErrorAlert message={state.error} />
@@ -146,7 +146,7 @@ export function WalmartListingQuality() {
       {d && !latest && <Callout tone="info">{t('Todavía no hay una foto de calidad del listado de Walmart. Aparecerá después de la próxima sincronización.')}</Callout>}
 
       {d && !d.item_level.available && (
-        <Callout tone="info">{t('Calidad por artículo no disponible. {{v}}', { v: d.item_level.reason ?? 'Walmart no la entrega a esta integración.' })}
+        <Callout tone="info">{t('Calidad por artículo no disponible. {{v}}', { v: d.item_level.reason ?? t('Walmart no la entrega a esta integración.') })}
         </Callout>
       )}
 
@@ -206,7 +206,7 @@ export function WalmartListingQuality() {
               <Segmented value={focus} options={focusOptions} onChange={setFocus} label={t('Componente a comparar con el puntaje general')} />
             </div>
             {history.length === 0 ? (
-              empty('Sin historial en este período.')
+              empty(t('Sin historial en este período.'))
             ) : (
               <ComboChart data={history} xKey="date" series={series} xFormat={shortDate} leftFormat={pts} height={300} />
             )}

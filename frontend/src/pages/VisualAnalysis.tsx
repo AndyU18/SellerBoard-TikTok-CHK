@@ -19,7 +19,7 @@ import { insights } from '@/lib/insights'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const METRIC_LABEL: Record<GoalProgress['metric'], string> = { gross_sales: 'Ventas', net_profit: 'Utilidad neta', units: 'Unidades' }
+const METRIC_LABEL: Record<GoalProgress['metric'], string> = { gross_sales: t('Ventas'), net_profit: t('Utilidad neta'), units: t('Unidades') }
 // Las metas son mensuales: siempre las del mes en curso, sin importar el período que se esté analizando.
 const THIS_MONTH = isoDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
 
@@ -62,7 +62,7 @@ function Goals() {
           <BulletChart
             key={g.id}
             label={METRIC_LABEL[g.metric]}
-            sublabel={g.channel ? CHANNEL_LABEL[g.channel] : 'Todos los canales'}
+            sublabel={g.channel ? CHANNEL_LABEL[g.channel] : t('Todos los canales')}
             actual={g.actual}
             projected={g.projected}
             target={g.target}

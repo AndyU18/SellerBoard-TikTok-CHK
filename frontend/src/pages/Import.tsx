@@ -92,8 +92,8 @@ function TikTokSync() {
     try {
       const r = await api.syncTikTok(30)
       setMessage(
-        `Listo: ${r.stats.orders_settled} órdenes liquidadas (${r.imported.inserted} nuevas, ` +
-          `${r.imported.updated} actualizadas); ${r.stats.orders_pending_settlement} pendientes de liquidar.`,
+        t('Listo: {{orders_settled}} órdenes liquidadas ({{inserted}} nuevas, ', { orders_settled: r.stats.orders_settled, inserted: r.imported.inserted }) +
+          t('{{updated}} actualizadas); {{orders_pending_settlement}} pendientes de liquidar.', { updated: r.imported.updated, orders_pending_settlement: r.stats.orders_pending_settlement }),
       )
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e))
@@ -139,10 +139,10 @@ function RedoSync() {
     try {
       const r = await api.syncRedo()
       setMessage(
-        `Listo: ${r.inserted} órdenes nuevas, ${r.updated} actualizadas. ${r.matched_orders} cruzadas con tus ventas; ` +
-          `${r.unmatched_orders} aún sin orden en la base.` +
+        t('Listo: {{inserted}} órdenes nuevas, {{updated}} actualizadas. {{matched_orders}} cruzadas con tus ventas; ', { inserted: r.inserted, updated: r.updated, matched_orders: r.matched_orders }) +
+          t('{{unmatched_orders}} aún sin orden en la base.', { unmatched_orders: r.unmatched_orders }) +
           (r.stats && r.stats.unassigned_charges > 0
-            ? ` ${r.stats.unassigned_charges} cargos sin orden ($${r.stats.unassigned_total}) no se atribuyen a un producto.`
+            ? t(' {{unassigned_charges}} cargos sin orden (${{unassigned_total}}) no se atribuyen a un producto.', { unassigned_charges: r.stats.unassigned_charges, unassigned_total: r.stats.unassigned_total })
             : ''),
       )
     } catch (e) {
@@ -191,8 +191,8 @@ function WalmartSync() {
     try {
       const r = await api.syncWalmart(30)
       setMessage(
-        `Listo: ${r.stats.orders_seen} órdenes (${r.imported.inserted} nuevas, ${r.imported.updated} actualizadas). ` +
-          `Comisión real en ${r.stats.fees_actual} líneas; estimada al 15% en ${r.stats.fees_estimated} hasta que Walmart las liquide.`,
+        t('Listo: {{orders_seen}} órdenes ({{inserted}} nuevas, {{updated}} actualizadas). ', { orders_seen: r.stats.orders_seen, inserted: r.imported.inserted, updated: r.imported.updated }) +
+          t('Comisión real en {{fees_actual}} líneas; estimada al 15% en {{fees_estimated}} hasta que Walmart las liquide.', { fees_actual: r.stats.fees_actual, fees_estimated: r.stats.fees_estimated }),
       )
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e))
@@ -258,7 +258,7 @@ export function Import() {
           kind="shipping-labels"
           title={t('Etiquetas de envío (Redo)')}
           description={t('Costo real de cada etiqueta, cruzado por número de orden y repartido entre los productos de la orden.')}
-          columns="billing-transactions.csv de Redo: Created at, Type, Category, Order, Amount"
+          columns={t('billing-transactions.csv de Redo: Created at, Type, Category, Order, Amount')}
         />
         <TikTokSync />
         <WalmartSync />

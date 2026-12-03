@@ -19,9 +19,9 @@ import { EmptyRows } from './tiktokMoneyUi'
 import { msg, t } from '@/i18n'
 
 const SAME_LIST_NOTICE =
-  'La API de TikTok devuelve la misma lista de productos para la vitrina y para el LIVE: aquí no se puede distinguir cuáles se muestran en cada uno.'
-const NO_PRODUCTS = 'Todavía no hay productos en tu vitrina.'
-const NO_MATCH = 'Ningún producto coincide con la búsqueda.'
+  t('La API de TikTok devuelve la misma lista de productos para la vitrina y para el LIVE: aquí no se puede distinguir cuáles se muestran en cada uno.')
+const NO_PRODUCTS = t('Todavía no hay productos en tu vitrina.')
+const NO_MATCH = t('Ningún producto coincide con la búsqueda.')
 
 type ViewMode = 'gallery' | 'table'
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
@@ -40,14 +40,14 @@ const REVIEW_LABEL: Record<string, { label: string; className: string }> = {
   [UNKNOWN_STATUS]: { label: msg('Sin estado'), className: PILL.slate },
 }
 const INVENTORY_LABEL: Record<string, string> = {
-  IN_STOCK: 'Con inventario',
-  OUT_OF_STOCK: 'Agotado',
-  [UNKNOWN_STATUS]: 'Sin dato',
+  IN_STOCK: t('Con inventario'),
+  OUT_OF_STOCK: t('Agotado'),
+  [UNKNOWN_STATUS]: t('Sin dato'),
 }
 
 const reviewInfo = (status: string | null) => {
   const key = (status ?? UNKNOWN_STATUS).toUpperCase()
-  return REVIEW_LABEL[key] ?? { label: status ?? 'Sin estado', className: PILL.slate }
+  return REVIEW_LABEL[key] ?? { label: status ?? t('Sin estado'), className: PILL.slate }
 }
 const inventoryLabel = (status: string | null) => INVENTORY_LABEL[(status ?? UNKNOWN_STATUS).toUpperCase()] ?? status ?? NO_VALUE
 
@@ -66,7 +66,7 @@ const csvRow = (p: ShowcaseProduct) => ({
   Moneda: p.currency ?? '',
   Revisión: reviewInfo(p.review_status).label,
   Inventario: inventoryLabel(p.inventory_status),
-  Oculto: p.is_hidden ? 'Sí' : 'No',
+  Oculto: p.is_hidden ? t('Sí') : 'No',
 })
 
 function ProductCard({ product }: { product: ShowcaseProduct }) {

@@ -10,7 +10,7 @@ import { tiktokAds, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-const KIND_LABEL: Record<string, string> = { EMAIL_SHA256: 'Correos electrónicos', PHONE_SHA256: 'Teléfonos' }
+const KIND_LABEL: Record<string, string> = { EMAIL_SHA256: t('Correos electrónicos'), PHONE_SHA256: t('Teléfonos') }
 
 /** Audiencias de clientes y guardadas. Crear una audiencia desde una lista de clientes (se hashea en el servidor). */
 export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
@@ -38,8 +38,8 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
     })
     setForm({ name: '', kind: form.kind, text: '', hashed: false })
     setNotice(
-      `Audiencia enviada a TikTok: ${out.submitted} identificadores válidos${out.rejected ? `, ${out.rejected} descartados por formato` : ''}. ` +
-        'TikTok tarda un rato en procesarla y necesita un mínimo de coincidencias para poder usarla.',
+      t('Audiencia enviada a TikTok: {{submitted}} identificadores válidos{{v}}. ', { submitted: out.submitted, v: out.rejected ? t(', {{rejected}} descartados por formato', { rejected: out.rejected }) : '' }) +
+        t('TikTok tarda un rato en procesarla y necesita un mínimo de coincidencias para poder usarla.'),
     )
     setReload((n) => n + 1)
   }
@@ -136,7 +136,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
               {data.data?.saved.map((s) => (
                 <li key={s.id} className="p-2">
                   <div className="font-medium">{s.name ?? s.id}</div>
-                  <div className="text-muted-foreground text-xs">{t('Segmentación: {{v}}', { v: s.targeting.length ? s.targeting.join(', ') : 'sin criterios' })}</div>
+                  <div className="text-muted-foreground text-xs">{t('Segmentación: {{v}}', { v: s.targeting.length ? s.targeting.join(', ') : t('sin criterios') })}</div>
                 </li>
               ))}
             </ul>
@@ -198,7 +198,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
           { label: t('Nombre'), value: form.name.trim() },
           { label: t('Tipo'), value: KIND_LABEL[form.kind] ?? form.kind },
           { label: t('Identificadores a enviar'), value: identifiers.length.toLocaleString('en-US') },
-          { label: t('Formato'), value: form.hashed ? 'Ya en SHA-256' : 'Se convierten a SHA-256 en el servidor' },
+          { label: t('Formato'), value: form.hashed ? t('Ya en SHA-256') : t('Se convierten a SHA-256 en el servidor') },
         ]}
         onConfirm={create}
         onClose={() => setConfirm(null)}

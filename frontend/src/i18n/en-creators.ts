@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés del bloque «Creadores y tráfico»: creativos, rentabilidad por creador, embudo, LIVE, muestras y estrategia de muestras. */
 const creators: Record<string, string> = {
   // ---- Creativos
@@ -32,7 +33,7 @@ const creators: Record<string, string> = {
   Contenido: 'Content',
   Creador: 'Creator',
   'Sin ventas de creadores. Sincroniza TikTok Shop desde Importar.': 'No creator sales. Sync TikTok Shop from Import.',
-  'Video …{{slice}}': 'Video …{{slice}}',
+  'Video …{{slice}}': t('Video …{{slice}}'),
   muestra: 'sample',
   ' ({{orders_pending}} sin liquidar)': ' ({{orders_pending}} unsettled)',
   'Cada venta de afiliado trae el video, LIVE o enlace que la originó. Si una orden viene de varios contenidos, su utilidad se reparte según la base de comisión de cada uno. Ventas = base de comisión de TikTok. Las vistas y el CTR son de los últimos 60 días y solo de los 300 videos con más ventas. No incluye gasto en anuncios (Spark Ads): para eso hace falta autorizar TikTok Ads.':
@@ -94,7 +95,7 @@ const creators: Record<string, string> = {
     'Data from the TikTok Shop analytics API (up to 90 days back). Buyers are added up by day, so a person who bought on two days counts twice. Store traffic is from all TikTok channels, not just your synced orders.',
 
   // ---- LIVE
-  'LIVE shopping': 'LIVE shopping',
+  'LIVE shopping': t('LIVE shopping'),
   '{{count}} de {{count2}} transmisiones no vendieron nada.': '{{count}} of {{count2}} streams sold nothing.',
   'El LIVE aporta muy poco frente a los videos (ver Embudo): la mayoría de las sesiones son de creadores con audiencias pequeñas.':
     'LIVE contributes very little compared to videos (see Funnel): most sessions are from creators with small audiences.',

@@ -15,7 +15,7 @@ import { t } from '@/i18n'
 
 type Metric = 'orders' | 'gross_sales'
 
-const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+const DAYS = [t('Lun'), t('Mar'), t('Mié'), t('Jue'), t('Vie'), t('Sáb'), t('Dom')]
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
 const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`
 const WINDOW = 3 // horas seguidas de la "mejor franja"
@@ -34,7 +34,7 @@ export function Dayparting() {
 
   const isOrders = metric === 'orders'
   const fmt = isOrders ? count : money
-  const label = isOrders ? 'Órdenes' : 'Ventas'
+  const label = isOrders ? t('Órdenes') : t('Ventas')
 
   const { values, hourly, perHour } = useMemo(() => {
     const grid = DAYS.map(() => HOURS.map(() => 0))
@@ -113,8 +113,8 @@ export function Dayparting() {
       </div>
 
       <ChartCard
-        title={t('Mapa de calor día × hora ({{v}})', { v: isOrders ? 'órdenes' : 'ventas' })}
-        subtitle={t('Zona horaria {{v}}. Más oscuro = más {{v2}}. Clic en una celda para ver esa hora por día.', { v: data.data?.timezone ?? '—', v2: isOrders ? 'órdenes' : 'ventas' })}
+        title={t('Mapa de calor día × hora ({{v}})', { v: isOrders ? t('órdenes') : t('ventas') })}
+        subtitle={t('Zona horaria {{v}}. Más oscuro = más {{v2}}. Clic en una celda para ver esa hora por día.', { v: data.data?.timezone ?? '—', v2: isOrders ? t('órdenes') : t('ventas') })}
         csv={(data.data?.cells ?? []).map((c) => ({ dia: DAYS[c.weekday], hora: hourLabel(c.hour), ordenes: c.orders, unidades: c.units, ventas: c.gross_sales }))}
         filename="horas-pico-mapa"
       >
@@ -124,7 +124,7 @@ export function Dayparting() {
             colLabels={HOURS.map(String)}
             values={values}
             format={fmt}
-            unit={isOrders ? 'órdenes' : 'en ventas'}
+            unit={isOrders ? t('órdenes') : t('en ventas')}
             onCellClick={(_r, c) => setPicked((p) => (p === c ? null : c))}
           />
         </AsyncBody>

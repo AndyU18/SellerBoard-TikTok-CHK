@@ -52,7 +52,7 @@ export function RedoCharges() {
   }
 
   const download = () => {
-    const header = ['Fecha', 'Orden', 'Tipo', 'Monto', 'Nota']
+    const header = [t('Fecha'), t('Orden'), t('Tipo'), t('Monto'), t('Nota')]
     const lines = [header, ...rows.map((r) => [r.created_at.slice(0, 10), r.order, r.label, r.amount.toFixed(2), r.note])]
     const body = lines.map((l) => l.map(csvCell).join(',')).join('\r\n')
     const blob = new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' })
@@ -119,7 +119,7 @@ export function RedoCharges() {
         </CardContent>
       </Card>
 
-      <div className="text-muted-foreground text-xs">{t('Período global: {{v}} (se cambia arriba, en la barra de período).', { v: start ? `${start} a ${end}` : 'todo el historial' })}</div>
+      <div className="text-muted-foreground text-xs">{t('Período global: {{v}} (se cambia arriba, en la barra de período).', { v: start ? `${start} a ${end}` : t('todo el historial') })}</div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
@@ -155,7 +155,7 @@ export function RedoCharges() {
       </div>
 
       <div className="text-sm">
-        <strong>{count(total)}</strong> cargos · total filtrado{' '}
+        <strong>{count(total)}</strong> {t('cargos · total filtrado')}{' '}
         <strong className={(d?.amount ?? 0) < 0 ? 'text-green-700' : ''}>{money(d?.amount ?? 0)}</strong>
       </div>
 

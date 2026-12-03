@@ -1,13 +1,14 @@
+import { t } from '@/i18n'
 /** Inglés del hub de TikTok, parte 1: videos orgánicos, promociones, catálogo, cupones, creador (oportunidades, pedidos, perfil, vitrina) y bandeja de servicio al cliente. */
 const tiktok1: Record<string, string> = {
   // ---- Video orgánico
   'Detalle del video: {{title}}': 'Video detail: {{title}}',
   'Publicado el {{longDate}}{{v}} · duración {{clock}}': 'Published on {{longDate}}{{v}} · duration {{clock}}',
   ' (hace {{d}} d)': ' ({{d}} d ago)',
-  Likes: 'Likes',
+  Likes: t('Likes'),
   Comentarios: 'Comments',
   Compartidos: 'Shares',
-  Engagement: 'Engagement',
+  Engagement: t('Engagement'),
   'Vistas por día': 'Views per day',
   'Vistas ganadas ({{v}} d)': 'Views gained ({{v}} d)',
 
@@ -45,7 +46,7 @@ const tiktok1: Record<string, string> = {
   Baja: 'Low',
   'Auditoría: {{label}}': 'Audit: {{label}}',
   'Calidad: {{label}}': 'Quality: {{label}}',
-  '{{priceText}} · GMV {{money}}': '{{priceText}} · GMV {{money}}',
+  '{{priceText}} · GMV {{money}}': t('{{priceText}} · GMV {{money}}'),
   'Productos con problemas ({{count}})': 'Products with issues ({{count}})',
   'Motivos de la auditoría': 'Audit reasons',
   'SKU (precio)': 'SKU (price)',
@@ -287,7 +288,7 @@ const tiktok1: Record<string, string> = {
   'Conversaciones ({{count}})': 'Conversations ({{count}})',
   Comprador: 'Buyer',
   Vendedor: 'Seller',
-  Bot: 'Bot',
+  Bot: t('Bot'),
   '{{NO_VALUE}} en "Espera" significa que la conversación no está esperando al vendedor.': '{{NO_VALUE}} under “Wait” means the conversation is not waiting for the seller.',
   'Lista con estado, categoría y espera.': 'List with status, category and wait.',
 }

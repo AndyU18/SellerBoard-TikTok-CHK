@@ -19,7 +19,7 @@ import { monthLabel, NUM_CELL, shortDate, statusLabel } from './tiktokMoneyForma
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
 import { t } from '@/i18n'
 
-const NO_WITHDRAWALS = 'No hay retiros de TikTok Shop en este período.'
+const NO_WITHDRAWALS = t('No hay retiros de TikTok Shop en este período.')
 
 type SortKey = 'created_at' | 'withdrawal_id' | 'type' | 'status' | 'amount'
 const TEXT_KEYS: readonly SortKey[] = ['withdrawal_id', 'type', 'status']
@@ -149,7 +149,7 @@ export function TikTokWithdrawals() {
           {rows.length > 0 ? (
             <WithdrawalsTable rows={rows} sort={sort} onSort={(k) => setSort((cur) => nextSort(cur, k, TEXT_KEYS))} />
           ) : (
-            <EmptyRows loading={report.loading} message={all.length ? 'Ningún retiro coincide con la búsqueda.' : NO_WITHDRAWALS} />
+            <EmptyRows loading={report.loading} message={all.length ? t('Ningún retiro coincide con la búsqueda.') : NO_WITHDRAWALS} />
           )}
         </CardContent>
       </Card>

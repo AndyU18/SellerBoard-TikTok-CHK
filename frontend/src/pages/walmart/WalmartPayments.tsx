@@ -15,7 +15,7 @@ import { CsvButton, PageTitle } from './walmartUi'
 import { t } from '@/i18n'
 
 const num = 'text-right whitespace-nowrap tabular-nums'
-const NO_SALES = 'No hay ventas de Walmart en este período.'
+const NO_SALES = t('No hay ventas de Walmart en este período.')
 
 type MonthFigures = PaymentsFigures & { month: string }
 
@@ -106,12 +106,12 @@ export function WalmartPayments() {
       {data && <EstimateNotice data={data} />}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title={t('Comisión total')} value={k ? money(k.fees) : '—'} hint={k ? `sobre ${money(k.sales)} de ventas` : undefined} />
+        <Kpi title={t('Comisión total')} value={k ? money(k.fees) : '—'} hint={k ? t('sobre {{money}} de ventas', { money: money(k.sales) }) : undefined} />
         <Kpi title={t('% efectivo de comisión')} value={k ? pct1(k.effective_pct) : '—'} hint={t('comisión total / ventas')} />
         <Kpi
           title={t('Comisión estimada (sin conciliar)')}
           value={k ? money(k.fees_estimated) : '—'}
-          hint={k ? `${count(k.estimated_orders)} órdenes · ${pct1(k.estimated_fees_pct)} de la comisión` : undefined}
+          hint={k ? t('{{count}} órdenes · {{pct1}} de la comisión', { count: count(k.estimated_orders), pct1: pct1(k.estimated_fees_pct) }) : undefined}
           className={k && k.estimated_orders ? 'text-amber-600' : ''}
         />
         <Kpi
@@ -170,7 +170,7 @@ export function WalmartPayments() {
           filename="walmart-ajustes"
           csv={(data?.by_adjustment ?? []).map((a) => ({ Tipo: a.label, Monto: a.amount }))}
         >
-          {slices.length === 0 ? empty('No hay ajustes en este período.') : <Donut slices={slices} format={money} centerLabel="ajustes" />}
+          {slices.length === 0 ? empty(t('No hay ajustes en este período.')) : <Donut slices={slices} format={money} centerLabel="ajustes" />}
         </ChartCard>
         <Card>
           <CardContent className="space-y-2 pt-4 text-sm">

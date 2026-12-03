@@ -82,7 +82,7 @@ export function IncomeStatement({ className = '' }: { className?: string }) {
   return (
     <ChartCard
       title={t('Estado de resultados — {{description}}', { description })}
-      subtitle={t('{{label}}{{v}}. Toca Ventas para ver el desglose por canal.', { label, v: range.start ? ` · ${range.start} a ${range.end}` : ' · todo el historial' })}
+      subtitle={t('{{label}}{{v}}. Toca Ventas para ver el desglose por canal.', { label, v: range.start ? ` · ${range.start} a ${range.end}` : t('· todo el historial') })}
       csv={csv}
       filename={`estado-de-resultados-${tab}`}
       className={className}
@@ -106,7 +106,7 @@ export function IncomeStatement({ className = '' }: { className?: string }) {
       ) : !totals ? (
         !data.error && <EmptyChart>{t('Sin ventas en este período.')}</EmptyChart>
       ) : (
-        <ExpandableTable columns={['Monto', '% ventas']} rows={rows} />
+        <ExpandableTable columns={[t('Monto'), t('% ventas')]} rows={rows} />
       )}
     </ChartCard>
   )

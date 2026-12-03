@@ -11,7 +11,7 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const RANGES = [7, 14, 30, 90]
-const COUNT_LABEL = { campaigns: 'Campañas', adgroups: 'Grupos de anuncios', ads: 'Anuncios' } as const
+const COUNT_LABEL = { campaigns: t('Campañas'), adgroups: t('Grupos de anuncios'), ads: t('Anuncios') } as const
 
 /** Panorama de la cuenta: gasto y resultados del periodo, qué hay creado y qué módulos de la API responden. */
 export function AdsOverview({ ctx }: { ctx: AdsContext }) {
@@ -75,8 +75,8 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
 
           {empty && (
             <Callout tone="info">{t('No hay gasto ni entrega en este periodo. {{v}}', { v: d.counts.campaigns.total === 0
-                ? 'La cuenta todavía no tiene campañas: crea una en la pestaña Campañas (siempre se crea apagada).'
-                : 'Hay campañas, pero ninguna entregó anuncios en estos días.' })}
+                ? t('La cuenta todavía no tiene campañas: crea una en la pestaña Campañas (siempre se crea apagada).')
+                : t('Hay campañas, pero ninguna entregó anuncios en estos días.') })}
             </Callout>
           )}
 
@@ -169,7 +169,7 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
                       <tr key={h.module} className="border-t" title={h.error ?? h.endpoint}>
                         <td className={TD}>{h.module}</td>
                         <td className={TD}>
-                          <Pill label={h.ok ? 'Responde' : 'Rechazado'} className={h.ok ? PILL.green : PILL.red} />
+                          <Pill label={h.ok ? 'Responde' : t('Rechazado')} className={h.ok ? PILL.green : PILL.red} />
                           {h.error && <span className="ml-2 text-red-700">{h.error}</span>}
                         </td>
                         <td className={TD}>{h.count ?? '—'}</td>

@@ -44,7 +44,7 @@ type BooleanFilter = 'hideNoSamples' | 'onlyWorking'
 const ALL = ''
 const NAME_MAX = 28
 const CATEGORY_MAX = 36
-const NO_CATEGORY = 'sin categoría'
+const NO_CATEGORY = t('sin categoría')
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
   { value: 'gallery', label: msg('Galería') },
   { value: 'table', label: msg('Tabla') },
@@ -55,7 +55,7 @@ const TOGGLES: { key: BooleanFilter; label: string }[] = [
 ]
 const INITIAL_FILTERS: Filters = { category: ALL, minFollowers: 0, sort: 'score', hideNoSamples: false, onlyWorking: false }
 /** Las columnas que el backend sabe ordenar (siempre de mayor a menor). */
-const SORT_LABEL: Record<MarketSort, string> = { score: 'Puntaje', followers: 'Seguidores', gmv: 'GMV', newest: 'Más recientes' }
+const SORT_LABEL: Record<MarketSort, string> = { score: t('Puntaje'), followers: t('Seguidores'), gmv: 'GMV', newest: t('Más recientes') }
 const sortState = (key: MarketSort): SortState<MarketSort> => ({ key, dir: -1 })
 
 function ToggleFilter({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
@@ -197,7 +197,7 @@ const csvRow = (c: MarketCreator) => {
     Puntaje: c.score,
     [partLabel('ajuste')]: part('ajuste'),
     [partLabel('rendimiento')]: part('rendimiento'),
-    [partLabel('tamaño')]: part('tamaño'),
+    [partLabel(t('tamaño'))]: part(t('tamaño')),
     Recomendación: c.recommendation,
     'Razón de la relación': c.relation_reason,
   }
@@ -259,7 +259,7 @@ export function TikTokMarketCreators({ onOpenTab }: { onOpenTab?: (tab: string) 
       <MarketCoverageNotice status={status.data} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title={t('Creadores cargados')} value={s ? count(s.creators) : NO_VALUE} hint={s ? `${count(s.new)} nuevos esta semana` : undefined} />
+        <Kpi title={t('Creadores cargados')} value={s ? count(s.creators) : NO_VALUE} hint={s ? t('{{count}} nuevos esta semana', { count: count(s.new) }) : undefined} />
         <Kpi title={t('Cobertura con GMV exacto')} value={pct1(exactGmvShare(status.data))} hint={t('el resto trae solo un rango')} />
         <Kpi title={t('Candidatos fuertes')} value={s ? count(s.candidates) : NO_VALUE} hint={t('buen ajuste, rendimiento y tamaño')} />
         <Kpi title={t('A evitar')} value={s ? count(s.excluded) : NO_VALUE} hint={t('sin ventas tras muestras, pausados o que ya trabajamos')} className={s && s.excluded > 0 ? 'text-red-600' : ''} />
@@ -267,7 +267,7 @@ export function TikTokMarketCreators({ onOpenTab }: { onOpenTab?: (tab: string) 
 
       <Card>
         <CardHeader className="space-y-3">
-          <CardTitle>{t('Creadores ({{count}}{{v}})', { count: count(total), v: clientFiltered ? ` entre los ${MAX_LIMIT} primeros` : '' })}</CardTitle>
+          <CardTitle>{t('Creadores ({{count}}{{v}})', { count: count(total), v: clientFiltered ? t(' entre los {{MAX_LIMIT}} primeros', { MAX_LIMIT }) : '' })}</CardTitle>
           <div className="flex flex-wrap items-end gap-3">
             <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(0) }} placeholder={t('Buscar por usuario')} />
             <CategorySelect value={category} options={categories} onChange={(v) => update({ category: v })} />

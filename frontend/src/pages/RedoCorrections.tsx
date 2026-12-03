@@ -17,12 +17,12 @@ import { t } from '@/i18n'
 type SortKey = 'sku' | 'shipped_orders' | 'orders_with_correction' | 'correction_rate' | 'correction_amount' | 'avg_correction' | 'correction_pct_of_labels'
 
 const TOP_BARS = 10
-const NORMAL = 'Sin alerta'
-const FLAGGED = 'Revisar medidas'
+const NORMAL = t('Sin alerta')
+const FLAGGED = t('Revisar medidas')
 
 function downloadCsv(rows: RedoSkuCorrection[]) {
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const head = ['SKU', 'Producto', 'Ordenes enviadas', 'Ordenes con correccion', 'Tasa de correccion %', 'Monto de correcciones', 'Correccion promedio', 'Costo de etiquetas', '% sobre etiquetas', 'Motivos principales', 'Revisar medidas']
+  const head = ['SKU', t('Producto'), 'Ordenes enviadas', t('Ordenes con correccion'), t('Tasa de correccion %'), t('Monto de correcciones'), 'Correccion promedio', t('Costo de etiquetas'), t('% sobre etiquetas'), t('Motivos principales'), t('Revisar medidas')]
   const body = rows.map((r) => [
     r.sku,
     r.name,
@@ -34,7 +34,7 @@ function downloadCsv(rows: RedoSkuCorrection[]) {
     r.label_cost,
     r.correction_pct_of_labels == null ? '' : Math.round(r.correction_pct_of_labels * 10000) / 100,
     r.top_reasons.map((tt) => `${tt.reason} (${tt.count})`).join(' | '),
-    r.flag ? 'sí' : 'no',
+    r.flag ? t('sí') : t('no'),
   ])
   const text = [head, ...body].map((line) => line.map(esc).join(',')).join('\n')
   const url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }))
@@ -144,7 +144,7 @@ export function RedoCorrections() {
           csv={topBars.map((r) => ({ SKU: r.sku, Producto: r.name, Correcciones: r.correction_amount, 'Tasa %': Math.round(r.correction_rate * 10000) / 100 }))}
         >
           {topBars.length === 0 ? (
-            empty('Sin correcciones atribuidas a SKUs en este período.')
+            empty(t('Sin correcciones atribuidas a SKUs en este período.'))
           ) : (
             <ul className="space-y-2">
               {topBars.map((r) => (
@@ -171,7 +171,7 @@ export function RedoCorrections() {
           filename="redo-correcciones-motivos"
           csv={(s?.reasons ?? []).map((r) => ({ Motivo: r.reason, Veces: r.count, Monto: r.amount }))}
         >
-          {reasonSlices.length === 0 ? empty('Sin correcciones en este período.') : <Donut slices={reasonSlices} format={money} centerLabel="en correcciones" />}
+          {reasonSlices.length === 0 ? empty(t('Sin correcciones en este período.')) : <Donut slices={reasonSlices} format={money} centerLabel={t('en correcciones')} />}
         </ChartCard>
       </div>
 
@@ -182,13 +182,13 @@ export function RedoCorrections() {
         csv={bubbles.map((b) => ({ SKU: b.id, 'Ordenes enviadas': b.x, 'Tasa de correccion': b.y, 'Monto': b.z }))}
       >
         {bubbles.length === 0 ? (
-          empty('Sin SKUs con etiquetas en este período.')
+          empty(t('Sin SKUs con etiquetas en este período.'))
         ) : (
           <BubbleChart
             points={bubbles}
-            xLabel="Órdenes enviadas"
-            yLabel="Tasa de corrección"
-            zLabel="Monto de correcciones"
+            xLabel={t('Órdenes enviadas')}
+            yLabel={t('Tasa de corrección')}
+            zLabel={t('Monto de correcciones')}
             xFormat={count}
             yFormat={(v) => `${Math.round(v * 100)}%`}
             zFormat={money}
@@ -211,8 +211,7 @@ export function RedoCorrections() {
               className="h-9 w-full rounded-md border px-3 text-sm sm:w-56"
             />
             <label className="flex items-center gap-1.5 text-xs">
-              <input type="checkbox" checked={onlyFlagged} onChange={(e) => setOnlyFlagged(e.target.checked)} />
-              Solo marcados
+              <input type="checkbox" checked={onlyFlagged} onChange={(e) => setOnlyFlagged(e.target.checked)} /> {t('Solo marcados')}
             </label>
             <button
               type="button"
@@ -229,10 +228,10 @@ export function RedoCorrections() {
             <TableHeader>
               <TableRow>
                 {head('sku', 'SKU', false)}
-                {head('shipped_orders', 'Órdenes')}
-                {head('orders_with_correction', 'Con corrección')}
-                {head('correction_rate', 'Tasa')}
-                {head('correction_amount', 'Monto')}
+                {head('shipped_orders', t('Órdenes'))}
+                {head('orders_with_correction', t('Con corrección'))}
+                {head('correction_rate', t('Tasa'))}
+                {head('correction_amount', t('Monto'))}
                 {head('avg_correction', 'Promedio')}
                 {head('correction_pct_of_labels', '% etiquetas')}
                 <TableHead>{t('Motivos principales')}</TableHead>

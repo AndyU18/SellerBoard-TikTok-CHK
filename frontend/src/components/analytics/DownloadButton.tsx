@@ -29,7 +29,7 @@ export function DownloadButton({
     try {
       setDone((await onDownload()) || 'Descargado')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo descargar')
+      setError(e instanceof Error ? e.message : t('No se pudo descargar'))
     } finally {
       setBusy(false)
     }

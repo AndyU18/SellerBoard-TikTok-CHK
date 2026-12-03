@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés del hub de TikTok, parte 2: servicio al cliente (panorama y tiempos), mercado de creadores, órdenes y TikTok orgánico (conexión, hashtags, resumen). */
 const tiktok2: Record<string, string> = {
   // ---- Servicio al cliente: panorama
@@ -53,8 +54,8 @@ const tiktok2: Record<string, string> = {
   'Oficial (TikTok)': 'Official (TikTok)',
   'Qué mide': 'What it measures',
   'Primera respuesta humana a conversaciones con mensaje de comprador, últimos {{days}} días{{v}}.': 'First human reply to conversations with a buyer message, last {{days}} days{{v}}.',
-  Percentiles: 'Percentiles',
-  p90: 'p90',
+  Percentiles: t('Percentiles'),
+  p90: t('p90'),
   '9 de cada 10 se responden antes': '9 out of 10 are answered sooner',
   'En 1 h': 'Within 1 h',
   'En 24 h': 'Within 24 h',
@@ -89,7 +90,7 @@ const tiktok2: Record<string, string> = {
   Mostrando: 'Showing',
   'de un máximo de {{MAX_SHORTLIST}}': 'of a maximum of {{MAX_SHORTLIST}}',
   'Mejor puntaje': 'Best score',
-  Shortlist: 'Shortlist',
+  Shortlist: t('Shortlist'),
   'Cuántos mostrar': 'How many to show',
   'Comparación de puntajes': 'Score comparison',
   'Puntaje de candidato (0 a 100) de cada creador de la lista.': 'Candidate score (0 to 100) of each creator on the list.',
@@ -110,7 +111,7 @@ const tiktok2: Record<string, string> = {
   'Ocultar a los que no debemos enviar muestras': 'Hide those we should not send samples to',
   'Solo los que ya trabajamos': 'Only those we already work with',
   Seguidores: 'Followers',
-  'Engagement*': 'Engagement*',
+  'Engagement*': t('Engagement*'),
   Desglose: 'Breakdown',
   'Mercado de creadores afiliados de TikTok Shop (datos públicos). Solo lectura.': 'TikTok Shop affiliate creator market (public data). Read-only.',
   'Creadores cargados': 'Creators loaded',
@@ -222,7 +223,7 @@ const tiktok2: Record<string, string> = {
   'Conectar cuenta': 'Connect account',
 
   // ---- Orgánico: hashtags y resumen
-  Hashtags: 'Hashtags',
+  Hashtags: t('Hashtags'),
   Menciones: 'Mentions',
   'Vistas medias': 'Average views',
   'Vistas totales': 'Total views',

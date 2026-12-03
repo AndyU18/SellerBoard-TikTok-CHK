@@ -16,13 +16,13 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const STATUS_LABEL: Record<string, string> = {
-  DELIVERED: 'Entregada',
-  COMPLETED: 'Completada',
-  IN_TRANSIT: 'En tránsito',
-  CANCELLED: 'Cancelada',
-  AWAITING_SHIPMENT: 'Por enviar',
-  AWAITING_COLLECTION: 'Esperando recolección',
-  ON_HOLD: 'En espera',
+  DELIVERED: t('Entregada'),
+  COMPLETED: t('Completada'),
+  IN_TRANSIT: t('En tránsito'),
+  CANCELLED: t('Cancelada'),
+  AWAITING_SHIPMENT: t('Por enviar'),
+  AWAITING_COLLECTION: t('Esperando recolección'),
+  ON_HOLD: t('En espera'),
 }
 
 const hours = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)} h`)
@@ -59,7 +59,7 @@ export function Logistics() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{t('Logística y entregas')}</h1>
       </div>
-      <ChannelOnlyNotice channels={['tiktok_shop']} what="Los tiempos de envío y transportistas" />
+      <ChannelOnlyNotice channels={['tiktok_shop']} what={t('Los tiempos de envío y transportistas')} />
       <SellerPerformance />
 
       <ErrorAlert message={data.error} />
@@ -104,9 +104,9 @@ export function Logistics() {
         >
           <AsyncBody state={data} empty={carriers.length === 0}>
             <HBars
-              data={carriers.map((c) => ({ id: c.carrier, label: c.carrier, value: c.transit_days_avg ?? 0, extra: `${count(c.shipments)} envíos · ${count(c.delivered)} entregados` }))}
+              data={carriers.map((c) => ({ id: c.carrier, label: c.carrier, value: c.transit_days_avg ?? 0, extra: t('{{count}} envíos · {{count2}} entregados', { count: count(c.shipments), count2: count(c.delivered) }) }))}
               format={(v) => `${v.toFixed(1)} d`}
-              valueLabel="Tránsito"
+              valueLabel={t('Tránsito')}
             />
           </AsyncBody>
         </ChartCard>
@@ -116,7 +116,7 @@ export function Logistics() {
           filename="estado-de-ordenes"
         >
           <AsyncBody state={data} empty={statusSlices.length === 0}>
-            <Donut slices={statusSlices} format={count} centerLabel="órdenes" />
+            <Donut slices={statusSlices} format={count} centerLabel={t('órdenes')} />
           </AsyncBody>
         </ChartCard>
       </div>

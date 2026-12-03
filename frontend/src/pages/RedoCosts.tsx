@@ -143,7 +143,7 @@ export function RedoCosts() {
   const metricFmt = metric === 'share_of_sales' ? pctAxis : money
   const mapData = (d?.by_state ?? [])
     .filter((s) => s[metric] != null)
-    .map((s) => ({ state: s.key, value: s[metric] as number, extra: `${s.orders} órdenes` }))
+    .map((s) => ({ state: s.key, value: s[metric] as number, extra: t('{{orders}} órdenes', { orders: s.orders }) }))
 
   const pickState = (name: string) => {
     const next = selState === name ? null : name
@@ -189,9 +189,7 @@ export function RedoCosts() {
 
       {(d?.unmatched_orders ?? 0) > 0 && (
         <Callout tone="warning">
-          <strong>{t('{{count}} órdenes con etiqueta no están en las ventas de la app', { count: count(d?.unmatched_orders) })}</strong> (TikTok
-          sin sincronizar, Shopify sin integrar u otras), así que no aparecen en las tablas por canal y por estado.
-          Las {count(d?.matched_orders)} restantes sí se pudieron comparar con su venta.
+          <strong>{t('{{count}} órdenes con etiqueta no están en las ventas de la app', { count: count(d?.unmatched_orders) })}</strong> {t('(TikTok sin sincronizar, Shopify sin integrar u otras), así que no aparecen en las tablas por canal y por estado.')} {t('Las {{count}} restantes sí se pudieron comparar con su venta.', { count: count(d?.matched_orders) })}
         </Callout>
       )}
 
@@ -209,7 +207,7 @@ export function RedoCosts() {
         }))}
       >
         {channels.length === 0 ? (
-          empty('Sin órdenes comparables con ventas en este período.')
+          empty(t('Sin órdenes comparables con ventas en este período.'))
         ) : (
           <div className="space-y-4">
             <ComboChart
@@ -268,7 +266,7 @@ export function RedoCosts() {
         actions={<Segmented label={t('Métrica del mapa')} value={metric} options={METRICS} onChange={setMetric} />}
       >
         {mapData.length === 0 ? (
-          empty('Sin datos por estado.')
+          empty(t('Sin datos por estado.'))
         ) : (
           <UsTileMap
             data={mapData}
@@ -276,7 +274,7 @@ export function RedoCosts() {
             selected={selState}
             onStateClick={pickState}
             describe={(name, v, extra) =>
-              v == null ? `${name}: sin datos` : `${name}: ${metricFmt(v)} (${METRICS.find((m) => m.value === metric)?.label.toLowerCase()}) · ${extra ?? ''}`
+              v == null ? t('{{name}}: sin datos', { name }) : `${name}: ${metricFmt(v)} (${METRICS.find((m) => m.value === metric)?.label.toLowerCase()}) · ${extra ?? ''}`
             }
           />
         )}
@@ -292,9 +290,9 @@ export function RedoCosts() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  {head('key', 'Estado', false)}
-                  {head('orders', 'Órdenes')}
-                  {head('cost', 'Costo')}
+                  {head('key', t('Estado'), false)}
+                  {head('orders', t('Órdenes'))}
+                  {head('cost', t('Costo'))}
                   {head('avg_cost', 'Promedio')}
                   {head('share_of_sales', '% venta')}
                 </TableRow>
@@ -338,13 +336,13 @@ export function RedoCosts() {
           csv={(d?.distribution ?? []).map((b) => ({ Rango: b.bucket, Ordenes: b.orders }))}
         >
           {Math.max(0, ...(d?.distribution ?? []).map((b) => b.orders)) === 0 ? (
-            empty('Sin órdenes con costo en este período.')
+            empty(t('Sin órdenes con costo en este período.'))
           ) : (
             <ComboChart
               data={d?.distribution ?? []}
               xKey="bucket"
               leftFormat={(v) => String(v)}
-              series={[{ key: 'orders', label: t('Órdenes'), type: 'bar', color: '#2563eb', format: (v) => `${count(v)} órdenes` }]}
+              series={[{ key: 'orders', label: t('Órdenes'), type: 'bar', color: '#2563eb', format: (v) => t('{{count}} órdenes', { count: count(v) }) }]}
               onPointClick={(row) => setBucket((b) => (b === row.bucket ? null : String(row.bucket)))}
             />
           )}
@@ -363,14 +361,14 @@ export function RedoCosts() {
         csv={bubbles.map((b) => ({ Orden: b.id, Origen: b.group, Costo: b.x, 'Correccion del carrier': b.y, 'Venta neta': b.z }))}
       >
         {bubbles.length === 0 ? (
-          empty('Sin órdenes en este período.')
+          empty(t('Sin órdenes en este período.'))
         ) : (
           <>
             <BubbleChart
               points={bubbles}
-              xLabel="Costo de la orden"
-              yLabel="Corrección del carrier"
-              zLabel="Venta neta"
+              xLabel={t('Costo de la orden')}
+              yLabel={t('Corrección del carrier')}
+              zLabel={t('Venta neta')}
               xFormat={money}
               yFormat={money}
               zFormat={money}
@@ -390,7 +388,7 @@ export function RedoCosts() {
           <CardTitle>{t('Las 25 órdenes más caras{{v}}', { v: bucket ? ` · ${bucket}` : '' })}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <OrdersTable rows={topOrders} focus={focusOrder} empty={data.loading ? 'Cargando…' : 'Sin órdenes en este periodo o rango.'} />
+          <OrdersTable rows={topOrders} focus={focusOrder} empty={data.loading ? t('Cargando…') : t('Sin órdenes en este periodo o rango.')} />
         </CardContent>
       </Card>
 
@@ -402,7 +400,7 @@ export function RedoCosts() {
           <OrdersTable
             rows={relabeled}
             focus={focusOrder}
-            empty={data.loading ? 'Cargando…' : 'Ninguna orden re-etiquetada en este periodo o rango.'}
+            empty={data.loading ? t('Cargando…') : t('Ninguna orden re-etiquetada en este periodo o rango.')}
           />
         </CardContent>
       </Card>

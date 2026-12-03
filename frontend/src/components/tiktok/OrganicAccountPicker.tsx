@@ -36,7 +36,7 @@ export function OrganicAccountPicker() {
       >
         <option value="">{t('Automática (la de más seguidores)')}</option>
         {list.map((a) => (
-          <option key={a.account_key} value={a.account_key}>{t('@{{v}}{{v2}} · {{videos_tracked}} videos', { v: a.username ?? a.account_key, v2: a.followers != null ? ` · ${compact.format(a.followers)} seguidores` : '', videos_tracked: a.videos_tracked })}</option>
+          <option key={a.account_key} value={a.account_key}>{t('@{{v}}{{v2}} · {{videos_tracked}} videos', { v: a.username ?? a.account_key, v2: a.followers != null ? t(' · {{n}} seguidores', { n: compact.format(a.followers) }) : '', videos_tracked: a.videos_tracked })}</option>
         ))}
       </select>
     </div>

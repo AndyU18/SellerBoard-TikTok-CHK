@@ -4,7 +4,7 @@ import type { PromoActivity } from '@/lib/tiktokPromos'
 
 import { GROUP_LABEL, GROUP_STYLE, statusStyle, type PromoGroup } from './promoStatus'
 import { dateRange, toMs } from './tiktokFormat'
-import { t } from '@/i18n'
+import { getLang, t } from '@/i18n'
 
 const DAY_MS = 86_400_000
 const MIN_BAR_PERCENT = 1.5
@@ -69,7 +69,7 @@ export function PromoGantt({
             const width = Math.max(pos(end) - left, MIN_BAR_PERCENT)
             const style = statusStyle(activity.status)
             const name = activity.title ?? activity.activity_id
-            const range = `${dateRange(activity.begin_at, activity.end_at)}${openEnded ? ' (sin fecha de fin)' : ''}`
+            const range = `${dateRange(activity.begin_at, activity.end_at)}${openEnded ? t('(sin fecha de fin)') : ''}`
             const selected = selectedId === activity.activity_id
             return (
               <li key={activity.activity_id} className="grid grid-cols-[10rem_1fr] items-center gap-2 border-b px-2 py-1 last:border-b-0 sm:grid-cols-[14rem_1fr]">
@@ -94,7 +94,7 @@ export function PromoGantt({
         </ul>
       </div>
       <p className="text-muted-foreground mt-1 text-xs">
-        {t('{{toLocaleDateString}} → {{toLocaleDateString2}}. Haz clic en una barra para ver sus productos.', { toLocaleDateString: new Date(min).toLocaleDateString('es-US', { dateStyle: 'medium' }), toLocaleDateString2: new Date(max).toLocaleDateString('es-US', { dateStyle: 'medium' }) })}</p>
+        {t('{{toLocaleDateString}} → {{toLocaleDateString2}}. Haz clic en una barra para ver sus productos.', { toLocaleDateString: new Date(min).toLocaleDateString(getLang() === 'en' ? 'en-US' : 'es-US', { dateStyle: 'medium' }), toLocaleDateString2: new Date(max).toLocaleDateString(getLang() === 'en' ? 'en-US' : 'es-US', { dateStyle: 'medium' }) })}</p>
     </div>
   )
 }

@@ -53,8 +53,8 @@ function BestWorst({ title, rows }: { title: string; rows: SlotRow[] }) {
       <CardContent className="space-y-2 text-sm">
         {best ? (
           <ul className="space-y-1">
-            {line('Más rápida', best)}
-            {line('Más lenta', worst)}
+            {line(t('Más rápida'), best)}
+            {line(t('Más lenta'), worst)}
           </ul>
         ) : (
           <p className="text-muted-foreground">{t('Aún no hay respuestas para comparar franjas.')}</p>
@@ -68,8 +68,8 @@ function BestWorst({ title, rows }: { title: string; rows: SlotRow[] }) {
 function Comparison({ own, official }: { own: CsResponseSummary; official: CsOfficialTotals | null }) {
   const hasOfficial = official != null && official.days_with_data > 0
   const rows = [
-    { metric: 'Tiempo de respuesta', own: durationText(own.avg_seconds), official: hasOfficial ? durationText(official.response_seconds) : NO_VALUE, note: t('Media de la primera respuesta humana') },
-    { metric: '% de respuesta', own: pctText(own.response_rate_pct), official: hasOfficial ? pctText(official.response_percentage) : NO_VALUE, note: t('Conversaciones con mensaje de comprador que recibieron respuesta') },
+    { metric: t('Tiempo de respuesta'), own: durationText(own.avg_seconds), official: hasOfficial ? durationText(official.response_seconds) : NO_VALUE, note: t('Media de la primera respuesta humana') },
+    { metric: t('% de respuesta'), own: pctText(own.response_rate_pct), official: hasOfficial ? pctText(official.response_percentage) : NO_VALUE, note: t('Conversaciones con mensaje de comprador que recibieron respuesta') },
   ]
   return (
     <Card>
@@ -123,7 +123,7 @@ export function TikTokCsResponseTimes() {
     <div className="space-y-6 p-6">
       <ServiceHeader
         title={t('Tiempos de respuesta')}
-        note={t('Primera respuesta humana a conversaciones con mensaje de comprador, últimos {{days}} días{{v}}.', { days, v: report ? `. Horas y días en la zona ${report.timezone}` : '' })}
+        note={t('Primera respuesta humana a conversaciones con mensaje de comprador, últimos {{days}} días{{v}}.', { days, v: report ? t('. Horas y días en la zona {{timezone}}', { timezone: report.timezone }) : '' })}
       />
 
       <ErrorAlert message={data.error} />
@@ -182,7 +182,7 @@ export function TikTokCsResponseTimes() {
             title={t('Mapa de calor: tiempo mediano por hora')}
             subtitle={t('Más oscuro = respuesta más lenta. Las horas sin respuestas aparecen como 0 min.')}
           >
-            <HeatGrid rowLabels={['Mediana']} colLabels={HOURS_LABELS} values={heat} format={(v) => `${v.toFixed(1)}`} unit="min" />
+            <HeatGrid rowLabels={[t('Mediana')]} colLabels={HOURS_LABELS} values={heat} format={(v) => `${v.toFixed(1)}`} unit="min" />
           </ChartCard>
 
           <div className="grid gap-4 xl:grid-cols-2">

@@ -87,7 +87,7 @@ export function TikTokAdsHub() {
               </span>
             )}
             <Pill
-              label={ctx.canWrite ? 'Puede modificar' : s.read_only ? 'Solo lectura (congelado)' : 'Solo lectura'}
+              label={ctx.canWrite ? 'Puede modificar' : s.read_only ? t('Solo lectura (congelado)') : t('Solo lectura')}
               className={ctx.canWrite ? PILL.green : PILL.slate}
             />
             {s.budget_cap != null && <span className="text-muted-foreground text-xs">{t('Tope de presupuesto: ${{budget_cap}}', { budget_cap: s.budget_cap })}</span>}

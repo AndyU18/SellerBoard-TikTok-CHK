@@ -51,9 +51,9 @@ const RANGES: { label: string; make: () => Range }[] = [
 const PARAM_LABEL: Record<ExportParam, string> = {
   start: 'periodo',
   end: 'periodo',
-  channel: 'canal',
+  channel: t('canal'),
   account: 'tienda',
-  days: 'ventana en días',
+  days: t('ventana en días'),
 }
 
 function ExportCard({
@@ -110,7 +110,7 @@ function ExportCard({
           {item.formats.map((format) => (
             <DownloadButton
               key={format}
-              label={format === 'csv' ? 'Descargar CSV' : 'Descargar PDF'}
+              label={format === 'csv' ? t('Descargar CSV') : 'Descargar PDF'}
               variant={format === 'pdf' ? 'default' : 'outline'}
               disabled={blocked || (uses('days') && !daysValid)}
               onDownload={() => downloadExport(item.name, format, params)}

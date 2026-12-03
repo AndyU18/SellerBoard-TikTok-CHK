@@ -100,8 +100,8 @@ function attentionItems(d: TikTokOverviewResponse): Attention[] {
   const items: Attention[] = []
   const { rejected_products: rej, stuck_packages: stuck, payments: pay } = d
   if (rej.count > 0) {
-    const sales = rej.with_sales > 0 ? ` ${count(rej.with_sales)} tuvieron ventas (${money(rej.sales_usd)}).` : ''
-    items.push({ id: 'rejected', tone: 'bad', tab: 'catalog', action: 'Ver catálogo', text: t('{{count}} producto(s) rechazado(s) o con problemas.{{sales}}', { count: count(rej.count), sales }) })
+    const sales = rej.with_sales > 0 ? t(' {{count}} tuvieron ventas ({{money}}).', { count: count(rej.with_sales), money: money(rej.sales_usd) }) : ''
+    items.push({ id: 'rejected', tone: 'bad', tab: 'catalog', action: t('Ver catálogo'), text: t('{{count}} producto(s) rechazado(s) o con problemas.{{sales}}', { count: count(rej.count), sales }) })
   }
   if (stuck.count > 0)
     items.push({ id: 'stuck', tone: 'bad', tab: 'packages', action: 'Ver paquetes', text: t('{{count}} paquete(s) atascado(s) por más de {{stuck_days}} días.', { count: count(stuck.count), stuck_days: stuck.stuck_days }) })
@@ -252,7 +252,7 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
               title={t('Productos rechazados')}
               value={count(d.rejected_products.count)}
               tone={d.rejected_products.count > 0 ? 'bad' : 'good'}
-              hint={d.rejected_products.with_sales > 0 ? `${count(d.rejected_products.with_sales)} con ventas (${money(d.rejected_products.sales_usd)})` : 'Sin ventas afectadas'}
+              hint={d.rejected_products.with_sales > 0 ? t('{{count}} con ventas ({{money}})', { count: count(d.rejected_products.with_sales), money: money(d.rejected_products.sales_usd) }) : t('Sin ventas afectadas')}
               tab="catalog"
               onOpenTab={onOpenTab}
             />

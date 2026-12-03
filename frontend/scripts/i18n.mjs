@@ -57,6 +57,16 @@ function walk(node, visit, ancestors = []) {
 }
 
 const hasLetters = (s) => /\p{L}/u.test(s)
+/** `--deep`: además de los contextos de texto conocidos, envuelve cualquier literal con aspecto de español. */
+const DEEP = process.argv.includes('--deep') || process.argv.includes('--words')
+const WORDS_MODE = process.argv.includes('--words')
+const EXTRA_WORDS = new Set(['Activas','Actuar','Afinidad','Demanda','Disponibilidad','Cancelada','Cancelado','Cerrada','Cocina','Completa','Completada','Completado','Costos','Despublicado','Devuelto','Dirigidas','Dom','Domingo','Durante','Empaque','Entregada','Entregado','Enviada','Hogar','Inactivo','Jue','Jueves','Lun','Lunes','Mar','Martes','Mensual','Otros','Propuesto','Prueba','Queja','Rechazada','Referencia','Retirada','Sistema','Vencida','Vie','Viernes','Vigilar','Mié','Sáb'])
+let DICT_KEYS = null
+const knownPhrase = (k) => WORDS_MODE && ((DICT_KEYS ??= translatedKeys()).has(k) || EXTRA_WORDS.has(k))
+const ES_ACCENT = /[áéíóúñ¿¡ÁÉÍÓÚÑ]/
+const ES_WORDS = /\b(de|del|la|las|los|el|en|con|sin|por|para|que|una|un|al|se|su|sus|más|menos|ventas|días|pedidos|órdenes|orden|productos|cobrado|todas|todos|solo|hay|datos|desde|hasta|entre|este|esta|estos|estas|envío|costo|precio)\b/i
+const DEEP_SKIP_CALLS = /^(log|warn|error|info|debug|includes|startsWith|endsWith|indexOf|test|match|split|replace|replaceAll|localeCompare|require|querySelector|getItem|setItem|removeItem|addEventListener|createElement|toLocaleString|toLocaleDateString|format|Intl)$/
+const DEEP_SKIP_ATTRS = new Set(['className', 'href', 'to', 'key', 'id', 'name', 'type', 'value', 'htmlFor', 'style', 'd', 'fill', 'stroke', 'data-testid', 'role', 'variant', 'size', 'tone'])
 const squash = (s) => s.replace(/\s+/g, ' ').trim()
 const literal = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`
 /** Lo que no hace falta traducir: siglas, códigos y símbolos sueltos. */
@@ -231,8 +241,51 @@ function wrapFile(file, write) {
   }
   const inFunction = (anc) => anc.some((a) => /Function|ClassMethod/.test(a.type))
 
+  /** Literales que el recorrido normal no ve (valores dentro de condicionales, argumentos, retornos…). */
+  const deepLiteral = (n, anc, parent) => {
+    if (!parent || /[\\/]components[\\/]ui[\\/]/.test(file)) return
+    const callee = (c) => (c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' && c.property.type === 'Identifier' ? c.property.name : '')
+    if (parent.type === 'CallExpression') {
+      const name = callee(parent.callee)
+      if ((name === 't' || name === 'msg') && parent.arguments[0] === n) return
+      if (DEEP_SKIP_CALLS.test(name)) return
+    }
+    if (parent.type === 'NewExpression' && n.type === 'StringLiteral' && /debe usarse/.test(n.value)) return
+    if (parent.type === 'ObjectProperty' && parent.key === n) return
+    if (['ImportDeclaration', 'ExportAllDeclaration', 'ExportNamedDeclaration', 'TSLiteralType', 'TSEnumMember', 'SwitchCase', 'TaggedTemplateExpression', 'TSImportType'].includes(parent.type)) return
+    if (parent.type === 'BinaryExpression' && /^[=!]==?$/.test(parent.operator)) return
+    if (parent.type === 'JSXAttribute' && DEEP_SKIP_ATTRS.has(parent.name.name)) return
+    // arreglos de encabezados de CSV
+    if (anc.some((a) => a.type === 'CallExpression' && /csv/i.test(callee(a.callee)))) return
+
+    let key
+    let vars = []
+    if (n.type === 'StringLiteral') key = squash(n.value)
+    else {
+      const parts = []
+      n.quasis.forEach((q, i) => {
+        parts.push({ text: q.value.cooked })
+        if (n.expressions[i]) parts.push({ expr: n.expressions[i] })
+      })
+      ;({ key, vars } = fromParts(parts, code))
+    }
+    const bare = key.replace(/\{\{\w+\}\}/g, '')
+    const known = n.type === 'StringLiteral' && knownPhrase(key)
+    if (!known && !(ES_ACCENT.test(bare) || (ES_WORDS.test(bare) && bare.trim().split(/\s+/).length >= 2))) return
+    if (!known && !displayLike(bare) && !ES_ACCENT.test(bare)) return
+    if (known && parent.type === 'MemberExpression') return
+    if (known && parent.type === 'ObjectProperty' && !parent.computed && ['method', 'id', 'key', 'type', 'variant', 'tone', 'kind', 'format', 'currency'].includes(parent.key.name ?? parent.key.value)) return
+    if (skipText(bare.trim())) return
+    const call = callText('t', key, vars)
+    const text = parent.type === 'JSXAttribute' ? `{${call}}` : call
+    add(n.start, n.end, text, key)
+  }
+
   walk(tree.program, (n, anc) => {
     const parent = anc[anc.length - 1]
+
+    // ---- modo profundo: cualquier literal con aspecto de español fuera de t()/msg()
+    if (DEEP && (n.type === 'StringLiteral' || n.type === 'TemplateLiteral')) deepLiteral(n, anc, parent)
 
     // ---- texto dentro de una etiqueta
     if ((n.type === 'JSXElement' || n.type === 'JSXFragment') && n.children?.length) {

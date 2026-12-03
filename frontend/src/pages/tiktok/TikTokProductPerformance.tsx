@@ -37,12 +37,12 @@ const TEXT_KEYS: readonly SortKey[] = ['title']
 /** Productos en el ranking de barras (los de mayor GMV). */
 const TOP_BARS = 15
 const LABEL_MAX = 26
-const BUBBLE_GROUP_REST = 'Resto de productos'
-const BUBBLE_GROUP_FLAGGED = 'Mucho tráfico y poca conversión'
+const BUBBLE_GROUP_REST = t('Resto de productos')
+const BUBBLE_GROUP_FLAGGED = t('Mucho tráfico y poca conversión')
 /** Mismo criterio del backend: conversión bajo la mitad de la de la tienda cuenta como baja. */
 const LOW_CONVERSION_RATIO = 0.5
 
-const SOURCE_LABEL: Record<GmvSource, string> = { live: 'LIVE', video: 'VIDEO', product_card: 'Tarjeta de producto' }
+const SOURCE_LABEL: Record<GmvSource, string> = { live: 'LIVE', video: 'VIDEO', product_card: t('Tarjeta de producto') }
 const SOURCES: GmvSource[] = ['live', 'video', 'product_card']
 
 const rate = (v: number | null | undefined) => pct1(v)
@@ -198,7 +198,7 @@ export function TikTokProductPerformance() {
       <PageTitle
         title={t('Rendimiento por producto')}
         scope={scope}
-        note={d?.window ? `Foto del ${d.window.snapshot_date} (ventana ${d.window.start} a ${d.window.end}); la tendencia cubre ${days} días` : undefined}
+        note={d?.window ? t('Foto del {{snapshot_date}} (ventana {{start}} a {{end}}); la tendencia cubre {{days}} días', { snapshot_date: d.window.snapshot_date, start: d.window.start, end: d.window.end, days }) : undefined}
       />
 
       <ErrorAlert message={state.error} />
@@ -233,8 +233,8 @@ export function TikTokProductPerformance() {
             >
               <BubbleChart
                 points={bubbles}
-                xLabel="Visitas a la página"
-                yLabel="Conversión"
+                xLabel={t('Visitas a la página')}
+                yLabel={t('Conversión')}
                 zLabel="GMV"
                 xFormat={axisNumber}
                 yFormat={rate}

@@ -267,7 +267,7 @@ export function EvolutionCard() {
                   const leaders: TopProduct[] = top.data?.buckets[r.period] ?? []
                   return (
                     <TipBox
-                      title={`${r.period}${r.weekend ? ' (fin de semana)' : ''}`}
+                      title={`${r.period}${r.weekend ? t('(fin de semana)') : ''}`}
                       rows={[
                         { label: t(meta.label), value: fmt(metric, r.cur), color: COLOR.blue },
                         ...(r.cmp != null ? [{ label: t('Comparación ({{cmpPeriod}})', { cmpPeriod: r.cmpPeriod }), value: fmt(metric, r.cmp), color: COLOR.neutral }] : []),
@@ -285,7 +285,7 @@ export function EvolutionCard() {
               {kind === 'area' && <Area dataKey="cur" name={t(meta.label)} stroke={COLOR.blue} fill={COLOR.blue} fillOpacity={0.25} strokeWidth={2} isAnimationActive={false} />}
               {d?.comparison && <Line dataKey="cmp" name="Comparación" stroke={COLOR.neutral} strokeDasharray="5 4" dot={false} strokeWidth={2} connectNulls isAnimationActive={false} />}
               {d?.rolling && (metric === 'gross_sales' || metric === 'net_profit') && d.granularity === 'day' && (
-                <Line dataKey="rolling" name={`Media móvil ${d.rolling.window} d`} stroke={COLOR.amber} dot={false} strokeWidth={2} connectNulls isAnimationActive={false} />
+                <Line dataKey="rolling" name={t('Media móvil {{window}} d', { window: d.rolling.window })} stroke={COLOR.amber} dot={false} strokeWidth={2} connectNulls isAnimationActive={false} />
               )}
             </ComposedChart>
           </ResponsiveContainer>

@@ -66,8 +66,8 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
       title={t('Artículos del pedido — {{description}}', { description })}
       subtitle={
         s
-          ? `${count(s.lines)} líneas · ${count(s.units)} unidades · ventas ${money(s.gross_sales)} · ganancia ${money(s.net_profit)} (antes de publicidad). El CSV baja la página visible.`
-          : 'Una fila por producto dentro de cada orden.'
+          ? t('{{count}} líneas · {{count2}} unidades · ventas {{money}} · ganancia {{money2}} (antes de publicidad). El CSV baja la página visible.', { count: count(s.lines), count2: count(s.units), money: money(s.gross_sales), money2: money(s.net_profit) })
+          : t('Una fila por producto dentro de cada orden.')
       }
       csv={csv}
       filename="dashboard-articulos-del-pedido"
@@ -88,10 +88,10 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
         <Table>
           <TableHeader>
             <TableRow>
-              {['Orden', 'Fecha', 'Canal', 'Tienda', 'Producto'].map((h) => (
+              {[t('Orden'), t('Fecha'), t('Canal'), t('Tienda'), t('Producto')].map((h) => (
                 <TableHead key={h}>{h}</TableHead>
               ))}
-              {['Unid.', 'Ventas', 'Comisiones', 'Envío', 'Reembolso', 'Costo', 'Ganancia'].map((h) => (
+              {[t('Unid.'), t('Ventas'), t('Comisiones'), t('Envío'), t('Reembolso'), t('Costo'), t('Ganancia')].map((h) => (
                 <TableHead key={h} className="text-right">
                   {h}
                 </TableHead>
@@ -102,7 +102,7 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
             {rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={12} className="text-muted-foreground py-10 text-center">
-                  {data.loading ? t('Cargando…') : q ? `Sin resultados para "${q}".` : 'Sin pedidos para este filtro.'}
+                  {data.loading ? t('Cargando…') : q ? t('Sin resultados para "{{q}}".', { q }) : t('Sin pedidos para este filtro.')}
                 </TableCell>
               </TableRow>
             )}

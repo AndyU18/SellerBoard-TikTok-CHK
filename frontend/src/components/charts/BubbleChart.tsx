@@ -19,7 +19,7 @@ export function BubbleChart({
   points,
   xLabel,
   yLabel,
-  zLabel = 'Tamaño',
+  zLabel = t('Tamaño'),
   xFormat,
   yFormat,
   zFormat,

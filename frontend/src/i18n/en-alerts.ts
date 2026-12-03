@@ -47,7 +47,7 @@ const alerts: Record<string, string> = {
   'La explicación de la utilidad es un cálculo de tus datos; las preguntas y el informe narrado usan IA.': 'The profit explanation is a calculation from your data; the questions and the narrated report use AI.',
 
   // ---- Dashboard
-  'Evolución {{v}} — {{description}}': 'Trend {{v}} — {{description}}',
+  'Evolución {{v}} — {{description}}': 'Trend ({{v}}) — {{description}}',
   'De ventas a utilidad neta — {{description}}': 'From sales to net profit — {{description}}',
   '{{v}} · toca una barra para ver el detalle por canal': '{{v}} · tap a bar to see the breakdown by channel',
   'Sin ventas en el período': 'No sales in the period',

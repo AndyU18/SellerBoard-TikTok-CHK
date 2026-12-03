@@ -30,41 +30,41 @@ const INDICATORS: Indicator[] = [
   {
     key: 'ots',
     label: msg('Enviado a tiempo (OTS)'),
-    explain: 'Porcentaje de pedidos que enviaste antes del plazo de envío que prometió Walmart.',
+    explain: t('Porcentaje de pedidos que enviaste antes del plazo de envío que prometió Walmart.'),
     goal: { kind: 'min', target: 'ots' },
   },
   {
     key: 'otd',
     label: msg('Entregado a tiempo (OTD)'),
-    explain: 'Porcentaje de pedidos que llegaron al cliente dentro de la fecha de entrega prometida.',
+    explain: t('Porcentaje de pedidos que llegaron al cliente dentro de la fecha de entrega prometida.'),
     goal: { kind: 'min', target: 'otd' },
   },
   {
     key: 'vtr',
     label: msg('Guía válida (VTR)'),
-    explain: 'Porcentaje de envíos con un número de rastreo válido que el transportista sí reconoce.',
+    explain: t('Porcentaje de envíos con un número de rastreo válido que el transportista sí reconoce.'),
     goal: { kind: 'min', target: 'vtr' },
   },
   {
     key: 'cancellation_seller_fault',
     label: msg('Cancelaciones (tu culpa)'),
-    explain: 'Pedidos que cancelaste tú, por ejemplo por falta de stock. Mientras más bajo, mejor.',
+    explain: t('Pedidos que cancelaste tú, por ejemplo por falta de stock. Mientras más bajo, mejor.'),
     goal: { kind: 'max', target: 'cancellation_seller_fault' },
   },
   {
     key: 'refund_rate_seller_fault',
     label: msg('Reembolsos (tu culpa)'),
-    explain: 'Reembolsos causados por tu envío o producto (dañado, equivocado). Informativo.',
+    explain: t('Reembolsos causados por tu envío o producto (dañado, equivocado). Informativo.'),
   },
   {
     key: 'cancellation_customer_fault',
     label: msg('Cancelaciones (cliente)'),
-    explain: 'Pedidos cancelados por el cliente; normalmente no afectan tu calificación. Informativo.',
+    explain: t('Pedidos cancelados por el cliente; normalmente no afectan tu calificación. Informativo.'),
   },
   {
     key: 'refund_rate_customer_fault',
     label: msg('Reembolsos (cliente)'),
-    explain: 'Reembolsos por motivos del cliente, como cambio de opinión. Informativo.',
+    explain: t('Reembolsos por motivos del cliente, como cambio de opinión. Informativo.'),
   },
 ]
 
@@ -101,7 +101,7 @@ function LightCard({ indicator, value, targets }: { indicator: Indicator; value:
         </div>
         <div className="text-2xl font-semibold tabular-nums">{pct(value)}</div>
         {indicator.goal && target != null && (
-          <div className="text-muted-foreground text-xs">{t('Meta: {{v}}{{pct}}', { v: indicator.goal.kind === 'min' ? 'al menos' : 'máximo', pct: pct(target) })}
+          <div className="text-muted-foreground text-xs">{t('Meta: {{v}}{{pct}}', { v: indicator.goal.kind === 'min' ? t('al menos') : t('máximo'), pct: pct(target) })}
           </div>
         )}
         <p className="text-muted-foreground text-xs">{indicator.explain}</p>

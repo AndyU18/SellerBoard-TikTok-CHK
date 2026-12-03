@@ -21,30 +21,30 @@ import { Fact, ProductImage } from './tiktokCatalogUi'
 import { NO_VALUE, shortDateTime } from './tiktokFormat'
 import { msg, t } from '@/i18n'
 
-const REAUTH_HEADLINE = 'Hay que volver a autorizar la cuenta de creador'
+const REAUTH_HEADLINE = t('Hay que volver a autorizar la cuenta de creador')
 const REAUTH_STEPS: readonly string[] = [
-  'Entra al Partner Center de TikTok Shop con la cuenta de creador.',
-  'Autoriza de nuevo la cuenta de creador con la misma app que ya usas.',
-  'Espera a la próxima sincronización: la app detectará la nueva autorización sola.',
+  t('Entra al Partner Center de TikTok Shop con la cuenta de creador.'),
+  t('Autoriza de nuevo la cuenta de creador con la misma app que ya usas.'),
+  t('Espera a la próxima sincronización: la app detectará la nueva autorización sola.'),
 ]
 const REAUTH_NOTE =
-  'Esta app no puede renovar ni crear la autorización por su cuenta: la autorización de Creator es única y su token de renovación cambia en cada uso.'
+  t('Esta app no puede renovar ni crear la autorización por su cuenta: la autorización de Creator es única y su token de renovación cambia en cada uso.')
 
 const CAN_DO: readonly string[] = [
-  'Ver tus datos de cuenta de creador y los permisos que TikTok le concedió.',
-  'Revisar los productos de tu vitrina y su estado de revisión.',
-  'Seguir tus pedidos de afiliado y las comisiones cuando aparezcan.',
-  'Saber qué parte del catálogo de afiliados está cargada en la app.',
+  t('Ver tus datos de cuenta de creador y los permisos que TikTok le concedió.'),
+  t('Revisar los productos de tu vitrina y su estado de revisión.'),
+  t('Seguir tus pedidos de afiliado y las comisiones cuando aparezcan.'),
+  t('Saber qué parte del catálogo de afiliados está cargada en la app.'),
 ]
 const CANNOT_DO: readonly string[] = [
-  'No pide muestras de productos.',
-  'No crea colaboraciones ni invitaciones con vendedores.',
-  'No genera enlaces de afiliado ni agrega productos a tu vitrina.',
-  'No escribe nada en TikTok: todo es solo lectura.',
+  t('No pide muestras de productos.'),
+  t('No crea colaboraciones ni invitaciones con vendedores.'),
+  t('No genera enlaces de afiliado ni agrega productos a tu vitrina.'),
+  t('No escribe nada en TikTok: todo es solo lectura.'),
 ]
 
 const COVERAGE_PARTIAL_WHY =
-  'La API de TikTok entrega el catálogo de 20 en 20 y solo deja ver hasta el tope de productos por consulta; lo que queda fuera de ese tope no se puede cargar. Por eso la cobertura puede ser parcial.'
+  t('La API de TikTok entrega el catálogo de 20 en 20 y solo deja ver hasta el tope de productos por consulta; lo que queda fuera de ese tope no se puede cargar. Por eso la cobertura puede ser parcial.')
 
 const EXPIRY_PILL: Record<ExpiryTone, { label: string; className: string }> = {
   ok: { label: msg('Vigente'), className: PILL.green },
@@ -55,8 +55,8 @@ const EXPIRY_PILL: Record<ExpiryTone, { label: string; className: string }> = {
 
 const daysText = ({ daysLeft, tone }: Expiry): string => {
   if (daysLeft === null) return NO_VALUE
-  if (tone === 'expired') return `venció hace ${count(Math.abs(daysLeft))} días`
-  return `faltan ${count(daysLeft)} días`
+  if (tone === 'expired') return t('venció hace {{count}} días', { count: count(Math.abs(daysLeft)) })
+  return t('faltan {{count}} días', { count: count(daysLeft) })
 }
 
 function ConnectionPills({ status }: { status: CreatorStatus }) {
@@ -67,7 +67,7 @@ function ConnectionPills({ status }: { status: CreatorStatus }) {
       : { label: t('Sin conexión'), className: PILL.slate }
   return (
     <div className="flex flex-wrap gap-2">
-      <Pill label={status.configured ? 'Autorización guardada' : 'Falta la autorización'} className={status.configured ? PILL.green : PILL.red} />
+      <Pill label={status.configured ? t('Autorización guardada') : t('Falta la autorización')} className={status.configured ? PILL.green : PILL.red} />
       <Pill label={state.label} className={state.className} />
     </div>
   )

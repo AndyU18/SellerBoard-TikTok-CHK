@@ -56,12 +56,12 @@ const STORAGE_KEY = 'chk.products.columns'
 const PAGE_SIZE = 25
 
 const STOCK_LABEL: Record<StockStatus, string> = {
-  out_of_stock: 'Agotado',
-  low: 'Por agotarse',
-  no_stock: 'Sin existencias',
-  unpublished: 'Despublicado',
-  no_sales: 'Sin ventas',
-  ok: 'En orden',
+  out_of_stock: t('Agotado'),
+  low: t('Por agotarse'),
+  no_stock: t('Sin existencias'),
+  unpublished: t('Despublicado'),
+  no_sales: t('Sin ventas'),
+  ok: t('En orden'),
 }
 const STOCK_RANK: StockStatus[] = ['out_of_stock', 'low', 'no_stock', 'unpublished', 'no_sales', 'ok']
 const STOCK_TONE: Record<StockStatus, string> = {
@@ -94,7 +94,7 @@ function worstStatus(a: StockStatus | null, b: StockStatus): StockStatus {
 }
 
 function download(rows: Row[]) {
-  const head = ['Producto', 'SKU', 'Canales', 'Precio', 'COGS', 'Beneficio por unidad', 'Unidades por día', 'Inventario', 'Estado inventario', 'Ventas', 'Beneficio', 'Margen']
+  const head = [t('Producto'), 'SKU', t('Canales'), t('Precio'), 'COGS', t('Beneficio por unidad'), t('Unidades por día'), t('Inventario'), 'Estado inventario', t('Ventas'), t('Beneficio'), t('Margen')]
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const lines = rows.map((r) =>
     [
@@ -217,7 +217,7 @@ export function Products() {
   const options = useAsync(() => insights.filterOptions().catch(() => null), [])
   const familyBySku = useMemo(() => new Map((options.data?.skus ?? []).map((s) => [s.sku, s.family])), [options.data])
   const chosenSkus = scope.skus
-  const chosenFamily = scope.family === 'victoria' ? 'Victoria Cast Iron' : scope.family === 'navidad' ? 'Navidad (XMAS)' : ''
+  const chosenFamily = scope.family === 'victoria' ? t('Victoria Cast Iron') : scope.family === 'navidad' ? t('Navidad (XMAS)') : ''
 
   const filtered = useMemo(() => {
     const q = applied.q.trim().toLowerCase()
@@ -257,8 +257,8 @@ export function Products() {
   }
 
   const groupsOf = (r: Row): string[] => {
-    if (applied.group === 'channel') return r.channels.length ? r.channels.map((c) => CHANNEL_LABEL[c]) : ['Sin ventas ni listados']
-    if (applied.group === 'stock') return [r.stockStatus ? STOCK_LABEL[r.stockStatus] : 'Sin dato de inventario']
+    if (applied.group === 'channel') return r.channels.length ? r.channels.map((c) => CHANNEL_LABEL[c]) : [t('Sin ventas ni listados')]
+    if (applied.group === 'stock') return [r.stockStatus ? STOCK_LABEL[r.stockStatus] : t('Sin dato de inventario')]
     return ['']
   }
 
@@ -312,7 +312,7 @@ export function Products() {
           x: r.sales,
           y: r.margin as number,
           z: Math.max(r.units, 1),
-          group: r.channels.length === 1 ? CHANNEL_LABEL[r.channels[0]] : r.channels.length > 1 ? 'Varios canales' : 'Sin canal',
+          group: r.channels.length === 1 ? CHANNEL_LABEL[r.channels[0]] : r.channels.length > 1 ? 'Varios canales' : t('Sin canal'),
         })),
     [rows],
   )
@@ -438,9 +438,9 @@ export function Products() {
         >
           <BubbleChart
             points={bubbles}
-            xLabel="Ventas"
-            yLabel="Margen"
-            zLabel="Unidades"
+            xLabel={t('Ventas')}
+            yLabel={t('Margen')}
+            zLabel={t('Unidades')}
             xFormat={(v) => money(v)}
             yFormat={(v) => percent(v)}
             zFormat={(v) => count(v)}
@@ -670,7 +670,7 @@ export function Products() {
 
       <div className="bg-background/95 fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-end gap-2 border-t px-4 py-2 backdrop-blur">
         <span className="text-muted-foreground mr-auto text-xs">
-          {dirty.length > 0 ? `${dirty.length} cambio(s) de COGS sin guardar` : t('Sin cambios pendientes')}
+          {dirty.length > 0 ? t('{{length}} cambio(s) de COGS sin guardar', { length: dirty.length }) : t('Sin cambios pendientes')}
         </span>
         <Button variant="outline" size="sm" onClick={() => download(ordered.map((o) => o.r))} disabled={ordered.length === 0}>
           <Download /> {t('Exportar CSV')}

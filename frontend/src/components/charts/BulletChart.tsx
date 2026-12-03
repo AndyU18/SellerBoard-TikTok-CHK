@@ -40,7 +40,7 @@ export function BulletChart({
   const st = STATUS[status ?? (hasTarget ? 'on_track' : 'no_target')]
 
   return (
-    <div className="space-y-1" role="img" aria-label={`${label}: ${format(actual)} de ${format(target)}${projected != null ? `, proyección ${format(projected)}` : ''}`}>
+    <div className="space-y-1" role="img" aria-label={t('{{label}}: {{format}} de {{format2}}{{v}}', { label, format: format(actual), format2: format(target), v: projected != null ? t(', proyección {{format}}', { format: format(projected) }) : '' })}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span className="font-medium">
           {label}

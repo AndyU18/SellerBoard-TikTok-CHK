@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés del bloque «Rentabilidad»: P&L, Pareto, Versus, precios, aranceles, utilidad por orden, piso de precio, riesgo de costo, simulador, promociones, pronóstico, centro de acciones y publicidad. */
 const profit: Record<string, string> = {
   // ---- Centro de acciones
@@ -101,7 +102,7 @@ const profit: Record<string, string> = {
     'Profit = net sales − fees − shipping − refunds − product cost, before advertising and the Redo label (not split by SKU). A SKU is “without cost” if its current cost today is 0. Red on adjusted profit: margin below {{pct1}}.',
 
   // ---- Pronóstico
-  Utilidad: 'Profit',
+  Utilidad: t('Profit'),
   'Va en camino': 'On track',
   'Sin meta': 'No target',
   'todos los canales': 'all channels',
@@ -212,7 +213,7 @@ const profit: Record<string, string> = {
   'Ej. 5774… o SKU': 'E.g. 5774… or SKU',
   'Descargar la página (CSV)': 'Download the page (CSV)',
   'Canal · tienda': 'Channel · store',
-  Promo: 'Promo',
+  Promo: t('Promo'),
   'Causa principal': 'Main cause',
   'Envío incluye la etiqueta real de Redo cuando existe; el costo del producto usa el costo vigente a la fecha de la orden. El CSV incluye solo las {{PAGE}} órdenes de la página que estás viendo.':
     'Shipping includes the real Redo label when it exists; product cost uses the cost in force on the order date. The CSV includes only the {{PAGE}} orders on the page you are viewing.',
@@ -454,7 +455,7 @@ const profit: Record<string, string> = {
   'Diferencia (A − B)': 'Difference (A − B)',
   'Comparativa head-to-head': 'Head-to-head comparison',
   'Opción A': 'Option A',
-  vs: 'vs',
+  vs: t('vs'),
   'Opción B': 'Option B',
   'Elige un periodo distinto de “Todo” para compararlo con el anterior de la misma duración.': 'Choose a period other than “All” to compare it with the previous one of the same length.',
   'En esta vista se comparan todos los canales; el filtro de canal y tienda de la barra superior no aplica.': 'This view compares all channels; the channel and store filter in the top bar does not apply.',
@@ -491,7 +492,7 @@ const profit: Record<string, string> = {
   'Unidades:': 'Units:',
   'Por mes:': 'Per month:',
   'Precio:': 'Price:',
-  'Promo:': 'Promo:',
+  'Promo:': t('Promo:'),
   'Envío:': 'Shipping:',
   'Reembolsos:': 'Refunds:',
   'Costo:': 'Cost:',

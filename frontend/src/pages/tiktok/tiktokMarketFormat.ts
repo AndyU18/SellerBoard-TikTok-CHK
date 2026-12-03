@@ -4,11 +4,11 @@ import { count, money } from '@/lib/format'
 import type { CandidateCreator, CollabKind, Collaboration, CreatorRelation, MarketCreator, MarketSort, MarketStatus, ScorePart } from '@/lib/tiktokCreatorMarket'
 
 import { NO_VALUE, humanize } from './tiktokFormat'
-import { msg } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 /** La acción (invitar, enviar muestra, crear colaboración) se hace allá: esta app es solo de lectura. */
 export const SELLER_CENTER_URL = 'https://seller-us.tiktok.com/'
-export const SELLER_CENTER_LABEL = 'Abrir el Seller Center de TikTok Shop (se abre en otra pestaña)'
+export const SELLER_CENTER_LABEL = t('Abrir el Seller Center de TikTok Shop (se abre en otra pestaña)')
 
 /** Pestañas del espacio TikTok (las define tiktokMenu). */
 export const TAB_CREATORS = 'marketCreators'
@@ -16,8 +16,8 @@ export const TAB_CANDIDATES = 'marketCandidates'
 export const TAB_COLLABORATIONS = 'marketCollaborations'
 export const TAB_SAMPLE_POLICY = 'sampleStrategy'
 
-export const ENGAGEMENT_NOTE = '* Engagement en puntos base asumidos (1000 = 10 %): unidad no documentada por TikTok.'
-export const RANGE_NOTE = 'Solo ~1/3 de los creadores trae GMV exacto: el resto trae un rango de TikTok, que se muestra como rango y nunca como cifra.'
+export const ENGAGEMENT_NOTE = t('* Engagement en puntos base asumidos (1000 = 10 %): unidad no documentada por TikTok.')
+export const RANGE_NOTE = t('Solo ~1/3 de los creadores trae GMV exacto: el resto trae un rango de TikTok, que se muestra como rango y nunca como cifra.')
 
 /** Desde este puntaje el backend marca "Candidato"; desde WATCH, "Vigilar". Deben coincidir con tiktok_creator_market_analytics. */
 export const CANDIDATE_SCORE = 55
@@ -26,9 +26,9 @@ export const SCORE_MAX = 100
 
 /** Pesos del puntaje (suman 100), con lo que mide cada parte. */
 export const SCORE_WEIGHTS: { name: string; label: string; weight: number; what: string }[] = [
-  { name: 'ajuste', label: msg('Ajuste'), weight: 35, what: 'Si TikTok lo clasifica en hogar o cocina, o su nombre sugiere decoración navideña, empaque, hogar o cocina.' },
-  { name: 'rendimiento', label: msg('Rendimiento'), weight: 35, what: 'GMV y unidades que TikTok reporta (piso del rango si no hay cifra exacta) y, si se leyó su ficha, el engagement. Escala logarítmica.' },
-  { name: 'tamaño', label: msg('Tamaño'), weight: 30, what: 'Los medianos (10 mil a 100 mil seguidores) rinden más por muestra; los muy pequeños venden poco y los muy grandes rara vez aceptan una muestra.' },
+  { name: 'ajuste', label: msg('Ajuste'), weight: 35, what: t('Si TikTok lo clasifica en hogar o cocina, o su nombre sugiere decoración navideña, empaque, hogar o cocina.') },
+  { name: 'rendimiento', label: msg('Rendimiento'), weight: 35, what: t('GMV y unidades que TikTok reporta (piso del rango si no hay cifra exacta) y, si se leyó su ficha, el engagement. Escala logarítmica.') },
+  { name: t('tamaño'), label: msg('Tamaño'), weight: 30, what: t('Los medianos (10 mil a 100 mil seguidores) rinden más por muestra; los muy pequeños venden poco y los muy grandes rara vez aceptan una muestra.') },
 ]
 const PART_LABEL = Object.fromEntries(SCORE_WEIGHTS.map((w) => [w.name, w.label]))
 export const partLabel = (name: string) => PART_LABEL[name] ?? humanize(name)
@@ -58,7 +58,7 @@ export const isWorkingWith = (c: MarketCreator) => c.relation === 'already_worki
 
 export type ScoreTier = 'high' | 'mid' | 'low'
 export const scoreTier = (score: number): ScoreTier => (score >= CANDIDATE_SCORE ? 'high' : score >= WATCH_SCORE ? 'mid' : 'low')
-export const SCORE_TIER_LABEL: Record<ScoreTier, string> = { high: 'Candidato', mid: 'Vigilar', low: 'Bajo ajuste' }
+export const SCORE_TIER_LABEL: Record<ScoreTier, string> = { high: t('Candidato'), mid: t('Vigilar'), low: 'Bajo ajuste' }
 
 export const displayName = (c: Pick<MarketCreator, 'username' | 'nickname' | 'creator_open_id'>) => c.nickname || c.username || c.creator_open_id
 export const handleText = (c: Pick<MarketCreator, 'username'>) => (c.username ? `@${c.username}` : NO_VALUE)
@@ -88,19 +88,19 @@ export const exactGmvShare = (status: MarketStatus | null): number | null => {
 export const topParts = (parts: ScorePart[], n = 2): ScorePart[] => [...parts].sort((a, b) => b.points - a.points).slice(0, n)
 
 /** Una línea por parte con sus puntos y la razón en lenguaje claro. */
-export const partLine = (p: ScorePart) => `${partLabel(p.name)} (${p.points.toFixed(0)} de ${p.max.toFixed(0)}): ${p.reason}`
+export const partLine = (p: ScorePart) => t('{{partLabel}} ({{toFixed}} de {{toFixed2}}): {{reason}}', { partLabel: partLabel(p.name), toFixed: p.points.toFixed(0), toFixed2: p.max.toFixed(0), reason: p.reason })
 
 /** Razón en lenguaje claro de por qué un creador está en la shortlist. */
 export const candidateReason = (c: CandidateCreator): string => {
   const [first, second] = topParts(c.score_parts)
-  const lead = `Puntaje ${c.score.toFixed(0)}: lo que más suma es ${partLabel(first.name).toLowerCase()} (${first.reason})`
+  const lead = t('Puntaje {{toFixed}}: lo que más suma es {{toLowerCase}} ({{reason}})', { toFixed: c.score.toFixed(0), toLowerCase: partLabel(first.name).toLowerCase(), reason: first.reason })
   return second ? `${lead} y ${partLabel(second.name).toLowerCase()} (${second.reason}).` : `${lead}.`
 }
 
 /** Estados de colaboración que devuelve TikTok. */
-const COLLAB_STATUS_LABEL: Record<string, string> = { NORMAL: 'Abierta', ONGOING: 'En curso' }
+const COLLAB_STATUS_LABEL: Record<string, string> = { NORMAL: t('Abierta'), ONGOING: t('En curso') }
 export const collabStatusLabel = (status: string | null) => (status ? (COLLAB_STATUS_LABEL[status.toUpperCase()] ?? humanize(status)) : NO_VALUE)
-export const COLLAB_KIND_LABEL: Record<Exclude<CollabKind, 'all'>, string> = { open: 'Abiertas', target: 'Dirigidas' }
+export const COLLAB_KIND_LABEL: Record<Exclude<CollabKind, 'all'>, string> = { open: t('Abiertas'), target: t('Dirigidas') }
 
 /** Cuántos creadores participan en una colaboración (invitados si es dirigida). */
 export const collabCreators = (c: Collaboration) => c.creators ?? c.invited

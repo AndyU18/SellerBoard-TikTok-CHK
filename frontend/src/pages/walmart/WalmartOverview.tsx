@@ -90,9 +90,9 @@ function attentionItems(d: WalmartOverviewResponse): Attention[] {
   const orders = d.open_orders
   if (orders?.available) {
     if (orders.overdue > 0)
-      items.push({ id: 'overdue', tone: 'bad', tab: 'openOrders', action: 'Ver pedidos', text: t('{{count}} pedido(s) con el plazo de envío vencido ({{money}} en ventas).', { count: count(orders.overdue), money: money(orders.sales_overdue) }) })
+      items.push({ id: 'overdue', tone: 'bad', tab: 'openOrders', action: t('Ver pedidos'), text: t('{{count}} pedido(s) con el plazo de envío vencido ({{money}} en ventas).', { count: count(orders.overdue), money: money(orders.sales_overdue) }) })
     if (orders.due_soon > 0)
-      items.push({ id: 'soon', tone: 'warn', tab: 'openOrders', action: 'Ver pedidos', text: t('{{count}} pedido(s) vencen en {{due_soon_window_hours}} h ({{money}} en ventas).', { count: count(orders.due_soon), due_soon_window_hours: orders.due_soon_window_hours, money: money(orders.sales_due_soon) }) })
+      items.push({ id: 'soon', tone: 'warn', tab: 'openOrders', action: t('Ver pedidos'), text: t('{{count}} pedido(s) vencen en {{due_soon_window_hours}} h ({{money}} en ventas).', { count: count(orders.due_soon), due_soon_window_hours: orders.due_soon_window_hours, money: money(orders.sales_due_soon) }) })
   }
   if (d.feeds_with_failures > 0)
     items.push({ id: 'feeds', tone: 'bad', tab: 'feeds', action: 'Ver cargas', text: t('{{count}} carga(s) con fallos en los últimos {{feed_failure_window_days}} días.', { count: count(d.feeds_with_failures), feed_failure_window_days: d.feed_failure_window_days }) })
@@ -204,7 +204,7 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
               title={t('Calidad del listado')}
               value={score == null ? '—' : score.toFixed(1)}
               tone={qualityTone}
-              hint={d.listing_quality ? `Al ${d.listing_quality.snapshot_date}` : 'Sin datos todavía'}
+              hint={d.listing_quality ? `Al ${d.listing_quality.snapshot_date}` : t('Sin datos todavía')}
               tab="quality"
               onOpenTab={onOpenTab}
             />
@@ -213,7 +213,7 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
             <StatCard
               title={t('Entregado a tiempo ({{v}} d)', { v: perf?.window_days ?? PERFORMANCE_WINDOW_DAYS })}
               value={pct1(perf?.otd)}
-              hint={perf ? `Enviado a tiempo ${pct1(perf.ots)} · Guía válida ${pct1(perf.vtr)} · Cancelaciones ${pct1(perf.cancellation_seller_fault)}` : 'Sin datos todavía'}
+              hint={perf ? t('Enviado a tiempo {{pct1}} · Guía válida {{pct12}} · Cancelaciones {{pct13}}', { pct1: pct1(perf.ots), pct12: pct1(perf.vtr), pct13: pct1(perf.cancellation_seller_fault) }) : t('Sin datos todavía')}
               tab="performance"
               onOpenTab={onOpenTab}
             />
@@ -221,7 +221,7 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
               title={t('Pedidos vencidos o por vencer')}
               value={orders?.available ? count(overdue + soon) : '—'}
               tone={overdue > 0 ? 'bad' : soon > 0 ? 'warn' : 'plain'}
-              hint={orders?.available ? `${count(overdue)} vencidos · ${count(soon)} por vencer en ${orders.due_soon_window_hours} h` : 'Walmart no respondió'}
+              hint={orders?.available ? t('{{count}} vencidos · {{count2}} por vencer en {{due_soon_window_hours}} h', { count: count(overdue), count2: count(soon), due_soon_window_hours: orders.due_soon_window_hours }) : t('Walmart no respondió')}
               tab="openOrders"
               onOpenTab={onOpenTab}
             />

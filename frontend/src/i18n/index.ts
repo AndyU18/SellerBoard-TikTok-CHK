@@ -9,9 +9,9 @@ import en from '@/i18n/en'
  *   import { t } from '@/i18n'            t('Resumen ejecutivo')   t('Faltan {{n}} días', { n })
  *   import { msg } from '@/i18n'          msg('Ventas')  // marca un texto de una constante; se traduce al mostrarlo con t(...)
  *
- * Al cambiar de idioma la aplicación se vuelve a montar (ver `main.tsx`), así que `t` puede usarse en cualquier lugar
- * del render sin suscribirse a nada. Las constantes de módulo no se vuelven a evaluar: guardan `msg('…')` y se traducen
- * con `t(...)` donde se dibujan.
+ * Al cambiar de idioma la página se recarga (ver `setLang`), así que `t` puede usarse en cualquier lugar, incluso en
+ * constantes de módulo: se evalúan una sola vez, ya con el idioma elegido. `msg('…')` sigue sirviendo para marcar un
+ * texto que se traduce después con `t(...)` donde se dibuja.
  */
 export type Lang = 'es' | 'en'
 export const LANGS: { code: Lang; label: string; name: string }[] = [
@@ -62,6 +62,8 @@ export function setLang(lang: Lang): Lang {
   }
   document.documentElement.lang = lang
   listeners.forEach((fn) => fn())
+  // Recarga: las constantes de módulo evalúan `t(...)` al cargar, así que solo un arranque nuevo las deja en el idioma elegido.
+  window.location.reload()
   return lang
 }
 

@@ -17,21 +17,21 @@ type FactorLine = { name: string; factor: number; detail: string }
 function factorLines(p: CreatorOpportunity, c: ScoreConstants): FactorLine[] {
   return [
     {
-      name: 'Comisión',
+      name: t('Comisión'),
       factor: p.commission_factor,
-      detail: `Ganas ${perUnitText(p)} por unidad. Con ${money(c.commission_reference_usd)} o más por unidad el factor llega a su máximo (1).`,
+      detail: t('Ganas {{perUnitText}} por unidad. Con {{money}} o más por unidad el factor llega a su máximo (1).', { perUnitText: perUnitText(p), money: money(c.commission_reference_usd) }),
     },
     {
-      name: 'Demanda',
+      name: t('Demanda'),
       factor: p.demand_factor,
-      detail: `${unitsText(p)} unidades vendidas en una escala logarítmica: de 10 a 100 pesa lo mismo que de 1.000 a 10.000. Llega a 1 con ${count(c.demand_saturation_units)} unidades y nunca baja de ${c.demand_floor}, porque un producto sin ventas aún no es un mal producto.`,
+      detail: t('{{unitsText}} unidades vendidas en una escala logarítmica: de 10 a 100 pesa lo mismo que de 1.000 a 10.000. Llega a 1 con {{count}} unidades y nunca baja de {{demand_floor}}, porque un producto sin ventas aún no es un mal producto.', { unitsText: unitsText(p), count: count(c.demand_saturation_units), demand_floor: c.demand_floor }),
     },
     {
-      name: 'Disponibilidad',
+      name: t('Disponibilidad'),
       factor: p.availability,
-      detail: p.has_inventory ? 'TikTok informa inventario: se puede comprar (1).' : 'Sin inventario no se puede promocionar: el puntaje queda en 0.',
+      detail: p.has_inventory ? t('TikTok informa inventario: se puede comprar (1).') : t('Sin inventario no se puede promocionar: el puntaje queda en 0.'),
     },
-    { name: 'Afinidad', factor: p.affinity, detail: affinityReason(p.affinity, c) },
+    { name: t('Afinidad'), factor: p.affinity, detail: affinityReason(p.affinity, c) },
   ]
 }
 
@@ -66,9 +66,9 @@ function ScoreBreakdown({ p, formula, constants }: { p: CreatorOpportunity; form
 
 function priceComparison(e: EquivalentProduct): string {
   const diff = e.price_difference_pct
-  if (diff == null) return `Nuestro precio ${money(e.our_price)} · este producto ${money(e.their_price)}`
-  const direction = diff > 0 ? 'más caro' : diff < 0 ? 'más barato' : 'igual de caro'
-  return `Nuestro precio ${money(e.our_price)} · este producto ${money(e.their_price)} (${Math.abs(diff).toFixed(1)} % ${direction})`
+  if (diff == null) return t('Nuestro precio {{money}} · este producto {{money2}}', { money: money(e.our_price), money2: money(e.their_price) })
+  const direction = diff > 0 ? t('más caro') : diff < 0 ? t('más barato') : t('igual de caro')
+  return t('Nuestro precio {{money}} · este producto {{money2}} ({{toFixed}} % {{direction}})', { money: money(e.our_price), money2: money(e.their_price), toFixed: Math.abs(diff).toFixed(1), direction })
 }
 
 function CatalogRelationBlock({ p }: { p: CreatorOpportunity }) {

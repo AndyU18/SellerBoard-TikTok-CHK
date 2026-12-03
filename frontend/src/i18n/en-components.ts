@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés de los componentes compartidos: analytics, gráficas (kit), dashboard, barras de alcance, cabeceras, desempeño del vendedor y selectores de TikTok. */
 const components: Record<string, string> = {
   // ---- Ads (común)
@@ -181,7 +182,7 @@ const components: Record<string, string> = {
   'Ganancia bruta': 'Gross profit',
   'Costo de los bienes': 'Cost of goods',
   'Ganancia / unid.': 'Profit / unit',
-  '{{money}} / u.': '{{money}} / u.',
+  '{{money}} / u.': t('{{money}} / u.'),
   'Unidades (eje derecho)': 'Units (right axis)',
   'Detalle de {{rowName}}': 'Detail of {{rowName}}',
   'Serie mensual de {{rowName}} — {{description}}': 'Monthly series of {{rowName}} — {{description}}',
@@ -193,7 +194,7 @@ const components: Record<string, string> = {
   'Buscar {{noun}}': 'Search {{noun}}',
 
   // ---- Cabeceras, alcance y desempeño
-  'Language / Idioma': 'Language / Idioma',
+  'Language / Idioma': t('Language / Idioma'),
   'Ocultar indicadores': 'Hide indicators',
   'Mostrar indicadores': 'Show indicators',
   'Bruto {{money}} · Promo {{money2}}': 'Gross {{money}} · Promo {{money2}}',
@@ -211,7 +212,7 @@ const components: Record<string, string> = {
   '{{length}} de {{length2}} producto(s) · ordena con los encabezados · descarga con el ícono': '{{length}} of {{length2}} product(s) · sort with the headers · download with the icon',
   'Elegir una vista…': 'Choose a view…',
   'Sin vistas guardadas': 'No saved views',
-  'Victoria Cast Iron': 'Victoria Cast Iron',
+  'Victoria Cast Iron': t('Victoria Cast Iron'),
   'Menos opciones': 'Fewer options',
   'Comparar y vistas': 'Compare and views',
   'Enviado a tiempo': 'Shipped on time',
@@ -226,7 +227,7 @@ const components: Record<string, string> = {
     'In red, what is outside the reference target (on-time delivery {{pct}}, on-time shipment {{pct2}}, valid tracking {{pct3}}, your cancellations at most {{pct4}}). Confirm the current targets in the Seller Center. The chart appears when there are at least two days of history: the app saves a snapshot on every sync.',
   'Cuenta de TikTok': 'TikTok account',
   'Automática (la de más seguidores)': 'Automatic (the one with most followers)',
-  '@{{v}}{{v2}} · {{videos_tracked}} videos': '@{{v}}{{v2}} · {{videos_tracked}} videos',
+  '@{{v}}{{v2}} · {{videos_tracked}} videos': t('@{{v}}{{v2}} · {{videos_tracked}} videos'),
   'Mínimo – máximo': 'Minimum – maximum',
   'Descuento vs. lista': 'Discount vs. list',
   'Precio medio': 'Average price',

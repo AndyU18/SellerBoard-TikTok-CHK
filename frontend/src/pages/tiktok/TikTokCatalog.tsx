@@ -60,7 +60,7 @@ const UNKNOWN_BADGE: Badge = { label: NO_VALUE, pill: PILL.slate }
 
 const badgeOf = (map: Record<string, Badge>, code: string | null): Badge =>
   code ? (map[code] ?? { label: humanize(code), pill: PILL.slate }) : UNKNOWN_BADGE
-const labelOf = (map: Record<string, Badge>, code: string) => (code === MISSING ? 'Sin dato' : badgeOf(map, code).label)
+const labelOf = (map: Record<string, Badge>, code: string) => (code === MISSING ? t('Sin dato') : badgeOf(map, code).label)
 const bucket = (v: string | null) => v ?? MISSING
 
 function ProductBadges({ p }: { p: CatalogProduct }) {
@@ -192,7 +192,7 @@ function ProductPanel({ p, days, onClose }: { p: CatalogProduct; days: number; o
         <Fact label={t('GMV (última foto)')} value={money(p.gmv_30d)} />
         <Fact label={t('Ventas liquidadas ({{days}} d)', { days })} value={money(p.settled_sales)} />
         <Fact label={t('Imágenes')} value={count(p.image_count)} />
-        <Fact label={t('A la venta')} value={p.is_not_for_sale == null ? NO_VALUE : p.is_not_for_sale ? 'No' : 'Sí'} />
+        <Fact label={t('A la venta')} value={p.is_not_for_sale == null ? NO_VALUE : p.is_not_for_sale ? 'No' : t('Sí')} />
         <Fact label={t('Creado')} value={shortDate(p.created_at)} />
         <Fact label={t('Actualizado')} value={shortDate(p.updated_at)} />
         <Fact label={t('Categorías')} value={p.categories.join(' › ') || NO_VALUE} />
@@ -261,7 +261,7 @@ export function TikTokCatalog() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={t('Catálogo de productos')} scope={scope} note={s ? `Ventas liquidadas de los últimos ${s.sales_days} días` : undefined} />
+      <PageTitle title={t('Catálogo de productos')} scope={scope} note={s ? t('Ventas liquidadas de los últimos {{sales_days}} días', { sales_days: s.sales_days }) : undefined} />
 
       <ErrorAlert message={state.error} />
       {state.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}

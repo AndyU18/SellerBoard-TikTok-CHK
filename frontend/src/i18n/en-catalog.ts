@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /** Inglés del bloque «Catálogo y datos»: productos, SKU, costos, calidad de datos, importar/exportar, notificaciones, usuarios, seguridad y reporte mensual. */
 const catalog: Record<string, string> = {
   // ---- Filtros y plantillas de reportes
@@ -112,7 +113,7 @@ const catalog: Record<string, string> = {
 
   // ---- Notificaciones
   'Obligatorias: servidor, remitente y al menos un destinatario (CHK_SMTP_TO es una lista JSON).': 'Required: server, sender and at least one recipient (CHK_SMTP_TO is a JSON list).',
-  Slack: 'Slack',
+  Slack: t('Slack'),
   'URL de un webhook entrante de Slack.': 'URL of an incoming Slack webhook.',
   'Webhook (WhatsApp vía servicio externo)': 'Webhook (WhatsApp via external service)',
   'Recibe un POST JSON; conéctalo a Twilio, Make o Zapier para enviarlo por WhatsApp.': 'Receives a JSON POST; connect it to Twilio, Make or Zapier to send it via WhatsApp.',
@@ -141,7 +142,7 @@ const catalog: Record<string, string> = {
   // ---- Productos
   'Beneficio / unid.': 'Profit / unit',
   'Velocidad (u/día)': 'Velocity (units/day)',
-  Beneficio: 'Profit',
+  Beneficio: t('Profit'),
   'Tendencia 12 sem.': '12-week trend',
   'No se pudo guardar el COGS de: {{join}}.': 'Could not save the COGS for: {{join}}.',
   '{{length}} costo(s) guardado(s).': '{{length}} cost(s) saved.',
@@ -168,7 +169,7 @@ const catalog: Record<string, string> = {
   'Incluido en el respaldo de la app': 'Included in the app backup',
   Presente: 'Present',
   Ubicación: 'Location',
-  Git: 'Git',
+  Git: t('Git'),
   Vencimiento: 'Expiry',
   'Copias y respaldos': 'Copies and backups',
   'Inventario de credenciales': 'Credentials inventory',
@@ -284,7 +285,7 @@ const catalog: Record<string, string> = {
   'SKU alterno': 'Alternate SKU',
   'Producto maestro': 'Master product',
   'Agregar alias': 'Add alias',
-  Alias: 'Alias',
+  Alias: t('Alias'),
   'Aún no hay alias. Se crean solos al fusionar SKU.': 'There are no aliases yet. They are created automatically when merging SKUs.',
   'Un mismo producto puede llegar con SKU distintos ("XMAS8027", "XMAS-8027", "-1PK", sufijo E). Fusionarlos junta sus ventas, costos y listados para que la utilidad sea correcta.':
     'The same product can arrive with different SKUs (“XMAS8027”, “XMAS-8027”, “-1PK”, suffix E). Merging them combines their sales, costs and listings so profit is correct.',

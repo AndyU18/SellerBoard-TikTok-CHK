@@ -177,7 +177,7 @@ export function TikTokCoupons() {
 
   const reportedTotal = report?.summary.reported_total ?? null
   const loading = data.loading && !report
-  const placeholder = loading ? 'Cargando…' : NO_VALUE
+  const placeholder = loading ? t('Cargando…') : NO_VALUE
 
   return (
     <div className="space-y-6 p-6">
@@ -190,7 +190,7 @@ export function TikTokCoupons() {
       <ErrorAlert message={data.error} />
 
       <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title={t('Cupones activos')} value={report ? count(activeCount) : placeholder} hint={report ? `${count(report.summary.coupons)} en el período` : undefined} />
+        <Kpi title={t('Cupones activos')} value={report ? count(activeCount) : placeholder} hint={report ? t('{{count}} en el período', { count: count(report.summary.coupons) }) : undefined} />
         <Kpi title={t('Reclamados')} value={report ? count(claimed) : placeholder} />
         <Kpi title={t('Canjes')} value={report ? count(redeemed) : placeholder} />
         <Kpi title={t('Tasa de canje')} value={report ? pct1(overallRate) : placeholder} hint={report ? 'Canjeados / reclamados' : undefined} />

@@ -35,7 +35,7 @@ const REC_PILL: Record<Recommendation, string> = {
   Cortar: 'bg-red-100 text-red-800',
 }
 const REC_ORDER = Object.fromEntries(RECOMMENDATIONS.map((r, i) => [r, i])) as Record<Recommendation, number>
-const BUBBLE_GROUPS = Object.fromEntries(RECOMMENDATIONS.map((r) => [r, { label: r, color: REC_COLOR[r] }]))
+const BUBBLE_GROUPS = Object.fromEntries(RECOMMENDATIONS.map((r) => [r, { label: t(r), color: REC_COLOR[r] }]))
 const PART_COLOR: Record<ScorePart['key'], string> = {
   conversion: PALETTE[0],
   profit: PALETTE[2],
@@ -67,7 +67,7 @@ function downloadCsv(name: string, rows: Record<string, string | number>[]) {
 
 /** Texto del desglose de la puntuación (tooltip nativo y accesible por teclado vía `title`). */
 const breakdownText = (r: SamplePolicyRow) =>
-  `${r.score_parts.map((p) => `${p.label}: ${p.points.toFixed(1)} de ${p.weight}`).join(' · ')}`
+  `${r.score_parts.map((p) => t('{{label}}: {{toFixed}} de {{weight}}', { label: p.label, toFixed: p.points.toFixed(1), weight: p.weight })).join(' · ')}`
 
 /** Barra apilada: cada componente ocupa los puntos que aportó, sobre un total de 100. */
 function ScoreBar({ row }: { row: SamplePolicyRow }) {
@@ -89,7 +89,7 @@ function ScoreBreakdown({ row }: { row: SamplePolicyRow }) {
       <CardContent className="space-y-3 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">{row.creator}</h2>
-          <Pill label={row.recommendation} className={REC_PILL[row.recommendation]} />
+          <Pill label={t(row.recommendation)} className={REC_PILL[row.recommendation]} />
           <span className="text-muted-foreground text-sm">{row.reason}</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -107,7 +107,7 @@ function ScoreBreakdown({ row }: { row: SamplePolicyRow }) {
             </div>
           ))}
         </div>
-        <p className="text-muted-foreground text-xs">{t('Presupuesto sugerido: {{suggested_samples}} muestra(s) ({{money}}). Primera muestra {{first_sample}}{{v}}.', { suggested_samples: row.suggested_samples, money: money(row.suggested_budget_usd), first_sample: row.first_sample, v: row.first_sale ? `, primera venta ${row.first_sale}` : ', sin ventas' })}</p>
+        <p className="text-muted-foreground text-xs">{t('Presupuesto sugerido: {{suggested_samples}} muestra(s) ({{money}}). Primera muestra {{first_sample}}{{v}}.', { suggested_samples: row.suggested_samples, money: money(row.suggested_budget_usd), first_sample: row.first_sample, v: row.first_sale ? t(', primera venta {{date}}', { date: row.first_sale }) : t(', sin ventas') })}</p>
       </CardContent>
     </Card>
   )
@@ -170,7 +170,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
           group: r.recommendation,
           extra: [
             { label: t('Puntuación'), value: r.score.toFixed(0) },
-            { label: t('Recomendación'), value: r.recommendation },
+            { label: t('Recomendación'), value: t(r.recommendation) },
           ],
         })),
     [rows],
@@ -204,7 +204,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
     'Presupuesto sugerido': r.suggested_budget_usd.toFixed(2),
   }))
 
-  const loadingText = data.loading ? 'Cargando…' : null
+  const loadingText = data.loading ? t('Cargando…') : null
   const empty = <EmptyChart>{loadingText ?? t('Ningún creador recibió muestras en este período.')}</EmptyChart>
   const noData = !data.loading && !data.error && rows.length === 0
 
@@ -239,7 +239,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
             min={LIMITS.maxDays.min}
             max={LIMITS.maxDays.max}
             onCommit={setMaxDays}
-            suffix="días"
+            suffix={t('días')}
           />
           <Button
             variant="outline"
@@ -258,7 +258,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title={t('Creadores con muestra')} value={count(s?.creators)} hint={s ? `${money(s.sample_cost)} en muestras · ${count(s.never_sold_creators)} nunca vendieron` : undefined} />
+        <Kpi title={t('Creadores con muestra')} value={count(s?.creators)} hint={s ? t('{{money}} en muestras · {{count}} nunca vendieron', { money: money(s.sample_cost), count: count(s.never_sold_creators) }) : undefined} />
         <Kpi
           title={t('A pausar o cortar')}
           value={count(s?.to_pause)}
@@ -269,13 +269,13 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
           title={t('Ahorro estimado')}
           value={money(s?.estimated_savings)}
           className="text-green-600"
-          hint={s ? `Neto ${money(s.net_benefit)} tras la utilidad en riesgo` : undefined}
+          hint={s ? t('Neto {{money}} tras la utilidad en riesgo', { money: money(s.net_benefit) }) : undefined}
         />
         <Kpi
           title={t('Falsos positivos')}
           value={count(s?.false_positives)}
           className={s && s.false_positives > 0 ? 'text-amber-600' : ''}
-          hint={s ? `${money(s.lost_sales)} en ventas en riesgo (cota superior)` : undefined}
+          hint={s ? t('{{money}} en ventas en riesgo (cota superior)', { money: money(s.lost_sales) }) : undefined}
         />
       </div>
 
@@ -317,7 +317,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
 
         <ChartCard
           title={t('Distribución de puntuaciones')}
-          subtitle={s ? `Seguir enviando desde ${d?.thresholds.send_score}, con tope desde ${d?.thresholds.cap_score}.` : undefined}
+          subtitle={s ? t('Seguir enviando desde {{v}}, con tope desde {{v2}}.', { v: d?.thresholds.send_score, v2: d?.thresholds.cap_score }) : undefined}
           filename="muestras-histograma"
           csv={histData.map((b) => ({ Rango: b.range, Creadores: b.count }))}
         >
@@ -346,9 +346,9 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
           <BreakEvenBubble
             points={bubble}
             groups={BUBBLE_GROUPS}
-            xLabel="Costo de muestras"
-            yLabel="Utilidad antes de muestras"
-            zLabel="Ventas"
+            xLabel={t('Costo de muestras')}
+            yLabel={t('Utilidad antes de muestras')}
+            zLabel={t('Ventas')}
             format={axisMoney}
             onPointClick={(p) => setSelected(p.id)}
           />
@@ -367,7 +367,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
               onChange={setFilter}
               options={[
                 { value: 'all', label: t('Todos'), count: rows.length },
-                ...RECOMMENDATIONS.map((r) => ({ value: r, label: r, count: s?.recommendation_counts[r] ?? 0 })),
+                ...RECOMMENDATIONS.map((r) => ({ value: r, label: t(r), count: s?.recommendation_counts[r] ?? 0 })),
               ]}
             />
             <span className="text-muted-foreground text-xs">
@@ -383,17 +383,17 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
             <Table>
               <TableHeader>
                 <TableRow>
-                  {th('creator', 'Creador', false)}
-                  {th('samples', 'Muestras')}
-                  {th('sample_cost', 'Costo')}
-                  {th('orders', 'Órdenes')}
-                  {th('sales', 'Ventas')}
+                  {th('creator', t('Creador'), false)}
+                  {th('samples', t('Muestras'))}
+                  {th('sample_cost', t('Costo'))}
+                  {th('orders', t('Órdenes'))}
+                  {th('sales', t('Ventas'))}
                   {th('profit_before_samples', 'Utilidad antes')}
-                  {th('profit', 'Utilidad después')}
+                  {th('profit', t('Utilidad después'))}
                   {th('days_to_first_sale', '1.ª venta')}
                   <TableHead>{t('Contenido')}</TableHead>
-                  {th('score', 'Puntuación')}
-                  {th('recommendation', 'Recomendación', false)}
+                  {th('score', t('Puntuación'))}
+                  {th('recommendation', t('Recomendación'), false)}
                   <TableHead className="text-right">{t('Presupuesto')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -424,7 +424,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
                       <ScoreBar row={r} />
                     </TableCell>
                     <TableCell>
-                      <Pill label={r.recommendation} className={REC_PILL[r.recommendation]} />
+                      <Pill label={t(r.recommendation)} className={REC_PILL[r.recommendation]} />
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       {r.suggested_samples > 0 ? `${r.suggested_samples} · ${money(r.suggested_budget_usd)}` : '—'}

@@ -52,7 +52,7 @@ export function MarketScoreBar({ score, className = '' }: { score: number; class
         aria-valuemin={0}
         aria-valuemax={SCORE_MAX}
         aria-valuenow={score}
-        aria-valuetext={`${score.toFixed(0)} de ${SCORE_MAX}: ${SCORE_TIER_LABEL[scoreTier(score)]}`}
+        aria-valuetext={t('{{toFixed}} de {{SCORE_MAX}}: {{v}}', { toFixed: score.toFixed(0), SCORE_MAX, v: SCORE_TIER_LABEL[scoreTier(score)] })}
         className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"
       >
         <div className={`h-full rounded-full ${SCORE_BAR_CLASS[scoreTier(score)]}`} style={{ width: `${width}%` }} />
@@ -109,7 +109,7 @@ export function MarketCoverageNotice({ status }: { status: MarketStatus | null }
   const when = sync ? shortDateTime(sync.finished_at ?? sync.started_at) : null
   return (
     <>
-      <Callout tone="warning">{t('Cobertura parcial: TikTok entrega {{count}} creadores por consulta, así que solo están cargados {{count2}} ({{count3}} activos). Los resultados describen solo lo cargado.{{v}}', { count: count(status.limits.creator_page_size), count2: count(coverage.creators), count3: count(coverage.creators_active), v: when ? ` Última sincronización: ${when}.` : ' Todavía no hay una sincronización registrada.' })}
+      <Callout tone="warning">{t('Cobertura parcial: TikTok entrega {{count}} creadores por consulta, así que solo están cargados {{count2}} ({{count3}} activos). Los resultados describen solo lo cargado.{{v}}', { count: count(status.limits.creator_page_size), count2: count(coverage.creators), count3: count(coverage.creators_active), v: when ? t(' Última sincronización: {{when}}.', { when }) : t('Todavía no hay una sincronización registrada.') })}
       </Callout>
       {sync?.error && <Callout tone="danger">{t('La última sincronización terminó con un error: {{error}}', { error: sync.error })}</Callout>}
     </>

@@ -44,7 +44,7 @@ const SERIES: ComboSeries[] = [
   },
 ]
 
-const sharePct = (part: number, total: number) => (total ? `${((part / total) * 100).toFixed(0)}% del total` : undefined)
+const sharePct = (part: number, total: number) => (total ? t('{{toFixed}}% del total', { toFixed: ((part / total) * 100).toFixed(0) }) : undefined)
 
 /** Tarjeta con título y la insignia de dato oficial: se distingue de las cifras que calcula la app. */
 function OfficialTile({ title, value, hint }: { title: string; value: string; hint?: string }) {
@@ -65,7 +65,7 @@ function OfficialMetrics({ official }: { official: CsOfficialTotals }) {
         <div>
           <CardTitle className="text-base">{t('Métricas oficiales de TikTok')}</CardTitle>
           <p className="text-muted-foreground mt-1 text-xs">
-            {hasData ? `Calculadas por TikTok en ${count(official.days_with_data)} días con sesiones; no son cifras de la app.` : t('TikTok aún no entrega métricas para este período.')}
+            {hasData ? t('Calculadas por TikTok en {{count}} días con sesiones; no son cifras de la app.', { count: count(official.days_with_data) }) : t('TikTok aún no entrega métricas para este período.')}
           </p>
         </div>
         <OfficialBadge />
@@ -85,14 +85,14 @@ function OfficialMetrics({ official }: { official: CsOfficialTotals }) {
 }
 
 function AgentCard({ agents, loading }: { agents: CsAgents | null; loading: boolean }) {
-  const value = !agents ? (loading ? 'Cargando…' : NO_VALUE) : agents.status === 'accepting_chats' ? 'Aceptan chats' : agents.status === 'not_accepting_chats' ? 'No aceptan chats' : 'Sin información'
+  const value = !agents ? (loading ? t('Cargando…') : NO_VALUE) : agents.status === 'accepting_chats' ? 'Aceptan chats' : agents.status === 'not_accepting_chats' ? 'No aceptan chats' : t('Sin información')
   const tone = agents?.status === 'accepting_chats' ? 'text-green-700' : agents?.status === 'not_accepting_chats' ? 'text-red-700' : ''
   return (
     <Kpi
       title={t('Estado de los agentes')}
       value={value}
       className={tone}
-      hint={agents?.status === 'not_accepting_chats' ? 'TikTok no está asignando chats nuevos.' : 'Configuración de TikTok (solo lectura).'}
+      hint={agents?.status === 'not_accepting_chats' ? t('TikTok no está asignando chats nuevos.') : t('Configuración de TikTok (solo lectura).')}
     />
   )
 }
@@ -108,7 +108,7 @@ function Indicators({ overview, agents, agentsLoading }: { overview: CsOverview;
           title={t('Esperan respuesta del vendedor')}
           value={count(overview.waiting_seller)}
           className={waitingCountTone(overview.waiting_seller)}
-          hint={oldest != null ? `La más antigua lleva ${hoursText(oldest)}` : undefined}
+          hint={oldest != null ? t('La más antigua lleva {{hoursText}}', { hoursText: hoursText(oldest) }) : undefined}
         />
         <Kpi title={t('Mensajes no leídos')} value={count(overview.unread_total)} />
         <AgentCard agents={agents} loading={agentsLoading} />
