@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { axisMoney, EmptyChart, PALETTE, TipBox } from './kit'
+import { t } from '@/i18n'
 
 export type ComboSeries = {
   key: string
@@ -72,7 +73,7 @@ export function ComboChart({
               className={`inline-block size-3 ${s.type === 'bar' ? 'rounded-sm' : 'rounded-full border-2 bg-white'}`}
               style={s.type === 'bar' ? { background: color(s, i) } : { borderColor: color(s, i) }}
             />
-            {s.label}
+            {t(s.label)}
           </button>
         ))}
       </div>

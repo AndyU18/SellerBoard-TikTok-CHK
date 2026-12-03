@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis
 import { money } from '@/lib/format'
 
 import { axisMoney, COLOR, EmptyChart, TipBox } from './kit'
+import { t } from '@/i18n'
 
 export type WaterfallStep = {
   id: string
@@ -51,7 +52,7 @@ export function Waterfall({
                 title={d.label}
                 rows={[
                   { label: d.kind === 'total' ? 'Total' : 'Cambio', value: money(d.value) },
-                  { label: 'Acumulado', value: money(d.end) },
+                  { label: t('Acumulado'), value: money(d.end) },
                 ]}
               />
             ) : null

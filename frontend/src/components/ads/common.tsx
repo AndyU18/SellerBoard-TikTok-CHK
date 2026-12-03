@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Callout, Pill, PILL } from '@/components/analytics/ui'
 import { Button } from '@/components/ui/button'
 import type { FatigueState } from '@/lib/tiktokAds'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 export function StatusPill({ status }: { status: string | null | undefined }) {
   if (status === 'ENABLE') return <Pill label={t('Activa')} className={PILL.green} />
@@ -13,10 +13,10 @@ export function StatusPill({ status }: { status: string | null | undefined }) {
 }
 
 const FATIGUE_PILL: Record<FatigueState, { label: string; className: string }> = {
-  fatigado: { label: 'Fatigado', className: PILL.red },
-  en_riesgo: { label: 'En riesgo', className: PILL.amber },
-  estable: { label: 'Estable', className: PILL.green },
-  sin_datos: { label: 'Sin datos suficientes', className: PILL.slate },
+  fatigado: { label: msg('Fatigado'), className: PILL.red },
+  en_riesgo: { label: msg('En riesgo'), className: PILL.amber },
+  estable: { label: msg('Estable'), className: PILL.green },
+  sin_datos: { label: msg('Sin datos suficientes'), className: PILL.slate },
 }
 
 export function FatiguePill({ state }: { state: FatigueState }) {
@@ -44,14 +44,14 @@ export function ReadOnlyNote({ canManage, readOnly }: { canManage: boolean; read
   if (readOnly) {
     return (
       <Callout tone="warning">
-        Las escrituras están congeladas en el servidor (<code>{t('TTADS_READ_ONLY')}</code>): aquí solo se puede consultar.
+        {t('Las escrituras están congeladas en el servidor (TTADS_READ_ONLY): aquí solo se puede consultar.')}
       </Callout>
     )
   }
   if (!canManage) {
     return (
       <Callout tone="info">
-        Tu rol puede consultar, pero no modificar TikTok Ads. Pide el permiso <code>{t('ads.manage')}</code> al Dueño si lo necesitas.
+        {t('Tu rol puede consultar, pero no modificar TikTok Ads. Pide el permiso ads.manage al Dueño si lo necesitas.')}
       </Callout>
     )
   }
@@ -129,7 +129,7 @@ function ConfirmBody({
         <dl className="space-y-1 rounded-md border p-3 text-sm">
           {lines.map((l) => (
             <div key={l.label} className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">{l.label}</dt>
+              <dt className="text-muted-foreground">{t(l.label)}</dt>
               <dd className="text-right font-medium break-words">{l.value}</dd>
             </div>
           ))}
@@ -145,7 +145,7 @@ function ConfirmBody({
             {t('Cancelar')}
           </Button>
           <Button type="button" variant={danger ? 'destructive' : 'default'} onClick={run} disabled={busy}>
-            {busy ? 'Enviando…' : confirmLabel}
+            {busy ? t('Enviando…') : confirmLabel}
           </Button>
         </div>
       </div>

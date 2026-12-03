@@ -6,6 +6,7 @@ import type { GeometryCollection, Topology } from 'topojson-specification'
 import atlas from 'us-atlas/states-albers-10m.json'
 
 import { blueScale } from './kit'
+import { t } from '@/i18n'
 
 const ABBR: Record<string, string> = {
   Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA', Colorado: 'CO', Connecticut: 'CT',
@@ -80,7 +81,7 @@ export function UsTileMap({
 
   return (
     <div className="relative">
-      <svg viewBox="0 0 975 610" className="h-auto w-full max-w-4xl" role="img" aria-label="Mapa de Estados Unidos por estado">
+      <svg viewBox="0 0 975 610" className="h-auto w-full max-w-4xl" role="img" aria-label={t('Mapa de Estados Unidos por estado')}>
         <g>
           {SHAPES.map((s) => {
             const v = s.code ? byCode.get(s.code) : undefined
@@ -138,7 +139,7 @@ export function UsTileMap({
         )}
         {top.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-muted-foreground">Mayores:</span>
+            <span className="text-muted-foreground">{t('Mayores:')}</span>
             {top.map(([code, v]) => (
               <button
                 key={code}
@@ -153,8 +154,8 @@ export function UsTileMap({
             ))}
           </div>
         )}
-        {unmapped > 0 && <span className="text-muted-foreground">({unmapped} sin estado reconocido)</span>}
-        {!hover && <span className="text-muted-foreground">Pasa el cursor sobre un estado para ver el detalle.</span>}
+        {unmapped > 0 && <span className="text-muted-foreground">{t('({{unmapped}} sin estado reconocido)', { unmapped })}</span>}
+        {!hover && <span className="text-muted-foreground">{t('Pasa el cursor sobre un estado para ver el detalle.')}</span>}
       </div>
     </div>
   )

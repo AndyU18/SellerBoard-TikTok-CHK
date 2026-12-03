@@ -40,7 +40,7 @@ export function ComparePicker() {
           <option value="">{t('Elige un evento…')}</option>
           {(events.data?.events ?? []).map((ev) => (
             <option key={ev.key} value={ev.key}>
-              {ev.label} · {ev.date}
+              {t(ev.label)} · {ev.date}
             </option>
           ))}
         </select>

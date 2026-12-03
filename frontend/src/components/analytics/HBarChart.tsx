@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { EmptyChart, PALETTE, TipBox } from '@/components/charts/kit'
+import { t } from '@/i18n'
 
 export type HBarRow = { id: string; label: string; [key: string]: string | number | null | undefined }
 export type HBarSeries = { key: string; label: string; color?: string; stack?: string }
@@ -49,7 +50,7 @@ export function HBarChart({
           {series.map((s, i) => (
             <button key={s.key} type="button" aria-pressed={!hidden.has(s.key)} onClick={() => toggle(s.key)} className={`flex items-center gap-1.5 ${hidden.has(s.key) ? 'opacity-40' : ''}`}>
               <span className="inline-block size-3 rounded-sm" style={{ background: color(s, i) }} />
-              {s.label}
+              {t(s.label)}
             </button>
           ))}
         </div>

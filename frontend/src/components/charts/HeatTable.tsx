@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 
 import { heatColor } from './kit'
 import { Sparkline } from './SparkKpi'
+import { t } from '@/i18n'
 
 export type HeatRow = {
   id: string
@@ -59,14 +60,14 @@ export function HeatTable({
 
   const toggle = (col: number) => setSort((s) => (s?.col === col ? (s.dir === -1 ? { col, dir: 1 } : null) : { col, dir: -1 }))
 
-  if (!rows.length) return <div className="text-muted-foreground p-4 text-sm">Sin datos para mostrar.</div>
+  if (!rows.length) return <div className="text-muted-foreground p-4 text-sm">{t('Sin datos para mostrar.')}</div>
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[40rem] border-separate border-spacing-0.5 text-sm">
         <thead>
           <tr className="text-muted-foreground text-xs">
             <th className="bg-background sticky left-0 z-10 px-2 py-2 text-left font-medium">{firstColumn}</th>
-            <th className="px-2 py-2 font-medium">Tendencia</th>
+            <th className="px-2 py-2 font-medium">{t('Tendencia')}</th>
             {columns.map((c, i) => (
               <th key={c} className="px-2 py-2 text-right font-medium">
                 <button type="button" onClick={() => toggle(i)} className="inline-flex items-center gap-1 hover:underline">
@@ -82,7 +83,7 @@ export function HeatTable({
             <tr key={r.id} onClick={() => onRowClick?.(r)} className={onRowClick ? 'cursor-pointer hover:brightness-95' : ''}>
               <td className="bg-background sticky left-0 z-10 max-w-[16rem] px-2 py-1.5">
                 <div className="truncate font-medium" title={r.label}>
-                  {r.label}
+                  {t(r.label)}
                 </div>
                 {r.sublabel && <div className="text-muted-foreground truncate text-xs">{r.sublabel}</div>}
               </td>
@@ -108,7 +109,7 @@ export function HeatTable({
           ))}
         </tbody>
       </table>
-      {rows.length > maxRows && <p className="text-muted-foreground mt-1 text-xs">Se muestran {maxRows} de {rows.length} filas.</p>}
+      {rows.length > maxRows && <p className="text-muted-foreground mt-1 text-xs">{t('Se muestran {{maxRows}} de {{length}} filas.', { maxRows, length: rows.length })}</p>}
     </div>
   )
 }

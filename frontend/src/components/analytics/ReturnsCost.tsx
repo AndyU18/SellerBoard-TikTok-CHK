@@ -10,6 +10,7 @@ import { analytics } from '@/lib/analytics'
 import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 /** Costo real de las devoluciones: envío perdido y producto que no se puede revender. */
 export function ReturnsCost() {
@@ -28,9 +29,9 @@ export function ReturnsCost() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-xl font-semibold">Costo real de las devoluciones ({days} días)</h2>
+        <h2 className="text-xl font-semibold">{t('Costo real de las devoluciones ({{days}} días)', { days })}</h2>
         <NumberField
-          label="Pérdida si el motivo no se reconoce"
+          label={t('Pérdida si el motivo no se reconoce')}
           value={Math.round(lossRate * 100)}
           min={0}
           max={100}
@@ -40,19 +41,19 @@ export function ReturnsCost() {
       </div>
       <ErrorAlert message={data.error} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Reembolsado" value={money(sm?.refund ?? 0)} hint={`${count(sm?.cases ?? 0)} devoluciones · ${count(sm?.units ?? 0)} unidades`} />
-        <Kpi title="Envío perdido" value={money(sm?.shipping_lost ?? 0)} hint="etiqueta de ida que no se recupera" />
-        <Kpi title="Producto perdido" value={money(sm?.product_lost ?? 0)} hint="dañado, defectuoso o no revendible" />
+        <Kpi title={t('Reembolsado')} value={money(sm?.refund ?? 0)} hint={t('{{count}} devoluciones · {{count2}} unidades', { count: count(sm?.cases ?? 0), count2: count(sm?.units ?? 0) })} />
+        <Kpi title={t('Envío perdido')} value={money(sm?.shipping_lost ?? 0)} hint={t('etiqueta de ida que no se recupera')} />
+        <Kpi title={t('Producto perdido')} value={money(sm?.product_lost ?? 0)} hint={t('dañado, defectuoso o no revendible')} />
         <Kpi
-          title="Costo real"
+          title={t('Costo real')}
           value={money(sm?.real_cost ?? 0)}
-          hint={`${count(sm?.seller_fault_units ?? 0)} unidades por culpa del vendedor`}
+          hint={t('{{count}} unidades por culpa del vendedor', { count: count(sm?.seller_fault_units ?? 0) })}
           className={(sm?.real_cost ?? 0) > 0 ? 'text-red-600' : ''}
         />
       </div>
       <ChartCard
-        title="Costo real por motivo"
-        subtitle="Envío perdido + producto perdido, repartido por motivo de devolución."
+        title={t('Costo real por motivo')}
+        subtitle={t('Envío perdido + producto perdido, repartido por motivo de devolución.')}
         csv={(d?.by_reason ?? []).map((r) => ({ motivo: r.reason, casos: r.cases, envio_perdido: r.shipping_lost, producto_perdido: r.product_lost, costo_real: r.real_cost }))}
         filename="costo-devoluciones-por-motivo"
       >
@@ -63,23 +64,23 @@ export function ReturnsCost() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Por motivo</CardTitle>
+            <CardTitle>{t('Por motivo')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Motivo</TableHead>
-                  <TableHead className="text-right">Casos</TableHead>
-                  <TableHead className="text-right">Pérdida</TableHead>
-                  <TableHead className="text-right">Costo real</TableHead>
+                  <TableHead>{t('Motivo')}</TableHead>
+                  <TableHead className="text-right">{t('Casos')}</TableHead>
+                  <TableHead className="text-right">{t('Pérdida')}</TableHead>
+                  <TableHead className="text-right">{t('Costo real')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(d?.by_reason.length ?? 0) === 0 && (
                   <TableRow>
                     <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin devoluciones en el periodo.'}
+                      {data.loading ? t('Cargando…') : t('Sin devoluciones en el periodo.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -88,13 +89,13 @@ export function ReturnsCost() {
                     <TableCell>
                       <div className="flex flex-col">
                         <span className="font-medium">{r.reason}</span>
-                        {r.seller_fault && <Pill label="culpa del vendedor" className={PILL.amber} />}
+                        {r.seller_fault && <Pill label={t('culpa del vendedor')} className={PILL.amber} />}
                       </div>
                     </TableCell>
                     <TableCell className="text-right">{count(r.cases)}</TableCell>
                     <TableCell className="text-right">
                       {pct1(r.loss_rate)}
-                      {!r.known_reason && <span className="text-muted-foreground text-xs"> (supuesto)</span>}
+                      {!r.known_reason && <span className="text-muted-foreground text-xs"> {t('(supuesto)')}</span>}
                     </TableCell>
                     <TableCell className="text-right">{money(r.real_cost)}</TableCell>
                   </TableRow>
@@ -105,16 +106,16 @@ export function ReturnsCost() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Productos que más cuestan</CardTitle>
+            <CardTitle>{t('Productos que más cuestan')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Producto</TableHead>
-                  <TableHead className="text-right">Devueltas</TableHead>
-                  <TableHead className="text-right">Tasa</TableHead>
-                  <TableHead className="text-right">Costo real</TableHead>
+                  <TableHead>{t('Producto')}</TableHead>
+                  <TableHead className="text-right">{t('Devueltas')}</TableHead>
+                  <TableHead className="text-right">{t('Tasa')}</TableHead>
+                  <TableHead className="text-right">{t('Costo real')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -125,7 +126,7 @@ export function ReturnsCost() {
                         <span className="font-medium">{s.product_name ?? s.sku}</span>
                         <span className="text-muted-foreground text-xs">
                           {s.sku}
-                          {!s.has_cost && ' · sin costo cargado'}
+                          {!s.has_cost && t('· sin costo cargado')}
                         </span>
                       </div>
                     </TableCell>
@@ -140,10 +141,7 @@ export function ReturnsCost() {
         </Card>
       </div>
       <Hint>
-        El reembolso devuelve el ingreso, pero tú ya pagaste la etiqueta de ida y, si el producto no se puede revender,
-        pierdes su costo. Costo real = envío perdido (la etiqueta de la orden en proporción a las unidades devueltas) +
-        producto perdido (costo × tasa de pérdida según el motivo: dañado, defectuoso o no como se describió = 100 %;
-        arrepentimiento del cliente = 0 %). No incluye la etiqueta de regreso ni el tiempo de manejo.
+        {t('El reembolso devuelve el ingreso, pero tú ya pagaste la etiqueta de ida y, si el producto no se puede revender, pierdes su costo. Costo real = envío perdido (la etiqueta de la orden en proporción a las unidades devueltas) + producto perdido (costo × tasa de pérdida según el motivo: dañado, defectuoso o no como se describió = 100 %; arrepentimiento del cliente = 0 %). No incluye la etiqueta de regreso ni el tiempo de manejo.')}
       </Hint>
     </section>
   )

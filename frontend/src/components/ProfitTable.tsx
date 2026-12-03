@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/table'
 import type { GroupBy, ProfitRow } from '@/lib/api'
 import { count, money, neg, percent, tone } from '@/lib/format'
+import { t } from '@/i18n'
 
 export interface CogsInfo {
   id: number
@@ -83,13 +84,13 @@ export function ProfitTable({ rows, totals, groupBy, loading, cogsBySku, onCogsC
     }
     const channelCol: ColumnDef<ProfitRow> = {
       id: 'channel',
-      header: 'Canal',
+      header: t('Canal'),
       accessorFn: (r) => r.channel ?? '',
       cell: ({ row }) => (row.original.channel ? <ChannelBadge channel={row.original.channel} /> : null),
     }
     const cogsUnit: ColumnDef<ProfitRow> = {
       id: 'cogs_unit',
-      header: 'COGS / unid.',
+      header: t('COGS / unid.'),
       enableSorting: false,
       meta: { align: 'right' },
       cell: ({ row }) => {
@@ -103,7 +104,7 @@ export function ProfitTable({ rows, totals, groupBy, loading, cogsBySku, onCogsC
             step="0.01"
             defaultValue={info.cogs}
             className="ml-auto h-8 w-24 text-right"
-            aria-label={`COGS de ${row.original.sku}`}
+            aria-label={t('COGS de {{sku}}', { sku: row.original.sku })}
             onBlur={(e) => {
               const v = Number(e.target.value)
               if (!Number.isNaN(v) && v >= 0 && v !== info.cogs) onCogsChange?.(info.id, v)
@@ -116,26 +117,26 @@ export function ProfitTable({ rows, totals, groupBy, loading, cogsBySku, onCogsC
     return [
       label,
       ...(groupBy === 'channel_product' ? [channelCol] : []),
-      { id: 'units', header: 'Unidades', ...num((r) => r.units, count) },
-      { id: 'gross_sales', header: 'Ventas', ...num((r) => r.gross_sales, money) },
-      { id: 'platform_fees', header: 'Comisiones', ...num((r) => neg(r.platform_fees), money) },
-      { id: 'shipping_cost', header: 'Envío', ...num((r) => neg(r.shipping_cost), money) },
-      { id: 'ad_spend', header: 'Publicidad', ...num((r) => neg(r.ad_spend), money) },
-      { id: 'refund_amount', header: 'Reembolsos', ...num((r) => neg(r.refund_amount), money) },
-      { id: 'cogs', header: 'COGS', ...num((r) => neg(r.cogs), money) },
+      { id: 'units', header: t('Unidades'), ...num((r) => r.units, count) },
+      { id: 'gross_sales', header: t('Ventas'), ...num((r) => r.gross_sales, money) },
+      { id: 'platform_fees', header: t('Comisiones'), ...num((r) => neg(r.platform_fees), money) },
+      { id: 'shipping_cost', header: t('Envío'), ...num((r) => neg(r.shipping_cost), money) },
+      { id: 'ad_spend', header: t('Publicidad'), ...num((r) => neg(r.ad_spend), money) },
+      { id: 'refund_amount', header: t('Reembolsos'), ...num((r) => neg(r.refund_amount), money) },
+      { id: 'cogs', header: t('COGS'), ...num((r) => neg(r.cogs), money) },
       ...(groupBy === 'product' && cogsBySku ? [cogsUnit] : []),
       {
         id: 'net_profit',
-        header: 'Utilidad neta',
+        header: t('Utilidad neta'),
         ...num((r) => r.net_profit, money, { strong: true, color: true }),
       },
       {
         id: 'unit_profit',
-        header: 'Utilidad / unid.',
+        header: t('Utilidad / unid.'),
         ...num((r) => r.unit_profit, money, { strong: true, color: true }),
       },
-      { id: 'margin', header: 'Margen', ...num((r) => r.margin, percent, { color: true }) },
-      { id: 'roi', header: 'ROI', ...num((r) => r.roi, percent, { color: true }) },
+      { id: 'margin', header: t('Margen'), ...num((r) => r.margin, percent, { color: true }) },
+      { id: 'roi', header: t('ROI'), ...num((r) => r.roi, percent, { color: true }) },
     ]
   }, [groupBy, cogsBySku, onCogsChange])
 
@@ -192,7 +193,7 @@ export function ProfitTable({ rows, totals, groupBy, loading, cogsBySku, onCogsC
         {table.getRowModel().rows.length === 0 && (
           <TableRow>
             <TableCell colSpan={columns.length} className="text-muted-foreground py-10 text-center">
-              {loading ? 'Cargando…' : 'Sin datos para este filtro. Importa órdenes en la pestaña Importar.'}
+              {loading ? t('Cargando…') : t('Sin datos para este filtro. Importa órdenes en la pestaña Importar.')}
             </TableCell>
           </TableRow>
         )}
@@ -216,7 +217,7 @@ export function ProfitTable({ rows, totals, groupBy, loading, cogsBySku, onCogsC
       {totals && rows.length > 0 && (
         <TableFooter>
           <TableRow className="font-semibold">
-            <TableCell>Total</TableCell>
+            <TableCell>{t('Total')}</TableCell>
             {table
               .getVisibleLeafColumns()
               .slice(1)

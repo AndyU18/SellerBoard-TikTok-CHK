@@ -49,10 +49,10 @@ export function ParetoCurve({ rows, aProducts }: { rows: PortfolioRow[]; aProduc
                 <TipBox
                   title={`#${r.rank} · ${r.sku}${r.name ? ` · ${r.name}` : ''}`}
                   rows={[
-                    { label: 'Ventas', value: money(r.gross_sales) },
-                    { label: 'Peso', value: percent(r.share) },
-                    { label: 'Acumulado', value: percent(r.cumulative_share) },
-                    { label: 'Clase', value: r.abc === 'loss' ? 'Pérdida' : r.abc, color: ABC_COLOR[r.abc] },
+                    { label: t('Ventas'), value: money(r.gross_sales) },
+                    { label: t('Peso'), value: percent(r.share) },
+                    { label: t('Acumulado'), value: percent(r.cumulative_share) },
+                    { label: t('Clase'), value: r.abc === 'loss' ? 'Pérdida' : r.abc, color: ABC_COLOR[r.abc] },
                   ]}
                 />
               )

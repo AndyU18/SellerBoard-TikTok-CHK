@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { t } from '@/i18n'
 
 /**
  * Botón de descarga con estado: deshabilita mientras descarga, avisa el archivo guardado y muestra el
@@ -37,10 +38,10 @@ export function DownloadButton({
   return (
     <div className="flex flex-col gap-1">
       <Button type="button" variant={variant} disabled={disabled || busy} onClick={run}>
-        {busy ? 'Descargando…' : label}
+        {busy ? t('Descargando…') : label}
       </Button>
       <div aria-live="polite" className="min-h-4 text-xs">
-        {done && <span className="text-emerald-700">Guardado: {done}</span>}
+        {done && <span className="text-emerald-700">{t('Guardado: {{done}}', { done })}</span>}
         {error && (
           <span role="alert" className="text-red-700">
             {error}

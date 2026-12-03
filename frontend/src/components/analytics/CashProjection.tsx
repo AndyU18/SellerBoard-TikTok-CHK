@@ -8,14 +8,15 @@ import { shortDate } from '@/lib/chartdata_dinero'
 import { money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const HORIZON = 14
 
 const SERIES = [
-  { key: 'known', label: 'Ya liquidado (por día)', color: '#16a34a', kind: 'bar' },
-  { key: 'projected', label: 'Por el ritmo reciente (por día)', color: '#86efac', kind: 'bar' },
-  { key: 'cumKnown', label: 'Acumulado ya liquidado', color: '#3b82f6', kind: 'area' },
-  { key: 'cumExpected', label: 'Acumulado esperado (base)', color: '#f59e0b', kind: 'line' },
+  { key: 'known', label: msg('Ya liquidado (por día)'), color: '#16a34a', kind: 'bar' },
+  { key: 'projected', label: msg('Por el ritmo reciente (por día)'), color: '#86efac', kind: 'bar' },
+  { key: 'cumKnown', label: msg('Acumulado ya liquidado'), color: '#3b82f6', kind: 'area' },
+  { key: 'cumExpected', label: msg('Acumulado esperado (base)'), color: '#f59e0b', kind: 'line' },
 ] as const
 
 /**
@@ -56,31 +57,31 @@ export function CashProjection({ payoutDate }: { payoutDate?: string | null }) {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Qué entra en los próximos {HORIZON} días</h2>
+      <h2 className="text-xl font-semibold">{t('Qué entra en los próximos {{HORIZON}} días', { HORIZON })}</h2>
       <ErrorAlert message={data.error} />
-      {d?.note && <Callout tone="info">{d.note}</Callout>}
+      {d?.note && <Callout tone="info">{t(d.note)}</Callout>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title={`Esperado en ${HORIZON} días`}
+          title={t('Esperado en {{HORIZON}} días', { HORIZON })}
           value={money(sm?.expected_in_horizon ?? 0)}
-          hint={`${money(sm?.known_in_horizon ?? 0)} ya liquidado + ${money(sm?.projected_in_horizon ?? 0)} por el ritmo reciente`}
+          hint={t('{{money}} ya liquidado + {{money2}} por el ritmo reciente', { money: money(sm?.known_in_horizon ?? 0), money2: money(sm?.projected_in_horizon ?? 0) })}
           className="text-green-700"
         />
-        <Kpi title="Por cobrar hoy" value={money(sm?.pending_total ?? 0)} hint="estados de cuenta en proceso" />
+        <Kpi title={t('Por cobrar hoy')} value={money(sm?.pending_total ?? 0)} hint={t('estados de cuenta en proceso')} />
         <Kpi
-          title="Rezago de pago"
+          title={t('Rezago de pago')}
           value={`${d?.lag_days ?? '—'} días`}
           hint={d?.lag_measured ? 'mediana medida en tus pagos' : 'estimado: aún no hay pagos de los que medir'}
         />
         <Kpi
-          title="Recibido en 30 días"
+          title={t('Recibido en 30 días')}
           value={money(sm?.received_30d ?? 0)}
-          hint={`la utilidad de esos canales fue ${money(sm?.profit_30d ?? 0)}`}
+          hint={t('la utilidad de esos canales fue {{money}}', { money: money(sm?.profit_30d ?? 0) })}
         />
       </div>
       <ChartCard
-        title="Saldo proyectado y depósitos esperados"
-        subtitle={`Barras: depósitos por día. Línea: acumulado esperado (eje derecho) contra lo ya liquidado (área).${marker ? ' La línea punteada marca la próxima liquidación.' : ''}`}
+        title={t('Saldo proyectado y depósitos esperados')}
+        subtitle={t('Barras: depósitos por día. Línea: acumulado esperado (eje derecho) contra lo ya liquidado (área).{{v}}', { v: marker ? ' La línea punteada marca la próxima liquidación.' : '' })}
         csv={chart.map((r) => ({
           fecha: r.date,
           ya_liquidado: r.known,
@@ -91,14 +92,14 @@ export function CashProjection({ payoutDate }: { payoutDate?: string | null }) {
         filename="flujo-de-caja-proyeccion"
       >
         {chart.length === 0 ? (
-          <EmptyChart>{data.loading ? 'Cargando…' : 'Sin proyección.'}</EmptyChart>
+          <EmptyChart>{data.loading ? t('Cargando…') : t('Sin proyección.')}</EmptyChart>
         ) : (
           <div>
             <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
               {SERIES.map((s) => (
                 <button key={s.key} type="button" aria-pressed={!hidden.has(s.key)} onClick={() => toggle(s.key)} className={`flex items-center gap-1.5 ${hidden.has(s.key) ? 'opacity-40' : ''}`}>
                   <span className={`inline-block size-3 ${s.kind === 'bar' ? 'rounded-sm' : 'rounded-full'}`} style={{ background: s.color }} />
-                  {s.label}
+                  {t(s.label)}
                 </button>
               ))}
             </div>
@@ -132,12 +133,7 @@ export function CashProjection({ payoutDate }: { payoutDate?: string | null }) {
           </div>
         )}
       </ChartCard>
-      <Hint>
-        “Ya liquidado” son estados de cuenta cerrados que aún no se depositan, en su fecha de pago. “Por el ritmo
-        reciente” supone que lo que se liquidó por día en las últimas 4 semanas sigue igual y se paga con el mismo
-        rezago. Lo recibido es mayor que la utilidad porque la plataforma no descuenta el costo de tu producto. Solo
-        cubre canales que informan liquidaciones ({d?.channels_covered.join(', ') || 'ninguno por ahora'}).
-      </Hint>
+      <Hint>{t('“Ya liquidado” son estados de cuenta cerrados que aún no se depositan, en su fecha de pago. “Por el ritmo reciente” supone que lo que se liquidó por día en las últimas 4 semanas sigue igual y se paga con el mismo rezago. Lo recibido es mayor que la utilidad porque la plataforma no descuenta el costo de tu producto. Solo cubre canales que informan liquidaciones ({{v}}).', { v: d?.channels_covered.join(', ') || 'ninguno por ahora' })}</Hint>
     </section>
   )
 }

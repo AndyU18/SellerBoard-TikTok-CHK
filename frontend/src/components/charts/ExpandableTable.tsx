@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { t } from '@/i18n'
 
 export type TreeRow = {
   id: string
@@ -37,10 +38,10 @@ export function ExpandableTable({ columns, rows, firstColumn = 'Concepto' }: { c
           {expandable ? (
             <button type="button" onClick={() => toggle(r.id)} aria-expanded={isOpen} className="flex items-center gap-1 text-left">
               {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
-              {r.label}
+              {t(r.label)}
             </button>
           ) : (
-            <span className="pl-5">{r.label}</span>
+            <span className="pl-5">{t(r.label)}</span>
           )}
         </td>
         {r.cells.map((c, i) => (

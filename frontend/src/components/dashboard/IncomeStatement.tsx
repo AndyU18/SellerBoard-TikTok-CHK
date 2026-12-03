@@ -9,16 +9,17 @@ import { api, type Filters } from '@/lib/api'
 import { isoDate } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 type PeriodId = 'today' | 'yesterday' | 'month' | 'lastMonth' | '12m' | 'global'
 
 const TABS: { id: PeriodId; label: string }[] = [
-  { id: 'today', label: 'Hoy' },
-  { id: 'yesterday', label: 'Ayer' },
-  { id: 'month', label: 'Este mes' },
-  { id: 'lastMonth', label: 'Mes pasado' },
-  { id: '12m', label: 'Últimos 12 meses' },
-  { id: 'global', label: 'Período global' },
+  { id: 'today', label: msg('Hoy') },
+  { id: 'yesterday', label: msg('Ayer') },
+  { id: 'month', label: msg('Este mes') },
+  { id: 'lastMonth', label: msg('Mes pasado') },
+  { id: '12m', label: msg('Últimos 12 meses') },
+  { id: 'global', label: msg('Período global') },
 ]
 
 function rangeOf(id: PeriodId, global: { start?: string; end?: string }): { start?: string; end?: string } {
@@ -80,13 +81,13 @@ export function IncomeStatement({ className = '' }: { className?: string }) {
 
   return (
     <ChartCard
-      title={`Estado de resultados — ${description}`}
-      subtitle={`${label}${range.start ? ` · ${range.start} a ${range.end}` : ' · todo el historial'}. Toca Ventas para ver el desglose por canal.`}
+      title={t('Estado de resultados — {{description}}', { description })}
+      subtitle={t('{{label}}{{v}}. Toca Ventas para ver el desglose por canal.', { label, v: range.start ? ` · ${range.start} a ${range.end}` : ' · todo el historial' })}
       csv={csv}
       filename={`estado-de-resultados-${tab}`}
       className={className}
     >
-      <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label="Período del estado de resultados">
+      <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label={t('Período del estado de resultados')}>
         {TABS.map((tt) => (
           <button
             key={tt.id}
@@ -95,15 +96,15 @@ export function IncomeStatement({ className = '' }: { className?: string }) {
             onClick={() => setTab(tt.id)}
             className={`rounded border px-2 py-1 text-xs ${tab === tt.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
           >
-            {tt.label}
+            {t(tt.label)}
           </button>
         ))}
       </div>
       <ErrorAlert message={data.error} />
       {data.loading && !data.data ? (
-        <EmptyChart>Cargando…</EmptyChart>
+        <EmptyChart>{t('Cargando…')}</EmptyChart>
       ) : !totals ? (
-        !data.error && <EmptyChart>Sin ventas en este período.</EmptyChart>
+        !data.error && <EmptyChart>{t('Sin ventas en este período.')}</EmptyChart>
       ) : (
         <ExpandableTable columns={['Monto', '% ventas']} rows={rows} />
       )}

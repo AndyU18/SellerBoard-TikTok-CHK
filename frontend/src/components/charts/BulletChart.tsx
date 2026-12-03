@@ -1,3 +1,4 @@
+import { msg, t } from '@/i18n'
 /**
  * Gráfico de bala (bullet): un solo vistazo al cumplimiento de una meta, ocupando una fila.
  *  - Fondo: tres tramos de la meta (hasta 90 %, de 90 a 100 %, más de 100 %).
@@ -8,10 +9,10 @@
 export type BulletStatus = 'on_track' | 'at_risk' | 'behind' | 'no_target'
 
 const STATUS: Record<BulletStatus, { label: string; className: string }> = {
-  on_track: { label: 'En camino', className: 'bg-green-100 text-green-800' },
-  at_risk: { label: 'En riesgo', className: 'bg-amber-100 text-amber-800' },
-  behind: { label: 'Atrasada', className: 'bg-red-100 text-red-800' },
-  no_target: { label: 'Sin meta', className: 'bg-slate-100 text-slate-700' },
+  on_track: { label: msg('En camino'), className: 'bg-green-100 text-green-800' },
+  at_risk: { label: msg('En riesgo'), className: 'bg-amber-100 text-amber-800' },
+  behind: { label: msg('Atrasada'), className: 'bg-red-100 text-red-800' },
+  no_target: { label: msg('Sin meta'), className: 'bg-slate-100 text-slate-700' },
 }
 
 export function BulletChart({
@@ -50,7 +51,7 @@ export function BulletChart({
             {format(actual)} <span className="text-muted-foreground">/ {format(target)}</span>
             {pct != null && <span className="ml-1 font-semibold">({(pct * 100).toFixed(0)}%)</span>}
           </span>
-          {status && <span className={`rounded px-2 py-0.5 text-xs ${st.className}`}>{st.label}</span>}
+          {status && <span className={`rounded px-2 py-0.5 text-xs ${st.className}`}>{t(st.label)}</span>}
         </span>
       </div>
       <div className="relative h-6 overflow-hidden rounded bg-slate-100 dark:bg-slate-800">
@@ -62,9 +63,9 @@ export function BulletChart({
         )}
         <div className="absolute top-2 bottom-2 left-0 rounded-r bg-slate-800 dark:bg-slate-100" style={{ width: at(actual) }} />
         {projected != null && (
-          <div className="absolute inset-y-0.5 w-1.5 -translate-x-1/2 rounded bg-amber-500" style={{ left: at(projected) }} title={`Proyección al cierre: ${format(projected)}`} />
+          <div className="absolute inset-y-0.5 w-1.5 -translate-x-1/2 rounded bg-amber-500" style={{ left: at(projected) }} title={t('Proyección al cierre: {{format}}', { format: format(projected) })} />
         )}
-        {hasTarget && <div className="absolute inset-y-0 w-0.5 bg-black dark:bg-white" style={{ left: at(target) }} title={`Meta: ${format(target)}`} />}
+        {hasTarget && <div className="absolute inset-y-0 w-0.5 bg-black dark:bg-white" style={{ left: at(target) }} title={t('Meta: {{format}}', { format: format(target) })} />}
       </div>
     </div>
   )

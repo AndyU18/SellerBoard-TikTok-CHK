@@ -12,12 +12,13 @@ import { analytics } from '@/lib/analytics'
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 type MapMetric = 'per_order' | 'share' | 'contribution'
 const METRICS: Record<MapMetric, { label: string; value: (r: ShippingRow) => number; format: (v: number) => string }> = {
-  per_order: { label: 'Costo por orden', value: (r) => r.shipping_per_order ?? 0, format: money },
-  share: { label: '% de la venta', value: (r) => r.shipping_share ?? 0, format: (v) => pct1(v) },
-  contribution: { label: 'Contribución', value: (r) => r.contribution, format: money },
+  per_order: { label: msg('Costo por orden'), value: (r) => r.shipping_per_order ?? 0, format: money },
+  share: { label: msg('% de la venta'), value: (r) => r.shipping_share ?? 0, format: (v) => pct1(v) },
+  contribution: { label: msg('Contribución'), value: (r) => r.contribution, format: money },
 }
 const CHANNEL_LABEL: Record<string, string> = { tiktok_shop: 'TikTok Shop', walmart: 'Walmart', shopify: 'Shopify', amazon: 'Amazon' }
 
@@ -60,37 +61,34 @@ export function ShippingProfit() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Rentabilidad del envío ({days} días)</h2>
+      <h2 className="text-xl font-semibold">{t('Rentabilidad del envío ({{days}} días)', { days })}</h2>
       <ErrorAlert message={data.error} />
       {sm && (sm.state_coverage ?? 0) < 0.9 && (
-        <Callout tone="info">
-          El estado de destino solo está en el {pct1(sm.state_coverage)} de las órdenes: las demás se sincronizaron antes
-          de activar esta función y aparecen como “(sin dato)”. Se completa con cada sincronización.
-        </Callout>
+        <Callout tone="info">{t('El estado de destino solo está en el {{pct1}} de las órdenes: las demás se sincronizaron antes de activar esta función y aparecen como “(sin dato)”. Se completa con cada sincronización.', { pct1: pct1(sm.state_coverage) })}</Callout>
       )}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Envío total" value={money(sm?.shipping ?? 0)} hint={`${count(sm?.orders ?? 0)} órdenes`} />
+        <Kpi title={t('Envío total')} value={money(sm?.shipping ?? 0)} hint={t('{{count}} órdenes', { count: count(sm?.orders ?? 0) })} />
         <Kpi
-          title="Envío sobre ventas netas"
+          title={t('Envío sobre ventas netas')}
           value={pct1(sm && sm.net_sales > 0 ? sm.shipping / sm.net_sales : null)}
-          hint="lo que se va en etiquetas"
+          hint={t('lo que se va en etiquetas')}
         />
         <Kpi
-          title="Productos con envío caro"
+          title={t('Productos con envío caro')}
           value={count(sm?.skus_over_threshold ?? 0)}
-          hint={`el envío pasa de ${pct1(d?.threshold)} del precio`}
+          hint={t('el envío pasa de {{pct1}} del precio', { pct1: pct1(d?.threshold) })}
           className={(sm?.skus_over_threshold ?? 0) > 0 ? 'text-amber-600' : ''}
         />
-        <Kpi title="Órdenes con estado" value={pct1(sm?.state_coverage)} hint={`${count(sm?.orders_with_state ?? 0)} de ${count(sm?.orders ?? 0)}`} />
+        <Kpi title={t('Órdenes con estado')} value={pct1(sm?.state_coverage)} hint={`${count(sm?.orders_with_state ?? 0)} de ${count(sm?.orders ?? 0)}`} />
       </div>
       <ChartCard
-        title="Mapa de EE. UU. por estado de destino"
-        subtitle="Cambia la métrica con los botones; clic en un estado para filtrar la tabla de abajo."
+        title={t('Mapa de EE. UU. por estado de destino')}
+        subtitle={t('Cambia la métrica con los botones; clic en un estado para filtrar la tabla de abajo.')}
         csv={states.map((r) => ({ estado: r.key, ordenes: r.orders, envio_por_orden: r.shipping_per_order, envio_sobre_ventas: r.shipping_share, contribucion: r.contribution, margen: r.margin }))}
         filename="envio-por-estado"
         actions={
           <Segmented
-            label="Métrica del mapa"
+            label={t('Métrica del mapa')}
             value={metric}
             options={(Object.keys(METRICS) as MapMetric[]).map((k) => ({ value: k, label: METRICS[k].label }))}
             onChange={setMetric}
@@ -114,8 +112,8 @@ export function ShippingProfit() {
       </ChartCard>
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Envío por orden según el canal"
-          subtitle="Costo promedio de envío (línea + etiqueta) por orden."
+          title={t('Envío por orden según el canal')}
+          subtitle={t('Costo promedio de envío (línea + etiqueta) por orden.')}
           csv={(breakdown.data?.by_channel ?? []).map((r) => ({ canal: r.key, ordenes: r.orders, envio_total: r.shipping, envio_por_orden: r.shipping_per_order, envio_sobre_ventas: r.shipping_share }))}
           filename="envio-por-canal"
         >
@@ -124,8 +122,8 @@ export function ShippingProfit() {
           </AsyncBody>
         </ChartCard>
         <ChartCard
-          title="Órdenes por rango de costo de envío"
-          subtitle="Cuántas órdenes cayeron en cada rango de costo de envío (el peso del paquete no viene en los datos)."
+          title={t('Órdenes por rango de costo de envío')}
+          subtitle={t('Cuántas órdenes cayeron en cada rango de costo de envío (el peso del paquete no viene en los datos).')}
           csv={(breakdown.data?.by_band ?? []).map((r) => ({ rango: r.key, ordenes: r.orders, envio_total: r.shipping, envio_sobre_ventas: r.shipping_share }))}
           filename="envio-por-rango"
         >
@@ -137,10 +135,10 @@ export function ShippingProfit() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>Por estado de destino{picked ? ` · ${picked}` : ''}</CardTitle>
+            <CardTitle>{t('Por estado de destino{{v}}', { v: picked ? ` · ${picked}` : '' })}</CardTitle>
             {picked && (
               <button type="button" onClick={() => setPicked(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">
-                Quitar filtro
+                {t('Quitar filtro')}
               </button>
             )}
           </CardHeader>
@@ -148,18 +146,18 @@ export function ShippingProfit() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Órdenes</TableHead>
-                  <TableHead className="text-right">Envío / orden</TableHead>
-                  <TableHead className="text-right">Envío / ventas</TableHead>
-                  <TableHead className="text-right">Margen</TableHead>
+                  <TableHead>{t('Estado')}</TableHead>
+                  <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                  <TableHead className="text-right">{t('Envío / orden')}</TableHead>
+                  <TableHead className="text-right">{t('Envío / ventas')}</TableHead>
+                  <TableHead className="text-right">{t('Margen')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {tableRows.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                      {data.loading ? 'Cargando…' : 'Sin órdenes para este estado.'}
+                      {data.loading ? t('Cargando…') : t('Sin órdenes para este estado.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -178,16 +176,16 @@ export function ShippingProfit() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Productos donde el envío pesa más</CardTitle>
+            <CardTitle>{t('Productos donde el envío pesa más')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Producto</TableHead>
-                  <TableHead className="text-right">Envío / unidad</TableHead>
-                  <TableHead className="text-right">Envío / ventas</TableHead>
-                  <TableHead className="text-right">Margen</TableHead>
+                  <TableHead>{t('Producto')}</TableHead>
+                  <TableHead className="text-right">{t('Envío / unidad')}</TableHead>
+                  <TableHead className="text-right">{t('Envío / ventas')}</TableHead>
+                  <TableHead className="text-right">{t('Margen')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -212,9 +210,7 @@ export function ShippingProfit() {
         </Card>
       </div>
       <Hint>
-        El envío de cada línea es el de la plataforma más la parte de la etiqueta de su orden (según sus ventas). El
-        margen es la contribución después de comisiones, envío, reembolsos y costo del producto sobre las ventas netas.
-        Un envío alto frente al precio sugiere subir el precio, ofrecer paquetes o cambiar de transportista.
+        {t('El envío de cada línea es el de la plataforma más la parte de la etiqueta de su orden (según sus ventas). El margen es la contribución después de comisiones, envío, reembolsos y costo del producto sobre las ventas netas. Un envío alto frente al precio sugiere subir el precio, ofrecer paquetes o cambiar de transportista.')}
       </Hint>
     </section>
   )

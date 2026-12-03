@@ -15,14 +15,15 @@ import { api, CHANNEL_LABEL, type Filters, type GroupBy, type ProfitRow } from '
 import { chartdata } from '@/lib/chartdata'
 import { count, money, neg, percent, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const GROUPS: { id: GroupBy; label: string; noun: string }[] = [
-  { id: 'product', label: 'Producto', noun: 'producto' },
-  { id: 'channel', label: 'Canal', noun: 'canal' },
-  { id: 'account', label: 'Tienda', noun: 'tienda' },
+  { id: 'product', label: msg('Producto'), noun: 'producto' },
+  { id: 'channel', label: msg('Canal'), noun: 'canal' },
+  { id: 'account', label: msg('Tienda'), noun: 'tienda' },
   {
     id: 'channel_product',
-    label: 'Canal × producto',
+    label: msg('Canal × producto'),
     noun: 'canal y producto',
   },
 ]
@@ -42,35 +43,35 @@ type Col = {
 const COLS: Col[] = [
   {
     id: 'units',
-    header: 'Unidades',
+    header: msg('Unidades'),
     get: (r) => r.units,
     fmt: count,
     def: true,
   },
   {
     id: 'refund_amount',
-    header: 'Reembolsos',
+    header: msg('Reembolsos'),
     get: (r) => neg(r.refund_amount),
     fmt: money,
     def: true,
   },
   {
     id: 'gross_sales',
-    header: 'Ventas',
+    header: msg('Ventas'),
     get: (r) => r.gross_sales,
     fmt: money,
     def: true,
   },
   {
     id: 'ad_spend',
-    header: 'Publicidad',
+    header: msg('Publicidad'),
     get: (r) => neg(r.ad_spend),
     fmt: money,
     def: true,
   },
   {
     id: 'gross_profit',
-    header: 'Ganancia bruta',
+    header: msg('Ganancia bruta'),
     get: grossProfit,
     fmt: money,
     color: true,
@@ -78,7 +79,7 @@ const COLS: Col[] = [
   },
   {
     id: 'net_profit',
-    header: 'Ganancia neta',
+    header: msg('Ganancia neta'),
     get: (r) => r.net_profit,
     fmt: money,
     color: true,
@@ -87,7 +88,7 @@ const COLS: Col[] = [
   },
   {
     id: 'margin',
-    header: 'Margen',
+    header: msg('Margen'),
     get: (r) => r.margin,
     fmt: percent,
     heat: true,
@@ -95,7 +96,7 @@ const COLS: Col[] = [
   },
   {
     id: 'roi',
-    header: 'ROI',
+    header: msg('ROI'),
     get: (r) => r.roi,
     fmt: percent,
     heat: true,
@@ -103,35 +104,35 @@ const COLS: Col[] = [
   },
   {
     id: 'promo',
-    header: 'Promo',
+    header: msg('Promo'),
     get: (r) => neg(r.promo),
     fmt: money,
     def: false,
   },
   {
     id: 'platform_fees',
-    header: 'Comisiones',
+    header: msg('Comisiones'),
     get: (r) => neg(r.platform_fees),
     fmt: money,
     def: false,
   },
   {
     id: 'shipping_cost',
-    header: 'Envío',
+    header: msg('Envío'),
     get: (r) => neg(r.shipping_cost),
     fmt: money,
     def: false,
   },
   {
     id: 'cogs',
-    header: 'Costo de los bienes',
+    header: msg('Costo de los bienes'),
     get: (r) => neg(r.cogs),
     fmt: money,
     def: false,
   },
   {
     id: 'unit_profit',
-    header: 'Ganancia / unid.',
+    header: msg('Ganancia / unid.'),
     get: (r) => r.unit_profit,
     fmt: money,
     color: true,
@@ -139,7 +140,7 @@ const COLS: Col[] = [
   },
   {
     id: 'tacos',
-    header: 'TACOS',
+    header: msg('TACOS'),
     get: (r) => r.tacos,
     fmt: percent,
     def: false,
@@ -191,7 +192,7 @@ function Identity({ r }: { r: ProfitRow }) {
           {r.channel && (r.sku || r.account) && <ChannelBadge channel={r.channel} />}
           {r.sku && <span>{r.sku}</span>}
           {r.account && !r.sku && <span>{r.account}</span>}
-          {r.units > 0 && <span>{money(r.gross_sales / r.units)} / u.</span>}
+          {r.units > 0 && <span>{t('{{money}} / u.', { money: money(r.gross_sales / r.units) })}</span>}
         </div>
       </div>
     </div>
@@ -201,35 +202,35 @@ function Identity({ r }: { r: ProfitRow }) {
 const DETAIL: ComboSeries[] = [
   {
     key: 'net_profit',
-    label: 'Ganancia neta',
+    label: msg('Ganancia neta'),
     type: 'bar',
     color: '#10b981',
     format: money,
   },
   {
     key: 'ad_spend',
-    label: 'Publicidad',
+    label: msg('Publicidad'),
     type: 'bar',
     color: '#f59e0b',
     format: money,
   },
   {
     key: 'refund_amount',
-    label: 'Reembolsos',
+    label: msg('Reembolsos'),
     type: 'bar',
     color: '#ef4444',
     format: money,
   },
   {
     key: 'gross_sales',
-    label: 'Ventas',
+    label: msg('Ventas'),
     type: 'line',
     color: '#3b82f6',
     format: money,
   },
   {
     key: 'units',
-    label: 'Unidades (eje derecho)',
+    label: msg('Unidades (eje derecho)'),
     type: 'line',
     axis: 'right',
     color: '#8b5cf6',
@@ -254,17 +255,17 @@ function DetailPanel({ row, series, description, onClose }: { row: ProfitRow; se
   }))
   const statement = buildRows(row, [])
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={`Detalle de ${rowName(row)}`}>
-      <button type="button" aria-label="Cerrar detalle" onClick={onClose} className="absolute inset-0 bg-black/40" />
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={t('Detalle de {{rowName}}', { rowName: rowName(row) })}>
+      <button type="button" aria-label={t('Cerrar detalle')} onClick={onClose} className="absolute inset-0 bg-black/40" />
       <aside className="relative h-full w-full max-w-xl space-y-4 overflow-y-auto bg-slate-50 p-4 shadow-xl dark:bg-slate-950">
         <div className="flex items-start justify-between gap-2">
           <Identity r={row} />
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded p-1.5 hover:bg-slate-200">
+          <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="rounded p-1.5 hover:bg-slate-200">
             <X className="size-5" />
           </button>
         </div>
         <ChartCard
-          title={`Serie mensual de ${rowName(row)} — ${description}`}
+          title={t('Serie mensual de {{rowName}} — {{description}}', { rowName: rowName(row), description })}
           csv={data.map((d) => ({
             mes: d.period,
             ...Object.fromEntries(DETAIL.map((s) => [s.label, d[s.key as DetailKey]])),
@@ -274,7 +275,7 @@ function DetailPanel({ row, series, description, onClose }: { row: ProfitRow; se
           {data.length === 0 ? <EmptyChart /> : <ComboChart data={data} xKey="period" series={DETAIL} height={260} rightFormat={(v) => count(v)} />}
         </ChartCard>
         <ChartCard
-          title={`Estado de resultados de ${rowName(row)}`}
+          title={t('Estado de resultados de {{rowName}}', { rowName: rowName(row) })}
           csv={statement.map((s) => ({
             concepto: s.label,
             monto: s.cells[0],
@@ -294,17 +295,17 @@ function ColumnPicker({ visible, onChange }: { visible: string[]; onChange: (ids
   return (
     <details className="relative">
       <summary className="flex cursor-pointer list-none items-center gap-1 rounded border px-2 py-1 text-xs hover:bg-slate-100">
-        <Columns3 className="size-4" /> Columnas
+        <Columns3 className="size-4" /> {t('Columnas')}
       </summary>
       <div className="absolute right-0 z-20 mt-1 max-h-72 w-52 overflow-y-auto rounded-md border bg-white p-2 text-xs shadow-md dark:bg-slate-900">
-        {[...COLS.map((c) => ({ id: c.id, header: c.header })), { id: TREND, header: 'Tendencia' }].map((c) => (
+        {[...COLS.map((c) => ({ id: c.id, header: c.header })), { id: TREND, header: t('Tendencia') }].map((c) => (
           <label key={c.id} className="flex cursor-pointer items-center gap-2 py-1">
             <input type="checkbox" checked={visible.includes(c.id)} onChange={() => toggle(c.id)} />
-            {c.header}
+            {t(c.header)}
           </label>
         ))}
         <button type="button" onClick={() => onChange(DEFAULT_IDS)} className="text-muted-foreground mt-1 underline">
-          Restablecer
+          {t('Restablecer')}
         </button>
       </div>
     </details>
@@ -383,7 +384,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
   }))
 
   const tabs = (
-    <div className="mr-2 flex gap-1" role="group" aria-label="Vista de la tabla">
+    <div className="mr-2 flex gap-1" role="group" aria-label={t('Vista de la tabla')}>
       {(
         [
           ['products', 'Productos'],
@@ -413,7 +414,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
       onClick={c.sortable ? () => setSort({ id: c.id, desc: sort.id === c.id ? !sort.desc : true }) : undefined}
     >
       <span className="inline-flex items-center gap-1">
-        {c.header}
+        {t(c.header)}
         {sort.id === c.id && (sort.desc ? <ArrowDown className="size-3" /> : <ArrowUp className="size-3" />)}
       </span>
     </TableHead>
@@ -422,8 +423,8 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
   return (
     <>
       <ChartCard
-        title={`Ventas por ${noun} — ${description}`}
-        subtitle="Toca una fila para ver su serie mensual y su estado de resultados. Margen y ROI van de rojo (más bajo) a verde (más alto)."
+        title={t('Ventas por {{noun}} — {{description}}', { noun, description })}
+        subtitle={t('Toca una fila para ver su serie mensual y su estado de resultados. Margen y ROI van de rojo (más bajo) a verde (más alto).')}
         csv={csv}
         filename={`dashboard-por-${groupBy}`}
         actions={tabs}
@@ -434,13 +435,13 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={`Buscar ${noun}…`}
-              aria-label={`Buscar ${noun}`}
+              placeholder={t('Buscar {{noun}}…', { noun })}
+              aria-label={t('Buscar {{noun}}', { noun })}
               className="border-input h-8 w-full rounded-lg border bg-transparent pr-2 pl-8 text-sm outline-none focus-visible:ring-2"
             />
           </div>
           <label className="flex items-center gap-1 text-xs">
-            Agrupar por
+            {t('Agrupar por')}
             <select
               value={groupBy}
               onChange={(e) => setGroupBy(e.target.value as GroupBy)}
@@ -448,7 +449,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
             >
               {GROUPS.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.label}
+                  {t(g.label)}
                 </option>
               ))}
             </select>
@@ -468,14 +469,14 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
                   sortable: false,
                 })}
                 {cols.map((c) => header({ id: c.id, header: c.header, sortable: true }))}
-                {visible.includes(TREND) && header({ id: TREND, header: 'Tendencia', sortable: false })}
+                {visible.includes(TREND) && header({ id: TREND, header: t('Tendencia'), sortable: false })}
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={cols.length + 2} className="text-muted-foreground py-10 text-center">
-                    {grouped.loading ? 'Cargando…' : search ? 'Ningún resultado coincide con la búsqueda.' : 'Sin datos para este filtro.'}
+                    {grouped.loading ? t('Cargando…') : search ? 'Ningún resultado coincide con la búsqueda.' : 'Sin datos para este filtro.'}
                   </TableCell>
                 </TableRow>
               )}
@@ -521,7 +522,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
             {totals && rows.length > 0 && !search && (
               <tfoot>
                 <TableRow className="font-semibold">
-                  <TableCell>Total</TableCell>
+                  <TableCell>{t('Total')}</TableCell>
                   {cols.map((c) => (
                     <TableCell key={c.id} className={`text-right ${c.color ? tone(c.get(totals)) : ''}`}>
                       {c.fmt(c.get(totals))}

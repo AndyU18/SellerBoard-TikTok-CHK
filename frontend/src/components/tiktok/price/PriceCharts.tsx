@@ -163,16 +163,16 @@ export function PriceTimeline({ data, show, onZoom }: { data: PriceHistory; show
               <TipBox
                 title={p.period}
                 rows={[
-                  { label: 'Unidades', value: count(p.units), color: '#cbd5e1' },
+                  { label: t('Unidades'), value: count(p.units), color: '#cbd5e1' },
                   ...(p.avg_price != null
                     ? [
-                        { label: 'Precio pagado medio', value: money(p.avg_price), color: COLOR.blue },
-                        { label: 'Mínimo – máximo', value: `${money(p.min_price)} – ${money(p.max_price)}` },
-                        ...(p.list_price != null ? [{ label: 'Precio de lista', value: money(p.list_price), color: COLOR.neutral }] : []),
-                        ...(p.discount_pct != null ? [{ label: 'Descuento vs. lista', value: percent(p.discount_pct) }] : []),
-                        { label: 'Ventas', value: money(p.revenue) },
+                        { label: t('Precio pagado medio'), value: money(p.avg_price), color: COLOR.blue },
+                        { label: t('Mínimo – máximo'), value: `${money(p.min_price)} – ${money(p.max_price)}` },
+                        ...(p.list_price != null ? [{ label: t('Precio de lista'), value: money(p.list_price), color: COLOR.neutral }] : []),
+                        ...(p.discount_pct != null ? [{ label: t('Descuento vs. lista'), value: percent(p.discount_pct) }] : []),
+                        { label: t('Ventas'), value: money(p.revenue) },
                       ]
-                    : [{ label: 'Sin ventas', value: '—' }]),
+                    : [{ label: t('Sin ventas'), value: '—' }]),
                 ]}
               />
             )
@@ -257,8 +257,8 @@ export function PriceUnitsScatter({ data }: { data: PriceHistory }) {
                 <TipBox
                   title={p.day}
                   rows={[
-                    { label: 'Precio medio', value: money(p.price) },
-                    { label: 'Unidades', value: count(p.units) },
+                    { label: t('Precio medio'), value: money(p.price) },
+                    { label: t('Unidades'), value: count(p.units) },
                   ]}
                 />
               )
@@ -334,12 +334,12 @@ export function PriceLevels({ data }: { data: PriceHistory }) {
                 <TipBox
                   title={levelLabel(l)}
                   rows={[
-                    { label: 'Unidades', value: `${count(l.units)} (${percent(l.share)})` },
-                    { label: 'Días con ventas a este precio', value: count(l.days) },
-                    { label: 'Unidades por día', value: l.units_per_day.toFixed(1) },
-                    { label: 'Precio medio', value: money(l.avg_price) },
-                    { label: 'Ventas', value: money(l.revenue) },
-                    ...(l.margin_on_cost != null ? [{ label: 'Margen s/ costo', value: percent(l.margin_on_cost) }] : []),
+                    { label: t('Unidades'), value: `${count(l.units)} (${percent(l.share)})` },
+                    { label: t('Días con ventas a este precio'), value: count(l.days) },
+                    { label: t('Unidades por día'), value: l.units_per_day.toFixed(1) },
+                    { label: t('Precio medio'), value: money(l.avg_price) },
+                    { label: t('Ventas'), value: money(l.revenue) },
+                    ...(l.margin_on_cost != null ? [{ label: t('Margen s/ costo'), value: percent(l.margin_on_cost) }] : []),
                   ]}
                 />
               )
@@ -390,8 +390,8 @@ export function DiscountDepth({ data }: { data: PriceHistory }) {
               <TipBox
                 title={r.period}
                 rows={[
-                  { label: 'Descuento vs. lista', value: percent(r.discount), color: COLOR.amber },
-                  { label: 'Descuento medio de la plataforma', value: money(r.platform), color: COLOR.blue },
+                  { label: t('Descuento vs. lista'), value: percent(r.discount), color: COLOR.amber },
+                  { label: t('Descuento medio de la plataforma'), value: money(r.platform), color: COLOR.blue },
                 ]}
               />
             )
@@ -439,7 +439,7 @@ export function PriceHeat({ data }: { data: PriceHistory }) {
                     key={p}
                     className="h-5 min-w-4 rounded-sm"
                     style={{ background: u ? blueScale(0.15 + (u / max) * 0.85) : 'transparent', border: u ? undefined : '1px solid rgba(148,163,184,0.2)' }}
-                    title={`${p} · ${span(low)}: ${u} unidad(es)`}
+                    title={t('{{p}} · {{span}}: {{u}} unidad(es)', { p, span: span(low), u })}
                   />
                 )
               })}

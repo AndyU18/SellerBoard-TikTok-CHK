@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { blueScale } from './kit'
+import { t } from '@/i18n'
 
 /**
  * Mapa de calor de una matriz (por ejemplo día de la semana × hora). `values[fila][columna]`.
@@ -24,7 +25,7 @@ export function HeatGrid({
   const [hover, setHover] = useState<[number, number] | null>(null)
   const flat = values.flat()
   const max = Math.max(0, ...flat)
-  if (!flat.length) return <div className="text-muted-foreground p-4 text-sm">Sin datos para mostrar.</div>
+  if (!flat.length) return <div className="text-muted-foreground p-4 text-sm">{t('Sin datos para mostrar.')}</div>
   return (
     <div>
       <div className="overflow-x-auto">
@@ -66,7 +67,7 @@ export function HeatGrid({
             : {format(values[hover[0]]?.[hover[1]] ?? 0)} {unit}
           </>
         ) : (
-          'Pasa el cursor sobre una celda para ver el detalle.'
+          t('Pasa el cursor sobre una celda para ver el detalle.')
         )}
       </div>
     </div>

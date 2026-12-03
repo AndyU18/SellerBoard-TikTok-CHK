@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { t } from '@/i18n'
 
 /** Tarjeta de indicador. */
 export function Kpi({
@@ -31,8 +32,7 @@ export function Kpi({
 export function ErrorAlert({ message }: { message: string | null | undefined }) {
   if (!message) return null
   return (
-    <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-      No se pudo cargar: {message}
+    <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{message}}', { message })}
     </div>
   )
 }
@@ -86,7 +86,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={`rounded-md border px-3 py-1.5 text-sm ${value === o.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
         >
-          {o.label}
+          {t(o.label)}
           {o.count != null && <span className="ml-1 opacity-70">({o.count})</span>}
         </button>
       ))}

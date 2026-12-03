@@ -2,6 +2,7 @@ import { Download, Image as ImageIcon } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { t } from '@/i18n'
 
 /** Paleta común: todas las gráficas usan los mismos colores para que se lean igual. */
 export const PALETTE = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b']
@@ -91,15 +92,15 @@ export function ChartCard({
         </div>
         <div className="flex items-center gap-1">
           {actions}
-          <button type="button" onClick={png} title="Descargar imagen" aria-label="Descargar imagen" className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100">
+          <button type="button" onClick={png} title={t('Descargar imagen')} aria-label={t('Descargar imagen')} className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100">
             <ImageIcon className="size-4" />
           </button>
           {csv && csv.length > 0 && (
             <button
               type="button"
               onClick={() => save(new Blob(['﻿' + toCsv(csv)], { type: 'text/csv;charset=utf-8' }), `${base}.csv`)}
-              title="Descargar datos (CSV)"
-              aria-label="Descargar datos CSV"
+              title={t('Descargar datos (CSV)')}
+              aria-label={t('Descargar datos CSV')}
               className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100"
             >
               <Download className="size-4" />
@@ -128,7 +129,7 @@ export function TipBox({ title, rows }: { title?: ReactNode; rows: { label: Reac
         <div key={i} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5">
             {r.color && <span className="inline-block size-2 rounded-full" style={{ background: r.color }} />}
-            {r.label}
+            {typeof r.label === 'string' ? t(r.label) : r.label}
           </span>
           <span className="font-medium tabular-nums">{r.value}</span>
         </div>

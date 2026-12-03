@@ -14,11 +14,12 @@ import { count, money, tone } from '@/lib/format'
 import { rangeDays } from '@/lib/periodDays'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const VERDICT: Record<PromoVerdict, { label: string; pill: string }> = {
-  worth_it: { label: 'Vale la pena', pill: PILL.green },
-  not_worth: { label: 'No compensa', pill: PILL.red },
-  insufficient: { label: 'Pocos días', pill: PILL.slate },
+  worth_it: { label: msg('Vale la pena'), pill: PILL.green },
+  not_worth: { label: msg('No compensa'), pill: PILL.red },
+  insufficient: { label: msg('Pocos días'), pill: PILL.slate },
 }
 
 /** ¿Las promociones aumentaron las ventas y la utilidad? */
@@ -66,14 +67,14 @@ export function PromoEffect() {
     }))
   }, [timeline.data, selected, maxUnits])
   const timelineSeries: ComboSeries[] = [
-    { key: 'discount', label: 'Descuento en días de promoción (%)', type: 'bar', axis: 'right', color: COLOR.amber, format: (v) => `${v.toFixed(1)}%` },
-    { key: 'sales', label: 'Ventas netas por día', type: 'line', color: '#2563eb' },
-    { key: 'units', label: 'Unidades por día', type: 'line', axis: 'right', color: '#059669', format: (v) => v.toFixed(0) },
-    { key: 'during', label: 'Durante la promoción', type: 'area', axis: 'right', color: '#f59e0b', format: () => 'sí' },
+    { key: 'discount', label: t('Descuento en días de promoción (%)'), type: 'bar', axis: 'right', color: COLOR.amber, format: (v) => `${v.toFixed(1)}%` },
+    { key: 'sales', label: t('Ventas netas por día'), type: 'line', color: '#2563eb' },
+    { key: 'units', label: t('Unidades por día'), type: 'line', axis: 'right', color: '#059669', format: (v) => v.toFixed(0) },
+    { key: 'during', label: t('Durante la promoción'), type: 'area', axis: 'right', color: '#f59e0b', format: () => 'sí' },
     ...(selected
       ? ([
-          { key: 'before', label: 'Antes (7 días)', type: 'area', axis: 'right', color: '#64748b', format: () => 'sí' },
-          { key: 'after', label: 'Después (7 días)', type: 'area', axis: 'right', color: '#8b5cf6', format: () => 'sí' },
+          { key: 'before', label: t('Antes (7 días)'), type: 'area', axis: 'right', color: '#64748b', format: () => 'sí' },
+          { key: 'after', label: t('Después (7 días)'), type: 'area', axis: 'right', color: '#8b5cf6', format: () => 'sí' },
         ] as ComboSeries[])
       : []),
   ]
@@ -106,32 +107,32 @@ export function PromoEffect() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">¿Las promociones funcionan? (últimos {days} días)</h2>
+      <h2 className="text-xl font-semibold">{t('¿Las promociones funcionan? (últimos {{days}} días)', { days })}</h2>
       <ErrorAlert message={data.error} />
       <ErrorAlert message={timeline.error} />
       <div className="grid gap-4 md:grid-cols-3">
         <Kpi
-          title="Vale la pena"
+          title={t('Vale la pena')}
           value={count(d?.summary.worth_it ?? 0)}
-          hint="más utilidad por día con promoción"
+          hint={t('más utilidad por día con promoción')}
           className="text-green-700"
         />
         <Kpi
-          title="No compensa"
+          title={t('No compensa')}
           value={count(d?.summary.not_worth ?? 0)}
-          hint="menos utilidad por día con promoción"
+          hint={t('menos utilidad por día con promoción')}
           className={(d?.summary.not_worth ?? 0) > 0 ? 'text-red-600' : ''}
         />
         <Kpi
-          title="Sin veredicto"
+          title={t('Sin veredicto')}
           value={count(d?.summary.insufficient ?? 0)}
-          hint="menos de 3 días con o sin promoción"
+          hint={t('menos de 3 días con o sin promoción')}
         />
       </div>
 
       <ChartCard
-        title="Línea de tiempo: ventas, unidades y descuento"
-        subtitle="Días con promoción sombreados. Clic en una promoción del ranking para marcar los 7 días de antes y de después."
+        title={t('Línea de tiempo: ventas, unidades y descuento')}
+        subtitle={t('Días con promoción sombreados. Clic en una promoción del ranking para marcar los 7 días de antes y de después.')}
         filename="promociones-linea-de-tiempo"
         csv={(timeline.data?.series ?? []).map((x) => ({
           fecha: x.date,
@@ -142,7 +143,7 @@ export function PromoEffect() {
         }))}
       >
         {timeline.loading && !timeline.data ? (
-          <EmptyChart>Cargando…</EmptyChart>
+          <EmptyChart>{t('Cargando…')}</EmptyChart>
         ) : (
           <ComboChart
             data={timelineRows}
@@ -161,8 +162,8 @@ export function PromoEffect() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Ranking de promociones por efecto"
-          subtitle="Unidades por día durante la promoción frente a los días vecinos sin promoción. Clic para ver el detalle."
+          title={t('Ranking de promociones por efecto')}
+          subtitle={t('Unidades por día durante la promoción frente a los días vecinos sin promoción. Clic para ver el detalle.')}
           filename="promociones-ranking"
           csv={periods.map((p) => ({
             inicio: p.start,
@@ -176,13 +177,13 @@ export function PromoEffect() {
           }))}
         >
           {timeline.loading && !timeline.data ? (
-            <EmptyChart>Cargando…</EmptyChart>
+            <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : ranking.length === 0 ? (
-            <EmptyChart>No hubo promociones con días vecinos para comparar.</EmptyChart>
+            <EmptyChart>{t('No hubo promociones con días vecinos para comparar.')}</EmptyChart>
           ) : (
             <HBarChart
               rows={ranking}
-              series={[{ key: 'uplift', label: 'Efecto en unidades' }]}
+              series={[{ key: 'uplift', label: t('Efecto en unidades') }]}
               format={axisPct}
               refLine={0}
               labelWidth={120}
@@ -193,19 +194,19 @@ export function PromoEffect() {
           )}
         </ChartCard>
         <ChartCard
-          title="Descuento vs. efecto en unidades"
-          subtitle="Cada burbuja es una promoción; el tamaño son las unidades vendidas durante ella."
+          title={t('Descuento vs. efecto en unidades')}
+          subtitle={t('Cada burbuja es una promoción; el tamaño son las unidades vendidas durante ella.')}
           filename="promociones-descuento-vs-efecto"
           csv={bubbles.map((b) => ({ promocion: b.label, descuento: b.x, efecto_unidades: b.y, unidades: b.z }))}
         >
           {timeline.loading && !timeline.data ? (
-            <EmptyChart>Cargando…</EmptyChart>
+            <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : (
             <BubbleChart
               points={bubbles}
-              xLabel="Descuento promedio"
-              yLabel="Efecto en unidades"
-              zLabel="Unidades"
+              xLabel={t('Descuento promedio')}
+              yLabel={t('Efecto en unidades')}
+              zLabel={t('Unidades')}
               xFormat={axisPct}
               yFormat={axisPct}
               zFormat={(v) => v.toFixed(0)}
@@ -219,11 +220,9 @@ export function PromoEffect() {
         <Card>
           <CardContent className="space-y-2 pt-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <strong>
-                Promoción del {selected.start} al {selected.end} ({selected.days} días, descuento {pct1(selected.avg_depth)})
-              </strong>
+              <strong>{t('Promoción del {{start}} al {{end}} ({{days}} días, descuento {{pct1}})', { start: selected.start, end: selected.end, days: selected.days, pct1: pct1(selected.avg_depth) })}</strong>
               <button type="button" className="text-muted-foreground text-xs underline" onClick={() => setPicked(null)}>
-                Cerrar
+                {t('Cerrar')}
               </button>
             </div>
             <div className="grid gap-x-6 gap-y-1 sm:grid-cols-3">
@@ -236,17 +235,14 @@ export function PromoEffect() {
               ).map(([name, w]) => (
                 <div key={name}>
                   <div className="text-muted-foreground text-xs">
-                    {name} ({w.days} días)
-                  </div>
+                    {t('{{name}} ({{days}} días)', { name, days: w.days })}</div>
                   <div>
-                    {w.units_per_day == null ? '—' : `${w.units_per_day.toFixed(1)} unid./día`} ·{' '}
-                    {money(w.sales_per_day)}/día
-                  </div>
+                    {t('{{v}} · {{money}}/día', { v: w.units_per_day == null ? '—' : `${w.units_per_day.toFixed(1)} unid./día`, money: money(w.sales_per_day) })}</div>
                 </div>
               ))}
             </div>
             <div>
-              Efecto en unidades: <strong className={tone(selected.uplift)}>{pct1(selected.uplift)}</strong>
+              {t('Efecto en unidades:')} <strong className={tone(selected.uplift)}>{pct1(selected.uplift)}</strong>
             </div>
           </CardContent>
         </Card>
@@ -254,18 +250,18 @@ export function PromoEffect() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Por profundidad del descuento</CardTitle>
+          <CardTitle>{t('Por profundidad del descuento')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Canal</TableHead>
-                <TableHead>Descuento</TableHead>
-                <TableHead className="text-right">Días-producto</TableHead>
-                <TableHead className="text-right">Índice de unidades</TableHead>
-                <TableHead className="text-right">Utilidad por día-producto</TableHead>
-                <TableHead className="text-right">Margen</TableHead>
+                <TableHead>{t('Canal')}</TableHead>
+                <TableHead>{t('Descuento')}</TableHead>
+                <TableHead className="text-right">{t('Días-producto')}</TableHead>
+                <TableHead className="text-right">{t('Índice de unidades')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad por día-producto')}</TableHead>
+                <TableHead className="text-right">{t('Margen')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -289,13 +285,13 @@ export function PromoEffect() {
       </Card>
 
       <Segmented
-        label="Veredicto"
+        label={t('Veredicto')}
         value={verdict}
         options={[
-          { value: 'all', label: 'Todos' },
-          { value: 'not_worth', label: 'No compensa', count: d?.summary.not_worth },
-          { value: 'worth_it', label: 'Vale la pena', count: d?.summary.worth_it },
-          { value: 'insufficient', label: 'Pocos días', count: d?.summary.insufficient },
+          { value: 'all', label: t('Todos') },
+          { value: 'not_worth', label: t('No compensa'), count: d?.summary.not_worth },
+          { value: 'worth_it', label: t('Vale la pena'), count: d?.summary.worth_it },
+          { value: 'insufficient', label: t('Pocos días'), count: d?.summary.insufficient },
         ]}
         onChange={setVerdict}
       />
@@ -304,20 +300,20 @@ export function PromoEffect() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Días promo / normal</TableHead>
-                <TableHead className="text-right">Descuento prom.</TableHead>
-                <TableHead className="text-right">Unid./día promo → normal</TableHead>
-                <TableHead className="text-right">Más ventas</TableHead>
-                <TableHead className="text-right">Utilidad/día promo → normal</TableHead>
-                <TableHead>Veredicto</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Días promo / normal')}</TableHead>
+                <TableHead className="text-right">{t('Descuento prom.')}</TableHead>
+                <TableHead className="text-right">{t('Unid./día promo → normal')}</TableHead>
+                <TableHead className="text-right">{t('Más ventas')}</TableHead>
+                <TableHead className="text-right">{t('Utilidad/día promo → normal')}</TableHead>
+                <TableHead>{t('Veredicto')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="text-muted-foreground py-8 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin productos con este filtro.'}
+                    {data.loading ? t('Cargando…') : t('Sin productos con este filtro.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -351,13 +347,7 @@ export function PromoEffect() {
           </Table>
         </CardContent>
       </Card>
-      <Hint>
-        Un día cuenta como “con promoción” si descontaste {pct1(d?.promo_threshold)} o más del precio de lista. Se
-        compara la utilidad por día con y sin promoción de cada producto (los días sin ventas cuentan como cero). El
-        índice de unidades es cuántas unidades se venden ese día frente al promedio normal del mismo producto. Es una
-        comparación observacional: no separa el efecto del descuento del de la temporada, la publicidad o los
-        creadores.
-      </Hint>
+      <Hint>{t('Un día cuenta como “con promoción” si descontaste {{pct1}} o más del precio de lista. Se compara la utilidad por día con y sin promoción de cada producto (los días sin ventas cuentan como cero). El índice de unidades es cuántas unidades se venden ese día frente al promedio normal del mismo producto. Es una comparación observacional: no separa el efecto del descuento del de la temporada, la publicidad o los creadores.', { pct1: pct1(d?.promo_threshold) })}</Hint>
     </section>
   )
 }

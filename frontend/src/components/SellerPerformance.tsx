@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api, type Filters, type PerformanceWindow } from '@/lib/api'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`)
 
@@ -18,13 +19,13 @@ type Metric = {
 }
 
 const METRICS: Metric[] = [
-  { key: 'ots', label: 'Enviado a tiempo', goal: { kind: 'min', target: 'ots' } },
-  { key: 'otd', label: 'Entregado a tiempo', goal: { kind: 'min', target: 'otd' } },
-  { key: 'vtr', label: 'Guía válida', goal: { kind: 'min', target: 'vtr' } },
-  { key: 'refund_rate_seller_fault', label: 'Reembolsos (tu culpa)' },
-  { key: 'refund_rate_customer_fault', label: 'Reembolsos (cliente)' },
-  { key: 'cancellation_seller_fault', label: 'Cancelaciones (tu culpa)', goal: { kind: 'max', target: 'cancellation_seller_fault' } },
-  { key: 'cancellation_customer_fault', label: 'Cancelaciones (cliente)' },
+  { key: 'ots', label: msg('Enviado a tiempo'), goal: { kind: 'min', target: 'ots' } },
+  { key: 'otd', label: msg('Entregado a tiempo'), goal: { kind: 'min', target: 'otd' } },
+  { key: 'vtr', label: msg('Guía válida'), goal: { kind: 'min', target: 'vtr' } },
+  { key: 'refund_rate_seller_fault', label: msg('Reembolsos (tu culpa)') },
+  { key: 'refund_rate_customer_fault', label: msg('Reembolsos (cliente)') },
+  { key: 'cancellation_seller_fault', label: msg('Cancelaciones (tu culpa)'), goal: { kind: 'max', target: 'cancellation_seller_fault' } },
+  { key: 'cancellation_customer_fault', label: msg('Cancelaciones (cliente)') },
 ]
 
 export function SellerPerformance() {
@@ -38,8 +39,7 @@ export function SellerPerformance() {
   const accounts = data.data?.accounts ?? []
   if (data.error) {
     return (
-      <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-        No se pudo cargar el desempeño del vendedor: {data.error}
+      <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar el desempeño del vendedor: {{error}}', { error: data.error })}
       </div>
     )
   }
@@ -60,18 +60,18 @@ export function SellerPerformance() {
           <Card key={a.account}>
             <CardHeader>
               <CardTitle>
-                Desempeño del vendedor · {a.account}
-                <span className="text-muted-foreground ml-2 text-xs font-normal">al {a.snapshot_date}</span>
+                {t('Desempeño del vendedor')} · {a.account}
+                <span className="text-muted-foreground ml-2 text-xs font-normal">{t('al {{snapshot_date}}', { snapshot_date: a.snapshot_date })}</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Ventana</TableHead>
+                    <TableHead>{t('Ventana')}</TableHead>
                     {METRICS.map((m) => (
                       <TableHead key={m.key} className="text-right">
-                        {m.label}
+                        {t(m.label)}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -79,7 +79,7 @@ export function SellerPerformance() {
                 <TableBody>
                   {a.windows.map((w) => (
                     <TableRow key={w.window_days}>
-                      <TableCell className="font-medium">{w.window_days} días</TableCell>
+                      <TableCell className="font-medium">{t('{{window_days}} días', { window_days: w.window_days })}</TableCell>
                       {METRICS.map((m) => (
                         <TableCell
                           key={m.key}
@@ -95,8 +95,8 @@ export function SellerPerformance() {
 
               {history.length >= 2 && (
                 <ChartCard
-                  title="Historial del desempeño"
-                  subtitle="Toca la leyenda para encender o apagar cada indicador."
+                  title={t('Historial del desempeño')}
+                  subtitle={t('Toca la leyenda para encender o apagar cada indicador.')}
                   csv={history.map((h) => ({ fecha: h.snapshot_date, entregado_a_tiempo: h.otd, enviado_a_tiempo: h.ots, guia_valida: h.vtr }))}
                   filename={`desempeno-${a.account}`}
                 >
@@ -106,20 +106,15 @@ export function SellerPerformance() {
                     height={240}
                     leftFormat={(v) => `${v}%`}
                     series={[
-                      { key: 'otd', label: 'Entregado a tiempo', type: 'line', color: '#2563eb', format: pct },
-                      { key: 'ots', label: 'Enviado a tiempo', type: 'line', color: '#16a34a', format: pct },
-                      { key: 'vtr', label: 'Guía válida', type: 'line', color: '#f59e0b', format: pct },
+                      { key: 'otd', label: t('Entregado a tiempo'), type: 'line', color: '#2563eb', format: pct },
+                      { key: 'ots', label: t('Enviado a tiempo'), type: 'line', color: '#16a34a', format: pct },
+                      { key: 'vtr', label: t('Guía válida'), type: 'line', color: '#f59e0b', format: pct },
                     ]}
                   />
                 </ChartCard>
               )}
 
-              <p className="text-muted-foreground text-xs">
-                En rojo, lo que está fuera de la meta de referencia (entrega a tiempo {pct(targets.otd)}, envío a tiempo{' '}
-                {pct(targets.ots)}, guía válida {pct(targets.vtr)}, cancelaciones tuyas máximo{' '}
-                {pct(targets.cancellation_seller_fault)}). Confirma las metas vigentes en el Seller Center. La gráfica
-                aparece cuando hay al menos dos días de historial: la app guarda una foto en cada sincronización.
-              </p>
+              <p className="text-muted-foreground text-xs">{t('En rojo, lo que está fuera de la meta de referencia (entrega a tiempo {{pct}}, envío a tiempo {{pct2}}, guía válida {{pct3}}, cancelaciones tuyas máximo {{pct4}}). Confirma las metas vigentes en el Seller Center. La gráfica aparece cuando hay al menos dos días de historial: la app guarda una foto en cada sincronización.', { pct: pct(targets.otd), pct2: pct(targets.ots), pct3: pct(targets.vtr), pct4: pct(targets.cancellation_seller_fault) })}</p>
             </CardContent>
           </Card>
         )

@@ -29,13 +29,13 @@ export function ChannelScopeBar({ channel }: { channel: Channel }) {
       </span>
       {scope.accounts.length > 0 && (
         <Select items={storeItems} value={scope.account || '__all__'} onValueChange={(v) => v && scope.setAccount(v === '__all__' ? '' : v)}>
-          <SelectTrigger className="w-60" aria-label={`Tienda de ${label}`}>
+          <SelectTrigger className="w-60" aria-label={t('Tienda de {{label}}', { label })}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {storeItems.map((s) => (
               <SelectItem key={s.value} value={s.value}>
-                {s.label}
+                {t(s.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -49,7 +49,7 @@ export function ChannelScopeBar({ channel }: { channel: Channel }) {
         <SelectContent>
           {periodItems().map((p) => (
             <SelectItem key={p.value} value={p.value}>
-              {p.label}
+              {t(p.label)}
             </SelectItem>
           ))}
         </SelectContent>

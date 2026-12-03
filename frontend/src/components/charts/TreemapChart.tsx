@@ -155,12 +155,12 @@ export function TreemapChart({ rows, colorBy, height = 360 }: { rows: PortfolioR
               <TipBox
                 title={`${n.sku}${n.product ? ` · ${n.product}` : ''}`}
                 rows={[
-                  { label: 'Familia', value: n.family },
-                  { label: 'Ventas', value: money(n.size) },
-                  { label: 'Peso del total', value: percent(n.share) },
-                  { label: 'Utilidad', value: money(n.profit) },
-                  { label: 'Margen', value: percent(n.margin) },
-                  ...(n.growth != null ? [{ label: 'Crecimiento', value: `${n.growth > 0 ? '+' : ''}${(n.growth * 100).toFixed(1)}%` }] : []),
+                  { label: t('Familia'), value: n.family },
+                  { label: t('Ventas'), value: money(n.size) },
+                  { label: t('Peso del total'), value: percent(n.share) },
+                  { label: t('Utilidad'), value: money(n.profit) },
+                  { label: t('Margen'), value: percent(n.margin) },
+                  ...(n.growth != null ? [{ label: t('Crecimiento'), value: `${n.growth > 0 ? '+' : ''}${(n.growth * 100).toFixed(1)}%` }] : []),
                 ]}
               />
             )

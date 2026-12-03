@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 
 import { EmptyChart, TipBox } from '@/components/charts/kit'
+import { t } from '@/i18n'
 
 export type BreakEvenPoint = {
   id: string
@@ -57,12 +58,12 @@ export function BreakEvenBubble({
         {Object.entries(groups).map(([g, meta]) => (
           <button key={g} type="button" aria-pressed={!hidden.has(g)} onClick={() => toggle(g)} className={`flex items-center gap-1.5 ${hidden.has(g) ? 'opacity-40' : ''}`}>
             <span className="inline-block size-2.5 rounded-full" style={{ background: meta.color }} />
-            {meta.label}
+            {t(meta.label)}
           </button>
         ))}
         <span className="text-muted-foreground flex items-center gap-1.5">
           <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400" />
-          Equilibrio (retorno = costo)
+          {t('Equilibrio (retorno = costo)')}
         </span>
       </div>
       <ResponsiveContainer width="100%" height={height}>

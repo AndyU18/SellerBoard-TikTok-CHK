@@ -34,7 +34,7 @@ export function WalmartScopeBar() {
           <SelectContent>
             {storeItems.map((s) => (
               <SelectItem key={s.value} value={s.value}>
-                {s.label}
+                {t(s.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -48,7 +48,7 @@ export function WalmartScopeBar() {
         <SelectContent>
           {periodItems().map((p) => (
             <SelectItem key={p.value} value={p.value}>
-              {p.label}
+              {t(p.label)}
             </SelectItem>
           ))}
         </SelectContent>

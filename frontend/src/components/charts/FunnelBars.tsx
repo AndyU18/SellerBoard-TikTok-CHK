@@ -1,4 +1,5 @@
 import { EmptyChart, PALETTE } from './kit'
+import { t } from '@/i18n'
 
 export type FunnelStage = { id: string; label: string; value: number }
 
@@ -24,9 +25,7 @@ export function FunnelBars({
         return (
           <div key={s.id}>
             {prev != null && (
-              <div className="text-muted-foreground pl-1 text-[11px]">
-                ↓ {prev ? ((s.value / prev) * 100).toFixed(1) : '—'}% pasa a la siguiente etapa
-              </div>
+              <div className="text-muted-foreground pl-1 text-[11px]">{t('↓ {{v}}% pasa a la siguiente etapa', { v: prev ? ((s.value / prev) * 100).toFixed(1) : '—' })}</div>
             )}
             <button
               type="button"
@@ -36,7 +35,7 @@ export function FunnelBars({
             >
               <span className="absolute inset-y-0 left-0 rounded" style={{ width: `${Math.max(2, (s.value / top) * 100)}%`, background: PALETTE[i % PALETTE.length], opacity: 0.85 }} />
               <span className="relative flex w-full justify-between px-3 font-medium">
-                <span className="text-slate-900 mix-blend-normal">{s.label}</span>
+                <span className="text-slate-900 mix-blend-normal">{t(s.label)}</span>
                 <span className="tabular-nums">{format(s.value)}</span>
               </span>
             </button>

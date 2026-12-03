@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { tiktokOrganic } from '@/lib/tiktokOrganic'
 import { setSelectedOrganicAccount, useSelectedOrganicAccount } from '@/lib/tiktokOrganicAccount'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
@@ -25,7 +26,7 @@ export function OrganicAccountPicker() {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-6 py-2 text-sm">
       <label htmlFor="organic-account" className="text-muted-foreground">
-        Cuenta de TikTok
+        {t('Cuenta de TikTok')}
       </label>
       <select
         id="organic-account"
@@ -33,12 +34,9 @@ export function OrganicAccountPicker() {
         value={selected}
         onChange={(e) => setSelectedOrganicAccount(e.target.value)}
       >
-        <option value="">Automática (la de más seguidores)</option>
+        <option value="">{t('Automática (la de más seguidores)')}</option>
         {list.map((a) => (
-          <option key={a.account_key} value={a.account_key}>
-            @{a.username ?? a.account_key}
-            {a.followers != null ? ` · ${compact.format(a.followers)} seguidores` : ''} · {a.videos_tracked} videos
-          </option>
+          <option key={a.account_key} value={a.account_key}>{t('@{{v}}{{v2}} · {{videos_tracked}} videos', { v: a.username ?? a.account_key, v2: a.followers != null ? ` · ${compact.format(a.followers)} seguidores` : '', videos_tracked: a.videos_tracked })}</option>
         ))}
       </select>
     </div>

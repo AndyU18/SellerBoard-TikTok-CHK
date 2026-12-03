@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 
 import { EmptyChart, PALETTE, TipBox } from './kit'
+import { t } from '@/i18n'
 
 export type DonutSlice = { id: string; label: string; value: number }
 
@@ -43,7 +44,7 @@ export function Donut({
             <Tooltip
               content={({ active: on, payload }) => {
                 const p = on ? (payload?.[0]?.payload as DonutSlice | undefined) : undefined
-                return p ? <TipBox title={p.label} rows={[{ label: 'Monto', value: format(p.value) }, { label: 'Parte', value: `${((p.value / total) * 100).toFixed(1)}%` }]} /> : null
+                return p ? <TipBox title={p.label} rows={[{ label: t('Monto'), value: format(p.value) }, { label: t('Parte'), value: `${((p.value / total) * 100).toFixed(1)}%` }]} /> : null
               }}
             />
           </PieChart>
@@ -64,7 +65,7 @@ export function Donut({
           >
             <span className="flex items-center gap-2">
               <span className="inline-block size-2.5 rounded-sm" style={{ background: PALETTE[i % PALETTE.length] }} />
-              {s.label}
+              {t(s.label)}
             </span>
             <span className="tabular-nums">
               {format(s.value)} <span className="text-muted-foreground text-xs">({((s.value / total) * 100).toFixed(0)}%)</span>

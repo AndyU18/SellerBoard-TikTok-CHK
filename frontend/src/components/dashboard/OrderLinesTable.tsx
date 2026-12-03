@@ -11,6 +11,7 @@ import type { Filters } from '@/lib/api'
 import { orderLines } from '@/lib/chartdataPedidos'
 import { count, money, neg, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
 
 const PAGE = 25
 
@@ -62,7 +63,7 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
 
   return (
     <ChartCard
-      title={`Artículos del pedido — ${description}`}
+      title={t('Artículos del pedido — {{description}}', { description })}
       subtitle={
         s
           ? `${count(s.lines)} líneas · ${count(s.units)} unidades · ventas ${money(s.gross_sales)} · ganancia ${money(s.net_profit)} (antes de publicidad). El CSV baja la página visible.`
@@ -77,8 +78,8 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Buscar orden, SKU o producto…"
-          aria-label="Buscar artículos del pedido"
+          placeholder={t('Buscar orden, SKU o producto…')}
+          aria-label={t('Buscar artículos del pedido')}
           className="pl-8"
         />
       </div>
@@ -101,7 +102,7 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
             {rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={12} className="text-muted-foreground py-10 text-center">
-                  {data.loading ? 'Cargando…' : q ? `Sin resultados para "${q}".` : 'Sin pedidos para este filtro.'}
+                  {data.loading ? t('Cargando…') : q ? `Sin resultados para "${q}".` : 'Sin pedidos para este filtro.'}
                 </TableCell>
               </TableRow>
             )}
@@ -132,15 +133,14 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
         </Table>
       </div>
       <div className="mt-3 flex items-center justify-between text-xs">
-        <span className="text-muted-foreground">
-          Página {page + 1} de {pages}
+        <span className="text-muted-foreground">{t('Página {{v}} de {{pages}}', { v: page + 1, pages })}
         </span>
         <div className="flex gap-1">
           <button
             type="button"
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
-            aria-label="Página anterior"
+            aria-label={t('Página anterior')}
             className="rounded border p-1.5 hover:bg-slate-100 disabled:opacity-40"
           >
             <ChevronLeft className="size-4" />
@@ -149,7 +149,7 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
             type="button"
             disabled={page + 1 >= pages}
             onClick={() => setPage(page + 1)}
-            aria-label="Página siguiente"
+            aria-label={t('Página siguiente')}
             className="rounded border p-1.5 hover:bg-slate-100 disabled:opacity-40"
           >
             <ChevronRight className="size-4" />

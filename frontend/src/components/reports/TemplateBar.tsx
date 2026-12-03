@@ -199,7 +199,7 @@ export function TemplateBar({
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={form.shared} onChange={(e) => setForm({ ...form, shared: e.target.checked })} />
-            Compartir con el equipo (la ven, pero solo tú la cambias)
+            {t('Compartir con el equipo (la ven, pero solo tú la cambias)')}
           </label>
           <div className="flex gap-2 sm:justify-end">
             <Button type="button" variant="outline" onClick={() => setForm(null)}>

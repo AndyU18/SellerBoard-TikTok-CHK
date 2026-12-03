@@ -38,7 +38,7 @@ export function ActivePills() {
     <div className="flex flex-wrap items-center gap-2" aria-label={t('Filtros activos')}>
       {pills.map((p) => (
         <span key={p.key} className="inline-flex items-center gap-1 rounded-full border bg-slate-50 px-2 py-0.5 text-xs dark:bg-slate-800">
-          {p.label}
+          {t(p.label)}
           <button type="button" aria-label={t('Quitar {{v}}', { v: p.label })} className="rounded px-1 hover:bg-slate-200 dark:hover:bg-slate-700" onClick={p.clear}>
             ✕
           </button>

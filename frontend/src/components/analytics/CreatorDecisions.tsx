@@ -9,12 +9,13 @@ import { analytics, type CreatorAction } from '@/lib/analytics'
 import { count, money, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 const ACTION: Record<CreatorAction, { label: string; pill: string }> = {
-  repeat: { label: 'Repetir', pill: PILL.green },
-  keep: { label: 'Observar', pill: PILL.blue },
-  wait: { label: 'Esperar', pill: PILL.amber },
-  cut: { label: 'Dejar de enviar', pill: PILL.red },
+  repeat: { label: msg('Repetir'), pill: PILL.green },
+  keep: { label: msg('Observar'), pill: PILL.blue },
+  wait: { label: msg('Esperar'), pill: PILL.amber },
+  cut: { label: msg('Dejar de enviar'), pill: PILL.red },
 }
 
 const ACTION_COLOR: Record<CreatorAction, string> = { repeat: '#10b981', keep: '#3b82f6', wait: '#f59e0b', cut: '#ef4444' }
@@ -43,8 +44,8 @@ export function CreatorDecisions() {
         z: Math.max(1, c.orders),
         group: c.action,
         extra: [
-          { label: 'Neto', value: money(c.net) },
-          { label: 'ROI', value: percent(c.roi) },
+          { label: t('Neto'), value: money(c.net) },
+          { label: t('ROI'), value: percent(c.roi) },
         ],
       })),
     [d],
@@ -62,7 +63,7 @@ export function CreatorDecisions() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Decisiones sobre creadores</h2>
+      <h2 className="text-xl font-semibold">{t('Decisiones sobre creadores')}</h2>
       <ErrorAlert message={data.error} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {ORDER.map((a) => (
@@ -70,7 +71,7 @@ export function CreatorDecisions() {
             key={a}
             title={ACTION[a].label}
             value={count(d?.summary[a].creators ?? 0)}
-            hint={`${money(d?.summary[a].sample_cost ?? 0)} en muestras · neto ${money(d?.summary[a].net ?? 0)}`}
+            hint={t('{{money}} en muestras · neto {{money2}}', { money: money(d?.summary[a].sample_cost ?? 0), money2: money(d?.summary[a].net ?? 0) })}
             className={
               a === 'cut' && (d?.summary.cut.creators ?? 0) > 0 ? 'text-red-600' : a === 'repeat' ? 'text-green-700' : ''
             }
@@ -78,19 +79,17 @@ export function CreatorDecisions() {
         ))}
       </div>
       <p className="text-muted-foreground max-w-3xl text-sm">
-        {pct1(d?.summary.conversion)} de los creadores con muestra ha vendido, y tarda una mediana de{' '}
-        {d?.summary.median_days_to_first_sale ?? '—'} días en su primera venta. Dejar de enviar a quienes no vendieron
-        evitaría <strong>{money(d?.summary.avoidable_cost ?? 0)}</strong> en muestras.
+        {t('{{pct}} de los creadores con muestra ha vendido, y tarda una mediana de {{days}} días en su primera venta. Dejar de enviar a quienes no vendieron evitaría {{cost}} en muestras.', { pct: pct1(d?.summary.conversion), days: d?.summary.median_days_to_first_sale ?? '—', cost: money(d?.summary.avoidable_cost ?? 0) })}
       </p>
 
       <ChartCard
-        title="Costo de la muestra vs retorno por creador"
-        subtitle="Sobre la diagonal el creador ya cubrió su muestra. Tamaño = órdenes, color = decisión. Clic en una burbuja para ver su fila."
+        title={t('Costo de la muestra vs retorno por creador')}
+        subtitle={t('Sobre la diagonal el creador ya cubrió su muestra. Tamaño = órdenes, color = decisión. Clic en una burbuja para ver su fila.')}
         csv={csv}
         filename="creadores-costo-vs-retorno"
       >
         {data.loading && !d ? (
-          <EmptyChart>Cargando…</EmptyChart>
+          <EmptyChart>{t('Cargando…')}</EmptyChart>
         ) : (
           <BreakEvenBubble
             points={points}
@@ -108,16 +107,14 @@ export function CreatorDecisions() {
       </ChartCard>
 
       {focus && (
-        <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-50">
-          Mostrando solo @{focus} · quitar filtro
-        </button>
+        <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-50">{t('Mostrando solo @{{focus}} · quitar filtro', { focus })}</button>
       )}
 
       <Segmented
-        label="Acción"
+        label={t('Acción')}
         value={action}
         options={[
-          { value: 'all', label: 'Todos' },
+          { value: 'all', label: t('Todos') },
           ...ORDER.map((a) => ({ value: a, label: ACTION[a].label, count: d?.summary[a].creators })),
         ]}
         onChange={setAction}
@@ -127,14 +124,14 @@ export function CreatorDecisions() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Creador</TableHead>
-                <TableHead>Acción</TableHead>
-                <TableHead className="text-right">Muestras</TableHead>
-                <TableHead className="text-right">Costo</TableHead>
-                <TableHead className="text-right">Órdenes</TableHead>
-                <TableHead className="text-right">Costo por orden</TableHead>
-                <TableHead className="text-right">Días a 1ª venta</TableHead>
-                <TableHead className="text-right">Neto</TableHead>
+                <TableHead>{t('Creador')}</TableHead>
+                <TableHead>{t('Acción')}</TableHead>
+                <TableHead className="text-right">{t('Muestras')}</TableHead>
+                <TableHead className="text-right">{t('Costo')}</TableHead>
+                <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                <TableHead className="text-right">{t('Costo por orden')}</TableHead>
+                <TableHead className="text-right">{t('Días a 1ª venta')}</TableHead>
+                <TableHead className="text-right">{t('Neto')}</TableHead>
                 <TableHead className="text-right">ROI</TableHead>
               </TableRow>
             </TableHeader>
@@ -142,7 +139,7 @@ export function CreatorDecisions() {
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={9} className="text-muted-foreground py-8 text-center">
-                    {data.loading ? 'Cargando…' : 'Sin creadores con este filtro.'}
+                    {data.loading ? t('Cargando…') : t('Sin creadores con este filtro.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -151,7 +148,7 @@ export function CreatorDecisions() {
                   <TableCell>
                     <div className="flex flex-col">
                       <span className="font-medium">@{c.creator}</span>
-                      <span className="text-muted-foreground text-xs">desde {c.first_sample ?? '—'}</span>
+                      <span className="text-muted-foreground text-xs">{t('desde {{v}}', { v: c.first_sample ?? '—' })}</span>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -178,18 +175,18 @@ export function CreatorDecisions() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Qué tipo de contenido vende más</CardTitle>
+          <CardTitle>{t('Qué tipo de contenido vende más')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tipo</TableHead>
-                <TableHead className="text-right">Órdenes</TableHead>
-                <TableHead className="text-right">Ventas (base)</TableHead>
-                <TableHead className="text-right">Comisión</TableHead>
-                <TableHead className="text-right">Tasa de comisión</TableHead>
-                <TableHead className="text-right">Creadores</TableHead>
+                <TableHead>{t('Tipo')}</TableHead>
+                <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                <TableHead className="text-right">{t('Ventas (base)')}</TableHead>
+                <TableHead className="text-right">{t('Comisión')}</TableHead>
+                <TableHead className="text-right">{t('Tasa de comisión')}</TableHead>
+                <TableHead className="text-right">{t('Creadores')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -208,11 +205,7 @@ export function CreatorDecisions() {
         </CardContent>
       </Card>
       <Hint>
-        Reglas: <strong>Repetir</strong> = ya dejó utilidad y tiene al menos 2 órdenes; <strong>Esperar</strong> = sin
-        ventas pero con muestra de menos de {d?.wait_days ?? 14} días; <strong>Dejar de enviar</strong> = sin ventas
-        después de ese plazo; <strong>Observar</strong> = vende pero todavía no cubre el costo de la muestra. Entre
-        paréntesis, órdenes aún sin liquidar (su utilidad se suma cuando TikTok las liquide). Son reglas simples para
-        priorizar, no una predicción.
+        {t('Reglas: Repetir = ya dejó utilidad y tiene al menos 2 órdenes; Esperar = sin ventas pero con muestra de menos de {{days}} días; Dejar de enviar = sin ventas después de ese plazo; Observar = vende pero todavía no cubre el costo de la muestra. Entre paréntesis, órdenes aún sin liquidar (su utilidad se suma cuando TikTok las liquide). Son reglas simples para priorizar, no una predicción.', { days: d?.wait_days ?? 14 })}
       </Hint>
     </section>
   )

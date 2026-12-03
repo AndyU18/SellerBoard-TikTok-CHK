@@ -16,6 +16,7 @@ import tiktok1 from '@/i18n/en-tiktok1'
 import tiktok2 from '@/i18n/en-tiktok2'
 import tiktok3 from '@/i18n/en-tiktok3'
 import walmart from '@/i18n/en-walmart'
+import components from '@/i18n/en-components'
 
 const en: Record<string, string> = {
   ...money,
@@ -27,6 +28,7 @@ const en: Record<string, string> = {
   ...tiktok2,
   ...tiktok3,
   ...walmart,
+  ...components,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',
@@ -613,8 +615,6 @@ const en: Record<string, string> = {
 
   // ---- Identificadores y códigos (se escriben igual en los dos idiomas)
   Profit: 'Profit',
-  TTADS_READ_ONLY: 'TTADS_READ_ONLY',
-  'ads.manage': 'ads.manage',
   TEST12345: 'TEST12345',
   'https://…/video.mp4': 'https://…/video.mp4',
 }

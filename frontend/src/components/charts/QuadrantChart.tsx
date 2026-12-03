@@ -5,15 +5,15 @@ import { axisNumber, EmptyChart, TipBox } from '@/components/charts/kit'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 export type Quadrant = 'stars' | 'traffic' | 'niche' | 'dogs'
 
 export const QUADRANT: Record<Quadrant, { label: string; hint: string; color: string }> = {
-  stars: { label: 'Estrellas', hint: 'mucho volumen y buen margen: protégelas', color: '#10b981' },
-  traffic: { label: 'Tráfico', hint: 'mucho volumen, margen bajo: revisa precio o costo', color: '#f59e0b' },
-  niche: { label: 'Nicho', hint: 'poco volumen, buen margen: empújalas', color: '#3b82f6' },
-  dogs: { label: 'Perros', hint: 'poco volumen y margen bajo: liquidar o corregir', color: '#ef4444' },
+  stars: { label: msg('Estrellas'), hint: msg('mucho volumen y buen margen: protégelas'), color: '#10b981' },
+  traffic: { label: msg('Tráfico'), hint: msg('mucho volumen, margen bajo: revisa precio o costo'), color: '#f59e0b' },
+  niche: { label: msg('Nicho'), hint: msg('poco volumen, buen margen: empújalas'), color: '#3b82f6' },
+  dogs: { label: msg('Perros'), hint: msg('poco volumen y margen bajo: liquidar o corregir'), color: '#ef4444' },
 }
 
 const median = (values: number[]) => {
@@ -117,11 +117,11 @@ export function QuadrantChart({ rows, height = 380 }: { rows: PortfolioRow[]; he
                 <TipBox
                   title={`${p.sku}${p.name ? ` · ${p.name}` : ''}`}
                   rows={[
-                    { label: 'Cuadrante', value: QUADRANT[p.q].label, color: QUADRANT[p.q].color },
-                    { label: 'Unidades', value: p.units },
-                    { label: 'Margen', value: percent(p.m) },
-                    { label: 'Ventas', value: money(p.gross_sales) },
-                    { label: 'Utilidad', value: money(p.net_profit) },
+                    { label: t('Cuadrante'), value: QUADRANT[p.q].label, color: QUADRANT[p.q].color },
+                    { label: t('Unidades'), value: p.units },
+                    { label: t('Margen'), value: percent(p.m) },
+                    { label: t('Ventas'), value: money(p.gross_sales) },
+                    { label: t('Utilidad'), value: money(p.net_profit) },
                   ]}
                 />
               )
@@ -135,7 +135,7 @@ export function QuadrantChart({ rows, height = 380 }: { rows: PortfolioRow[]; he
           <li key={q} className="flex items-start gap-2">
             <span className="mt-1 inline-block size-2 shrink-0 rounded-full" style={{ background: QUADRANT[q].color }} />
             <span>
-              <strong className="text-foreground">{QUADRANT[q].label}</strong> ({points.filter((p) => p.q === q).length}): {QUADRANT[q].hint}
+              <strong className="text-foreground">{t(QUADRANT[q].label)}</strong> ({points.filter((p) => p.q === q).length}): {t(QUADRANT[q].hint)}
             </span>
           </li>
         ))}

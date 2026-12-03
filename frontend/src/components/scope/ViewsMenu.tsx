@@ -46,11 +46,11 @@ export function ViewsMenu() {
           if (v) apply(v)
         }}
       >
-        <option value="">{list.length ? 'Elegir una vista…' : 'Sin vistas guardadas'}</option>
+        <option value="">{list.length ? t('Elegir una vista…') : t('Sin vistas guardadas')}</option>
         {list.map((v) => (
           <option key={v.id} value={v.id}>
             {v.name}
-            {v.is_shared ? ' (compartida)' : ''}
+            {v.is_shared ? t('(compartida)') : ''}
           </option>
         ))}
       </select>

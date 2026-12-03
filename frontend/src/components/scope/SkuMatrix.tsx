@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { useLinked } from '@/lib/chartLink'
 import { money, percent } from '@/lib/format'
 import type { PortfolioRow } from '@/lib/insights'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 type SortKey = 'rank' | 'sku' | 'family' | 'units' | 'gross_sales' | 'net_profit' | 'margin' | 'share' | 'growth'
 
@@ -27,14 +27,14 @@ function marginClass(m: number | null): string {
 
 const COLUMNS: { key: SortKey; label: string; numeric: boolean }[] = [
   { key: 'rank', label: '#', numeric: true },
-  { key: 'sku', label: 'SKU', numeric: false },
-  { key: 'family', label: 'Familia', numeric: false },
-  { key: 'units', label: 'Unidades', numeric: true },
-  { key: 'gross_sales', label: 'Ventas', numeric: true },
-  { key: 'net_profit', label: 'Utilidad', numeric: true },
-  { key: 'margin', label: 'Margen', numeric: true },
-  { key: 'share', label: '% del total', numeric: true },
-  { key: 'growth', label: 'Variación', numeric: true },
+  { key: 'sku', label: msg('SKU'), numeric: false },
+  { key: 'family', label: msg('Familia'), numeric: false },
+  { key: 'units', label: msg('Unidades'), numeric: true },
+  { key: 'gross_sales', label: msg('Ventas'), numeric: true },
+  { key: 'net_profit', label: msg('Utilidad'), numeric: true },
+  { key: 'margin', label: msg('Margen'), numeric: true },
+  { key: 'share', label: msg('% del total'), numeric: true },
+  { key: 'growth', label: msg('Variación'), numeric: true },
 ]
 
 /**
@@ -85,7 +85,7 @@ export function SkuMatrix({ rows, hasComparison }: { rows: PortfolioRow[]; hasCo
   return (
     <ChartCard
       title={t('Matriz de productos')}
-      subtitle={`${shown.length} de ${rows.length} producto(s) · ordena con los encabezados · descarga con el ícono`}
+      subtitle={t('{{length}} de {{length2}} producto(s) · ordena con los encabezados · descarga con el ícono', { length: shown.length, length2: rows.length })}
       csv={csv}
       filename="matriz-productos"
       actions={<Input className="w-48" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Buscar SKU, nombre o familia')} aria-label={t('Buscar en la matriz')} />}
@@ -104,7 +104,7 @@ export function SkuMatrix({ rows, hasComparison }: { rows: PortfolioRow[]; hasCo
                     aria-sort={sort.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
                   >
                     <button type="button" onClick={() => toggle(c.key)} className="hover:underline">
-                      {c.label}
+                      {t(c.label)}
                       {sort.key === c.key ? (sort.dir === 1 ? ' ▲' : ' ▼') : ''}
                     </button>
                   </th>
@@ -137,7 +137,7 @@ export function SkuMatrix({ rows, hasComparison }: { rows: PortfolioRow[]; hasCo
                     </td>
                   )}
                   <td className="px-2 py-1 text-center">
-                    <span className={`rounded px-1.5 py-0.5 text-xs ${ABC_PILL[r.abc]}`}>{r.abc === 'loss' ? 'Pérdida' : r.abc}</span>
+                    <span className={`rounded px-1.5 py-0.5 text-xs ${ABC_PILL[r.abc]}`}>{r.abc === 'loss' ? t('Pérdida') : r.abc}</span>
                   </td>
                 </tr>
               ))}

@@ -1,6 +1,7 @@
 import { CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 
 import { EmptyChart, PALETTE, TipBox } from './kit'
+import { t } from '@/i18n'
 
 export type BubblePoint = {
   id: string
@@ -48,7 +49,7 @@ export function BubbleChart({
           {groups.map((g, i) => (
             <span key={g} className="flex items-center gap-1.5">
               <span className="inline-block size-2.5 rounded-full" style={{ background: PALETTE[i % PALETTE.length] }} />
-              {g || 'Sin grupo'}
+              {g || t('Sin grupo')}
             </span>
           ))}
         </div>

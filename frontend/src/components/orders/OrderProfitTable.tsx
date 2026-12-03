@@ -2,6 +2,7 @@ import { pct1 } from '@/components/analytics/ui'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { money } from '@/lib/format'
 import type { OrderDriverKey, OrderProfitRow } from '@/lib/orderProfit'
+import { t } from '@/i18n'
 
 const DRIVER_STYLE: Record<OrderDriverKey, string> = {
   cogs: 'bg-amber-100 text-amber-800',
@@ -28,25 +29,25 @@ export function OrderProfitTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Fecha</TableHead>
-          <TableHead>Orden</TableHead>
-          <TableHead>Estado</TableHead>
-          <TableHead className="text-right">Un.</TableHead>
-          <TableHead className="text-right">Ventas</TableHead>
-          <TableHead className="text-right">Comisiones</TableHead>
-          <TableHead className="text-right">Envío</TableHead>
-          <TableHead className="text-right">Reembolsos</TableHead>
+          <TableHead>{t('Fecha')}</TableHead>
+          <TableHead>{t('Orden')}</TableHead>
+          <TableHead>{t('Estado')}</TableHead>
+          <TableHead className="text-right">{t('Un.')}</TableHead>
+          <TableHead className="text-right">{t('Ventas')}</TableHead>
+          <TableHead className="text-right">{t('Comisiones')}</TableHead>
+          <TableHead className="text-right">{t('Envío')}</TableHead>
+          <TableHead className="text-right">{t('Reembolsos')}</TableHead>
           <TableHead className="text-right">COGS</TableHead>
-          <TableHead className="text-right">Utilidad</TableHead>
-          <TableHead className="text-right">Margen</TableHead>
-          <TableHead>Causa principal</TableHead>
+          <TableHead className="text-right">{t('Utilidad')}</TableHead>
+          <TableHead className="text-right">{t('Margen')}</TableHead>
+          <TableHead>{t('Causa principal')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.length === 0 && (
           <TableRow>
             <TableCell colSpan={COLUMN_COUNT} className="text-muted-foreground py-10 text-center">
-              {loading ? 'Cargando…' : emptyText}
+              {loading ? t('Cargando…') : emptyText}
             </TableCell>
           </TableRow>
         )}

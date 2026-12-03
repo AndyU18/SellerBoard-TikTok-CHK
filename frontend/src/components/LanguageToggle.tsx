@@ -1,4 +1,4 @@
-import { getLang, LANGS, setLang, type Lang } from '@/i18n'
+import { LANGS, getLang, setLang, t, type Lang } from '@/i18n'
 
 /**
  * Selector ES | EN. Cambia el idioma y avisa a la raíz (`onChange`) para que vuelva a montar la aplicación con los textos
@@ -11,7 +11,7 @@ export function LanguageToggle({ onChange, className = '', variant = 'dark' }: {
       : { box: 'border-slate-300 bg-white', on: 'bg-slate-800 font-semibold text-white', off: 'text-slate-600 hover:bg-slate-100' }
   const current = getLang()
   return (
-    <div role="group" aria-label="Language / Idioma" className={`inline-flex overflow-hidden rounded-md border ${palette.box} text-xs ${className}`}>
+    <div role="group" aria-label={t('Language / Idioma')} className={`inline-flex overflow-hidden rounded-md border ${palette.box} text-xs ${className}`}>
       {LANGS.map((l) => (
         <button
           key={l.code}
@@ -22,7 +22,7 @@ export function LanguageToggle({ onChange, className = '', variant = 'dark' }: {
           onClick={() => current !== l.code && onChange?.(setLang(l.code))}
           className={`px-2 py-1 ${current === l.code ? palette.on : palette.off}`}
         >
-          {l.label}
+          {t(l.label)}
         </button>
       ))}
     </div>

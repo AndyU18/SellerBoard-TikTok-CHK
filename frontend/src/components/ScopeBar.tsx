@@ -21,7 +21,7 @@ const channelItems = () => [
 
 const familyItems = () => [
   { value: '__all__', label: t('Todas las familias') },
-  { value: 'victoria', label: 'Victoria Cast Iron' },
+  { value: 'victoria', label: t('Victoria Cast Iron') },
   { value: 'navidad', label: t('Navidad (XMAS)') },
 ]
 
@@ -55,7 +55,7 @@ export function ScopeBar() {
           <SelectContent>
             {channelItems().map((c) => (
               <SelectItem key={c.value} value={c.value}>
-                {c.label}
+                {t(c.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -67,7 +67,7 @@ export function ScopeBar() {
           <SelectContent>
             {storeItems.map((s) => (
               <SelectItem key={s.value} value={s.value}>
-                {s.label}
+                {t(s.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -80,7 +80,7 @@ export function ScopeBar() {
           <SelectContent>
             {periodItems().map((p) => (
               <SelectItem key={p.value} value={p.value}>
-                {p.label}
+                {t(p.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -104,14 +104,14 @@ export function ScopeBar() {
           <SelectContent>
             {familyItems().map((f) => (
               <SelectItem key={f.value} value={f.value}>
-                {f.label}
+                {t(f.label)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <SkuPicker value={scope.skus} family={scope.family} onChange={(skus) => scope.update({ skus })} />
         <button type="button" className="ml-auto text-xs underline" aria-expanded={showMore} onClick={() => setMore(!showMore)}>
-          {showMore ? 'Menos opciones' : 'Comparar y vistas'}
+          {showMore ? t('Menos opciones') : t('Comparar y vistas')}
         </button>
       </div>
       {showMore && (

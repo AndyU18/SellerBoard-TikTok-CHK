@@ -161,10 +161,10 @@ export function EvolutionCard() {
         <ErrorAlert message={data.error} />
         {incomplete && (
           <Callout tone="info">
-            {scope.compare === 'custom' ? 'Elige las dos fechas del rango de comparación.' : 'Elige el evento con el que quieres comparar.'}
+            {scope.compare === 'custom' ? t('Elige las dos fechas del rango de comparación.') : t('Elige el evento con el que quieres comparar.')}
           </Callout>
         )}
-        {d?.comparison && <p className="text-muted-foreground text-xs">{d.note}</p>}
+        {d?.comparison && <p className="text-muted-foreground text-xs">{t(d.note)}</p>}
         {d?.normalized && (
           <Callout tone="info">
             {t('Los períodos duran distinto ({{a}} contra {{b}} días): las variaciones se calculan sobre el promedio diario, no sobre los totales.', {
@@ -270,7 +270,7 @@ export function EvolutionCard() {
                       title={`${r.period}${r.weekend ? ' (fin de semana)' : ''}`}
                       rows={[
                         { label: t(meta.label), value: fmt(metric, r.cur), color: COLOR.blue },
-                        ...(r.cmp != null ? [{ label: `Comparación (${r.cmpPeriod})`, value: fmt(metric, r.cmp), color: COLOR.neutral }] : []),
+                        ...(r.cmp != null ? [{ label: t('Comparación ({{cmpPeriod}})', { cmpPeriod: r.cmpPeriod }), value: fmt(metric, r.cmp), color: COLOR.neutral }] : []),
                         ...(r.rolling != null ? [{ label: `${t('Media móvil')} ${d?.rolling?.window} d`, value: fmt(metric, r.rolling), color: COLOR.amber }] : []),
                         ...(leaders.length ? [{ label: <span className="font-medium">{t('Top {{n}} del período', { n: leaders.length })}</span>, value: '' }] : []),
                         ...leaders.map((p, i) => ({ label: `${i + 1}. ${p.sku}`, value: fmt(metric, p.value) })),

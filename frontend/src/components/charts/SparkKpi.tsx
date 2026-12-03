@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card'
+import { t } from '@/i18n'
 
 /** Línea pequeña sin ejes (para tarjetas y filas de tabla). */
 export function Sparkline({
@@ -53,8 +54,7 @@ export function SparkKpi({
           <div className="text-2xl font-semibold tabular-nums">{value}</div>
           {delta != null && (
             <div className={`text-xs font-medium ${good ? 'text-emerald-600' : 'text-red-600'}`}>
-              {up ? '▲' : '▼'} {Math.abs(delta * 100).toFixed(1)}% vs período anterior
-            </div>
+              {t('{{v}}{{toFixed}}% vs período anterior', { v: up ? '▲' : '▼', toFixed: Math.abs(delta * 100).toFixed(1) })}</div>
           )}
           {hint && <div className="text-muted-foreground text-xs">{hint}</div>}
         </div>

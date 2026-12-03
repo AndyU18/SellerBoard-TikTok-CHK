@@ -71,7 +71,7 @@ export function OrderStatusCard() {
                   >
                     <td className="py-1">
                       <span className="mr-2 inline-block size-2.5 rounded-sm align-middle" style={{ background: COLOR[r.key] }} />
-                      {r.label}
+                      {t(r.label)}
                     </td>
                     <td className="py-1 text-right tabular-nums">{count(r.orders)}</td>
                     <td className="py-1 text-right tabular-nums">{percent(r.share)}</td>
