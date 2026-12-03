@@ -9,9 +9,10 @@ from pathlib import Path
 import pytest
 
 import app
-from app import assistant, explain, exports, pdf_reports
+from app import assistant, digest, explain, exports, pdf_reports
 from app.lang import DEFAULT_LANG, parse_lang, tr
 from app.lang_en import EN
+from app.platform_text import platform_error, publication_reasons, publication_status
 from app.tiktok_ads_logic import METRICS
 from app.tiktok_monthly_report import (
     CHANNELS,
@@ -34,6 +35,8 @@ TRANSLATED_MODULES = (
     "tiktok_ads_api.py",
     "alerts.py",
     "tiktok_monthly_report.py",
+    "digest.py",
+    "notify.py",
 )
 PLACEHOLDER = re.compile(r"{(\w+)}")
 
@@ -115,6 +118,7 @@ def _required_keys() -> set[str]:
     keys |= {"producto", "canal", "subió", "bajó", "el volumen", "la utilidad por unidad", " o más", " como máximo"}
     keys |= {"Entrega a tiempo", "Envío a tiempo", "Guía de rastreo válida", "Cancelaciones por tu culpa"}
     keys.add("La utilidad por producto de las demás pantallas no incluye gastos indirectos; este estado de resultados sí.")
+    keys |= set(digest.LABELS.values()) | set(digest.SYNC_STATUS_TEXT.values()) | {"sin ejecuciones"}
     return keys
 
 
@@ -230,6 +234,73 @@ def test_monthly_report_filters_and_scope_notes_follow_the_language():
         "Filter by channel (channel Target): does not apply (TikTok provides this data only at store level)."
     )
     assert scope_note("producto", "full", ["SKU X"], "en") is None
+
+
+# ------------------------------------------------------------------------------ textos de plataformas
+
+
+def test_publication_status_and_reasons_follow_the_language():
+    assert publication_status("es", "PUBLISHED") == "Publicado"
+    assert publication_status("en", "unpublished") == "Unpublished"
+    assert publication_status("en", "SOME_NEW_STATE") == "Some new state"  # código desconocido: se humaniza
+    assert publication_status("es", "SOME_NEW_STATE") == "SOME_NEW_STATE"  # y en español pasa igual
+    assert publication_status("en", None) is None and publication_status("en", "  ") is None
+    assert publication_reasons("es", "Missing image; Algo raro") == "Falta la imagen; Algo raro"
+    assert publication_reasons("en", "missing image; Algo raro") == "Missing image; Algo raro"
+    assert publication_reasons("en", None) is None
+
+
+def test_platform_error_translates_known_text_and_passes_the_rest():
+    raw = "no autorizado (revisa REDO_API_KEY y REDO_STORE_ID); Walmart 500: caído"
+    assert platform_error("es", raw) == raw  # español: tal cual
+    assert platform_error("en", raw) == "unauthorized (check REDO_API_KEY and REDO_STORE_ID); Walmart 500: caído"
+    assert platform_error("en", "falta el permiso user.info.basic") == "missing permission user.info.basic"
+    assert platform_error("en", "TikTok Creator no respondió tras 3 intentos: ReadTimeout") == (
+        "TikTok Creator did not respond after 3 attempts: ReadTimeout"
+    )
+    assert platform_error("en", None) is None
+
+
+# ------------------------------------------------------------------------------ resumen programado
+
+
+def _digest(lang: str) -> dict:
+    zero = {"gross_sales": 100.0, "net_profit": 20.0, "units": 5, "margin": 0.2}
+    product = {"sku": "A1", "name": "Prod A", "units": 5, "gross_sales": 100.0, "net_profit": 20.0}
+    return {
+        "period": "daily",
+        "lang": lang,
+        "label": tr(lang, "Resumen diario"),
+        "timezone": "UTC",
+        "range": {"start": "2026-11-01", "end": "2026-11-07"},
+        "totals": zero,
+        "change": {"gross_sales": 0.1, "net_profit": None, "units": 0.0},
+        "channels": [{"name": "Walmart", "gross_sales": 100.0, "net_profit": 20.0, "units": 5}],
+        "best_products": [product],
+        "worst_products": [],
+        "alerts": {"counts": {"critical": 1, "warning": 2, "info": 3}, "critical_titles": ["T"], "critical_more": 2},
+        "cash": {"horizon_days": 14, "expected": 50.0, "note": None},
+        "sync": [{"label": "Walmart", "status": "failed", "overdue": True}],
+    }
+
+
+def test_digest_renders_in_both_languages():
+    es_text = digest.render_text(_digest("es"))
+    en_text = digest.render_text(_digest("en"))
+    assert "Ventas brutas: $100.00 (+10.0% vs. periodo anterior)" in es_text
+    assert "Gross sales: $100.00 (+10.0% vs. previous period)" in en_text
+    assert "Net profit: $20.00 (no basis for comparison)" in en_text
+    assert "Alerts: 1 critical, 2 warnings, 3 notices" in en_text
+    assert "- and 2 more critical" in en_text and "Walmart: failed (overdue)" in en_text
+    assert "Cash expected in 14 days: $50.00" in en_text and "2026-11-01 to 2026-11-07" in en_text
+    assert "Alertas: 1 críticas, 2 de atención, 3 avisos" in es_text and "Walmart: falló (atrasada)" in es_text
+    slack, html = digest.render_slack(_digest("en")), digest.render_html(_digest("en"))
+    assert "*Top products*" in slack and "*Alerts:* 1 critical" in slack
+    assert "<h3>By channel</h3>" in html and "<h3>Sync</h3>" in html
+    assert "Ventas" not in html and "Ventas" not in slack
+    assert "Resumen diario" in digest.render_text({**_digest("es"), "lang": "es"})  # y sin clave `lang`, español
+    legacy = {k: v for k, v in _digest("es").items() if k != "lang"}
+    assert digest.render_text(legacy) == es_text
 
 
 # ------------------------------------------------------------------------------ PDF

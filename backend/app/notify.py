@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import settings
 from app.digest import build_digest, render_html, render_slack, render_text
+from app.lang import DEFAULT_LANG, tr
 from app.models import NotificationLog
 
 log = logging.getLogger("chk.notify")
@@ -134,7 +135,9 @@ async def send_webhook(payload: dict[str, Any], *, client: httpx.AsyncClient | N
 
 
 def _title(kind: str, digest: dict[str, Any]) -> str:
-    return f"[Prueba] {digest['label']}" if kind == "test" else digest["label"]
+    if kind != "test":
+        return digest["label"]
+    return tr(digest.get("lang", DEFAULT_LANG), "[Prueba] {label}", label=digest["label"])
 
 
 async def deliver(
@@ -237,7 +240,7 @@ async def send_due(factory: async_sessionmaker[AsyncSession], now: datetime | No
     out: dict[str, Any] = {}
     async with factory() as session:
         for kind in await digest_due(session, now):
-            digest = await build_digest(session, kind)  # type: ignore[arg-type]
+            digest = await build_digest(session, kind, lang=settings.digest_lang)  # type: ignore[arg-type]
             out[kind] = await deliver(session, kind, digest)
             await session.commit()
     return out

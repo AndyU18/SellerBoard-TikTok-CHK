@@ -695,6 +695,42 @@ _MONTHLY_DYNAMIC: dict[str, str] = {
     ),
 }
 
+# Resumen programado (digest.py) y su entrega (notify.py).
+_DIGEST: dict[str, str] = {
+    "Resumen diario": "Daily summary",
+    "Resumen semanal": "Weekly summary",
+    "[Prueba] {label}": "[Test] {label}",
+    "correcta": "successful",
+    "con avisos": "with warnings",
+    "falló": "failed",
+    "en curso": "in progress",
+    "sin ejecuciones": "no runs",
+    " (atrasada)": " (overdue)",
+    "sin base de comparación": "no basis for comparison",
+    "{change} vs. periodo anterior": "{change} vs. previous period",
+    "{start} al {end}": "{start} to {end}",
+    "{critical} críticas, {warning} de atención, {info} avisos": "{critical} critical, {warning} warnings, {info} notices",
+    "Dinero esperado en {days} días: sin datos de liquidaciones": "Cash expected in {days} days: no settlement data",
+    "Dinero esperado en {days} días: {amount}": "Cash expected in {days} days: {amount}",
+    "{name} ({sku}): {profit} en {units} uds.": "{name} ({sku}): {profit} on {units} units",
+    "{name}: ventas {sales}, utilidad {profit}, {units} uds.": "{name}: sales {sales}, profit {profit}, {units} units",
+    "{name}: {sales} / utilidad {profit}": "{name}: {sales} / profit {profit}",
+    "Por canal:": "By channel:",
+    "Por canal": "By channel",
+    "Mejores productos por utilidad:": "Top products by profit:",
+    "Mejores productos por utilidad": "Top products by profit",
+    "Peores productos por utilidad:": "Bottom products by profit:",
+    "Peores productos por utilidad": "Bottom products by profit",
+    "*Mejores productos*": "*Top products*",
+    "*Peores productos*": "*Bottom products*",
+    "Alertas: {summary}": "Alerts: {summary}",
+    "*Alertas:* {summary}": "*Alerts:* {summary}",
+    "Alertas": "Alerts",
+    "y {n} críticas más": "and {n} more critical",
+    "Sincronización:": "Sync:",
+    "Sincronización": "Sync",
+}
+
 EN: dict[str, str] = {
     **_CSV,
     **_CATALOG,
@@ -705,4 +741,5 @@ EN: dict[str, str] = {
     **_ADS,
     **_ALERTS,
     **_MONTHLY_DYNAMIC,
+    **_DIGEST,
 }

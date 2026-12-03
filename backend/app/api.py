@@ -220,9 +220,9 @@ async def sync_walmart_orders(
 
 
 @router.get("/sync/status", dependencies=[Depends(require("profit.view"))])
-async def sync_state(session: SessionDep) -> dict:
-    """Última ejecución de cada fuente y cuándo toca la siguiente."""
-    return await sync_status(session)
+async def sync_state(session: SessionDep, lang: LangDep) -> dict:
+    """Última ejecución de cada fuente y cuándo toca la siguiente; el error sale en el idioma pedido."""
+    return await sync_status(session, lang)
 
 
 @router.get("/alerts", dependencies=[Depends(require("profit.view"))])

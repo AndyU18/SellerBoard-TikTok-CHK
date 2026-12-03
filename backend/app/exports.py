@@ -28,6 +28,7 @@ from app.alerts import build_alerts
 from app.gold import load_gold_frame
 from app.lang import DEFAULT_LANG, Lang, tr
 from app.models import Channel
+from app.platform_text import publication_status
 from app.pnl import MONEY_FIELDS, pnl_report
 from app.pricing import price_floor_report
 from app.profit import summarize
@@ -242,7 +243,8 @@ async def inventory(session: AsyncSession, p: ExportParams):
         Column("days_of_cover", "Días de cobertura", "num"),
         Column("status", "Estado"),
     ]
-    return columns, report["rows"]
+    rows = [{**r, "published_status": publication_status(p.lang, r.get("published_status"))} for r in report["rows"]]
+    return columns, rows
 
 
 async def reconciliation_labels(session: AsyncSession, p: ExportParams):

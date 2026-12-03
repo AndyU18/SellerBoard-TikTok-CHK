@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.gold import load_gold_frame
 from app.lang import DEFAULT_LANG, Lang, tr
+from app.platform_text import platform_error, publication_reasons, publication_status
 from app.profit import summarize
 from app.reports import (
     cashflow_report,
@@ -177,8 +178,8 @@ async def _inventory_alerts(session: AsyncSession, today: date, lang: Lang = DEF
                     sku=r["sku"],
                     available=r["avail_to_sell"],
                 ),
-                tr(lang, "Estado {status}", status=r["published_status"] or tr(lang, "desconocido"))
-                + (f" ({r['unpublished_reasons']})" if r["unpublished_reasons"] else "")
+                tr(lang, "Estado {status}", status=publication_status(lang, r["published_status"]) or tr(lang, "desconocido"))
+                + (f" ({publication_reasons(lang, r['unpublished_reasons'])})" if r["unpublished_reasons"] else "")
                 + tr(lang, ". No se puede comprar hasta corregirlo en el Seller Center."),
                 r["channel"],
                 r["sku"],
@@ -312,7 +313,7 @@ async def _sync_alerts(session: AsyncSession, lang: Lang = DEFAULT_LANG) -> list
                     "critical",
                     "sync",
                     tr(lang, "La última sincronización de {source} falló", source=s["label"]),
-                    (s["error"] or tr(lang, "Sin detalle"))
+                    (platform_error(lang, s["error"]) or tr(lang, "Sin detalle"))
                     + tr(lang, ". Los datos de esta fuente pueden estar desactualizados."),
                 )
             )

@@ -16,6 +16,7 @@ from app.auth import require
 from app.config import settings
 from app.db import get_session
 from app.digest import Period, build_digest, render_html, render_text
+from app.lang import LangDep
 from app.models import NotificationLog
 from app.notify import configured_channels, deliver
 
@@ -52,15 +53,15 @@ async def notifications_status(session: SessionDep) -> dict[str, Any]:
 
 @router.get("/digest/preview", dependencies=[Depends(require("profit.view"))])
 async def digest_preview(
-    session: SessionDep, period: Annotated[Period, Query()] = "daily"
+    session: SessionDep, lang: LangDep, period: Annotated[Period, Query()] = "daily"
 ) -> dict[str, Any]:
-    """Vista previa del resumen. No envía nada."""
-    digest = await build_digest(session, period)
+    """Vista previa del resumen en el idioma de la interfaz. No envía nada."""
+    digest = await build_digest(session, period, lang=lang)
     return {"text": render_text(digest), "html": render_html(digest), "digest": digest}
 
 
 @router.post("/notifications/test", dependencies=[Depends(require("sync.run", writes=True))])
-async def notifications_test(session: SessionDep) -> dict[str, Any]:
+async def notifications_test(session: SessionDep, lang: LangDep) -> dict[str, Any]:
     """Entrega un resumen de prueba a los canales configurados (acción explícita del usuario)."""
     if not any(configured_channels().values()):
         raise HTTPException(
@@ -71,7 +72,7 @@ async def notifications_test(session: SessionDep) -> dict[str, Any]:
                 ]
             },
         )
-    digest = await build_digest(session, "daily")
+    digest = await build_digest(session, "daily", lang=lang)
     results = await deliver(session, "test", digest)
     await session.commit()
     return {"results": results}

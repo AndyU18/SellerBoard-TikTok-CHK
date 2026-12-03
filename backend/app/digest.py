@@ -23,6 +23,7 @@ from app.alerts import build_alerts
 from app.cashflow_forecast import cash_projection
 from app.config import settings
 from app.gold import load_gold_frame
+from app.lang import DEFAULT_LANG, Lang, tr
 from app.profit import summarize
 from app.sync_jobs import sync_status
 
@@ -31,6 +32,7 @@ Period = Literal["daily", "weekly"]
 CASH_HORIZON_DAYS = 14
 MAX_CRITICAL_ALERTS = 5
 TOP_PRODUCTS = 3
+# Textos en español: `tr(lang, ...)` los traduce al armar y al renderizar (catálogo en app/lang_en.py).
 LABELS: dict[str, str] = {"daily": "Resumen diario", "weekly": "Resumen semanal"}
 CHANNEL_NAMES = {"tiktok_shop": "TikTok Shop", "walmart": "Walmart", "amazon": "Amazon"}
 SYNC_STATUS_TEXT = {
@@ -122,9 +124,14 @@ def _iso(value: datetime | None) -> str | None:
 
 
 async def build_digest(
-    session: AsyncSession, period: Period, today: date | None = None
+    session: AsyncSession, period: Period, today: date | None = None, lang: Lang = DEFAULT_LANG
 ) -> dict[str, Any]:
-    """Arma el resumen del periodo. `today` es la fecha local de referencia (por defecto, hoy)."""
+    """Arma el resumen del periodo. `today` es la fecha local de referencia (por defecto, hoy).
+
+    `lang` es el idioma de los textos (etiqueta, títulos de alertas) y queda en `digest["lang"]` para que los
+    renderizadores, que reciben solo el dict, escriban en el mismo idioma. El envío programado no tiene petición
+    web: usa `settings.digest_lang`; la vista previa y la prueba usan el idioma de la interfaz.
+    """
     today = today or local_today()
     (start, end), (prev_start, prev_end) = period_ranges(period, today)
 
@@ -139,14 +146,15 @@ async def build_digest(
     )
     best, worst = _products(current)
 
-    alerts = await build_alerts(session, today)
+    alerts = await build_alerts(session, today, lang)
     critical = [a["title"] for a in alerts["alerts"] if a["severity"] == "critical"]
     cash = await cash_projection(session, horizon_days=CASH_HORIZON_DAYS, today=today)
-    sync = await sync_status(session)
+    sync = await sync_status(session, lang)
 
     return {
         "period": period,
-        "label": LABELS[period],
+        "lang": lang,
+        "label": tr(lang, LABELS[period]),
         "timezone": settings.report_timezone,
         "generated_at": datetime.now(UTC).isoformat(),
         "range": {"start": start.isoformat(), "end": end.isoformat()},
@@ -194,70 +202,106 @@ def _pct(value: float | None) -> str:
     return "—" if value is None else f"{value * 100:.1f}%"
 
 
-def _delta(value: float | None) -> str:
+def _lang(digest: dict[str, Any]) -> Lang:
+    """Idioma con el que se armó el resumen (los dict antiguos sin la clave siguen en español)."""
+    return digest.get("lang", DEFAULT_LANG)
+
+
+def _delta(value: float | None, lang: Lang = DEFAULT_LANG) -> str:
     """Variación contra el periodo anterior, con signo."""
-    return "sin base de comparación" if value is None else f"{value * 100:+.1f}% vs. periodo anterior"
+    if value is None:
+        return tr(lang, "sin base de comparación")
+    return tr(lang, "{change} vs. periodo anterior", change=f"{value * 100:+.1f}%")
 
 
 def _range_text(digest: dict[str, Any]) -> str:
     start, end = digest["range"]["start"], digest["range"]["end"]
-    return start if start == end else f"{start} al {end}"
+    return start if start == end else tr(_lang(digest), "{start} al {end}", start=start, end=end)
 
 
 def _alert_summary(digest: dict[str, Any]) -> str:
     c = digest["alerts"]["counts"]
-    return f"{c['critical']} críticas, {c['warning']} de atención, {c['info']} avisos"
+    return tr(
+        _lang(digest),
+        "{critical} críticas, {warning} de atención, {info} avisos",
+        critical=c["critical"],
+        warning=c["warning"],
+        info=c["info"],
+    )
 
 
 def _sync_lines(digest: dict[str, Any]) -> list[str]:
+    lang = _lang(digest)
     lines = []
     for s in digest["sync"]:
-        state = SYNC_STATUS_TEXT.get(s["status"] or "", "sin ejecuciones")
-        lines.append(f"{s['label']}: {state}" + (" (atrasada)" if s["overdue"] else ""))
+        state = tr(lang, SYNC_STATUS_TEXT.get(s["status"] or "", "sin ejecuciones"))
+        lines.append(f"{s['label']}: {state}" + (tr(lang, " (atrasada)") if s["overdue"] else ""))
     return lines
 
 
 def _cash_line(digest: dict[str, Any]) -> str:
-    cash = digest["cash"]
+    cash, lang = digest["cash"], _lang(digest)
     if cash["note"]:
-        return f"Dinero esperado en {cash['horizon_days']} días: sin datos de liquidaciones"
-    return f"Dinero esperado en {cash['horizon_days']} días: {_money(cash['expected'])}"
+        return tr(lang, "Dinero esperado en {days} días: sin datos de liquidaciones", days=cash["horizon_days"])
+    return tr(
+        lang, "Dinero esperado en {days} días: {amount}", days=cash["horizon_days"], amount=_money(cash["expected"])
+    )
 
 
-def _product_line(p: dict[str, Any]) -> str:
-    return f"{p['name']} ({p['sku']}): {_money(p['net_profit'])} en {p['units']} uds."
+def _product_line(p: dict[str, Any], lang: Lang = DEFAULT_LANG) -> str:
+    return tr(
+        lang,
+        "{name} ({sku}): {profit} en {units} uds.",
+        name=p["name"],
+        sku=p["sku"],
+        profit=_money(p["net_profit"]),
+        units=p["units"],
+    )
+
+
+def _channel_line(c: dict[str, Any], lang: Lang) -> str:
+    return tr(
+        lang,
+        "{name}: ventas {sales}, utilidad {profit}, {units} uds.",
+        name=c["name"],
+        sales=_money(c["gross_sales"]),
+        profit=_money(c["net_profit"]),
+        units=c["units"],
+    )
+
+
+def _metric_lines(digest: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """(nombre, valor, variación) de las cifras principales, en el idioma del resumen."""
+    t, ch, lang = digest["totals"], digest["change"], _lang(digest)
+    return [
+        (tr(lang, "Ventas brutas"), _money(t["gross_sales"]), _delta(ch["gross_sales"], lang)),
+        (tr(lang, "Utilidad neta"), _money(t["net_profit"]), _delta(ch["net_profit"], lang)),
+        (tr(lang, "Unidades"), str(t["units"]), _delta(ch["units"], lang)),
+        (tr(lang, "Margen"), _pct(t["margin"]), ""),
+    ]
 
 
 def render_text(digest: dict[str, Any]) -> str:
     """Versión en texto plano (cuerpo del correo y mensaje del webhook)."""
-    t, ch = digest["totals"], digest["change"]
-    lines = [
-        f"{digest['label']} - {_range_text(digest)} ({digest['timezone']})",
-        "",
-        f"Ventas brutas: {_money(t['gross_sales'])} ({_delta(ch['gross_sales'])})",
-        f"Utilidad neta: {_money(t['net_profit'])} ({_delta(ch['net_profit'])})",
-        f"Unidades: {t['units']} ({_delta(ch['units'])})",
-        f"Margen: {_pct(t['margin'])}",
-    ]
+    lang = _lang(digest)
+    lines = [f"{digest['label']} - {_range_text(digest)} ({digest['timezone']})", ""]
+    lines += [f"{name}: {value}" + (f" ({note})" if note else "") for name, value, note in _metric_lines(digest)]
     if digest["channels"]:
-        lines += ["", "Por canal:"]
-        lines += [
-            f"- {c['name']}: ventas {_money(c['gross_sales'])}, utilidad {_money(c['net_profit'])}, {c['units']} uds."
-            for c in digest["channels"]
-        ]
+        lines += ["", tr(lang, "Por canal:")]
+        lines += [f"- {_channel_line(c, lang)}" for c in digest["channels"]]
     if digest["best_products"]:
-        lines += ["", "Mejores productos por utilidad:"]
-        lines += [f"- {_product_line(p)}" for p in digest["best_products"]]
+        lines += ["", tr(lang, "Mejores productos por utilidad:")]
+        lines += [f"- {_product_line(p, lang)}" for p in digest["best_products"]]
     if digest["worst_products"]:
-        lines += ["", "Peores productos por utilidad:"]
-        lines += [f"- {_product_line(p)}" for p in digest["worst_products"]]
-    lines += ["", f"Alertas: {_alert_summary(digest)}"]
+        lines += ["", tr(lang, "Peores productos por utilidad:")]
+        lines += [f"- {_product_line(p, lang)}" for p in digest["worst_products"]]
+    lines += ["", tr(lang, "Alertas: {summary}", summary=_alert_summary(digest))]
     lines += [f"- {title}" for title in digest["alerts"]["critical_titles"]]
     if digest["alerts"]["critical_more"]:
-        lines.append(f"- y {digest['alerts']['critical_more']} críticas más")
+        lines.append("- " + tr(lang, "y {n} críticas más", n=digest["alerts"]["critical_more"]))
     lines += ["", _cash_line(digest)]
     if digest["sync"]:
-        lines += ["", "Sincronización:"] + [f"- {s}" for s in _sync_lines(digest)]
+        lines += ["", tr(lang, "Sincronización:")] + [f"- {s}" for s in _sync_lines(digest)]
     return "\n".join(lines)
 
 
@@ -268,25 +312,28 @@ def _slack_escape(text: str) -> str:
 
 def render_slack(digest: dict[str, Any]) -> str:
     """Versión en mrkdwn de Slack."""
-    t, ch = digest["totals"], digest["change"]
-    lines = [
-        f"*{digest['label']}* - {_range_text(digest)}",
-        f"• Ventas brutas: *{_money(t['gross_sales'])}* ({_delta(ch['gross_sales'])})",
-        f"• Utilidad neta: *{_money(t['net_profit'])}* ({_delta(ch['net_profit'])})",
-        f"• Unidades: *{t['units']}* ({_delta(ch['units'])})",
-        f"• Margen: *{_pct(t['margin'])}*",
-    ]
+    lang = _lang(digest)
+    lines = [f"*{digest['label']}* - {_range_text(digest)}"]
+    for name, value, note in _metric_lines(digest):
+        lines.append(f"• {name}: *{value}*" + (f" ({note})" if note else ""))
     for c in digest["channels"]:
         lines.append(
-            f"  ◦ {_slack_escape(c['name'])}: {_money(c['gross_sales'])} / utilidad {_money(c['net_profit'])}"
+            "  ◦ "
+            + tr(
+                lang,
+                "{name}: {sales} / utilidad {profit}",
+                name=_slack_escape(c["name"]),
+                sales=_money(c["gross_sales"]),
+                profit=_money(c["net_profit"]),
+            )
         )
     if digest["best_products"]:
-        lines += ["", "*Mejores productos*"]
-        lines += [f"• {_slack_escape(_product_line(p))}" for p in digest["best_products"]]
+        lines += ["", tr(lang, "*Mejores productos*")]
+        lines += [f"• {_slack_escape(_product_line(p, lang))}" for p in digest["best_products"]]
     if digest["worst_products"]:
-        lines += ["", "*Peores productos*"]
-        lines += [f"• {_slack_escape(_product_line(p))}" for p in digest["worst_products"]]
-    lines += ["", f"*Alertas:* {_alert_summary(digest)}"]
+        lines += ["", tr(lang, "*Peores productos*")]
+        lines += [f"• {_slack_escape(_product_line(p, lang))}" for p in digest["worst_products"]]
+    lines += ["", tr(lang, "*Alertas:* {summary}", summary=_alert_summary(digest))]
     lines += [f"• {_slack_escape(title)}" for title in digest["alerts"]["critical_titles"]]
     lines += ["", _cash_line(digest)]
     return "\n".join(lines)
@@ -301,18 +348,12 @@ def render_html(digest: dict[str, Any]) -> str:
     def items(rows: list[str]) -> str:
         return "<ul>" + "".join(f"<li>{esc(r)}</li>" for r in rows) + "</ul>" if rows else ""
 
-    t, ch = digest["totals"], digest["change"]
-    metrics = [
-        ("Ventas brutas", _money(t["gross_sales"]), _delta(ch["gross_sales"])),
-        ("Utilidad neta", _money(t["net_profit"]), _delta(ch["net_profit"])),
-        ("Unidades", str(t["units"]), _delta(ch["units"])),
-        ("Margen", _pct(t["margin"]), ""),
-    ]
+    lang = _lang(digest)
     rows = "".join(
         f"<tr><td style='padding:4px 12px 4px 0'>{esc(name)}</td>"
         f"<td style='padding:4px 12px 4px 0'><strong>{esc(value)}</strong></td>"
         f"<td style='padding:4px 0;color:#64748b'>{esc(note)}</td></tr>"
-        for name, value, note in metrics
+        for name, value, note in _metric_lines(digest)
     )
     parts = [
         "<div style='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0f172a'>",
@@ -321,24 +362,23 @@ def render_html(digest: dict[str, Any]) -> str:
         f"<table style='border-collapse:collapse'>{rows}</table>",
     ]
     if digest["channels"]:
-        parts.append("<h3>Por canal</h3>")
-        parts.append(
-            items(
-                [
-                    f"{c['name']}: ventas {_money(c['gross_sales'])}, utilidad {_money(c['net_profit'])}, {c['units']} uds."
-                    for c in digest["channels"]
-                ]
-            )
-        )
+        parts.append(f"<h3>{esc(tr(lang, 'Por canal'))}</h3>")
+        parts.append(items([_channel_line(c, lang) for c in digest["channels"]]))
     if digest["best_products"]:
-        parts += ["<h3>Mejores productos por utilidad</h3>", items([_product_line(p) for p in digest["best_products"]])]
+        parts += [
+            f"<h3>{esc(tr(lang, 'Mejores productos por utilidad'))}</h3>",
+            items([_product_line(p, lang) for p in digest["best_products"]]),
+        ]
     if digest["worst_products"]:
-        parts += ["<h3>Peores productos por utilidad</h3>", items([_product_line(p) for p in digest["worst_products"]])]
+        parts += [
+            f"<h3>{esc(tr(lang, 'Peores productos por utilidad'))}</h3>",
+            items([_product_line(p, lang) for p in digest["worst_products"]]),
+        ]
     extra = digest["alerts"]["critical_more"]
-    critical = list(digest["alerts"]["critical_titles"]) + ([f"y {extra} críticas más"] if extra else [])
-    parts += [f"<h3>Alertas</h3><p>{esc(_alert_summary(digest))}</p>", items(critical)]
+    critical = list(digest["alerts"]["critical_titles"]) + ([tr(lang, "y {n} críticas más", n=extra)] if extra else [])
+    parts += [f"<h3>{esc(tr(lang, 'Alertas'))}</h3><p>{esc(_alert_summary(digest))}</p>", items(critical)]
     parts.append(f"<p>{esc(_cash_line(digest))}</p>")
     if digest["sync"]:
-        parts += ["<h3>Sincronización</h3>", items(_sync_lines(digest))]
+        parts += [f"<h3>{esc(tr(lang, 'Sincronización'))}</h3>", items(_sync_lines(digest))]
     parts.append("</div>")
     return "".join(parts)

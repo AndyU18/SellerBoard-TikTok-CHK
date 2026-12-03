@@ -42,7 +42,9 @@ from app.connectors.tiktok_shop_sync import sync_tiktok_shop
 from app.connectors.walmart import WalmartClient, WalmartSettings, sync_walmart
 from app.connectors.walmart_insights import sync_walmart_insights
 from app.gold import refresh_daily_profit
+from app.lang import DEFAULT_LANG, Lang
 from app.models import SyncRun
+from app.platform_text import platform_error
 from app.tiktok_creator_market_ops import sync_creator_market
 from app.tiktok_creator_ops import sync_creator
 from app.tiktok_organic_ops import save_snapshot as save_tiktok_organic
@@ -392,7 +394,8 @@ async def auto_sync_loop(factory: async_sessionmaker[AsyncSession]) -> None:
         await asyncio.sleep(settings.auto_sync_check_seconds)
 
 
-async def sync_status(session: AsyncSession) -> dict[str, Any]:
+async def sync_status(session: AsyncSession, lang: Lang = DEFAULT_LANG) -> dict[str, Any]:
+    """Estado de cada fuente; el error guardado se muestra en `lang` (lo que no se reconoce pasa sin cambios)."""
     latest = await last_runs(session)
     now = datetime.now(UTC)
     rows = []
@@ -408,7 +411,7 @@ async def sync_status(session: AsyncSession) -> dict[str, Any]:
                 "triggered_by": run.triggered_by if run else None,
                 "started_at": started,
                 "finished_at": _aware(run.finished_at) if run else None,
-                "error": run.error if run else None,
+                "error": platform_error(lang, run.error) if run else None,
                 "next_due_at": (started + interval()) if (started and settings.auto_sync_enabled) else None,
                 "overdue": bool(started and now - started > interval() * 2),
             }

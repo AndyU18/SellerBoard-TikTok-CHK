@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -41,6 +43,8 @@ class Settings(BaseSettings):
     digest_enabled: bool = False
     digest_daily_hour: int = 8  # hora local (CHK_REPORT_TIMEZONE) del resumen diario
     digest_weekly_weekday: int = 0  # 0 = lunes; el resumen semanal sale ese día a la misma hora
+    # Idioma del resumen PROGRAMADO (no hay petición web que lo indique): "es" o "en" (CHK_DIGEST_LANG).
+    digest_lang: Literal["es", "en"] = "es"
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_user: str | None = None
