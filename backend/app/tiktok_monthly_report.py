@@ -34,6 +34,7 @@ from typing import Any
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.lang import DEFAULT_LANG, Lang, tr
 from app.models import Account, AffiliateOrder, OrderSnapshot, Product, SkuAlias
 
 log = logging.getLogger(__name__)
@@ -338,17 +339,27 @@ class ReportParams:
     def channel_filtered(self) -> bool:
         return self.channels is not None and set(self.channels) != set(CHANNELS)
 
-    def filter_labels(self) -> list[str]:
-        """Descripción legible de los filtros activos (para notas, README y metadatos)."""
+    def product_filter_labels(self, lang: Lang = DEFAULT_LANG) -> list[str]:
+        """Filtros de producto activos (familia y SKU), legibles en `lang`."""
         out = []
         if self.family:
-            out.append(f"familia {self.family_label}")
+            out.append(tr(lang, "familia {name}", name=self.family_label))
         if self.skus:
-            out.append(f"SKU {', '.join(sorted(self.skus))}")
-        if self.channel_filtered:
-            out.append(f"canal {', '.join(CHANNELS[c] for c in sorted(self.channels or ()))}")
+            out.append(tr(lang, "SKU {skus}", skus=", ".join(sorted(self.skus))))
+        return out
+
+    def channel_filter_labels(self, lang: Lang = DEFAULT_LANG) -> list[str]:
+        """Filtro de canal de atribución activo, legible en `lang`."""
+        if not self.channel_filtered:
+            return []
+        names = ", ".join(tr(lang, CHANNELS[c]) for c in sorted(self.channels or ()))
+        return [tr(lang, "canal {names}", names=names)]
+
+    def filter_labels(self, lang: Lang = DEFAULT_LANG) -> list[str]:
+        """Descripción legible de los filtros activos (para notas, README y metadatos)."""
+        out = [*self.product_filter_labels(lang), *self.channel_filter_labels(lang)]
         if not self.include_cancelled:
-            out.append("sin canceladas")
+            out.append(tr(lang, "sin canceladas"))
         return out
 
 
@@ -430,14 +441,27 @@ def metric_filter_status(dims: str, p: ReportParams) -> str:
     return "parcial" if hit else "nivel tienda"
 
 
-def scope_note(kind: str, scope: str, labels: list[str]) -> str | None:
-    """Nota de una sección sobre cuánto le aplican los filtros activos de un tipo (producto o canal)."""
+def scope_note(kind: str, scope: str, labels: list[str], lang: Lang = DEFAULT_LANG) -> str | None:
+    """Nota de una sección sobre cuánto le aplican los filtros activos de un tipo (producto o canal).
+
+    `kind` es "producto" o "canal" (en español, como clave del catálogo).
+    """
     if not labels or scope == "full":
         return None
     what = ", ".join(labels)
     if scope == "partial":
-        return f"Filtro de {kind} ({what}): aplica solo a las tablas que tienen ese dato; el resto es nivel tienda."
-    return f"Filtro de {kind} ({what}): no aplica (TikTok da estos datos solo a nivel tienda)."
+        return tr(
+            lang,
+            "Filtro de {kind} ({what}): aplica solo a las tablas que tienen ese dato; el resto es nivel tienda.",
+            kind=tr(lang, kind),
+            what=what,
+        )
+    return tr(
+        lang,
+        "Filtro de {kind} ({what}): no aplica (TikTok da estos datos solo a nivel tienda).",
+        kind=tr(lang, kind),
+        what=what,
+    )
 
 
 ItemFilter = Callable[[Row], bool]
@@ -617,6 +641,7 @@ class _Ctx:
     names: dict[str, str] = field(default_factory=dict)
     memo: dict[str, Any] = field(default_factory=dict)
     skus: frozenset[str] | None = None  # SKU elegidos + sus alias (ver expand_skus)
+    lang: Lang = DEFAULT_LANG  # idioma de las notas y estados que arma cada sección
 
     @property
     def fam(self) -> str | None:
@@ -1000,7 +1025,7 @@ async def _s09(c: _Ctx) -> SectionResult:
 async def _s10(c: _Ctx) -> SectionResult:
     ad = await c.ad_spend(c.p.start, c.p.end)
     row = ad if ad.get("spend") else {
-        "status": "PENDIENTE: la API de TikTok Ads no devuelve gasto de GMV Max para el anunciante conectado"}
+        "status": tr(c.lang, "PENDIENTE: la API de TikTok Ads no devuelve gasto de GMV Max para el anunciante conectado")}
     return [{"id": "spend", "rows": [row]}], []
 
 
@@ -1045,11 +1070,19 @@ async def _s12(c: _Ctx) -> SectionResult:
         where v.created_at::date between :d0 and :d1 group by 1 order by 2 desc""")
     notes = []
     if not any(a["account_key"] == BRAND_ACCOUNT for a in accounts):
-        notes.append(f"PENDIENTE: la cuenta de marca @{BRAND_ACCOUNT} aún no está conectada. Conéctala en TikTok "
-                     "orgánico → Conexión (inicia sesión en TikTok con esa cuenta) y aparecerá aquí.")
+        notes.append(tr(
+            c.lang,
+            "PENDIENTE: la cuenta de marca @{account} aún no está conectada. Conéctala en TikTok "
+            "orgánico → Conexión (inicia sesión en TikTok con esa cuenta) y aparecerá aquí.",
+            account=BRAND_ACCOUNT,
+        ))
     elif any(a["account_key"] == BRAND_ACCOUNT and a["followers_start"] is None for a in accounts):
-        notes.append(f"@{BRAND_ACCOUNT}: se conectó dentro o después del periodo, así que no hay foto de seguidores "
-                     "al inicio; el crecimiento solo se calcula con las fotos desde la conexión.")
+        notes.append(tr(
+            c.lang,
+            "@{account}: se conectó dentro o después del periodo, así que no hay foto de seguidores "
+            "al inicio; el crecimiento solo se calcula con las fotos desde la conexión.",
+            account=BRAND_ACCOUNT,
+        ))
     return [{"id": "funnel", "rows": [conv]}, {"id": "by_source", "rows": funnel},
             {"id": "organic_account", "rows": accounts}, {"id": "organic_videos", "rows": posted}], notes
 
@@ -1461,27 +1494,31 @@ async def _meta(c: _Ctx) -> Row:
     return meta
 
 
-async def build_report(session: AsyncSession, p: ReportParams) -> dict[str, Any]:
-    """Arma el reporte: {meta, sections: [{id, sheet, title, label, notes, tables: [{id, name, rows}]}]}."""
-    c = _Ctx(session=session, p=p, tt=await _tiktok_account(session))
+async def build_report(session: AsyncSession, p: ReportParams, lang: Lang = DEFAULT_LANG) -> dict[str, Any]:
+    """Arma el reporte: {meta, sections: [{id, sheet, title, label, notes, tables: [{id, name, rows}]}]}.
+
+    `lang` solo cambia los textos que se arman al vuelo (filtros, notas con datos, errores): los títulos, hojas y
+    notas fijas siguen en español y se traducen al exportar (ver `app.tiktok_report_export`).
+    """
+    c = _Ctx(session=session, p=p, tt=await _tiktok_account(session), lang=lang)
     if c.tt is not None:
         c.names = {r["sku"]: r["name"] for r in await _safe_rows(c, "select sku, name from catalog.product")}
         c.skus = expand_skus(p.skus, await _sku_aliases(session)) if p.skus else None
         await _load_orders(c)
-    product_labels = [x for x in p.filter_labels() if x.startswith(("familia", "SKU"))]
-    channel_labels = [x for x in p.filter_labels() if x.startswith("canal")]
+    product_labels = p.product_filter_labels(lang)
+    channel_labels = p.channel_filter_labels(lang)
     sections_out: list[Row] = []
     for sdef in SECTIONS:
         if p.sections is not None and sdef.id not in p.sections:
             continue
         notes = list(sdef.notes)
-        for note in (scope_note("producto", sdef.product_scope, product_labels),
-                     scope_note("canal", sdef.channel_scope, channel_labels)):
+        for note in (scope_note("producto", sdef.product_scope, product_labels, lang),
+                     scope_note("canal", sdef.channel_scope, channel_labels, lang)):
             if note:
                 notes.append(note)
         tables: list[Row] = []
         if c.tt is None:
-            notes.append("No hay cuenta de TikTok Shop en la base.")
+            notes.append(tr(lang, "No hay cuenta de TikTok Shop en la base."))
         else:
             try:
                 built, extra = await BUILDERS[sdef.id](c)
@@ -1492,7 +1529,11 @@ async def build_report(session: AsyncSession, p: ReportParams) -> dict[str, Any]
             except Exception as exc:
                 log.exception("reporte mensual TikTok: falló la sección %s", sdef.id)
                 await session.rollback()
-                notes.append(f"ERROR al armar esta sección ({type(exc).__name__}); el resto del reporte sí se armó.")
+                notes.append(tr(
+                    lang,
+                    "ERROR al armar esta sección ({error}); el resto del reporte sí se armó.",
+                    error=type(exc).__name__,
+                ))
         sections_out.append({"id": sdef.id, "sheet": sdef.sheet, "title": sdef.title, "label": sdef.label,
                              "notes": notes, "tables": tables})
     meta: Row = {"window": [p.start.isoformat(), p.end.isoformat()],
@@ -1500,7 +1541,7 @@ async def build_report(session: AsyncSession, p: ReportParams) -> dict[str, Any]
                  "family": p.family_label, "include_cancelled": p.include_cancelled,
                  "skus": sorted(p.skus) if p.skus else None,
                  "channels": sorted(p.channels) if p.channel_filtered and p.channels is not None else None,
-                 "filters": p.filter_labels(),
+                 "filters": p.filter_labels(lang),
                  "generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "orders_loaded": len(c.orders)}
     if c.tt is not None:
         meta.update(await _meta(c))

@@ -125,7 +125,7 @@ async def export_csv(
         raise HTTPException(404, tr(lang, "Exportación no encontrada"))
     _check_range(start, end, lang)
     columns, rows = await export.build(
-        session, ExportParams(start=start, end=end, channel=channel, account=account, days=days)
+        session, ExportParams(start=start, end=end, channel=channel, account=account, days=days, lang=lang)
     )
     return Response(
         to_csv(columns, rows, lang),

@@ -33,6 +33,8 @@ LABEL_FILL = PatternFill("solid", fgColor="FEF3C7")
 NOTE = Font(italic=True, size=9, color="4B5563")
 PENDING = PatternFill("solid", fgColor="FDE2E2")
 PCT_HINTS = ("share", "_pct_of", "hit_rate", "ratio")
+# Marcas que pintan una nota o celda de rojo, en español e inglés (las notas se arman ya en el idioma pedido).
+PENDING_MARKS = ("PENDIENTE", "PENDING", "ERROR")
 
 
 def safe_text(value: str) -> str:
@@ -111,7 +113,7 @@ def _write_table(ws: Any, r: int, table: dict[str, Any], lang: Lang = DEFAULT_LA
             if isinstance(v, float):
                 pct = any(h in str(k).lower() for h in PCT_HINTS) and abs(v) <= 1.5
                 c.number_format = "0.0%" if pct else "#,##0.00"
-            elif isinstance(v, str) and v.startswith("PENDIENTE"):
+            elif isinstance(v, str) and v.startswith(PENDING_MARKS[:2]):
                 c.fill = PENDING
     return r + 3
 
@@ -179,7 +181,7 @@ def to_xlsx(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> bytes:
         for n in s["notes"]:
             c = w.cell(r, 1, safe_text("• " + tr(lang, n)))
             c.font = NOTE
-            if "PENDIENTE" in n or "ERROR" in n:  # se decide sobre el texto original, no el traducido
+            if any(mark in n for mark in PENDING_MARKS):  # vale para el texto original y para el ya traducido
                 c.fill = PENDING
             r += 1
         r += 1

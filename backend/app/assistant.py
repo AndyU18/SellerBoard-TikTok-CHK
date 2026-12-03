@@ -198,7 +198,7 @@ async def build_context(
         for r in ranked:
             r["product_name"] = names.get(r["sku"])
 
-    alerts = await build_alerts(session, today)
+    alerts = await build_alerts(session, today, lang)
     reorder = await reorder_report(session, today=today)
     floor = await price_floor_report(session, today=today)
     cash = await cash_projection(session, today=today)

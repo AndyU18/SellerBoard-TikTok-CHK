@@ -596,4 +596,113 @@ _ADS: dict[str, str] = {
     "Seguidores nuevos": "New followers",
 }
 
-EN: dict[str, str] = {**_CSV, **_CATALOG, **_PDF, **_EXPLAIN, **_ASSISTANT, **_TIKTOK_REPORT, **_ADS}
+# --------------------------------------------------------------------------------------- alertas
+_ALERTS: dict[str, str] = {
+    "{sku} pierde dinero en {channel}": "{sku} is losing money on {channel}",
+    "{units} unidades en 30 días: utilidad {profit} ({unit} por unidad). Revisa precio, promoción y costos.": (
+        "{units} units in 30 days: profit {profit} ({unit} per unit). Review price, promotion and costs."
+    ),
+    "{count} productos más pierden dinero": "{count} more products are losing money",
+    "Pérdida acumulada de {amount} en 30 días. Filtra Pareto ABC por utilidad para verlos todos.": (
+        "Accumulated loss of {amount} in 30 days. Filter Pareto ABC by profit to see them all."
+    ),
+    "{count} productos vendidos sin costo": "{count} products sold without a cost",
+    "Representan {share} de las ventas de 30 días; su utilidad aparece inflada. Cárgalos en Costos (COGS) o importa el CSV.": (
+        "They account for {share} of 30-day sales; their profit looks inflated. "
+        "Load them in Costs (COGS) or import the CSV."
+    ),
+    "{sku} agotado y se estaba vendiendo": "{sku} is out of stock and was selling",
+    "{units} unidades en {days} días (~{daily} de ventas al día que se pierden sin existencias).": (
+        "{units} units in {days} days (~{daily} in daily sales lost while out of stock)."
+    ),
+    "{sku} se agota en {days} días": "{sku} runs out in {days} days",
+    "{available} unidades disponibles y se venden ~{daily} al día. Programa la reposición.": (
+        "{available} units available, selling ~{daily} per day. Schedule a reorder."
+    ),
+    "{sku} tiene {available} unidades pero no está publicado": "{sku} has {available} units but is not published",
+    "Estado {status}": "Status {status}",
+    "desconocido": "unknown",
+    ". No se puede comprar hasta corregirlo en el Seller Center.": (
+        ". It cannot be bought until fixed in Seller Center."
+    ),
+    "{count} publicaciones más bloqueadas con existencias": "{count} more listings blocked with stock",
+    "Ábrelas en Inventario, filtro “Sin publicar”.": "Open them in Inventory, “Unpublished” filter.",
+    "Entrega a tiempo": "On-time delivery",
+    "Envío a tiempo": "On-time shipping",
+    "Guía de rastreo válida": "Valid tracking",
+    "Cancelaciones por tu culpa": "Seller-fault cancellations",
+    "{label} en {value}% ({account})": "{label} at {value}% ({account})",
+    "Meta de referencia {target}%{bound}, ventana de 30 días. Walmart puede limitar la cuenta si se mantiene.": (
+        "Reference target {target}%{bound}, 30-day window. Walmart may restrict the account if this persists."
+    ),
+    " o más": " or more",
+    " como máximo": " at most",
+    "{sku} se devuelve mucho ({rate})": "{sku} has a high return rate ({rate})",
+    "{returned} de {sold} unidades devueltas en 90 días ({refunded} reembolsados). Revisa descripción, fotos y empaque.": (
+        "{returned} of {sold} units returned in 90 days ({refunded} refunded). Review description, photos and packaging."
+    ),
+    "{count} órdenes por enviar ya pasaron su fecha límite": "{count} orders to ship are past their deadline",
+    "La plataforma puede cancelarlas y penalizarte. Envíalas hoy.": (
+        "The platform may cancel them and penalize you. Ship them today."
+    ),
+    "Pagos fallidos por {amount}": "Failed payouts of {amount}",
+    "La plataforma no pudo depositar. Revisa la cuenta bancaria en su panel de vendedor.": (
+        "The platform could not deposit. Check the bank account in its seller dashboard."
+    ),
+    "La última sincronización de {source} falló": "The latest {source} sync failed",
+    "Sin detalle": "No detail",
+    ". Los datos de esta fuente pueden estar desactualizados.": ". Data from this source may be out of date.",
+    "{source} no se sincroniza desde hace tiempo": "{source} has not synced for a while",
+    "{source} nunca se ha sincronizado": "{source} has never been synced",
+    "Sincroniza desde Importar o revisa que la sincronización automática esté activa.": (
+        "Sync from Import or check that automatic sync is active."
+    ),
+}
+
+# --------------------------------------------------------------------------------------- reporte mensual: textos armados al vuelo
+_MONTHLY_DYNAMIC: dict[str, str] = {
+    "familia {name}": "family {name}",
+    "SKU {skus}": "SKU {skus}",
+    "canal {names}": "channel {names}",
+    "sin canceladas": "excluding cancelled",
+    "producto": "product",
+    "canal": "channel",
+    "Target Collaboration (20%)": "Target Collaboration (20%)",
+    "Open Collaboration (12-16.5%)": "Open Collaboration (12-16.5%)",
+    "Sin tasa (Shop Ads / no elegible)": "No rate (Shop Ads / not eligible)",
+    "Otra tasa de comisión": "Other commission rate",
+    "Sin creador (venta directa de la tienda)": "No creator (direct store sale)",
+    "Filtro de {kind} ({what}): aplica solo a las tablas que tienen ese dato; el resto es nivel tienda.": (
+        "Filter by {kind} ({what}): applies only to tables that have that data; the rest is store level."
+    ),
+    "Filtro de {kind} ({what}): no aplica (TikTok da estos datos solo a nivel tienda).": (
+        "Filter by {kind} ({what}): does not apply (TikTok provides this data only at store level)."
+    ),
+    "PENDIENTE: la API de TikTok Ads no devuelve gasto de GMV Max para el anunciante conectado": (
+        "PENDING: the TikTok Ads API does not return GMV Max spend for the connected advertiser"
+    ),
+    "PENDIENTE: la cuenta de marca @{account} aún no está conectada. Conéctala en TikTok orgánico → Conexión (inicia sesión en TikTok con esa cuenta) y aparecerá aquí.": (
+        "PENDING: the brand account @{account} is not connected yet. Connect it under TikTok Organic → Connection "
+        "(sign in to TikTok with that account) and it will appear here."
+    ),
+    "@{account}: se conectó dentro o después del periodo, así que no hay foto de seguidores al inicio; el crecimiento solo se calcula con las fotos desde la conexión.": (
+        "@{account}: connected during or after the period, so there is no follower snapshot at the start; "
+        "growth is only calculated from the snapshots since the connection."
+    ),
+    "No hay cuenta de TikTok Shop en la base.": "There is no TikTok Shop account in the database.",
+    "ERROR al armar esta sección ({error}); el resto del reporte sí se armó.": (
+        "ERROR building this section ({error}); the rest of the report was built."
+    ),
+}
+
+EN: dict[str, str] = {
+    **_CSV,
+    **_CATALOG,
+    **_PDF,
+    **_EXPLAIN,
+    **_ASSISTANT,
+    **_TIKTOK_REPORT,
+    **_ADS,
+    **_ALERTS,
+    **_MONTHLY_DYNAMIC,
+}

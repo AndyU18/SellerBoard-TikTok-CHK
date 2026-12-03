@@ -35,6 +35,7 @@ from app.importers.canonical import (
 from app.importers.persist import import_ad_spend, import_cogs, import_orders
 from app.importers.redo import import_label_costs, normalize_redo
 from app.insights import add_period, parse_list
+from app.lang import LangDep
 from app.models import (
     Account,
     Channel,
@@ -225,9 +226,9 @@ async def sync_state(session: SessionDep) -> dict:
 
 
 @router.get("/alerts", dependencies=[Depends(require("profit.view"))])
-async def alerts(session: SessionDep) -> dict:
+async def alerts(session: SessionDep, lang: LangDep) -> dict:
     """Lo que requiere atención: pérdidas, inventario, desempeño, devoluciones y sincronización."""
-    return await build_alerts(session)
+    return await build_alerts(session, lang=lang)
 
 
 @router.get("/profit", dependencies=[Depends(require("profit.view"))])

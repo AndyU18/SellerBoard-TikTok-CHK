@@ -13,7 +13,13 @@ from app import assistant, explain, exports, pdf_reports
 from app.lang import DEFAULT_LANG, parse_lang, tr
 from app.lang_en import EN
 from app.tiktok_ads_logic import METRICS
-from app.tiktok_monthly_report import MANUAL, SECTIONS
+from app.tiktok_monthly_report import (
+    CHANNELS,
+    MANUAL,
+    SECTIONS,
+    ReportParams,
+    scope_note,
+)
 
 APP_DIR = Path(app.__file__).parent
 # Módulos que escriben texto para el usuario y lo pasan por `tr()` / `label()`.
@@ -26,6 +32,8 @@ TRANSLATED_MODULES = (
     "explain.py",
     "tiktok_report_export.py",
     "tiktok_ads_api.py",
+    "alerts.py",
+    "tiktok_monthly_report.py",
 )
 PLACEHOLDER = re.compile(r"{(\w+)}")
 
@@ -102,6 +110,10 @@ def _required_keys() -> set[str]:
         keys |= {section.sheet, *section.notes, *(t.name for t in section.tables)}
     keys |= {spec[0] for spec in METRICS.values()}
     keys |= {"Nombre", "Día"}  # columnas fijas del reporte de TikTok Ads
+    keys |= set(CHANNELS.values())  # canales de atribución del reporte mensual
+    # Textos que pasan por `tr()` como variable (no como literal), así que el AST no los ve.
+    keys |= {"producto", "canal", "subió", "bajó", "el volumen", "la utilidad por unidad", " o más", " como máximo"}
+    keys |= {"Entrega a tiempo", "Envío a tiempo", "Guía de rastreo válida", "Cancelaciones por tu culpa"}
     keys.add("La utilidad por producto de las demás pantallas no incluye gastos indirectos; este estado de resultados sí.")
     return keys
 
@@ -192,6 +204,32 @@ def test_deterministic_report_in_english():
     assert "- Caution: Data is stale." in text
     assert "Informe" not in text and "Ojo" not in text
     assert "**Informe semanal**" in assistant.deterministic_report(context)  # por defecto, español
+
+
+# ------------------------------------------------------------------------------ reporte mensual de TikTok
+
+
+def test_monthly_report_filters_and_scope_notes_follow_the_language():
+    from datetime import date
+
+    p = ReportParams(
+        start=date(2026, 11, 1),
+        end=date(2026, 11, 30),
+        prev_start=date(2026, 10, 1),
+        prev_end=date(2026, 10, 31),
+        skus=frozenset({"TOR-003"}),
+        channels=frozenset({"target"}),
+        include_cancelled=False,
+    )
+    assert p.filter_labels() == ["SKU TOR-003", "canal Target Collaboration (20%)", "sin canceladas"]
+    assert p.filter_labels("en") == ["SKU TOR-003", "channel Target Collaboration (20%)", "excluding cancelled"]
+    assert p.channel_filter_labels("en") == ["channel Target Collaboration (20%)"]
+    es = scope_note("canal", "store", ["canal Target"])
+    en = scope_note("canal", "store", ["channel Target"], "en")
+    assert es.startswith("Filtro de canal") and en == (
+        "Filter by channel (channel Target): does not apply (TikTok provides this data only at store level)."
+    )
+    assert scope_note("producto", "full", ["SKU X"], "en") is None
 
 
 # ------------------------------------------------------------------------------ PDF

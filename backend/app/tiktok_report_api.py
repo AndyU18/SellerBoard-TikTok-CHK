@@ -69,9 +69,9 @@ async def get_skus(session: SessionDep, start: date, end: date) -> list[dict]:
 
 @router.post("/preview", dependencies=VIEW)
 async def preview(
-    req: ReportRequest, session: SessionDep, rows: Annotated[int, Query(ge=1, le=500)] = 25
+    req: ReportRequest, session: SessionDep, lang: LangDep, rows: Annotated[int, Query(ge=1, le=500)] = 25
 ) -> dict:
-    report = await build_report(session, req.to_params())
+    report = await build_report(session, req.to_params(), lang)
     for s in report["sections"]:
         for t in s["tables"]:
             t["total_rows"] = len(t["rows"])
@@ -84,7 +84,7 @@ async def export(
     req: ReportRequest, session: SessionDep, lang: LangDep, format: Literal["xlsx", "csv"] = "xlsx"
 ) -> Response:
     params = req.to_params()
-    report = await build_report(session, params)
+    report = await build_report(session, params, lang)
     stem = f"tiktok_mensual_{params.start.isoformat()}_{params.end.isoformat()}"
     if format == "xlsx":
         body, media, ext = to_xlsx(report, lang), XLSX, "xlsx"

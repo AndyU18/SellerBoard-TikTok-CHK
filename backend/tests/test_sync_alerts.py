@@ -198,6 +198,16 @@ async def test_alerts_flag_loss_stock_and_failed_sync(env, monkeypatch):
     assert body["counts"]["critical"] >= 2
     severities = [a["severity"] for a in body["alerts"]]
     assert severities == sorted(severities, key=["critical", "warning", "info"].index)  # críticas primero
+    assert "pierde dinero" in by_id["loss:walmart:A"]["title"]  # sin cabecera: español
+
+    # Con Accept-Language: en los textos salen en inglés y el resto de los campos no cambia.
+    en = {a["id"]: a for a in (await client.get("/api/alerts", headers={"Accept-Language": "en"})).json()["alerts"]}
+    assert en.keys() == by_id.keys()
+    assert en["loss:walmart:A"]["title"] == "A is losing money on walmart"
+    assert en["stock:out:walmart_1:A"]["title"] == "A is out of stock and was selling"
+    assert en["sync:failed:walmart"]["title"].startswith("The latest ")
+    assert en["sync:failed:walmart"]["detail"].endswith("Data from this source may be out of date.")
+    assert en["loss:walmart:A"]["severity"] == by_id["loss:walmart:A"]["severity"]
 
 
 @pytest.mark.asyncio

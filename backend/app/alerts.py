@@ -13,6 +13,7 @@ import polars as pl
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.gold import load_gold_frame
+from app.lang import DEFAULT_LANG, Lang, tr
 from app.profit import summarize
 from app.reports import (
     cashflow_report,
@@ -55,7 +56,7 @@ def _alert(
     }
 
 
-async def _profit_alerts(session: AsyncSession, today: date) -> list[dict[str, Any]]:
+async def _profit_alerts(session: AsyncSession, today: date, lang: Lang = DEFAULT_LANG) -> list[dict[str, Any]]:
     df = await load_gold_frame(session, start=today - timedelta(days=30), end=today)
     if not df.height:
         return []
@@ -73,9 +74,14 @@ async def _profit_alerts(session: AsyncSession, today: date) -> list[dict[str, A
                 f"loss:{r['channel']}:{r['sku']}",
                 "critical" if r["net_profit"] <= LOSS_CRITICAL else "warning",
                 "profit",
-                f"{r['sku']} pierde dinero en {r['channel']}",
-                f"{r['units']} unidades en 30 días: utilidad {_money(r['net_profit'])} "
-                f"({_money(r['unit_profit'] or 0)} por unidad). Revisa precio, promoción y costos.",
+                tr(lang, "{sku} pierde dinero en {channel}", sku=r["sku"], channel=r["channel"]),
+                tr(
+                    lang,
+                    "{units} unidades en 30 días: utilidad {profit} ({unit} por unidad). Revisa precio, promoción y costos.",
+                    units=r["units"],
+                    profit=_money(r["net_profit"]),
+                    unit=_money(r["unit_profit"] or 0),
+                ),
                 r["channel"],
                 r["sku"],
             )
@@ -87,9 +93,12 @@ async def _profit_alerts(session: AsyncSession, today: date) -> list[dict[str, A
                 "loss:more",
                 "warning",
                 "profit",
-                f"{len(rest)} productos más pierden dinero",
-                f"Pérdida acumulada de {_money(sum(r['net_profit'] for r in rest))} en 30 días. "
-                "Filtra Pareto ABC por utilidad para verlos todos.",
+                tr(lang, "{count} productos más pierden dinero", count=len(rest)),
+                tr(
+                    lang,
+                    "Pérdida acumulada de {amount} en 30 días. Filtra Pareto ABC por utilidad para verlos todos.",
+                    amount=_money(sum(r["net_profit"] for r in rest)),
+                ),
             )
         )
 
@@ -104,15 +113,19 @@ async def _profit_alerts(session: AsyncSession, today: date) -> list[dict[str, A
                 "cogs:missing",
                 "warning",
                 "costs",
-                f"{len(missing)} productos vendidos sin costo",
-                f"Representan {share:.0%} de las ventas de 30 días; su utilidad aparece inflada. "
-                "Cárgalos en Costos (COGS) o importa el CSV.",
+                tr(lang, "{count} productos vendidos sin costo", count=len(missing)),
+                tr(
+                    lang,
+                    "Representan {share} de las ventas de 30 días; su utilidad aparece inflada. "
+                    "Cárgalos en Costos (COGS) o importa el CSV.",
+                    share=f"{share:.0%}",
+                ),
             )
         )
     return out
 
 
-async def _inventory_alerts(session: AsyncSession, today: date) -> list[dict[str, Any]]:
+async def _inventory_alerts(session: AsyncSession, today: date, lang: Lang = DEFAULT_LANG) -> list[dict[str, Any]]:
     inv = await inventory_report(session, today=today)
     rows = inv["rows"]
     out: list[dict[str, Any]] = []
@@ -122,9 +135,14 @@ async def _inventory_alerts(session: AsyncSession, today: date) -> list[dict[str
                 f"stock:out:{r['account']}:{r['sku']}",
                 "critical",
                 "inventory",
-                f"{r['sku']} agotado y se estaba vendiendo",
-                f"{r['units_sold']} unidades en {inv['days']} días (~{_money(r['sales'] / inv['days'])} de ventas al día "
-                "que se pierden sin existencias).",
+                tr(lang, "{sku} agotado y se estaba vendiendo", sku=r["sku"]),
+                tr(
+                    lang,
+                    "{units} unidades en {days} días (~{daily} de ventas al día que se pierden sin existencias).",
+                    units=r["units_sold"],
+                    days=inv["days"],
+                    daily=_money(r["sales"] / inv["days"]),
+                ),
                 r["channel"],
                 r["sku"],
             )
@@ -135,9 +153,13 @@ async def _inventory_alerts(session: AsyncSession, today: date) -> list[dict[str
                 f"stock:low:{r['account']}:{r['sku']}",
                 "warning",
                 "inventory",
-                f"{r['sku']} se agota en {r['days_of_cover']:.0f} días",
-                f"{r['avail_to_sell']} unidades disponibles y se venden ~{r['daily_units']:.1f} al día. "
-                "Programa la reposición.",
+                tr(lang, "{sku} se agota en {days} días", sku=r["sku"], days=f"{r['days_of_cover']:.0f}"),
+                tr(
+                    lang,
+                    "{available} unidades disponibles y se venden ~{daily} al día. Programa la reposición.",
+                    available=r["avail_to_sell"],
+                    daily=f"{r['daily_units']:.1f}",
+                ),
                 r["channel"],
                 r["sku"],
             )
@@ -149,10 +171,15 @@ async def _inventory_alerts(session: AsyncSession, today: date) -> list[dict[str
                 f"stock:blocked:{r['account']}:{r['sku']}",
                 "warning",
                 "inventory",
-                f"{r['sku']} tiene {r['avail_to_sell']} unidades pero no está publicado",
-                f"Estado {r['published_status'] or 'desconocido'}"
+                tr(
+                    lang,
+                    "{sku} tiene {available} unidades pero no está publicado",
+                    sku=r["sku"],
+                    available=r["avail_to_sell"],
+                ),
+                tr(lang, "Estado {status}", status=r["published_status"] or tr(lang, "desconocido"))
                 + (f" ({r['unpublished_reasons']})" if r["unpublished_reasons"] else "")
-                + ". No se puede comprar hasta corregirlo en el Seller Center.",
+                + tr(lang, ". No se puede comprar hasta corregirlo en el Seller Center."),
                 r["channel"],
                 r["sku"],
             )
@@ -163,14 +190,18 @@ async def _inventory_alerts(session: AsyncSession, today: date) -> list[dict[str
                 "stock:blocked:more",
                 "warning",
                 "inventory",
-                f"{len(blocked) - MAX_PER_CATEGORY} publicaciones más bloqueadas con existencias",
-                "Ábrelas en Inventario, filtro “Sin publicar”.",
+                tr(
+                    lang,
+                    "{count} publicaciones más bloqueadas con existencias",
+                    count=len(blocked) - MAX_PER_CATEGORY,
+                ),
+                tr(lang, "Ábrelas en Inventario, filtro “Sin publicar”."),
             )
         )
     return out
 
 
-async def _performance_alerts(session: AsyncSession) -> list[dict[str, Any]]:
+async def _performance_alerts(session: AsyncSession, lang: Lang = DEFAULT_LANG) -> list[dict[str, Any]]:
     perf = await seller_performance_report(session)
     t = perf["targets"]
     out: list[dict[str, Any]] = []
@@ -197,16 +228,27 @@ async def _performance_alerts(session: AsyncSession) -> list[dict[str, Any]]:
                     f"perf:{acc['account']}:{key}",
                     "critical" if gap >= margin else "warning",
                     "performance",
-                    f"{label} en {value:.1f}% ({acc['account']})",
-                    f"Meta de referencia {target:.0f}%{' o más' if kind == 'min' else ' como máximo'}, ventana de 30 días. "
-                    "Walmart puede limitar la cuenta si se mantiene.",
+                    tr(
+                        lang,
+                        "{label} en {value}% ({account})",
+                        label=tr(lang, label),
+                        value=f"{value:.1f}",
+                        account=acc["account"],
+                    ),
+                    tr(
+                        lang,
+                        "Meta de referencia {target}%{bound}, ventana de 30 días. "
+                        "Walmart puede limitar la cuenta si se mantiene.",
+                        target=f"{target:.0f}",
+                        bound=tr(lang, " o más" if kind == "min" else " como máximo"),
+                    ),
                     acc["channel"],
                 )
             )
     return out
 
 
-async def _operations_alerts(session: AsyncSession, today: date) -> list[dict[str, Any]]:
+async def _operations_alerts(session: AsyncSession, today: date, lang: Lang = DEFAULT_LANG) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     ret = await returns_report(session, today - timedelta(days=90), today)
     risky = [
@@ -220,9 +262,15 @@ async def _operations_alerts(session: AsyncSession, today: date) -> list[dict[st
                 f"returns:{p['sku']}",
                 "warning",
                 "returns",
-                f"{p['sku']} se devuelve mucho ({p['return_rate']:.0%})",
-                f"{p['returned_units']} de {p['units_sold']} unidades devueltas en 90 días "
-                f"({_money(p['returned_refund'])} reembolsados). Revisa descripción, fotos y empaque.",
+                tr(lang, "{sku} se devuelve mucho ({rate})", sku=p["sku"], rate=f"{p['return_rate']:.0%}"),
+                tr(
+                    lang,
+                    "{returned} de {sold} unidades devueltas en 90 días ({refunded} reembolsados). "
+                    "Revisa descripción, fotos y empaque.",
+                    returned=p["returned_units"],
+                    sold=p["units_sold"],
+                    refunded=_money(p["returned_refund"]),
+                ),
                 sku=p["sku"],
             )
         )
@@ -233,8 +281,8 @@ async def _operations_alerts(session: AsyncSession, today: date) -> list[dict[st
                 "logistics:overdue",
                 "critical",
                 "logistics",
-                f"{overdue} órdenes por enviar ya pasaron su fecha límite",
-                "La plataforma puede cancelarlas y penalizarte. Envíalas hoy.",
+                tr(lang, "{count} órdenes por enviar ya pasaron su fecha límite", count=overdue),
+                tr(lang, "La plataforma puede cancelarlas y penalizarte. Envíalas hoy."),
             )
         )
     failed = (await cashflow_report(session, today - timedelta(days=90), today))["summary"]["failed"]
@@ -244,14 +292,14 @@ async def _operations_alerts(session: AsyncSession, today: date) -> list[dict[st
                 "cashflow:failed",
                 "critical",
                 "cashflow",
-                f"Pagos fallidos por {_money(failed)}",
-                "La plataforma no pudo depositar. Revisa la cuenta bancaria en su panel de vendedor.",
+                tr(lang, "Pagos fallidos por {amount}", amount=_money(failed)),
+                tr(lang, "La plataforma no pudo depositar. Revisa la cuenta bancaria en su panel de vendedor."),
             )
         )
     return out
 
 
-async def _sync_alerts(session: AsyncSession) -> list[dict[str, Any]]:
+async def _sync_alerts(session: AsyncSession, lang: Lang = DEFAULT_LANG) -> list[dict[str, Any]]:
     status = await sync_status(session)
     out: list[dict[str, Any]] = []
     for s in status["sources"]:
@@ -263,8 +311,9 @@ async def _sync_alerts(session: AsyncSession) -> list[dict[str, Any]]:
                     f"sync:failed:{s['source']}",
                     "critical",
                     "sync",
-                    f"La última sincronización de {s['label']} falló",
-                    (s["error"] or "Sin detalle") + ". Los datos de esta fuente pueden estar desactualizados.",
+                    tr(lang, "La última sincronización de {source} falló", source=s["label"]),
+                    (s["error"] or tr(lang, "Sin detalle"))
+                    + tr(lang, ". Los datos de esta fuente pueden estar desactualizados."),
                 )
             )
         elif s["status"] is None or s["overdue"]:
@@ -273,24 +322,27 @@ async def _sync_alerts(session: AsyncSession) -> list[dict[str, Any]]:
                     f"sync:stale:{s['source']}",
                     "warning",
                     "sync",
-                    f"{s['label']} no se sincroniza desde hace tiempo"
+                    tr(lang, "{source} no se sincroniza desde hace tiempo", source=s["label"])
                     if s["status"]
-                    else f"{s['label']} nunca se ha sincronizado",
-                    "Sincroniza desde Importar o revisa que la sincronización automática esté activa.",
+                    else tr(lang, "{source} nunca se ha sincronizado", source=s["label"]),
+                    tr(lang, "Sincroniza desde Importar o revisa que la sincronización automática esté activa."),
                 )
             )
     return out
 
 
-async def build_alerts(session: AsyncSession, today: date | None = None) -> dict[str, Any]:
+async def build_alerts(
+    session: AsyncSession, today: date | None = None, lang: Lang = DEFAULT_LANG
+) -> dict[str, Any]:
+    """Alertas de hoy; los títulos y detalles salen en `lang` (el resto de los campos no cambia)."""
     today = today or datetime.now(UTC).date()
     alerts: list[dict[str, Any]] = []
     for part in (
-        await _sync_alerts(session),
-        await _profit_alerts(session, today),
-        await _inventory_alerts(session, today),
-        await _performance_alerts(session),
-        await _operations_alerts(session, today),
+        await _sync_alerts(session, lang),
+        await _profit_alerts(session, today, lang),
+        await _inventory_alerts(session, today, lang),
+        await _performance_alerts(session, lang),
+        await _operations_alerts(session, today, lang),
     ):
         alerts.extend(part)
     alerts.sort(key=lambda a: (SEVERITY_ORDER[a["severity"]], a["category"], a["id"]))

@@ -62,6 +62,7 @@ class ExportParams:
     channel: Channel | None = None
     account: str | None = None
     days: int | None = None
+    lang: Lang = DEFAULT_LANG  # idioma de los textos que arma el propio reporte (p. ej. alertas)
 
 
 Builder = Callable[[AsyncSession, ExportParams], Awaitable[tuple[list[Column], list[Row]]]]
@@ -274,7 +275,7 @@ async def cashflow_settlements(session: AsyncSession, p: ExportParams):
 
 
 async def alerts(session: AsyncSession, p: ExportParams):
-    report = await build_alerts(session)
+    report = await build_alerts(session, lang=p.lang)
     columns = [
         Column("severity", "Severidad"),
         Column("category", "Categoría"),
