@@ -16,6 +16,7 @@ import { compareValues, nextSort, type SortState } from '../walmart/walmartSort'
 import { CsvButton, SearchBox, SortHead } from '../walmart/walmartUi'
 import { avgViews, pct, useTrackingSince } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, type OrganicTabProps } from './tiktokOrganicUi'
+import { msg, t } from '@/i18n'
 
 type TagKind = 'hashtags' | 'mentions'
 type SortKey = 'tag' | 'videos' | 'avg_views' | 'total_views' | 'engagement'
@@ -23,12 +24,12 @@ type SortKey = 'tag' | 'videos' | 'avg_views' | 'total_views' | 'engagement'
 const TEXT_KEYS: readonly SortKey[] = ['tag']
 const TOP_BARS = 15
 const KIND_OPTIONS: { value: TagKind; label: string }[] = [
-  { value: 'hashtags', label: 'Hashtags' },
-  { value: 'mentions', label: 'Menciones' },
+  { value: 'hashtags', label: msg('Hashtags') },
+  { value: 'mentions', label: msg('Menciones') },
 ]
 const DURATION_SERIES: ComboSeries[] = [
-  { key: 'avg_views', label: 'Vistas medias', type: 'bar', color: '#3b82f6', format: avgViews },
-  { key: 'engagement', label: 'Engagement', type: 'line', axis: 'right', color: '#ec4899', format: pct },
+  { key: 'avg_views', label: msg('Vistas medias'), type: 'bar', color: '#3b82f6', format: avgViews },
+  { key: 'engagement', label: msg('Engagement'), type: 'line', axis: 'right', color: '#ec4899', format: pct },
 ]
 
 const prefix = (kind: TagKind) => (kind === 'hashtags' ? '#' : '@')
@@ -46,7 +47,7 @@ function TagTable({ kind, rows }: { kind: TagKind; rows: TagRow[] }) {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <CardTitle>Detalle</CardTitle>
+        <CardTitle>{t('Detalle')}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
           <SearchBox value={search} onChange={setSearch} placeholder={kind === 'hashtags' ? 'Buscar hashtag' : 'Buscar mención'} />
           <CsvButton filename={`tiktok-organico-${kind}.csv`} rows={csv} />
@@ -57,17 +58,17 @@ function TagTable({ kind, rows }: { kind: TagKind; rows: TagRow[] }) {
           <TableHeader>
             <TableRow>
               <SortHead sortKey="tag" label={kind === 'hashtags' ? 'Hashtag' : 'Mención'} sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="videos" label="Videos" sort={sort} onSort={onSort} />
-              <SortHead sortKey="avg_views" label="Vistas medias" sort={sort} onSort={onSort} />
-              <SortHead sortKey="total_views" label="Vistas totales" sort={sort} onSort={onSort} />
-              <SortHead sortKey="engagement" label="Engagement" sort={sort} onSort={onSort} />
+              <SortHead sortKey="videos" label={t('Videos')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="avg_views" label={t('Vistas medias')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="total_views" label={t('Vistas totales')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="engagement" label={t('Engagement')} sort={sort} onSort={onSort} />
             </TableRow>
           </TableHeader>
           <TableBody>
             {sorted.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                  Nada coincide.
+                  {t('Nada coincide.')}
                 </TableCell>
               </TableRow>
             )}
@@ -100,7 +101,7 @@ export function TikTokOrganicHashtags({ onOpenTab }: OrganicTabProps) {
 
   return (
     <OrganicPage
-      title="TikTok orgánico · Hashtags y duración"
+      title={t('TikTok orgánico · Hashtags y duración')}
       note={state.data ? `${count(state.data.videos)} videos publicados en los últimos ${state.data.days} días` : undefined}
       state={state}
       isEmpty={(d) => d.videos === 0}
@@ -118,23 +119,22 @@ export function TikTokOrganicHashtags({ onOpenTab }: OrganicTabProps) {
             <TrackingNote since={since} />
             {d.videos_without_hashtags > 0 && (
               <Callout tone="warning">
-                {count(d.videos_without_hashtags)} de {count(d.videos)} videos no tienen hashtags en el texto. Los hashtags ayudan a que TikTok clasifique el video: prueba a incluir algunos.
-              </Callout>
+                {t('{{count}} de {{count2}} videos no tienen hashtags en el texto. Los hashtags ayudan a que TikTok clasifique el video: prueba a incluir algunos.', { count: count(d.videos_without_hashtags), count2: count(d.videos) })}</Callout>
             )}
-            <Segmented value={kind} options={KIND_OPTIONS.map((o) => ({ ...o, count: d[o.value].length }))} onChange={setKind} label="Tipo de etiqueta" />
-            <ChartCard title={`${kind === 'hashtags' ? 'Hashtags' : 'Menciones'} con más vistas medias`} subtitle={`Los ${TOP_BARS} primeros. Compara con cuántos videos lo usan en la tabla.`} filename={`tiktok-organico-${kind}-vistas`}>
-              {bars.length ? <HBarChart rows={bars} series={[{ key: 'avg_views', label: 'Vistas medias' }]} format={axisNumber} labelWidth={120} /> : <EmptyChart>No hay {kind === 'hashtags' ? 'hashtags' : 'menciones'} en los videos del período.</EmptyChart>}
+            <Segmented value={kind} options={KIND_OPTIONS.map((o) => ({ ...o, count: d[o.value].length }))} onChange={setKind} label={t('Tipo de etiqueta')} />
+            <ChartCard title={t('{{v}} con más vistas medias', { v: kind === 'hashtags' ? 'Hashtags' : 'Menciones' })} subtitle={t('Los {{TOP_BARS}} primeros. Compara con cuántos videos lo usan en la tabla.', { TOP_BARS })} filename={`tiktok-organico-${kind}-vistas`}>
+              {bars.length ? <HBarChart rows={bars} series={[{ key: 'avg_views', label: t('Vistas medias') }]} format={axisNumber} labelWidth={120} /> : <EmptyChart>{t('No hay {{v}} en los videos del período.', { v: kind === 'hashtags' ? 'hashtags' : 'menciones' })}</EmptyChart>}
             </ChartCard>
             {rows.length > 0 && <TagTable key={kind} kind={kind} rows={rows} />}
             <ChartCard
-              title="Duración óptima del video"
-              subtitle="Vistas medias y engagement por rango de duración (solo videos con duración conocida)"
+              title={t('Duración óptima del video')}
+              subtitle={t('Vistas medias y engagement por rango de duración (solo videos con duración conocida)')}
               filename="tiktok-organico-duracion"
               csv={d.durations.map((r) => ({ Duración: r.label, Videos: r.videos, 'Vistas medias': r.avg_views, Engagement: pct(r.engagement) }))}
             >
               {d.best_duration && (
                 <p className="mb-2 text-sm">
-                  Los videos de <strong>{d.best_duration}</strong> son los que más vistas medias logran.
+                  {t('Los videos de {{d}} son los que más vistas medias logran.', { d: d.best_duration })}
                 </p>
               )}
               <ComboChart data={d.durations.map((r) => ({ ...r }))} xKey="label" series={DURATION_SERIES} height={260} leftFormat={axisNumber} rightFormat={axisPct} />

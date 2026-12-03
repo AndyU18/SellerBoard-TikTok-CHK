@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { initials } from './tiktokCatalogFormat'
+import { t } from '@/i18n'
 
 /** Imagen de producto con carga diferida; si falta o falla muestra las iniciales. */
 export function ProductImage({
@@ -20,7 +21,7 @@ export function ProductImage({
     return (
       <span
         role="img"
-        aria-label={`Sin imagen: ${title ?? 'producto'}`}
+        aria-label={t('Sin imagen: {{v}}', { v: title ?? 'producto' })}
         className={`${className} flex shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm font-semibold text-slate-500`}
       >
         {initials(title)}
@@ -65,7 +66,7 @@ export function SidePanel({ title, subtitle, onClose, children }: { title: strin
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Cerrar panel"
+            aria-label={t('Cerrar panel')}
             className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
           >
             <X className="size-4" aria-hidden />

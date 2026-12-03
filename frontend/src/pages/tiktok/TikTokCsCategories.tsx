@@ -12,22 +12,22 @@ import { useAsync } from '@/lib/useAsync'
 
 import { categoryLabel, durationText, pctText, secondsToMinutes, useWindowDays } from './tiktokServiceFormat'
 import { ServiceHeader } from './tiktokServiceUi'
+import { msg, t } from '@/i18n'
 
 const VOLUME_SERIES: ComboSeries[] = [
-  { key: 'conversations', label: 'Conversaciones', type: 'bar', color: COLOR.blue },
-  { key: 'unresolved', label: 'Sin responder', type: 'bar', color: COLOR.bad },
+  { key: 'conversations', label: msg('Conversaciones'), type: 'bar', color: COLOR.blue },
+  { key: 'unresolved', label: msg('Sin responder'), type: 'bar', color: COLOR.bad },
 ]
 const RESPONSE_SERIES: ComboSeries[] = [
-  { key: 'median_minutes', label: 'Mediana (min)', type: 'bar', color: COLOR.good, format: (v) => `${v.toFixed(1)} min` },
-  { key: 'avg_minutes', label: 'Media (min)', type: 'bar', color: COLOR.amber, format: (v) => `${v.toFixed(1)} min` },
+  { key: 'median_minutes', label: msg('Mediana (min)'), type: 'bar', color: COLOR.good, format: (v) => `${v.toFixed(1)} min` },
+  { key: 'avg_minutes', label: msg('Media (min)'), type: 'bar', color: COLOR.amber, format: (v) => `${v.toFixed(1)} min` },
 ]
 
 function HowItWorks() {
   return (
     <Callout tone="info">
-      <strong>Cómo se clasifica:</strong> la categoría se deduce con palabras clave de lo que escribe el comprador. La
-      lectura ocurre en memoria al sincronizar y el texto se descarta: solo se guarda la categoría resultante. Es una estimación y puede equivocarse; lo que no encaja en ninguna queda
-      en "Otros".
+      <strong>{t('Cómo se clasifica:')}</strong>{' '}
+      {t('la categoría se deduce con palabras clave de lo que escribe el comprador. La lectura ocurre en memoria al sincronizar y el texto se descarta: solo se guarda la categoría resultante. Es una estimación y puede equivocarse; lo que no encaja en ninguna queda en "Otros".')}
     </Callout>
   )
 }
@@ -55,20 +55,20 @@ export function TikTokCsCategories() {
   return (
     <div className="space-y-6 p-6">
       <ServiceHeader
-        title="Categorías de conversación"
-        note={`Conversaciones con mensaje de comprador de los últimos ${days} días; las que solo tienen bot o sistema no se clasifican.`}
+        title={t('Categorías de conversación')}
+        note={t('Conversaciones con mensaje de comprador de los últimos {{days}} días; las que solo tienen bot o sistema no se clasifican.', { days })}
       />
 
       <ErrorAlert message={data.error} />
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
-      {empty && <Callout tone="info">No hay conversaciones con mensaje de comprador en este período.</Callout>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
+      {empty && <Callout tone="info">{t('No hay conversaciones con mensaje de comprador en este período.')}</Callout>}
 
       {report && !empty && (
         <>
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Reparto por categoría"
-              subtitle={`${count(report.total_with_buyer_message)} conversaciones con mensaje de comprador.`}
+              title={t('Reparto por categoría')}
+              subtitle={t('{{count}} conversaciones con mensaje de comprador.', { count: count(report.total_with_buyer_message) })}
               csv={rows.map((r) => ({ categoria: r.label, conversaciones: r.conversations, porcentaje: r.share_pct }))}
               filename="tiktok-servicio-reparto-categorias"
             >
@@ -76,8 +76,8 @@ export function TikTokCsCategories() {
             </ChartCard>
 
             <ChartCard
-              title="Volumen y sin responder"
-              subtitle="Sin responder = esperan al vendedor ahora mismo."
+              title={t('Volumen y sin responder')}
+              subtitle={t('Sin responder = esperan al vendedor ahora mismo.')}
               csv={rows.map((r) => ({ categoria: r.label, conversaciones: r.conversations, sin_responder: r.unresolved }))}
               filename="tiktok-servicio-volumen-categorias"
             >
@@ -86,8 +86,8 @@ export function TikTokCsCategories() {
           </div>
 
           <ChartCard
-            title="Tiempo de respuesta por categoría"
-            subtitle="Primera respuesta humana, en minutos; solo conversaciones respondidas."
+            title={t('Tiempo de respuesta por categoría')}
+            subtitle={t('Primera respuesta humana, en minutos; solo conversaciones respondidas.')}
             csv={rows.map((r) => ({ categoria: r.label, respondidas: r.responded, mediana_min: r.median_minutes, media_min: r.avg_minutes }))}
             filename="tiktok-servicio-respuesta-categorias"
           >
@@ -96,25 +96,25 @@ export function TikTokCsCategories() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Detalle por categoría</CardTitle>
+              <CardTitle className="text-base">{t('Detalle por categoría')}</CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Categoría</TableHead>
-                    <TableHead className="text-right">Conversaciones</TableHead>
-                    <TableHead className="text-right">% del total</TableHead>
-                    <TableHead className="text-right">Respondidas</TableHead>
-                    <TableHead className="text-right">Mediana</TableHead>
-                    <TableHead className="text-right">Media</TableHead>
-                    <TableHead className="text-right">Sin responder</TableHead>
+                    <TableHead>{t('Categoría')}</TableHead>
+                    <TableHead className="text-right">{t('Conversaciones')}</TableHead>
+                    <TableHead className="text-right">{t('% del total')}</TableHead>
+                    <TableHead className="text-right">{t('Respondidas')}</TableHead>
+                    <TableHead className="text-right">{t('Mediana')}</TableHead>
+                    <TableHead className="text-right">{t('Media')}</TableHead>
+                    <TableHead className="text-right">{t('Sin responder')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.map((r) => (
                     <TableRow key={r.category}>
-                      <TableCell className="font-medium">{r.label}</TableCell>
+                      <TableCell className="font-medium">{t(r.label)}</TableCell>
                       <TableCell className="text-right">{count(r.conversations)}</TableCell>
                       <TableCell className="text-right">{pctText(r.share_pct)}</TableCell>
                       <TableCell className="text-right">{count(r.responded)}</TableCell>

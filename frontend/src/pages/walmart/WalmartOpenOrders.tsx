@@ -13,6 +13,7 @@ import { HOURS_BUCKETS, hoursBucket, walmartOrders, type HoursBucket, type OpenO
 import { useAsync } from '@/lib/useAsync'
 import { CsvButton, PageTitle, SearchBox, SortHead } from '@/pages/walmart/walmartUi'
 import { compareValues, nextSort, type SortState } from '@/pages/walmart/walmartSort'
+import { t } from '@/i18n'
 
 type BucketFilter = HoursBucket | 'all'
 type SortKey = 'order_id' | 'ship_by' | 'hours_left' | 'status' | 'units' | 'sales' | 'lines'
@@ -64,9 +65,7 @@ function FreshnessBadge({ cached, asOf, ttl }: { cached: boolean; asOf: string; 
   return (
     <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
       <Pill label={cached ? 'De caché' : 'En vivo'} className={cached ? PILL.amber : PILL.green} />
-      <span>
-        Consultado a las {TIME_FORMAT.format(new Date(asOf))}.
-        {cached && ` Walmart se consulta como máximo cada ${ttl} s; pulsa Actualizar pasado ese tiempo para ver cambios.`}
+      <span>{t('Consultado a las {{format}}.{{v}}', { format: TIME_FORMAT.format(new Date(asOf)), v: cached ? t(' Walmart se consulta como máximo cada {{ttl}} s; pulsa Actualizar pasado ese tiempo para ver cambios.', { ttl }) : '' })}
       </span>
     </p>
   )
@@ -114,7 +113,7 @@ export function WalmartOpenOrders() {
     setShown(PAGE_ROWS)
   }
   const bucketOptions: { value: BucketFilter; label: string; count: number }[] = [
-    { value: 'all', label: 'Todos', count: orders.length },
+    { value: 'all', label: t('Todos'), count: orders.length },
     ...HOURS_BUCKETS.filter((b) => bucketCounts.has(b.key)).map((b) => ({
       value: b.key,
       label: b.label,
@@ -128,9 +127,9 @@ export function WalmartOpenOrders() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageTitle
-          title="Pedidos por surtir"
+          title={t('Pedidos por surtir')}
           scope={scope}
-          note="Datos en vivo de Walmart: no dependen del período elegido. No se muestran datos personales."
+          note={t('Datos en vivo de Walmart: no dependen del período elegido. No se muestran datos personales.')}
         />
         <button
           type="button"
@@ -138,12 +137,12 @@ export function WalmartOpenOrders() {
           disabled={data.loading}
           className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none disabled:opacity-50"
         >
-          <RefreshCw className={`size-4 ${data.loading ? 'animate-spin' : ''}`} aria-hidden /> Actualizar
+          <RefreshCw className={`size-4 ${data.loading ? 'animate-spin' : ''}`} aria-hidden /> {t('Actualizar')}
         </button>
       </div>
 
       {data.error && <ErrorAlert message={data.error} />}
-      {data.loading && !d && <p className="text-muted-foreground text-sm">Consultando a Walmart…</p>}
+      {data.loading && !d && <p className="text-muted-foreground text-sm">{t('Consultando a Walmart…')}</p>}
 
       {d && s && (
         <>
@@ -152,42 +151,41 @@ export function WalmartOpenOrders() {
           {orders.length === 0 ? (
             <Card>
               <CardContent className="py-10 text-center">
-                <p className="font-medium">No hay pedidos por surtir</p>
-                <p className="text-muted-foreground text-sm">Todo lo que Walmart tenía pendiente ya se envió.</p>
+                <p className="font-medium">{t('No hay pedidos por surtir')}</p>
+                <p className="text-muted-foreground text-sm">{t('Todo lo que Walmart tenía pendiente ya se envió.')}</p>
               </CardContent>
             </Card>
           ) : (
             <>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Kpi
-                  title="Vencidos"
+                  title={t('Vencidos')}
                   value={count(s.overdue)}
                   className={s.overdue > 0 ? 'text-red-600' : ''}
-                  hint={`${money(s.sales_overdue)} en ventas`}
+                  hint={t('{{money}} en ventas', { money: money(s.sales_overdue) })}
                 />
                 <Kpi
-                  title={`Por vencer en ${s.due_soon_window_hours} h`}
+                  title={t('Por vencer en {{due_soon_window_hours}} h', { due_soon_window_hours: s.due_soon_window_hours })}
                   value={count(s.due_soon)}
                   className={s.due_soon > 0 ? 'text-amber-600' : ''}
-                  hint={`${money(s.sales_due_soon)} en ventas`}
+                  hint={t('{{money}} en ventas', { money: money(s.sales_due_soon) })}
                 />
-                <Kpi title="Ventas en riesgo" value={money(atRisk)} hint="Vencidos más por vencer" />
+                <Kpi title={t('Ventas en riesgo')} value={money(atRisk)} hint={t('Vencidos más por vencer')} />
                 <Kpi
-                  title="Por surtir en total"
+                  title={t('Por surtir en total')}
                   value={count(s.open_orders)}
-                  hint={`${count(s.units)} unidades · ${money(s.sales)}`}
+                  hint={t('{{count}} unidades · {{money}}', { count: count(s.units), money: money(s.sales) })}
                 />
               </div>
 
               {s.no_deadline > 0 && (
                 <Callout tone="info">
-                  {count(s.no_deadline)} pedido(s) no traen plazo de envío; no cuentan como vencidos ni por vencer.
-                </Callout>
+                  {t('{{count}} pedido(s) no traen plazo de envío; no cuentan como vencidos ni por vencer.', { count: count(s.no_deadline) })}</Callout>
               )}
 
               <ChartCard
-                title="Pedidos por horas restantes"
-                subtitle="Haz clic en una barra para filtrar la tabla."
+                title={t('Pedidos por horas restantes')}
+                subtitle={t('Haz clic en una barra para filtrar la tabla.')}
                 csv={chartRows.map((r) => ({ Cubeta: r.label, Pedidos: r.pedidos }))}
                 filename="walmart-pedidos-por-horas"
               >
@@ -196,7 +194,7 @@ export function WalmartOpenOrders() {
                   xKey="label"
                   height={240}
                   leftFormat={count}
-                  series={[{ key: 'pedidos', label: 'Pedidos', type: 'bar', color: COLOR.amber, format: count }]}
+                  series={[{ key: 'pedidos', label: t('Pedidos'), type: 'bar', color: COLOR.amber, format: count }]}
                   onPointClick={(row) => pickBucket(row.key as HoursBucket)}
                 />
               </ChartCard>
@@ -204,9 +202,9 @@ export function WalmartOpenOrders() {
               <Card>
                 <CardContent className="space-y-3 pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Segmented label="Horas restantes" value={bucket} options={bucketOptions} onChange={pickBucket} />
+                    <Segmented label={t('Horas restantes')} value={bucket} options={bucketOptions} onChange={pickBucket} />
                     <div className="flex items-center gap-2">
-                      <SearchBox value={text} onChange={setText} placeholder="Buscar compra o estado" />
+                      <SearchBox value={text} onChange={setText} placeholder={t('Buscar compra o estado')} />
                       <CsvButton filename="walmart-pedidos-por-surtir.csv" rows={csvRows(rows)} />
                     </div>
                   </div>
@@ -214,13 +212,13 @@ export function WalmartOpenOrders() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <SortHead sortKey="order_id" label="Compra" sort={sort} right={false} onSort={(k) => setSort((c) => nextSort(c, k, TEXT_KEYS))} />
-                          <SortHead sortKey="ship_by" label="Plazo de envío" sort={sort} right={false} onSort={(k) => setSort((c) => nextSort(c, k, ['ship_by']))} />
-                          <SortHead sortKey="hours_left" label="Tiempo" sort={sort} onSort={(k) => setSort((c) => nextSort(c, k, ['hours_left']))} />
-                          <SortHead sortKey="status" label="Estado" sort={sort} right={false} onSort={(k) => setSort((c) => nextSort(c, k, TEXT_KEYS))} />
-                          <SortHead sortKey="units" label="Unidades" sort={sort} onSort={(k) => setSort((c) => nextSort(c, k))} />
-                          <SortHead sortKey="sales" label="Ventas" sort={sort} onSort={(k) => setSort((c) => nextSort(c, k))} />
-                          <SortHead sortKey="lines" label="Líneas" sort={sort} onSort={(k) => setSort((c) => nextSort(c, k))} />
+                          <SortHead sortKey="order_id" label={t('Compra')} sort={sort} right={false} onSort={(k) => setSort((c) => nextSort(c, k, TEXT_KEYS))} />
+                          <SortHead sortKey="ship_by" label={t('Plazo de envío')} sort={sort} right={false} onSort={(k) => setSort((c) => nextSort(c, k, ['ship_by']))} />
+                          <SortHead sortKey="hours_left" label={t('Tiempo')} sort={sort} onSort={(k) => setSort((c) => nextSort(c, k, ['hours_left']))} />
+                          <SortHead sortKey="status" label={t('Estado')} sort={sort} right={false} onSort={(k) => setSort((c) => nextSort(c, k, TEXT_KEYS))} />
+                          <SortHead sortKey="units" label={t('Unidades')} sort={sort} onSort={(k) => setSort((c) => nextSort(c, k))} />
+                          <SortHead sortKey="sales" label={t('Ventas')} sort={sort} onSort={(k) => setSort((c) => nextSort(c, k))} />
+                          <SortHead sortKey="lines" label={t('Líneas')} sort={sort} onSort={(k) => setSort((c) => nextSort(c, k))} />
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -240,7 +238,7 @@ export function WalmartOpenOrders() {
                         {rows.length === 0 && (
                           <TableRow>
                             <TableCell colSpan={7} className="text-muted-foreground text-center">
-                              Ningún pedido coincide con el filtro.
+                              {t('Ningún pedido coincide con el filtro.')}
                             </TableCell>
                           </TableRow>
                         )}
@@ -252,9 +250,7 @@ export function WalmartOpenOrders() {
                       type="button"
                       onClick={() => setShown((n) => n + PAGE_ROWS)}
                       className="rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100"
-                    >
-                      Mostrar más ({rows.length - shown} restantes)
-                    </button>
+                    >{t('Mostrar más ({{v}} restantes)', { v: rows.length - shown })}</button>
                   )}
                 </CardContent>
               </Card>

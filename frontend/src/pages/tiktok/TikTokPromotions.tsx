@@ -19,6 +19,7 @@ import { PromoDetail } from './PromoDetail'
 import { PromoGantt } from './PromoGantt'
 import { promoGroup, statusStyle } from './promoStatus'
 import { average, humanize, NO_VALUE, parsePercent, shortDate, toMs } from './tiktokFormat'
+import { t } from '@/i18n'
 
 const TOP_RANKING = 12
 const LABEL_MAX = 34
@@ -87,9 +88,9 @@ function PromotionsTable({ rows, selectedId, onSelect }: { rows: PromoActivity[]
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">Actividades ({count(shown.length)})</CardTitle>
+        <CardTitle className="text-base">{t('Actividades ({{count}})', { count: count(shown.length) })}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={search} onChange={setSearch} placeholder="Buscar actividad o tipo" />
+          <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar actividad o tipo')} />
           <CsvButton filename="tiktok-promociones.csv" rows={csvRows(shown)} />
         </div>
       </CardHeader>
@@ -97,13 +98,13 @@ function PromotionsTable({ rows, selectedId, onSelect }: { rows: PromoActivity[]
         <Table>
           <TableHeader>
             <TableRow>
-              <SortHead sortKey="title" label="Actividad" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="type" label="Tipo" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="begin" label="Inicio" sort={sort} onSort={onSort} />
-              <SortHead sortKey="end" label="Fin" sort={sort} onSort={onSort} />
-              <SortHead sortKey="products" label="Productos" sort={sort} onSort={onSort} />
-              <TableHead className="text-right">Unid./día (antes → durante)</TableHead>
+              <SortHead sortKey="title" label={t('Actividad')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="type" label={t('Tipo')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="begin" label={t('Inicio')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="end" label={t('Fin')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="products" label={t('Productos')} sort={sort} onSort={onSort} />
+              <TableHead className="text-right">{t('Unid./día (antes → durante)')}</TableHead>
               <SortHead sortKey="uplift" label="ROI" sort={sort} onSort={onSort} />
             </TableRow>
           </TableHeader>
@@ -130,7 +131,7 @@ function PromotionsTable({ rows, selectedId, onSelect }: { rows: PromoActivity[]
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">{shortDate(a.begin_at)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap">{shortDate(a.end_at)}</TableCell>
-                  <TableCell className="text-right">{a.roi_scope === 'shop' && !a.product_count ? 'Tienda' : count(a.product_count)}</TableCell>
+                  <TableCell className="text-right">{a.roi_scope === 'shop' && !a.product_count ? t('Tienda') : count(a.product_count)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap">
                     {a.roi ? `${a.roi.units_per_day_before.toFixed(2)} → ${a.roi.units_per_day_during.toFixed(2)}` : NO_VALUE}
                   </TableCell>
@@ -141,7 +142,7 @@ function PromotionsTable({ rows, selectedId, onSelect }: { rows: PromoActivity[]
             {shown.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} className="text-muted-foreground text-center">
-                  Ninguna actividad coincide con la búsqueda.
+                  {t('Ninguna actividad coincide con la búsqueda.')}
                 </TableCell>
               </TableRow>
             )}
@@ -198,35 +199,33 @@ export function TikTokPromotions() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Promociones de TikTok Shop</h1>
+        <h1 className="text-2xl font-semibold">{t('Promociones de TikTok Shop')}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
-        <Hint>
-          Actividades de TikTok Shop. El ROI compara unidades por día durante la actividad contra los {report?.summary.baseline_days ?? 14} días previos.
-        </Hint>
+        <Hint>{t('Actividades de TikTok Shop. El ROI compara unidades por día durante la actividad contra los {{v}} días previos.', { v: report?.summary.baseline_days ?? 14 })}</Hint>
       </header>
 
       <ErrorAlert message={data.error} />
 
-      <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Actividades activas" value={report ? count(groups.active) : placeholder} hint={report ? `${count(report.summary.activities)} en el período` : undefined} />
-        <Kpi title="Programadas" value={report ? count(groups.scheduled) : placeholder} />
-        <Kpi title="Terminadas" value={report ? count(groups.ended) : placeholder} />
+      <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi title={t('Actividades activas')} value={report ? count(groups.active) : placeholder} hint={report ? `${count(report.summary.activities)} en el período` : undefined} />
+        <Kpi title={t('Programadas')} value={report ? count(groups.scheduled) : placeholder} />
+        <Kpi title={t('Terminadas')} value={report ? count(groups.ended) : placeholder} />
         <Kpi
-          title="ROI promedio"
+          title={t('ROI promedio')}
           value={report ? pct1(avgRoi) : placeholder}
           hint={report ? 'Aumento promedio de unidades por día' : undefined}
           className={avgRoi == null ? '' : avgRoi >= 0 ? 'text-green-700' : 'text-red-700'}
         />
       </section>
 
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
-      {report && activities.length === 0 && <EmptyChart>No hay actividades de promoción en este período.</EmptyChart>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
+      {report && activities.length === 0 && <EmptyChart>{t('No hay actividades de promoción en este período.')}</EmptyChart>}
 
       {report && activities.length > 0 && (
         <>
           <ChartCard
-            title="Línea de tiempo"
-            subtitle="Inicio y fin de cada actividad, de la más antigua a la más reciente."
+            title={t('Línea de tiempo')}
+            subtitle={t('Inicio y fin de cada actividad, de la más antigua a la más reciente.')}
             csv={activities.map((a) => ({ actividad: nameOf(a), estado: statusStyle(a.status).label, inicio: a.begin_at, fin: a.end_at }))}
             filename="tiktok-promociones-linea-de-tiempo"
           >
@@ -237,15 +236,15 @@ export function TikTokPromotions() {
 
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Ranking por ROI"
-              subtitle={`Aumento de unidades por día (top ${TOP_RANKING}). Verde sube, rojo baja.`}
+              title={t('Ranking por ROI')}
+              subtitle={t('Aumento de unidades por día (top {{TOP_RANKING}}). Verde sube, rojo baja.', { TOP_RANKING })}
               csv={ranking.map((r) => ({ actividad: r.label, aumento_unidades: r.uplift == null ? '' : Number(r.uplift).toFixed(4) }))}
               filename="tiktok-promociones-roi"
             >
               {ranking.length ? (
                 <HBarChart
                   rows={ranking}
-                  series={[{ key: 'uplift', label: 'Aumento de unidades/día', color: COLOR.good }]}
+                  series={[{ key: 'uplift', label: t('Aumento de unidades/día'), color: COLOR.good }]}
                   format={axisPct}
                   refLine={0}
                   rowColor={(r) => (Number(r.uplift) < 0 ? COLOR.bad : COLOR.good)}
@@ -254,13 +253,13 @@ export function TikTokPromotions() {
                   labelWidth={170}
                 />
               ) : (
-                <EmptyChart>Ninguna actividad tiene ROI calculable.</EmptyChart>
+                <EmptyChart>{t('Ninguna actividad tiene ROI calculable.')}</EmptyChart>
               )}
             </ChartCard>
 
             <ChartCard
-              title="Descuento vs aumento de unidades"
-              subtitle="Cada burbuja es una actividad; su tamaño son las ventas durante la actividad."
+              title={t('Descuento vs aumento de unidades')}
+              subtitle={t('Cada burbuja es una actividad; su tamaño son las ventas durante la actividad.')}
               csv={bubbles.map((b) => ({ actividad: b.label, descuento: b.x.toFixed(4), aumento_unidades: b.y.toFixed(4), ventas_durante: b.z }))}
               filename="tiktok-promociones-descuento-vs-roi"
             >
@@ -280,9 +279,7 @@ export function TikTokPromotions() {
 
           <PromotionsTable rows={activities} selectedId={selectedId} onSelect={toggle} />
 
-          <Callout tone="info">
-            El ROI es observacional: no separa el efecto de la temporada, la publicidad ni los creadores. Las actividades de nivel tienda no traen productos y se miden contra todas las ventas de TikTok. Se listan las actividades que corrieron en los últimos {days} días o siguen activas.
-          </Callout>
+          <Callout tone="info">{t('El ROI es observacional: no separa el efecto de la temporada, la publicidad ni los creadores. Las actividades de nivel tienda no traen productos y se miden contra todas las ventas de TikTok. Se listan las actividades que corrieron en los últimos {{days}} días o siguen activas.', { days })}</Callout>
         </>
       )}
     </div>

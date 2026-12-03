@@ -7,6 +7,7 @@ import { Fact, ProductImage, SidePanel } from './tiktokCatalogUi'
 import { affinityGroupLabel, affinityReason, perUnitText, priceText, rateText, safeHttpUrl, unitsText } from './tiktokCreatorFormat'
 import { OpportunityBadges, ScoreBar } from './tiktokCreatorUi'
 import { NO_VALUE, shortDate } from './tiktokFormat'
+import { t } from '@/i18n'
 
 const FACTOR_DECIMALS = 2
 
@@ -38,9 +39,9 @@ function ScoreBreakdown({ p, formula, constants }: { p: CreatorOpportunity; form
   const lines = factorLines(p, constants)
   const keywords = p.affinity_groups.flatMap((g) => constants.affinity_keywords[g] ?? [])
   return (
-    <section aria-label="Cómo se calculó el puntaje" className="space-y-2">
-      <h3 className="text-sm font-semibold">Cómo se calculó el puntaje</h3>
-      <p className="text-muted-foreground text-xs">Puntaje = {formula}</p>
+    <section aria-label={t('Cómo se calculó el puntaje')} className="space-y-2">
+      <h3 className="text-sm font-semibold">{t('Cómo se calculó el puntaje')}</h3>
+      <p className="text-muted-foreground text-xs">{t('Puntaje = {{formula}}', { formula })}</p>
       <ul className="space-y-2 text-sm">
         {lines.map((l) => (
           <li key={l.name} className="rounded-md border p-2">
@@ -54,11 +55,11 @@ function ScoreBreakdown({ p, formula, constants }: { p: CreatorOpportunity; form
       </ul>
       {p.affinity_groups.length > 0 && (
         <details className="text-xs">
-          <summary className="cursor-pointer">Grupos de afinidad: {p.affinity_groups.map(affinityGroupLabel).join(', ')}</summary>
-          <p className="text-muted-foreground mt-1">Palabras clave: {keywords.join(', ')}</p>
+          <summary className="cursor-pointer">{t('Grupos de afinidad: {{join}}', { join: p.affinity_groups.map(affinityGroupLabel).join(', ') })}</summary>
+          <p className="text-muted-foreground mt-1">{t('Palabras clave: {{join}}', { join: keywords.join(', ') })}</p>
         </details>
       )}
-      {p.suspect && <p className="text-xs text-red-700">Un producto con datos sospechosos puntúa 0 por regla.</p>}
+      {p.suspect && <p className="text-xs text-red-700">{t('Un producto con datos sospechosos puntúa 0 por regla.')}</p>}
     </section>
   )
 }
@@ -72,15 +73,15 @@ function priceComparison(e: EquivalentProduct): string {
 
 function CatalogRelationBlock({ p }: { p: CreatorOpportunity }) {
   const { sells_same_category: sameCategory, our_products_in_category: ours, equivalent } = p.relation
-  if (!sameCategory && !equivalent) return <Callout tone="info">No vendemos nada de esta categoría ni un producto equivalente.</Callout>
+  if (!sameCategory && !equivalent) return <Callout tone="info">{t('No vendemos nada de esta categoría ni un producto equivalente.')}</Callout>
   return (
     <div className="space-y-2">
-      {sameCategory && <Callout tone="info">Vendemos {count(ours)} producto(s) de la misma categoría.</Callout>}
+      {sameCategory && <Callout tone="info">{t('Vendemos {{count}} producto(s) de la misma categoría.', { count: count(ours) })}</Callout>}
       {equivalent && (
         <Callout tone="info">
-          <p className="font-medium">Producto equivalente nuestro: {equivalent.title}</p>
+          <p className="font-medium">{t('Producto equivalente nuestro: {{title}}', { title: equivalent.title })}</p>
           <p className="text-xs">{priceComparison(equivalent)}</p>
-          <p className="text-xs">Parecido de títulos: {Math.round(equivalent.similarity * 100)} %</p>
+          <p className="text-xs">{t('Parecido de títulos: {{round}} %', { round: Math.round(equivalent.similarity * 100) })}</p>
         </Callout>
       )}
     </div>
@@ -93,32 +94,32 @@ export function CreatorProductPanel({ p, formula, constants, onClose }: { p: Cre
     <SidePanel title={p.title ?? p.product_id} subtitle={`ID ${p.product_id}`} onClose={onClose}>
       <ProductImage src={p.image_url} title={p.title} className="aspect-square w-full" />
       <OpportunityBadges p={p} />
-      {p.suspect && <Callout tone="danger">Este producto trae importes o unidades imposibles (datos de prueba de TikTok), por eso no se muestran.</Callout>}
+      {p.suspect && <Callout tone="danger">{t('Este producto trae importes o unidades imposibles (datos de prueba de TikTok), por eso no se muestran.')}</Callout>}
       <div>
-        <p className="text-muted-foreground mb-1 text-xs">Puntaje de oportunidad</p>
+        <p className="text-muted-foreground mb-1 text-xs">{t('Puntaje de oportunidad')}</p>
         <ScoreBar score={p.score} />
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
-        <Fact label="Comisión" value={rateText(p)} />
-        <Fact label="Comisión por unidad (estimada)" value={perUnitText(p)} />
-        <Fact label="Precio" value={priceText(p)} />
-        <Fact label="Unidades vendidas" value={unitsText(p)} />
-        <Fact label="Tienda" value={p.shop_name ?? NO_VALUE} />
-        <Fact label="Categoría" value={p.category ?? NO_VALUE} />
-        <Fact label="Región de venta" value={p.sale_region ?? NO_VALUE} />
-        <Fact label="Visto por primera vez" value={shortDate(p.first_seen_at)} />
+        <Fact label={t('Comisión')} value={rateText(p)} />
+        <Fact label={t('Comisión por unidad (estimada)')} value={perUnitText(p)} />
+        <Fact label={t('Precio')} value={priceText(p)} />
+        <Fact label={t('Unidades vendidas')} value={unitsText(p)} />
+        <Fact label={t('Tienda')} value={p.shop_name ?? NO_VALUE} />
+        <Fact label={t('Categoría')} value={p.category ?? NO_VALUE} />
+        <Fact label={t('Región de venta')} value={p.sale_region ?? NO_VALUE} />
+        <Fact label={t('Visto por primera vez')} value={shortDate(p.first_seen_at)} />
       </dl>
       <ScoreBreakdown p={p} formula={formula} constants={constants} />
-      <section aria-label="Relación con nuestro catálogo" className="space-y-2">
-        <h3 className="text-sm font-semibold">Relación con nuestro catálogo</h3>
+      <section aria-label={t('Relación con nuestro catálogo')} className="space-y-2">
+        <h3 className="text-sm font-semibold">{t('Relación con nuestro catálogo')}</h3>
         <CatalogRelationBlock p={p} />
       </section>
       {link ? (
         <a href={link} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md border px-3 py-2 text-sm font-medium hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
-          Ver producto en TikTok (se abre en otra pestaña)
+          {t('Ver producto en TikTok (se abre en otra pestaña)')}
         </a>
       ) : (
-        <p className="text-muted-foreground text-xs">Este producto no trae enlace.</p>
+        <p className="text-muted-foreground text-xs">{t('Este producto no trae enlace.')}</p>
       )}
     </SidePanel>
   )

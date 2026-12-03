@@ -17,6 +17,7 @@ import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 
 import { CsvButton, PageTitle, SearchBox } from './walmartUi'
+import { msg, t } from '@/i18n'
 
 const PAGE = 25
 const SEARCH_DELAY_MS = 300
@@ -24,10 +25,10 @@ const SEARCH_DELAY_MS = 300
 const OVERVIEW_ROWS = 1
 const NO_ORDERS = 'No hay órdenes de Walmart en este período.'
 const SORT_OPTIONS: { value: OrderSort; label: string }[] = [
-  { value: 'profit_asc', label: 'Peor utilidad' },
-  { value: 'profit_desc', label: 'Mejor utilidad' },
-  { value: 'date_desc', label: 'Más recientes' },
-  { value: 'sales_desc', label: 'Mayor venta' },
+  { value: 'profit_asc', label: msg('Peor utilidad') },
+  { value: 'profit_desc', label: msg('Mejor utilidad') },
+  { value: 'date_desc', label: msg('Más recientes') },
+  { value: 'sales_desc', label: msg('Mayor venta') },
 ]
 
 const csvRow = (r: OrderProfitRow) => ({
@@ -115,34 +116,34 @@ export function WalmartOrders() {
     setBin('')
   }
   const hasFilter = !!(q || text || onlyLoss || driver || bin)
-  const waitingOverview = (msg: string) => <EmptyChart>{overview.loading ? 'Cargando…' : msg}</EmptyChart>
+  const waitingOverview = (msg: string) => <EmptyChart>{overview.loading ? t('Cargando…') : msg}</EmptyChart>
 
   return (
     <div className="space-y-6">
       <PageTitle
-        title="Pedidos"
+        title={t('Pedidos')}
         scope={description}
-        note="La utilidad es ventas − comisiones − envío − reembolsos − costo del producto, antes de publicidad."
+        note={t('La utilidad es ventas − comisiones − envío − reembolsos − costo del producto, antes de publicidad.')}
       />
       <ErrorAlert message={overview.error ?? table.error ?? daily.error ?? returns.error} />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-6">
-        <Kpi title="Órdenes" value={sm ? count(sm.orders) : '—'} />
-        <Kpi title="Ventas netas" value={ov ? money(netSales) : '—'} />
+        <Kpi title={t('Órdenes')} value={sm ? count(sm.orders) : '—'} />
+        <Kpi title={t('Ventas netas')} value={ov ? money(netSales) : '—'} />
         <Kpi
-          title="Utilidad"
+          title={t('Utilidad')}
           value={sm ? money(sm.profit_total) : '—'}
           className={sm ? (sm.profit_total >= 0 ? 'text-emerald-600' : 'text-red-600') : ''}
         />
         <Kpi
-          title="Con pérdida"
+          title={t('Con pérdida')}
           value={sm ? pct1(sm.loss_pct) : '—'}
           hint={sm ? `${count(sm.loss_orders)} órdenes` : undefined}
           className={sm && (sm.loss_pct ?? 0) > 0 ? 'text-red-600' : ''}
         />
-        <Kpi title="Ticket promedio" value={money(avgTicket)} hint="ventas netas por orden" />
+        <Kpi title={t('Ticket promedio')} value={money(avgTicket)} hint={t('ventas netas por orden')} />
         <Kpi
-          title="Cancelaciones"
+          title={t('Cancelaciones')}
           value={returns.data ? count(returns.data.summary.cancellations) : '—'}
           hint={returns.data ? `${count(returns.data.summary.seller_cancellations)} del vendedor` : undefined}
         />
@@ -150,13 +151,13 @@ export function WalmartOrders() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`Unidades y utilidad por día — ${description}`}
-          subtitle="Barras: unidades vendidas. Línea (eje derecho): utilidad neta del día."
+          title={t('Unidades y utilidad por día — {{description}}', { description })}
+          subtitle={t('Barras: unidades vendidas. Línea (eje derecho): utilidad neta del día.')}
           filename="walmart-pedidos-diario"
           csv={dailyData.map((d) => ({ Día: d.day, Unidades: d.units, Utilidad: d.profit }))}
         >
           {dailyData.length === 0 ? (
-            <EmptyChart>{daily.loading ? 'Cargando…' : NO_ORDERS}</EmptyChart>
+            <EmptyChart>{daily.loading ? t('Cargando…') : NO_ORDERS}</EmptyChart>
           ) : (
             <ComboChart
               data={dailyData}
@@ -165,15 +166,15 @@ export function WalmartOrders() {
               leftFormat={axisNumber}
               rightFormat={axisMoney}
               series={[
-                { key: 'units', label: 'Unidades', type: 'bar', color: COLOR.blue, format: count },
-                { key: 'profit', label: 'Utilidad', type: 'line', axis: 'right', color: COLOR.good, format: money },
+                { key: 'units', label: t('Unidades'), type: 'bar', color: COLOR.blue, format: count },
+                { key: 'profit', label: t('Utilidad'), type: 'line', axis: 'right', color: COLOR.good, format: money },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title={`Utilidad por orden — ${description}`}
-          subtitle="Cuántas órdenes caen en cada rango de utilidad. Clic en una barra para filtrar la tabla."
+          title={t('Utilidad por orden — {{description}}', { description })}
+          subtitle={t('Cuántas órdenes caen en cada rango de utilidad. Clic en una barra para filtrar la tabla.')}
           filename="walmart-utilidad-histograma"
           csv={(ov?.histogram ?? []).map((b) => ({ Rango: b.label, Órdenes: b.orders }))}
         >
@@ -187,15 +188,15 @@ export function WalmartOrders() {
               leftFormat={axisNumber}
               onPointClick={(row) => setBin(bin === row.key ? '' : String(row.key))}
               series={[
-                { key: 'loss', label: 'Con pérdida', type: 'bar', color: COLOR.bad, stack: 'a', format: count },
-                { key: 'gain', label: 'Con ganancia', type: 'bar', color: COLOR.good, stack: 'a', format: count },
+                { key: 'loss', label: t('Con pérdida'), type: 'bar', color: COLOR.bad, stack: 'a', format: count },
+                { key: 'gain', label: t('Con ganancia'), type: 'bar', color: COLOR.good, stack: 'a', format: count },
               ]}
             />
           )}
         </ChartCard>
         <ChartCard
-          title={`Pérdida por causa principal — ${description}`}
-          subtitle="Monto perdido según el costo que más pesó en cada orden con pérdida. Clic para filtrar la tabla."
+          title={t('Pérdida por causa principal — {{description}}', { description })}
+          subtitle={t('Monto perdido según el costo que más pesó en cada orden con pérdida. Clic para filtrar la tabla.')}
           filename="walmart-perdida-causas"
           csv={(ov?.by_driver ?? []).map((x) => ({ Causa: x.label, Órdenes: x.orders, Monto: x.amount }))}
         >
@@ -214,25 +215,25 @@ export function WalmartOrders() {
 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-4">
-          <SearchBox value={text} onChange={setText} placeholder="Buscar orden o SKU" />
-          <Segmented label="Orden de la tabla" value={sort} options={SORT_OPTIONS} onChange={setSort} />
+          <SearchBox value={text} onChange={setText} placeholder={t('Buscar orden o SKU')} />
+          <Segmented label={t('Orden de la tabla')} value={sort} options={SORT_OPTIONS} onChange={setSort} />
           <label className="flex h-9 items-center gap-2 text-sm">
             <input type="checkbox" className="size-4" checked={onlyLoss} onChange={(e) => setOnlyLoss(e.target.checked)} />
-            Solo con pérdida
+            {t('Solo con pérdida')}
           </label>
           {driver && (
             <button type="button" onClick={() => setDriver('')} className="flex h-9 items-center gap-1 rounded-full border px-3 text-xs">
-              Causa: {slices.find((s) => s.id === driver)?.label ?? driver} <X className="size-3" />
+              {t('Causa:')} {slices.find((s) => s.id === driver)?.label ?? driver} <X className="size-3" />
             </button>
           )}
           {bin && (
             <button type="button" onClick={() => setBin('')} className="flex h-9 items-center gap-1 rounded-full border px-3 text-xs">
-              Rango: {ov?.histogram.find((b) => b.key === bin)?.label ?? bin} <X className="size-3" />
+              {t('Rango:')} {ov?.histogram.find((b) => b.key === bin)?.label ?? bin} <X className="size-3" />
             </button>
           )}
           {hasFilter && (
             <Button variant="outline" onClick={reset}>
-              Limpiar
+              {t('Limpiar')}
             </Button>
           )}
           <div className="sm:ml-auto">
@@ -242,27 +243,26 @@ export function WalmartOrders() {
       </Card>
 
       <div className="text-sm">
-        <strong>{count(total)}</strong> órdenes en la tabla
+        {t('{{n}} órdenes en la tabla', { n: count(total) })}
       </div>
       <Card>
         <CardContent className="overflow-x-auto pt-4">
-          <OrderProfitTable rows={rows} loading={table.loading} emptyText="No hay órdenes con estos filtros." />
+          <OrderProfitTable rows={rows} loading={table.loading} emptyText={t('No hay órdenes con estos filtros.')} />
         </CardContent>
       </Card>
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">
-          Página {page + 1} de {pages}
+        <span className="text-muted-foreground">{t('Página {{v}} de {{pages}}', { v: page + 1, pages })}
         </span>
         <div className="flex gap-2">
           <Button variant="outline" disabled={page === 0 || table.loading} onClick={() => setPage(page - 1)}>
-            Anterior
+            {t('Anterior')}
           </Button>
           <Button variant="outline" disabled={page + 1 >= pages || table.loading} onClick={() => setPage(page + 1)}>
-            Siguiente
+            {t('Siguiente')}
           </Button>
         </div>
       </div>
-      <Hint>El CSV incluye solo las {PAGE} órdenes de la página que estás viendo.</Hint>
+      <Hint>{t('El CSV incluye solo las {{PAGE}} órdenes de la página que estás viendo.', { PAGE })}</Hint>
     </div>
   )
 }

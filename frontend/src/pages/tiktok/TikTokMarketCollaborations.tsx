@@ -15,6 +15,7 @@ import { clip, matchesSearch } from './tiktokCatalogFormat'
 import { NO_VALUE, dateRange, toMs } from './tiktokFormat'
 import { COLLAB_KIND_LABEL, collabCreators, collabStatusLabel } from './tiktokMarketFormat'
 import { MarketCoverageNotice, SellerCenterLink } from './tiktokMarketUi'
+import { t } from '@/i18n'
 
 type Tab = Exclude<CollabKind, 'all'>
 type SortKey = 'title' | 'commission' | 'status' | 'start' | 'creators'
@@ -57,11 +58,11 @@ function CollabTable({ rows, sort, onSort, open }: { rows: Collaboration[]; sort
         <TableHeader>
           <TableRow>
             <SortHead sortKey="title" label={open ? 'Producto' : 'Colaboración'} sort={sort} onSort={onSort} right={false} />
-            {open && <SortHead sortKey="commission" label="Comisión" sort={sort} onSort={onSort} />}
-            <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-            <SortHead sortKey="start" label="Fechas" sort={sort} onSort={onSort} right={false} />
-            <SortHead sortKey="creators" label="Creadores involucrados" sort={sort} onSort={onSort} />
-            {!open && <TableHead>Productos</TableHead>}
+            {open && <SortHead sortKey="commission" label={t('Comisión')} sort={sort} onSort={onSort} />}
+            <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+            <SortHead sortKey="start" label={t('Fechas')} sort={sort} onSort={onSort} right={false} />
+            <SortHead sortKey="creators" label={t('Creadores involucrados')} sort={sort} onSort={onSort} />
+            {!open && <TableHead>{t('Productos')}</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -125,20 +126,20 @@ export function TikTokMarketCollaborations() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Colaboraciones" scope={scope} note="Colaboraciones abiertas y dirigidas de nuestra tienda con creadores afiliados. Solo lectura." />
+      <PageTitle title={t('Colaboraciones')} scope={scope} note={t('Colaboraciones abiertas y dirigidas de nuestra tienda con creadores afiliados. Solo lectura.')} />
 
       <ErrorAlert message={status.error ?? result.error} />
       <MarketCoverageNotice status={status.data} />
-      {result.loading && !result.data && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {result.loading && !result.data && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
 
       {result.data && (
         <>
-          <Segmented value={tab} options={options} onChange={setTab} label="Tipo de colaboración" />
+          <Segmented value={tab} options={options} onChange={setTab} label={t('Tipo de colaboración')} />
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi title={`${COLLAB_KIND_LABEL[tab]} activas`} value={count(ofTab.length)} />
+            <Kpi title={t('{{v}} activas', { v: COLLAB_KIND_LABEL[tab] })} value={count(ofTab.length)} />
             {byStatus.slice(0, 3).map((s) => (
-              <Kpi key={s.id} title={s.label} value={count(s.value)} hint="por estado" />
+              <Kpi key={s.id} title={s.label} value={count(s.value)} hint={t('por estado')} />
             ))}
           </div>
 
@@ -155,13 +156,13 @@ export function TikTokMarketCollaborations() {
               </CardHeader>
               <CardContent>
                 {rows.length === 0 ? (
-                  <EmptyChart>{ofTab.length === 0 ? 'No hay colaboraciones de este tipo en lo cargado.' : 'Ninguna colaboración coincide con la búsqueda.'}</EmptyChart>
+                  <EmptyChart>{ofTab.length === 0 ? t('No hay colaboraciones de este tipo en lo cargado.') : t('Ninguna colaboración coincide con la búsqueda.')}</EmptyChart>
                 ) : (
                   <CollabTable rows={rows} sort={sort} onSort={(k) => setSort((cur) => nextSort(cur, k, TEXT_KEYS))} open={open} />
                 )}
               </CardContent>
             </Card>
-            <ChartCard title="Por estado" subtitle={`${COLLAB_KIND_LABEL[tab]} según su estado.`} filename={`tiktok-colaboraciones-${tab}-estado`} csv={byStatus.map((s) => ({ Estado: s.label, Colaboraciones: s.value }))}>
+            <ChartCard title={t('Por estado')} subtitle={t('{{v}} según su estado.', { v: COLLAB_KIND_LABEL[tab] })} filename={`tiktok-colaboraciones-${tab}-estado`} csv={byStatus.map((s) => ({ Estado: s.label, Colaboraciones: s.value }))}>
               <Donut slices={byStatus} format={count} centerLabel="colaboraciones" />
             </ChartCard>
           </div>
@@ -169,7 +170,7 @@ export function TikTokMarketCollaborations() {
       )}
 
       {!open && <Callout tone="info">{ONGOING_NOTE}</Callout>}
-      <Hint>Crear o cambiar colaboraciones se hace en el Seller Center de TikTok Shop; esta app solo las lee.</Hint>
+      <Hint>{t('Crear o cambiar colaboraciones se hace en el Seller Center de TikTok Shop; esta app solo las lee.')}</Hint>
       <div>
         <SellerCenterLink />
       </div>

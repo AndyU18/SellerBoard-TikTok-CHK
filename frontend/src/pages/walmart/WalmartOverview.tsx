@@ -14,6 +14,7 @@ import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { walmartOrders, type OverviewPerformanceWindow, type WalmartOverviewResponse } from '@/lib/walmartOrders'
 import { PageTitle } from '@/pages/walmart/walmartUi'
+import { msg, t } from '@/i18n'
 
 /** Ids de las pestañas del espacio Walmart a las que puede saltar la portada. */
 type WalmartTab = 'orders' | 'openOrders' | 'inventory' | 'wfs' | 'performance' | 'quality' | 'feeds'
@@ -31,9 +32,9 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 const SEVERITY: Record<AlertSeverity, { label: string }> = {
-  critical: { label: 'Críticas' },
-  warning: { label: 'Advertencias' },
-  info: { label: 'Informativas' },
+  critical: { label: msg('Críticas') },
+  warning: { label: msg('Advertencias') },
+  info: { label: msg('Informativas') },
 }
 
 const pct1 = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`)
@@ -67,7 +68,7 @@ function StatCard({
     <button
       type="button"
       onClick={() => onOpenTab(tab)}
-      aria-label={`${title}: ${value}. Abrir detalle`}
+      aria-label={t('{{title}}: {{value}}. Abrir detalle', { title, value })}
       className="rounded-xl text-left transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
     >
       <Card className="h-full">{body}</Card>
@@ -89,25 +90,25 @@ function attentionItems(d: WalmartOverviewResponse): Attention[] {
   const orders = d.open_orders
   if (orders?.available) {
     if (orders.overdue > 0)
-      items.push({ id: 'overdue', tone: 'bad', tab: 'openOrders', action: 'Ver pedidos', text: `${count(orders.overdue)} pedido(s) con el plazo de envío vencido (${money(orders.sales_overdue)} en ventas).` })
+      items.push({ id: 'overdue', tone: 'bad', tab: 'openOrders', action: 'Ver pedidos', text: t('{{count}} pedido(s) con el plazo de envío vencido ({{money}} en ventas).', { count: count(orders.overdue), money: money(orders.sales_overdue) }) })
     if (orders.due_soon > 0)
-      items.push({ id: 'soon', tone: 'warn', tab: 'openOrders', action: 'Ver pedidos', text: `${count(orders.due_soon)} pedido(s) vencen en ${orders.due_soon_window_hours} h (${money(orders.sales_due_soon)} en ventas).` })
+      items.push({ id: 'soon', tone: 'warn', tab: 'openOrders', action: 'Ver pedidos', text: t('{{count}} pedido(s) vencen en {{due_soon_window_hours}} h ({{money}} en ventas).', { count: count(orders.due_soon), due_soon_window_hours: orders.due_soon_window_hours, money: money(orders.sales_due_soon) }) })
   }
   if (d.feeds_with_failures > 0)
-    items.push({ id: 'feeds', tone: 'bad', tab: 'feeds', action: 'Ver cargas', text: `${count(d.feeds_with_failures)} carga(s) con fallos en los últimos ${d.feed_failure_window_days} días.` })
+    items.push({ id: 'feeds', tone: 'bad', tab: 'feeds', action: 'Ver cargas', text: t('{{count}} carga(s) con fallos en los últimos {{feed_failure_window_days}} días.', { count: count(d.feeds_with_failures), feed_failure_window_days: d.feed_failure_window_days }) })
   const score = d.listing_quality?.score
   if (score != null && score < LOW_QUALITY_SCORE)
-    items.push({ id: 'quality', tone: 'warn', tab: 'quality', action: 'Ver calidad', text: `La calidad del listado es ${score.toFixed(1)}, por debajo de ${LOW_QUALITY_SCORE}.` })
+    items.push({ id: 'quality', tone: 'warn', tab: 'quality', action: 'Ver calidad', text: t('La calidad del listado es {{toFixed}}, por debajo de {{LOW_QUALITY_SCORE}}.', { toFixed: score.toFixed(1), LOW_QUALITY_SCORE }) })
   if (d.wfs_out_of_stock_skus > 0)
-    items.push({ id: 'wfs', tone: 'warn', tab: 'wfs', action: 'Ver WFS', text: `${count(d.wfs_out_of_stock_skus)} SKU de WFS sin existencias.` })
+    items.push({ id: 'wfs', tone: 'warn', tab: 'wfs', action: 'Ver WFS', text: t('{{count}} SKU de WFS sin existencias.', { count: count(d.wfs_out_of_stock_skus) }) })
   return items
 }
 
 function AttentionList({ items, onOpenTab }: { items: Attention[]; onOpenTab?: (tab: string) => void }) {
   return (
-    <ChartCard title="Qué atender hoy" subtitle="Lo más urgente de Walmart ahora mismo.">
+    <ChartCard title={t('Qué atender hoy')} subtitle={t('Lo más urgente de Walmart ahora mismo.')}>
       {items.length === 0 ? (
-        <p className="text-muted-foreground py-6 text-center text-sm">Todo en orden: no hay nada urgente.</p>
+        <p className="text-muted-foreground py-6 text-center text-sm">{t('Todo en orden: no hay nada urgente.')}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((i) => (
@@ -115,7 +116,7 @@ function AttentionList({ items, onOpenTab }: { items: Attention[]; onOpenTab?: (
               key={i.id}
               className={`flex flex-wrap items-center justify-between gap-2 rounded-md border-l-4 bg-slate-50 p-2 text-sm dark:bg-slate-900 ${i.tone === 'bad' ? 'border-l-red-500' : 'border-l-amber-500'}`}
             >
-              <span>{i.text}</span>
+              <span>{t(i.text)}</span>
               {onOpenTab && (
                 <button type="button" onClick={() => onOpenTab(i.tab)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
                   {i.action}
@@ -176,34 +177,31 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
   return (
     <div className="space-y-6">
       <PageTitle
-        title="Walmart: resumen"
+        title={t('Walmart: resumen')}
         scope={description}
-        note="Ventas y utilidad siguen el período elegido; pedidos, calidad y cargas muestran el estado actual."
+        note={t('Ventas y utilidad siguen el período elegido; pedidos, calidad y cargas muestran el estado actual.')}
       />
       <ErrorAlert message={overview.error} />
-      {overview.loading && !d && <p className="text-muted-foreground text-sm">Cargando…</p>}
+      {overview.loading && !d && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
       {orders && !orders.available && (
-        <Callout tone="warning">
-          Walmart no respondió, así que los pedidos por surtir no están disponibles ({orders.error}). El resto de la
-          portada sigue con los datos guardados.
-        </Callout>
+        <Callout tone="warning">{t('Walmart no respondió, así que los pedidos por surtir no están disponibles ({{error}}). El resto de la portada sigue con los datos guardados.', { error: orders.error })}</Callout>
       )}
 
       {d && (
         <>
           <Section>
-            <StatCard title="Ventas" value={money(d.kpis.gross_sales)} hint={`${count(d.kpis.units)} unidades`} tab="orders" onOpenTab={onOpenTab} />
+            <StatCard title={t('Ventas')} value={money(d.kpis.gross_sales)} hint={t('{{count}} unidades', { count: count(d.kpis.units) })} tab="orders" onOpenTab={onOpenTab} />
             <StatCard
-              title="Utilidad neta"
+              title={t('Utilidad neta')}
               value={money(d.kpis.net_profit)}
               tone={d.kpis.net_profit < 0 ? 'bad' : 'plain'}
-              hint={`Margen ${percent(d.kpis.margin)}`}
+              hint={t('Margen {{percent}}', { percent: percent(d.kpis.margin) })}
               tab="orders"
               onOpenTab={onOpenTab}
             />
-            <StatCard title="Órdenes" value={count(d.kpis.orders)} hint={`Últimos ${d.days} días`} tab="orders" onOpenTab={onOpenTab} />
+            <StatCard title={t('Órdenes')} value={count(d.kpis.orders)} hint={t('Últimos {{days}} días', { days: d.days })} tab="orders" onOpenTab={onOpenTab} />
             <StatCard
-              title="Calidad del listado"
+              title={t('Calidad del listado')}
               value={score == null ? '—' : score.toFixed(1)}
               tone={qualityTone}
               hint={d.listing_quality ? `Al ${d.listing_quality.snapshot_date}` : 'Sin datos todavía'}
@@ -213,14 +211,14 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
           </Section>
           <Section>
             <StatCard
-              title={`Entregado a tiempo (${perf?.window_days ?? PERFORMANCE_WINDOW_DAYS} d)`}
+              title={t('Entregado a tiempo ({{v}} d)', { v: perf?.window_days ?? PERFORMANCE_WINDOW_DAYS })}
               value={pct1(perf?.otd)}
               hint={perf ? `Enviado a tiempo ${pct1(perf.ots)} · Guía válida ${pct1(perf.vtr)} · Cancelaciones ${pct1(perf.cancellation_seller_fault)}` : 'Sin datos todavía'}
               tab="performance"
               onOpenTab={onOpenTab}
             />
             <StatCard
-              title="Pedidos vencidos o por vencer"
+              title={t('Pedidos vencidos o por vencer')}
               value={orders?.available ? count(overdue + soon) : '—'}
               tone={overdue > 0 ? 'bad' : soon > 0 ? 'warn' : 'plain'}
               hint={orders?.available ? `${count(overdue)} vencidos · ${count(soon)} por vencer en ${orders.due_soon_window_hours} h` : 'Walmart no respondió'}
@@ -228,15 +226,15 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
               onOpenTab={onOpenTab}
             />
             <StatCard
-              title="Cargas con fallos"
+              title={t('Cargas con fallos')}
               value={count(d.feeds_with_failures)}
               tone={d.feeds_with_failures > 0 ? 'bad' : 'good'}
-              hint={`Últimos ${d.feed_failure_window_days} días`}
+              hint={t('Últimos {{feed_failure_window_days}} días', { feed_failure_window_days: d.feed_failure_window_days })}
               tab="feeds"
               onOpenTab={onOpenTab}
             />
             <StatCard
-              title="SKU de WFS agotados"
+              title={t('SKU de WFS agotados')}
               value={count(d.wfs_out_of_stock_skus)}
               tone={d.wfs_out_of_stock_skus > 0 ? 'warn' : 'good'}
               tab="wfs"
@@ -245,8 +243,8 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
           </Section>
 
           <ChartCard
-            title="Ventas y utilidad diaria"
-            subtitle="Walmart en el período elegido."
+            title={t('Ventas y utilidad diaria')}
+            subtitle={t('Walmart en el período elegido.')}
             csv={daily.map((r) => ({ Fecha: r.date, Ventas: r.ventas, Utilidad: r.utilidad }))}
             filename="walmart-ventas-utilidad-diaria"
           >
@@ -258,8 +256,8 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
                 xKey="date"
                 xFormat={shortDay}
                 series={[
-                  { key: 'ventas', label: 'Ventas', type: 'bar', color: COLOR.blue, format: money },
-                  { key: 'utilidad', label: 'Utilidad', type: 'line', color: COLOR.good, format: money },
+                  { key: 'ventas', label: t('Ventas'), type: 'bar', color: COLOR.blue, format: money },
+                  { key: 'utilidad', label: t('Utilidad'), type: 'line', color: COLOR.good, format: money },
                 ]}
               />
             )}
@@ -267,9 +265,9 @@ export function WalmartOverview({ onOpenTab }: { onOpenTab?: (tab: string) => vo
 
           <div className="grid gap-4 lg:grid-cols-2">
             <AttentionList items={attentionItems(d)} onOpenTab={onOpenTab} />
-            <ChartCard title="Alertas pendientes" subtitle="Alertas activas de Walmart por gravedad.">
+            <ChartCard title={t('Alertas pendientes')} subtitle={t('Alertas activas de Walmart por gravedad.')}>
               {alerts.error ? (
-                <EmptyChart>No se pudieron cargar las alertas.</EmptyChart>
+                <EmptyChart>{t('No se pudieron cargar las alertas.')}</EmptyChart>
               ) : (
                 <Donut slices={alertSlices} format={count} height={200} centerLabel="alertas" />
               )}

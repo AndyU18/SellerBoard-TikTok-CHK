@@ -8,6 +8,7 @@ import type { PromoActivity } from '@/lib/tiktokPromos'
 
 import { statusStyle } from './promoStatus'
 import { dateRange, humanize, NO_VALUE } from './tiktokFormat'
+import { t } from '@/i18n'
 
 const OBSERVATIONAL_NOTE =
   'El ROI es observacional: compara unidades por día durante la actividad contra los días previos y no separa el efecto de la temporada, la publicidad ni los creadores.'
@@ -29,7 +30,7 @@ export function PromoDetail({ activity, onClose }: { activity: PromoActivity; on
   const { roi } = activity
   const shopWide = activity.roi_scope === 'shop'
   return (
-    <Card role="region" aria-label={`Detalle de ${activity.title ?? activity.activity_id}`}>
+    <Card role="region" aria-label={t('Detalle de {{v}}', { v: activity.title ?? activity.activity_id })}>
       <CardHeader className="flex flex-row items-start justify-between gap-2">
         <div className="space-y-1">
           <CardTitle className="text-base">{activity.title ?? activity.activity_id}</CardTitle>
@@ -42,7 +43,7 @@ export function PromoDetail({ activity, onClose }: { activity: PromoActivity; on
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar detalle"
+            aria-label={t('Cerrar detalle')}
             className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
           >
             <X className="size-4" aria-hidden />
@@ -52,13 +53,13 @@ export function PromoDetail({ activity, onClose }: { activity: PromoActivity; on
       <CardContent className="space-y-4">
         {roi ? (
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <Fact label="Aumento de unidades/día" value={pct1(roi.uplift)} />
-            <Fact label={`Unidades/día durante (${count(roi.days_running)} d)`} value={roi.units_per_day_during.toFixed(2)} />
-            <Fact label="Unidades/día antes" value={roi.units_per_day_before.toFixed(2)} />
-            <Fact label="Ventas durante" value={money(roi.sales_during)} />
+            <Fact label={t('Aumento de unidades/día')} value={pct1(roi.uplift)} />
+            <Fact label={t('Unidades/día durante ({{count}} d)', { count: count(roi.days_running) })} value={roi.units_per_day_during.toFixed(2)} />
+            <Fact label={t('Unidades/día antes')} value={roi.units_per_day_before.toFixed(2)} />
+            <Fact label={t('Ventas durante')} value={money(roi.sales_during)} />
           </dl>
         ) : (
-          <p className="text-muted-foreground text-sm">Sin ROI: la actividad aún no empieza o no se pudo vincular a productos.</p>
+          <p className="text-muted-foreground text-sm">{t('Sin ROI: la actividad aún no empieza o no se pudo vincular a productos.')}</p>
         )}
 
         <Callout tone="warning">{OBSERVATIONAL_NOTE}</Callout>
@@ -69,10 +70,10 @@ export function PromoDetail({ activity, onClose }: { activity: PromoActivity; on
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Producto</TableHead>
-                  <TableHead className="text-right">Precio de actividad</TableHead>
-                  <TableHead>Descuento</TableHead>
-                  <TableHead className="text-right">Límite</TableHead>
+                  <TableHead>{t('Producto')}</TableHead>
+                  <TableHead className="text-right">{t('Precio de actividad')}</TableHead>
+                  <TableHead>{t('Descuento')}</TableHead>
+                  <TableHead className="text-right">{t('Límite')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -83,19 +84,17 @@ export function PromoDetail({ activity, onClose }: { activity: PromoActivity; on
                     </TableCell>
                     <TableCell className="text-right">{money(p.activity_price)}</TableCell>
                     <TableCell>{p.discount ?? NO_VALUE}</TableCell>
-                    <TableCell className="text-right">{p.quantity_limit == null ? 'Sin límite' : count(p.quantity_limit)}</TableCell>
+                    <TableCell className="text-right">{p.quantity_limit == null ? t('Sin límite') : count(p.quantity_limit)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
             {(activity.product_count ?? 0) > activity.products.length && (
-              <p className="text-muted-foreground mt-2 text-xs">
-                Se muestran {count(activity.products.length)} de {count(activity.product_count)} productos.
-              </p>
+              <p className="text-muted-foreground mt-2 text-xs">{t('Se muestran {{count}} de {{count2}} productos.', { count: count(activity.products.length), count2: count(activity.product_count) })}</p>
             )}
           </div>
         ) : (
-          <p className="text-muted-foreground text-sm">{shopWide ? 'Actividad de nivel tienda: no lista productos.' : 'No hay productos vinculados.'}</p>
+          <p className="text-muted-foreground text-sm">{shopWide ? t('Actividad de nivel tienda: no lista productos.') : t('No hay productos vinculados.')}</p>
         )}
       </CardContent>
     </Card>

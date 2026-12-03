@@ -14,6 +14,7 @@ import { useScope } from '@/lib/scope'
 import { tiktokOverview, type TikTokOverviewResponse } from '@/lib/tiktokOverview'
 import { useAsync } from '@/lib/useAsync'
 import { PageTitle } from '@/pages/walmart/walmartUi'
+import { t } from '@/i18n'
 
 /** Ids de las pestañas del espacio TikTok a las que puede saltar la portada. */
 type TikTokTab = 'orders' | 'catalog' | 'packages' | 'payments'
@@ -65,7 +66,7 @@ function StatCard({
     <button
       type="button"
       onClick={() => onOpenTab(tab)}
-      aria-label={`${title}: ${value}. Abrir detalle`}
+      aria-label={t('{{title}}: {{value}}. Abrir detalle', { title, value })}
       className="rounded-xl text-left transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
     >
       <Card className="h-full">{body}</Card>
@@ -100,24 +101,24 @@ function attentionItems(d: TikTokOverviewResponse): Attention[] {
   const { rejected_products: rej, stuck_packages: stuck, payments: pay } = d
   if (rej.count > 0) {
     const sales = rej.with_sales > 0 ? ` ${count(rej.with_sales)} tuvieron ventas (${money(rej.sales_usd)}).` : ''
-    items.push({ id: 'rejected', tone: 'bad', tab: 'catalog', action: 'Ver catálogo', text: `${count(rej.count)} producto(s) rechazado(s) o con problemas.${sales}` })
+    items.push({ id: 'rejected', tone: 'bad', tab: 'catalog', action: 'Ver catálogo', text: t('{{count}} producto(s) rechazado(s) o con problemas.{{sales}}', { count: count(rej.count), sales }) })
   }
   if (stuck.count > 0)
-    items.push({ id: 'stuck', tone: 'bad', tab: 'packages', action: 'Ver paquetes', text: `${count(stuck.count)} paquete(s) atascado(s) por más de ${stuck.stuck_days} días.` })
+    items.push({ id: 'stuck', tone: 'bad', tab: 'packages', action: 'Ver paquetes', text: t('{{count}} paquete(s) atascado(s) por más de {{stuck_days}} días.', { count: count(stuck.count), stuck_days: stuck.stuck_days }) })
   const rec = pay.reconciliation
   const unreconciled = rec.checkable - rec.reconciled
   if (unreconciled > 0)
-    items.push({ id: 'unreconciled', tone: 'warn', tab: 'payments', action: 'Ver pagos', text: `${count(unreconciled)} pago(s) no cuadran con sus liquidaciones (diferencia ${money(rec.difference)}).` })
+    items.push({ id: 'unreconciled', tone: 'warn', tab: 'payments', action: 'Ver pagos', text: t('{{count}} pago(s) no cuadran con sus liquidaciones (diferencia {{money}}).', { count: count(unreconciled), money: money(rec.difference) }) })
   if (pay.pending > 0)
-    items.push({ id: 'pending', tone: 'warn', tab: 'payments', action: 'Ver pagos', text: `${count(pay.pending)} pago(s) sin completar por ${money(pay.pending_amount)}.` })
+    items.push({ id: 'pending', tone: 'warn', tab: 'payments', action: 'Ver pagos', text: t('{{count}} pago(s) sin completar por {{money}}.', { count: count(pay.pending), money: money(pay.pending_amount) }) })
   return items
 }
 
 function AttentionList({ items, onOpenTab }: { items: Attention[]; onOpenTab?: (tab: string) => void }) {
   return (
-    <ChartCard title="Qué atender hoy" subtitle="Lo más urgente de TikTok Shop ahora mismo.">
+    <ChartCard title={t('Qué atender hoy')} subtitle={t('Lo más urgente de TikTok Shop ahora mismo.')}>
       {items.length === 0 ? (
-        <p className="text-muted-foreground py-6 text-center text-sm">Todo en orden: no hay nada urgente.</p>
+        <p className="text-muted-foreground py-6 text-center text-sm">{t('Todo en orden: no hay nada urgente.')}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((i) => (
@@ -125,7 +126,7 @@ function AttentionList({ items, onOpenTab }: { items: Attention[]; onOpenTab?: (
               key={i.id}
               className={`flex flex-wrap items-center justify-between gap-2 rounded-md border-l-4 bg-slate-50 p-2 text-sm dark:bg-slate-900 ${i.tone === 'bad' ? 'border-l-red-500' : 'border-l-amber-500'}`}
             >
-              <span>{i.text}</span>
+              <span>{t(i.text)}</span>
               <OpenTabButton tab={i.tab} label={i.action} onOpenTab={onOpenTab} />
             </li>
           ))}
@@ -148,11 +149,11 @@ function ActionAlerts({
 }) {
   const shown = items.slice(0, MAX_ACTIONS_SHOWN)
   return (
-    <ChartCard title="Alertas del Centro de acciones" subtitle="Acciones abiertas de TikTok Shop, de mayor a menor impacto estimado.">
+    <ChartCard title={t('Alertas del Centro de acciones')} subtitle={t('Acciones abiertas de TikTok Shop, de mayor a menor impacto estimado.')}>
       {error ? (
-        <EmptyChart>No se pudieron cargar las acciones.</EmptyChart>
+        <EmptyChart>{t('No se pudieron cargar las acciones.')}</EmptyChart>
       ) : shown.length === 0 ? (
-        <EmptyChart>{loading ? 'Cargando…' : 'No hay acciones abiertas de TikTok Shop.'}</EmptyChart>
+        <EmptyChart>{loading ? t('Cargando…') : t('No hay acciones abiertas de TikTok Shop.')}</EmptyChart>
       ) : (
         <ul className="space-y-2">
           {shown.map((a) => {
@@ -160,22 +161,19 @@ function ActionAlerts({
             return (
               <li key={a.key} className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-slate-50 p-2 text-sm dark:bg-slate-900">
                 <div className="min-w-0">
-                  <div className="font-medium">{a.title}</div>
+                  <div className="font-medium">{t(a.title)}</div>
                   <div className="text-muted-foreground text-xs">
-                    {a.kind_label} · Impacto estimado {money(a.impact_usd)}
-                    {a.impact_basis ? ` (${a.impact_basis})` : ''}
+                    {t('{{kind_label}} · Impacto estimado {{money}}{{v}}', { kind_label: a.kind_label, money: money(a.impact_usd), v: a.impact_basis ? ` (${a.impact_basis})` : '' })}
                   </div>
                 </div>
-                {tab && <OpenTabButton tab={tab} label="Resolver" onOpenTab={onOpenTab} />}
+                {tab && <OpenTabButton tab={tab} label={t('Resolver')} onOpenTab={onOpenTab} />}
               </li>
             )
           })}
         </ul>
       )}
       {items.length > MAX_ACTIONS_SHOWN && (
-        <p className="text-muted-foreground mt-2 text-xs">
-          Y {count(items.length - MAX_ACTIONS_SHOWN)} más en el Centro de acciones.
-        </p>
+        <p className="text-muted-foreground mt-2 text-xs">{t('Y {{count}} más en el Centro de acciones.', { count: count(items.length - MAX_ACTIONS_SHOWN) })}</p>
       )}
     </ChartCard>
   )
@@ -217,41 +215,41 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
   return (
     <div className="space-y-6">
       <PageTitle
-        title="TikTok Shop: resumen"
+        title={t('TikTok Shop: resumen')}
         scope={description}
-        note="Ventas y utilidad siguen el período elegido; productos, paquetes y pagos muestran el estado actual."
+        note={t('Ventas y utilidad siguen el período elegido; productos, paquetes y pagos muestran el estado actual.')}
       />
       <ErrorAlert message={overview.error} />
-      {overview.loading && !d && <p className="text-muted-foreground text-sm">Cargando…</p>}
+      {overview.loading && !d && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
       {d && !d.last_sync_at && (
-        <Callout tone="info">Todavía no hay una sincronización completa de datos extra de TikTok Shop; algunos bloques pueden aparecer vacíos.</Callout>
+        <Callout tone="info">{t('Todavía no hay una sincronización completa de datos extra de TikTok Shop; algunos bloques pueden aparecer vacíos.')}</Callout>
       )}
 
       {d && (
         <>
           <Section>
-            <StatCard title="Ventas" value={money(d.kpis.sales)} hint={`${count(d.kpis.units)} unidades`} tab="orders" onOpenTab={onOpenTab} />
+            <StatCard title={t('Ventas')} value={money(d.kpis.sales)} hint={t('{{count}} unidades', { count: count(d.kpis.units) })} tab="orders" onOpenTab={onOpenTab} />
             <StatCard
-              title="Utilidad neta"
+              title={t('Utilidad neta')}
               value={money(d.kpis.net_profit)}
               tone={d.kpis.net_profit < 0 ? 'bad' : 'plain'}
-              hint={`Margen ${percent(margin)}`}
+              hint={t('Margen {{percent}}', { percent: percent(margin) })}
               tab="orders"
               onOpenTab={onOpenTab}
             />
-            <StatCard title="Órdenes" value={count(d.kpis.orders)} hint={`Últimos ${d.days} días`} tab="orders" onOpenTab={onOpenTab} />
+            <StatCard title={t('Órdenes')} value={count(d.kpis.orders)} hint={t('Últimos {{days}} días', { days: d.days })} tab="orders" onOpenTab={onOpenTab} />
             <StatCard
-              title="Por cobrar"
+              title={t('Por cobrar')}
               value={money(receivable)}
               tone={receivable > 0 ? 'warn' : 'good'}
-              hint={`${count(d.receivable.unpaid_settlements)} liquidaciones sin pago · ${count(d.receivable.pending_payments)} pagos pendientes`}
+              hint={t('{{count}} liquidaciones sin pago · {{count2}} pagos pendientes', { count: count(d.receivable.unpaid_settlements), count2: count(d.receivable.pending_payments) })}
               tab="payments"
               onOpenTab={onOpenTab}
             />
           </Section>
           <Section>
             <StatCard
-              title="Productos rechazados"
+              title={t('Productos rechazados')}
               value={count(d.rejected_products.count)}
               tone={d.rejected_products.count > 0 ? 'bad' : 'good'}
               hint={d.rejected_products.with_sales > 0 ? `${count(d.rejected_products.with_sales)} con ventas (${money(d.rejected_products.sales_usd)})` : 'Sin ventas afectadas'}
@@ -259,23 +257,23 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
               onOpenTab={onOpenTab}
             />
             <StatCard
-              title="Paquetes atascados"
+              title={t('Paquetes atascados')}
               value={count(d.stuck_packages.count)}
               tone={d.stuck_packages.count > 0 ? 'bad' : 'good'}
-              hint={`Más de ${d.stuck_packages.stuck_days} días sin avanzar`}
+              hint={t('Más de {{stuck_days}} días sin avanzar', { stuck_days: d.stuck_packages.stuck_days })}
               tab="packages"
               onOpenTab={onOpenTab}
             />
             <StatCard
-              title="Pagos pendientes"
+              title={t('Pagos pendientes')}
               value={count(d.payments.pending)}
               tone={d.payments.pending > 0 ? 'warn' : 'good'}
-              hint={`${money(d.payments.pending_amount)} sin completar`}
+              hint={t('{{money}} sin completar', { money: money(d.payments.pending_amount) })}
               tab="payments"
               onOpenTab={onOpenTab}
             />
             <StatCard
-              title="Pagos conciliados"
+              title={t('Pagos conciliados')}
               value={rec ? `${count(rec.reconciled)} de ${count(rec.checkable)}` : '—'}
               tone={rec && rec.reconciled < rec.checkable ? 'warn' : 'good'}
               hint={rec ? `Diferencia ${money(rec.difference)} (tolerancia ${money(rec.tolerance_usd)})` : undefined}
@@ -285,23 +283,23 @@ export function TikTokOverview({ onOpenTab }: { onOpenTab?: (tab: string) => voi
           </Section>
 
           <ChartCard
-            title="Ventas y utilidad diaria"
-            subtitle="TikTok Shop en el período elegido."
+            title={t('Ventas y utilidad diaria')}
+            subtitle={t('TikTok Shop en el período elegido.')}
             csv={daily.map((r) => ({ Fecha: r.date, Ventas: r.ventas, Utilidad: r.utilidad }))}
             filename="tiktok-ventas-utilidad-diaria"
           >
             {series.error ? (
               <ErrorAlert message={series.error} />
             ) : daily.length === 0 ? (
-              <EmptyChart>{series.loading ? 'Cargando…' : 'No hay ventas de TikTok Shop en este período.'}</EmptyChart>
+              <EmptyChart>{series.loading ? t('Cargando…') : t('No hay ventas de TikTok Shop en este período.')}</EmptyChart>
             ) : (
               <ComboChart
                 data={daily}
                 xKey="date"
                 xFormat={shortDay}
                 series={[
-                  { key: 'ventas', label: 'Ventas', type: 'bar', color: COLOR.blue, format: money },
-                  { key: 'utilidad', label: 'Utilidad', type: 'line', color: COLOR.good, format: money },
+                  { key: 'ventas', label: t('Ventas'), type: 'bar', color: COLOR.blue, format: money },
+                  { key: 'utilidad', label: t('Utilidad'), type: 'line', color: COLOR.good, format: money },
                 ]}
               />
             )}

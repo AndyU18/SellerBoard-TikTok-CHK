@@ -20,25 +20,26 @@ import {
   type RepricerIssueType,
   type RepricerStrategy,
 } from '@/lib/walmartCatalog'
+import { msg, t } from '@/i18n'
 
 const BUBBLE_SIZE = 90
 const OK_KEY = 'ok'
 
 const ISSUE: Record<RepricerIssueType, { label: string; pill: string; color: string; explain: string }> = {
   realized_below_floor: {
-    label: 'Vendido bajo el piso',
+    label: msg('Vendido bajo el piso'),
     pill: PILL.red,
     color: COLOR.bad,
     explain: 'El precio al que realmente se vende está por debajo del precio mínimo real: cada venta pierde dinero.',
   },
   repricer_floor_below_min: {
-    label: 'Piso del repricer bajo el mínimo real',
+    label: msg('Piso del repricer bajo el mínimo real'),
     pill: PILL.orange,
     color: '#f97316',
     explain: 'El repricer tiene un piso, pero es menor que lo que necesitas cobrar: puede bajar el precio hasta perder dinero.',
   },
   no_repricer_floor: {
-    label: 'Sin piso en el repricer',
+    label: msg('Sin piso en el repricer'),
     pill: PILL.amber,
     color: COLOR.amber,
     explain: 'El SKU no tiene precio mínimo en el repricer: nada impide que lo baje por debajo de tu costo.',
@@ -49,16 +50,16 @@ const ISSUE_ORDER: RepricerIssueType[] = ['realized_below_floor', 'repricer_floo
 
 type View = 'all' | 'issues'
 const VIEW_OPTIONS: { value: View; label: string }[] = [
-  { value: 'issues', label: 'Con problema' },
-  { value: 'all', label: 'Todos' },
+  { value: 'issues', label: msg('Con problema') },
+  { value: 'all', label: msg('Todos') },
 ]
 
 /** Opciones booleanas de la estrategia, con su significado en texto legible. */
 const STRATEGY_FLAGS: { key: keyof Pick<RepricerStrategy, 'enable_buybox_meet_external' | 'enable_for_promotion' | 'restore_seller_price_without_target' | 'compare_with_3p_offer_only'>; label: string }[] = [
-  { key: 'enable_buybox_meet_external', label: 'Iguala precios externos para ganar el Buy Box' },
-  { key: 'enable_for_promotion', label: 'Actúa también en promociones' },
-  { key: 'restore_seller_price_without_target', label: 'Restaura tu precio si no hay objetivo' },
-  { key: 'compare_with_3p_offer_only', label: 'Compara solo contra ofertas de terceros' },
+  { key: 'enable_buybox_meet_external', label: msg('Iguala precios externos para ganar el Buy Box') },
+  { key: 'enable_for_promotion', label: msg('Actúa también en promociones') },
+  { key: 'restore_seller_price_without_target', label: msg('Restaura tu precio si no hay objetivo') },
+  { key: 'compare_with_3p_offer_only', label: msg('Compara solo contra ofertas de terceros') },
 ]
 
 const RULE_NAME_KEYS = ['strategyType', 'repricerStrategyType', 'type', 'name', 'strategy'] as const
@@ -105,7 +106,7 @@ type FloorPoint = { id: string; label: string; x: number; y: number; kind: Repri
  * mayor que lo que se cobra. Verde = sin problema; los demás colores son el tipo de problema.
  */
 function FloorBubble({ points, height = 340 }: { points: FloorPoint[]; height?: number }) {
-  if (!points.length) return <EmptyChart>Ningún SKU asignado tiene precio realizado y piso real calculables.</EmptyChart>
+  if (!points.length) return <EmptyChart>{t('Ningún SKU asignado tiene precio realizado y piso real calculables.')}</EmptyChart>
   const top = Math.max(1, ...points.map((p) => Math.max(p.x, p.y)))
   const kinds = [...ISSUE_ORDER, OK_KEY] as const
   const color = (k: FloorPoint['kind']) => (k === OK_KEY ? COLOR.good : ISSUE[k].color)
@@ -123,7 +124,7 @@ function FloorBubble({ points, height = 340 }: { points: FloorPoint[]; height?: 
           ))}
         <span className="text-muted-foreground flex items-center gap-1.5">
           <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400" />
-          Equilibrio (cobrado = mínimo)
+          {t('Equilibrio (cobrado = mínimo)')}
         </span>
       </div>
       <ResponsiveContainer width="100%" height={height}>
@@ -142,10 +143,10 @@ function FloorBubble({ points, height = 340 }: { points: FloorPoint[]; height?: 
                 <TipBox
                   title={p.label}
                   rows={[
-                    { label: 'Precio realizado', value: money(p.x) },
-                    { label: 'Precio mínimo real', value: money(p.y) },
-                    { label: 'Falta para el piso', value: money(p.gap) },
-                    { label: 'Estado', value: label(p.kind), color: color(p.kind) },
+                    { label: t('Precio realizado'), value: money(p.x) },
+                    { label: t('Precio mínimo real'), value: money(p.y) },
+                    { label: t('Falta para el piso'), value: money(p.gap) },
+                    { label: t('Estado'), value: label(p.kind), color: color(p.kind) },
                   ]}
                 />
               )
@@ -171,11 +172,11 @@ function StrategiesTable({ strategies }: { strategies: RepricerStrategy[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Estrategia</TableHead>
-          <TableHead>Tipo</TableHead>
-          <TableHead>Estado</TableHead>
-          <TableHead className="text-right">SKU asignados</TableHead>
-          <TableHead>Reglas</TableHead>
+          <TableHead>{t('Estrategia')}</TableHead>
+          <TableHead>{t('Tipo')}</TableHead>
+          <TableHead>{t('Estado')}</TableHead>
+          <TableHead className="text-right">{t('SKU asignados')}</TableHead>
+          <TableHead>{t('Reglas')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -186,7 +187,7 @@ function StrategiesTable({ strategies }: { strategies: RepricerStrategy[] }) {
             <TableCell>
               <Pill label={s.enabled ? 'Activa' : 'Inactiva'} className={s.enabled ? PILL.green : PILL.slate} />
             </TableCell>
-            <TableCell className="text-right" title={`${count(s.assigned_in_report)} aparecen en el último reporte ITEM`}>
+            <TableCell className="text-right" title={t('{{count}} aparecen en el último reporte ITEM', { count: count(s.assigned_in_report) })}>
               {count(s.assigned_count)}
             </TableCell>
             <TableCell>
@@ -194,8 +195,8 @@ function StrategiesTable({ strategies }: { strategies: RepricerStrategy[] }) {
                 {STRATEGY_FLAGS.map((f) => (
                   <li key={f.key} className={s[f.key] ? '' : 'text-muted-foreground'}>
                     <span aria-hidden="true">{s[f.key] ? '✓' : s[f.key] === false ? '✗' : '·'}</span>{' '}
-                    <span className="sr-only">{s[f.key] ? 'Sí: ' : s[f.key] === false ? 'No: ' : 'Sin dato: '}</span>
-                    {f.label}
+                    <span className="sr-only">{s[f.key] ? t('Sí:') : s[f.key] === false ? 'No: ' : 'Sin dato: '}</span>
+                    {t(f.label)}
                   </li>
                 ))}
               </ul>
@@ -213,20 +214,20 @@ function AssignedTable({ rows }: { rows: RepricerAssignedSku[] }) {
       <TableHeader>
         <TableRow>
           <TableHead>SKU</TableHead>
-          <TableHead>Estrategia</TableHead>
-          <TableHead className="text-right">Precio actual</TableHead>
-          <TableHead className="text-right">Piso repricer</TableHead>
-          <TableHead className="text-right">Piso real</TableHead>
-          <TableHead className="text-right">Realizado</TableHead>
-          <TableHead className="text-right">Falta</TableHead>
-          <TableHead>Problema</TableHead>
+          <TableHead>{t('Estrategia')}</TableHead>
+          <TableHead className="text-right">{t('Precio actual')}</TableHead>
+          <TableHead className="text-right">{t('Piso repricer')}</TableHead>
+          <TableHead className="text-right">{t('Piso real')}</TableHead>
+          <TableHead className="text-right">{t('Realizado')}</TableHead>
+          <TableHead className="text-right">{t('Falta')}</TableHead>
+          <TableHead>{t('Problema')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.length === 0 && (
           <TableRow>
             <TableCell colSpan={8} className="text-muted-foreground py-8 text-center">
-              Ningún SKU asignado tiene problemas.
+              {t('Ningún SKU asignado tiene problemas.')}
             </TableCell>
           </TableRow>
         )}
@@ -248,7 +249,7 @@ function AssignedTable({ rows }: { rows: RepricerAssignedSku[] }) {
                   <Pill label={ISSUE[a.issue.type].label} className={ISSUE[a.issue.type].pill} />
                 </span>
               ) : (
-                <span className="text-muted-foreground text-xs">Sin problema</span>
+                <span className="text-muted-foreground text-xs">{t('Sin problema')}</span>
               )}
             </TableCell>
           </TableRow>
@@ -291,51 +292,50 @@ export function WalmartRepricer() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Repricer de Walmart</h1>
+        <h1 className="text-2xl font-semibold">{t('Repricer de Walmart')}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
         <Hint>
-          El riesgo: el repricer puede bajar el precio por debajo de lo que te deja ganar. Aquí se compara el piso que tiene configurado cada SKU contra el precio mínimo real, que incluye costo, comisión, reembolsos y el
-          envío real de las etiquetas de Redo.
+          {t('El riesgo: el repricer puede bajar el precio por debajo de lo que te deja ganar. Aquí se compara el piso que tiene configurado cada SKU contra el precio mínimo real, que incluye costo, comisión, reembolsos y el envío real de las etiquetas de Redo.')}
         </Hint>
       </header>
 
       <ErrorAlert message={data.error} />
 
-      {report && <Callout tone={report.link.available ? 'info' : 'warning'}>{report.link.note} <span className="opacity-70">Fuente: {report.link.source}.</span></Callout>}
+      {report && <Callout tone={report.link.available ? 'info' : 'warning'}>{t(report.link.note)} <span className="opacity-70">{t('Fuente: {{source}}.', { source: report.link.source })}</span></Callout>}
 
-      <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Estrategias" value={summary ? count(summary.strategies) : placeholder} hint={summary ? `${count(summary.enabled)} activas` : undefined} />
-        <Kpi title="SKU asignados" value={summary ? count(summary.assigned_total) : placeholder} hint={summary ? `${count(summary.assigned_in_report)} aparecen en el reporte ITEM` : undefined} />
+      <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi title={t('Estrategias')} value={summary ? count(summary.strategies) : placeholder} hint={summary ? `${count(summary.enabled)} activas` : undefined} />
+        <Kpi title={t('SKU asignados')} value={summary ? count(summary.assigned_total) : placeholder} hint={summary ? `${count(summary.assigned_in_report)} aparecen en el reporte ITEM` : undefined} />
         <Kpi
-          title="SKU con problema"
+          title={t('SKU con problema')}
           value={summary ? count(summary.with_issue) : placeholder}
           hint={summary ? `de ${count(summary.assigned_in_report)} analizados` : undefined}
           className={summary && summary.with_issue > 0 ? 'text-red-600' : ''}
         />
         <Kpi
-          title="Brecha contra el mínimo real"
+          title={t('Brecha contra el mínimo real')}
           value={summary ? money(avgGap) : placeholder}
           hint={maxGap != null ? `Promedio por SKU con problema · la mayor es ${money(maxGap)}` : 'Dólares que faltan para llegar al piso'}
           className={avgGap != null && avgGap > 0 ? 'text-red-600' : ''}
         />
       </section>
 
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
 
       {report && (
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Estrategias</CardTitle>
+              <CardTitle className="text-base">{t('Estrategias')}</CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
-              {report.strategies.length === 0 ? <EmptyChart>No hay estrategias de repricer sincronizadas.</EmptyChart> : <StrategiesTable strategies={report.strategies} />}
+              {report.strategies.length === 0 ? <EmptyChart>{t('No hay estrategias de repricer sincronizadas.')}</EmptyChart> : <StrategiesTable strategies={report.strategies} />}
             </CardContent>
           </Card>
 
           <ChartCard
-            title="Precio realizado vs precio mínimo real"
-            subtitle="Cada burbuja es un SKU asignado al repricer. Sobre la diagonal el piso real supera lo que se cobra: se pierde dinero."
+            title={t('Precio realizado vs precio mínimo real')}
+            subtitle={t('Cada burbuja es un SKU asignado al repricer. Sobre la diagonal el piso real supera lo que se cobra: se pierde dinero.')}
             csv={points.map((p) => ({ sku: p.id, precio_realizado: p.x.toFixed(2), precio_minimo_real: p.y.toFixed(2), falta_para_el_piso: p.gap?.toFixed(2), estado: p.kind === OK_KEY ? 'Sin problema' : ISSUE[p.kind].label }))}
             filename="walmart-repricer-dispersion"
           >
@@ -345,17 +345,17 @@ export function WalmartRepricer() {
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-3">
               <div>
-                <CardTitle className="text-base">SKU asignados</CardTitle>
+                <CardTitle className="text-base">{t('SKU asignados')}</CardTitle>
                 <ul className="text-muted-foreground mt-1 space-y-0.5 text-xs">
                   {ISSUE_ORDER.map((tt) => (
                     <li key={tt}>
-                      <strong>{ISSUE[tt].label}:</strong> {ISSUE[tt].explain}
+                      <strong>{t(ISSUE[tt].label)}:</strong> {ISSUE[tt].explain}
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Segmented label="Filtrar SKU" value={view} options={VIEW_OPTIONS.map((o) => ({ ...o, count: o.value === 'issues' ? issues.length : assigned.length }))} onChange={setView} />
+                <Segmented label={t('Filtrar SKU')} value={view} options={VIEW_OPTIONS.map((o) => ({ ...o, count: o.value === 'issues' ? issues.length : assigned.length }))} onChange={setView} />
                 <Button type="button" variant="outline" size="sm" onClick={() => downloadCsv('walmart-repricer-sku.csv', visible.map(csvRow))} disabled={!visible.length}>
                   <Download className="mr-1 size-4" /> CSV
                 </Button>

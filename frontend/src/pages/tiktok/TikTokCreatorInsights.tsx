@@ -26,6 +26,7 @@ import { NO_CATEGORY, OPPORTUNITIES_TAB, rateText, relatesToOurCatalog, storePen
 import { CreatorProductPanel } from './tiktokCreatorPanel'
 import { CoverageNotice, OpportunityBadges, ScoreBar } from './tiktokCreatorUi'
 import { NO_VALUE, shortDate } from './tiktokFormat'
+import { msg, t } from '@/i18n'
 
 type CategoryMetric = 'products' | 'commission'
 
@@ -34,18 +35,18 @@ const CATEGORY_LABEL_MAX = 24
 const TITLE_MAX = 48
 const FRACTION_TO_PERCENT = 100
 const CATEGORY_METRICS: { value: CategoryMetric; label: string }[] = [
-  { value: 'products', label: 'Cantidad de productos' },
-  { value: 'commission', label: 'Comisión promedio' },
+  { value: 'products', label: msg('Cantidad de productos') },
+  { value: 'commission', label: msg('Comisión promedio') },
 ]
 
 /** Tramos de comisión en puntos porcentuales: [desde, hasta). El último no tiene tope. */
 const COMMISSION_BUCKETS: { from: number; to: number; label: string }[] = [
-  { from: 0, to: 5, label: 'Menos de 5 %' },
+  { from: 0, to: 5, label: msg('Menos de 5 %') },
   { from: 5, to: 10, label: '5 – 10 %' },
   { from: 10, to: 15, label: '10 – 15 %' },
   { from: 15, to: 20, label: '15 – 20 %' },
   { from: 20, to: 30, label: '20 – 30 %' },
-  { from: 30, to: Infinity, label: '30 % o más' },
+  { from: 30, to: Infinity, label: msg('30 % o más') },
 ]
 
 const GROUP_EQUIVALENT = 'Ya vendemos algo así'
@@ -92,15 +93,15 @@ function CategoryChart({ categories, onSelect }: { categories: CategorySummary[]
   const isProducts = metric === 'products'
   return (
     <ChartCard
-      title="Oportunidades por categoría"
+      title={t('Oportunidades por categoría')}
       subtitle={onSelect ? 'Un clic en una barra abre las oportunidades de esa categoría.' : `Las ${MAX_CATEGORIES} categorías con más productos.`}
       filename="tiktok-creator-categorias"
       csv={categories.map((c) => ({ Categoría: c.category, Productos: c.products, 'Comisión promedio (%)': c.avg_commission_rate == null ? null : Number((c.avg_commission_rate * FRACTION_TO_PERCENT).toFixed(2)), 'Afines a nuestro negocio': c.affine }))}
-      actions={<Segmented value={metric} options={CATEGORY_METRICS} onChange={setMetric} label="Métrica por categoría" />}
+      actions={<Segmented value={metric} options={CATEGORY_METRICS} onChange={setMetric} label={t('Métrica por categoría')} />}
     >
       <HBarChart
         rows={rows}
-        series={isProducts ? [{ key: 'products', label: 'Productos' }] : [{ key: 'commission', label: 'Comisión promedio' }]}
+        series={isProducts ? [{ key: 'products', label: t('Productos') }] : [{ key: 'commission', label: t('Comisión promedio') }]}
         format={isProducts ? count : (v) => pct1(v)}
         labelWidth={150}
         onRowClick={onSelect ? (row) => row.id !== NO_CATEGORY && onSelect(row.id) : undefined}
@@ -118,7 +119,7 @@ function ChangeList({ title, rows, total, format }: { title: string; rows: Chang
         {title} ({count(total)})
       </h3>
       {rows.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Sin cambios.</p>
+        <p className="text-muted-foreground text-sm">{t('Sin cambios.')}</p>
       ) : (
         <ul className="divide-y text-sm">
           {rows.map((r) => {
@@ -146,21 +147,19 @@ function ChangesBlock({ changes }: { changes: HistoryChanges }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Cambios desde la foto anterior</CardTitle>
+        <CardTitle>{t('Cambios desde la foto anterior')}</CardTitle>
         {changes.available && changes.from && changes.to && (
-          <p className="text-muted-foreground text-xs">
-            Entre las fotos semanales del {shortDate(changes.from)} y del {shortDate(changes.to)}. Se muestran los cambios más grandes.
-          </p>
+          <p className="text-muted-foreground text-xs">{t('Entre las fotos semanales del {{shortDate}} y del {{shortDate2}}. Se muestran los cambios más grandes.', { shortDate: shortDate(changes.from), shortDate2: shortDate(changes.to) })}</p>
         )}
       </CardHeader>
       <CardContent>
         {changes.available ? (
           <div className="grid gap-6 lg:grid-cols-2">
-            <ChangeList title="Precio" rows={changes.price} total={changes.price_count ?? changes.price.length} format={(v) => money(v)} />
-            <ChangeList title="Comisión" rows={changes.commission} total={changes.commission_count ?? changes.commission.length} format={(v) => pct1(v)} />
+            <ChangeList title={t('Precio')} rows={changes.price} total={changes.price_count ?? changes.price.length} format={(v) => money(v)} />
+            <ChangeList title={t('Comisión')} rows={changes.commission} total={changes.commission_count ?? changes.commission.length} format={(v) => pct1(v)} />
           </div>
         ) : (
-          <EmptyChart>{changes.reason ?? 'Todavía no hay dos fotos semanales para comparar.'}</EmptyChart>
+          <EmptyChart>{changes.reason ?? t('Todavía no hay dos fotos semanales para comparar.')}</EmptyChart>
         )}
       </CardContent>
     </Card>
@@ -170,8 +169,8 @@ function ChangesBlock({ changes }: { changes: HistoryChanges }) {
 function TopList({ items, onOpen }: { items: CreatorOpportunity[]; onOpen: (p: CreatorOpportunity) => void }) {
   return (
     <ChartCard
-      title="Top 10 oportunidades"
-      subtitle="Mejor puntaje del catálogo cargado; un clic muestra el detalle."
+      title={t('Top 10 oportunidades')}
+      subtitle={t('Mejor puntaje del catálogo cargado; un clic muestra el detalle.')}
       filename="tiktok-creator-top10"
       csv={items.map((p) => ({ Producto: p.title, Categoría: p.category, 'Comisión (%)': p.commission_rate == null ? null : Number((p.commission_rate * FRACTION_TO_PERCENT).toFixed(2)), Puntaje: p.score }))}
     >
@@ -202,14 +201,12 @@ function TopList({ items, onOpen }: { items: CreatorOpportunity[]; onOpen: (p: C
 function Limitations({ suspect, sample }: { suspect: number; sample: OpportunitiesResponse | null }) {
   return (
     <Callout tone="info">
-      <p className="mb-1 font-medium">Limitaciones de esta lectura</p>
+      <p className="mb-1 font-medium">{t('Limitaciones de esta lectura')}</p>
       <ul className="list-disc space-y-0.5 pl-5">
-        <li>El catálogo puede estar cargado solo en parte: TikTok entrega 20 productos por consulta y muestra como máximo 10.000.</li>
-        <li>Se excluyeron {count(suspect)} producto(s) con datos de prueba (precios o unidades imposibles); no entran en ningún cálculo.</li>
-        <li>
-          La distribución de comisiones y el mapa de burbujas usan los {count(Math.min(MAX_LIMIT, sample?.total ?? MAX_LIMIT))} productos con mejor puntaje, no todo el catálogo.
-        </li>
-        <li>Las unidades vendidas son acumuladas desde que existe el producto, no del último mes.</li>
+        <li>{t('El catálogo puede estar cargado solo en parte: TikTok entrega 20 productos por consulta y muestra como máximo 10.000.')}</li>
+        <li>{t('Se excluyeron {{count}} producto(s) con datos de prueba (precios o unidades imposibles); no entran en ningún cálculo.', { count: count(suspect) })}</li>
+        <li>{t('La distribución de comisiones y el mapa de burbujas usan los {{count}} productos con mejor puntaje, no todo el catálogo.', { count: count(Math.min(MAX_LIMIT, sample?.total ?? MAX_LIMIT)) })}</li>
+        <li>{t('Las unidades vendidas son acumuladas desde que existe el producto, no del último mes.')}</li>
       </ul>
     </Callout>
   )
@@ -234,36 +231,36 @@ export function TikTokCreatorInsights({ onOpenTab }: { onOpenTab?: (tab: string)
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Panorama del catálogo de afiliados" scope={scope} note="Cuenta de creador propia. Solo lectura." />
+      <PageTitle title={t('Panorama del catálogo de afiliados')} scope={scope} note={t('Cuenta de creador propia. Solo lectura.')} />
 
       <ErrorAlert message={status.error ?? summary.error ?? sample.error} />
-      {(summary.loading || sample.loading) && !s && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {(summary.loading || sample.loading) && !s && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
       <CoverageNotice status={status.data} />
 
       {s && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi title="Productos analizados" value={count(s.products)} hint="cargados, sin datos de prueba" />
-            <Kpi title="Comisión promedio" value={pct1(s.avg_commission_rate)} />
-            <Kpi title="Nuevos esta semana" value={count(s.new_this_week.count)} />
-            <Kpi title="Datos sospechosos excluidos" value={count(s.suspect_products)} className={s.suspect_products > 0 ? 'text-red-600' : ''} />
+            <Kpi title={t('Productos analizados')} value={count(s.products)} hint={t('cargados, sin datos de prueba')} />
+            <Kpi title={t('Comisión promedio')} value={pct1(s.avg_commission_rate)} />
+            <Kpi title={t('Nuevos esta semana')} value={count(s.new_this_week.count)} />
+            <Kpi title={t('Datos sospechosos excluidos')} value={count(s.suspect_products)} className={s.suspect_products > 0 ? 'text-red-600' : ''} />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
             <CategoryChart categories={s.by_category} onSelect={onOpenTab ? openCategory : undefined} />
             <ChartCard
-              title="Distribución de comisiones"
-              subtitle="Cuántos productos hay en cada tramo de comisión (los 200 mejores por puntaje)."
+              title={t('Distribución de comisiones')}
+              subtitle={t('Cuántos productos hay en cada tramo de comisión (los 200 mejores por puntaje).')}
               filename="tiktok-creator-comisiones"
               csv={histogram.map((h) => ({ Tramo: h.bucket, Productos: h.products }))}
             >
-              <ComboChart data={histogram} xKey="bucket" series={[{ key: 'products', label: 'Productos', type: 'bar' }]} leftFormat={count} />
+              <ComboChart data={histogram} xKey="bucket" series={[{ key: 'products', label: t('Productos'), type: 'bar' }]} leftFormat={count} />
             </ChartCard>
           </div>
 
           <ChartCard
-            title="Comisión frente a unidades vendidas"
-            subtitle="Cada burbuja es un producto: el tamaño es el precio y el color indica su afinidad con nuestro negocio."
+            title={t('Comisión frente a unidades vendidas')}
+            subtitle={t('Cada burbuja es un producto: el tamaño es el precio y el color indica su afinidad con nuestro negocio.')}
             filename="tiktok-creator-burbujas"
             csv={points.map((p) => ({ Producto: p.label, 'Comisión (%)': Number(p.x.toFixed(2)), Unidades: p.y, Precio: p.z, Afinidad: p.group }))}
           >
@@ -276,7 +273,7 @@ export function TikTokCreatorInsights({ onOpenTab }: { onOpenTab?: (tab: string)
           </div>
 
           <Limitations suspect={s.suspect_products} sample={sample.data} />
-          <Hint>Las flechas verdes indican subida y las rojas bajada respecto a la foto semanal anterior.</Hint>
+          <Hint>{t('Las flechas verdes indican subida y las rojas bajada respecto a la foto semanal anterior.')}</Hint>
         </>
       )}
 

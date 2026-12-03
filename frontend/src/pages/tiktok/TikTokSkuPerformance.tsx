@@ -16,6 +16,7 @@ import { useAsync } from '@/lib/useAsync'
 import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead, type SortState } from '../walmart/walmartUi'
 import { clip, MARGIN_GOOD, marginClass, matchesSearch } from './tiktokCatalogFormat'
 import { NO_VALUE } from './tiktokFormat'
+import { msg, t } from '@/i18n'
 
 type SortKey = 'seller_sku' | 'title' | 'master_sku' | 'gmv' | 'orders' | 'units_sold' | 'profit' | 'profit_per_unit' | 'margin'
 
@@ -28,8 +29,8 @@ const GROUP_HEALTHY = `Margen desde ${MARGIN_GOOD * 100}%`
 const GROUP_LOW = 'Margen bajo o negativo'
 
 const SERIES = [
-  { key: 'gmv', label: 'GMV' },
-  { key: 'profit', label: 'Utilidad' },
+  { key: 'gmv', label: msg('GMV') },
+  { key: 'profit', label: msg('Utilidad') },
 ]
 const skuName = (r: { seller_sku: string | null; sku_id: string }) => r.seller_sku ?? r.sku_id
 
@@ -89,34 +90,33 @@ export function TikTokSkuPerformance() {
   return (
     <div className="space-y-6">
       <PageTitle
-        title="Rendimiento por SKU"
+        title={t('Rendimiento por SKU')}
         scope={scope}
         note={d?.window ? `Foto del ${d.window.snapshot_date} (ventana ${d.window.start} a ${d.window.end})` : undefined}
       />
 
       <ErrorAlert message={state.error} />
-      {state.loading && !d && <div className="text-muted-foreground text-sm">Cargando…</div>}
-      {d && !d.available && <Callout tone="info">Todavía no hay datos de rendimiento por SKU de TikTok Shop. Aparecerán tras la próxima sincronización.</Callout>}
+      {state.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
+      {d && !d.available && <Callout tone="info">{t('Todavía no hay datos de rendimiento por SKU de TikTok Shop. Aparecerán tras la próxima sincronización.')}</Callout>}
 
       {s && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi title="SKU con ventas" value={count(s.skus)} />
+            <Kpi title={t('SKU con ventas')} value={count(s.skus)} />
             <Kpi title="GMV" value={money(s.gmv)} />
-            <Kpi title="Unidades" value={count(s.units_sold)} />
-            <Kpi title="Sin SKU maestro" value={count(s.unlinked)} hint="sin utilidad real calculable" className={s.unlinked > 0 ? 'text-amber-600' : ''} />
+            <Kpi title={t('Unidades')} value={count(s.units_sold)} />
+            <Kpi title={t('Sin SKU maestro')} value={count(s.unlinked)} hint={t('sin utilidad real calculable')} className={s.unlinked > 0 ? 'text-amber-600' : ''} />
           </div>
 
           {s.unlinked > 0 && (
             <Callout tone="warning">
-              {count(s.unlinked)} SKU de TikTok no están vinculados a un SKU maestro, por eso no muestran utilidad ni margen. Vincúlalos con un alias de SKU para ver su rentabilidad real.
-            </Callout>
+              {t('{{count}} SKU de TikTok no están vinculados a un SKU maestro, por eso no muestran utilidad ni margen. Vincúlalos con un alias de SKU para ver su rentabilidad real.', { count: count(s.unlinked) })}</Callout>
           )}
 
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="GMV y utilidad por SKU"
-              subtitle={`Los ${TOP_BARS} SKU con más GMV. La utilidad es lo ya liquidado; sin SKU maestro no hay barra.`}
+              title={t('GMV y utilidad por SKU')}
+              subtitle={t('Los {{TOP_BARS}} SKU con más GMV. La utilidad es lo ya liquidado; sin SKU maestro no hay barra.', { TOP_BARS })}
               filename="tiktok-sku-gmv-utilidad"
               csv={skus.slice(0, TOP_BARS).map((r) => ({ SKU: skuName(r), GMV: r.gmv, Utilidad: r.profit }))}
             >
@@ -124,8 +124,8 @@ export function TikTokSkuPerformance() {
             </ChartCard>
 
             <ChartCard
-              title="Unidades frente a margen"
-              subtitle="Tamaño = GMV. Rojo: margen bajo o negativo. Solo SKU con utilidad real."
+              title={t('Unidades frente a margen')}
+              subtitle={t('Tamaño = GMV. Rojo: margen bajo o negativo. Solo SKU con utilidad real.')}
               filename="tiktok-sku-unidades-margen"
               csv={bubbles.map((b) => ({ SKU: b.label, Unidades: b.x, Margen: b.y, GMV: b.z }))}
             >
@@ -135,9 +135,9 @@ export function TikTokSkuPerformance() {
 
           <Card>
             <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <CardTitle>Detalle por SKU</CardTitle>
+              <CardTitle>{t('Detalle por SKU')}</CardTitle>
               <div className="flex flex-wrap items-center gap-2">
-                <SearchBox value={search} onChange={setSearch} placeholder="Buscar SKU o producto" />
+                <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar SKU o producto')} />
                 <CsvButton filename="tiktok-rendimiento-sku.csv" rows={csvRows} />
               </div>
             </CardHeader>
@@ -146,21 +146,21 @@ export function TikTokSkuPerformance() {
                 <TableHeader>
                   <TableRow>
                     <SortHead sortKey="seller_sku" label="SKU" sort={sort} onSort={onSort} right={false} />
-                    <SortHead sortKey="title" label="Producto" sort={sort} onSort={onSort} right={false} />
-                    <SortHead sortKey="master_sku" label="SKU maestro" sort={sort} onSort={onSort} right={false} />
+                    <SortHead sortKey="title" label={t('Producto')} sort={sort} onSort={onSort} right={false} />
+                    <SortHead sortKey="master_sku" label={t('SKU maestro')} sort={sort} onSort={onSort} right={false} />
                     <SortHead sortKey="gmv" label="GMV" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="orders" label="Órdenes" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="units_sold" label="Unidades" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="profit" label="Utilidad" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="profit_per_unit" label="Utilidad/unidad" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="margin" label="Margen" sort={sort} onSort={onSort} />
+                    <SortHead sortKey="orders" label={t('Órdenes')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="units_sold" label={t('Unidades')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="profit" label={t('Utilidad')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="profit_per_unit" label={t('Utilidad/unidad')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="margin" label={t('Margen')} sort={sort} onSort={onSort} />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={9} className="text-muted-foreground py-8 text-center">
-                        Ningún SKU coincide con la búsqueda.
+                        {t('Ningún SKU coincide con la búsqueda.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -175,7 +175,7 @@ export function TikTokSkuPerformance() {
                             {r.master_name && <div className="text-muted-foreground text-xs">{clip(r.master_name, 30)}</div>}
                           </>
                         ) : (
-                          <span className="text-amber-700 text-xs">Sin vincular</span>
+                          <span className="text-amber-700 text-xs">{t('Sin vincular')}</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-medium">{money(r.gmv)}</TableCell>
@@ -191,7 +191,7 @@ export function TikTokSkuPerformance() {
             </CardContent>
           </Card>
 
-          <Hint>El GMV es la demanda de TikTok; la utilidad, utilidad por unidad y margen salen de lo ya liquidado del SKU maestro vinculado.</Hint>
+          <Hint>{t('El GMV es la demanda de TikTok; la utilidad, utilidad por unidad y margen salen de lo ya liquidado del SKU maestro vinculado.')}</Hint>
         </>
       )}
     </div>

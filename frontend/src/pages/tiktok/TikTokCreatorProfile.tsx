@@ -19,6 +19,7 @@ import { useAsync } from '@/lib/useAsync'
 import { PageTitle } from '../walmart/walmartUi'
 import { Fact, ProductImage } from './tiktokCatalogUi'
 import { NO_VALUE, shortDateTime } from './tiktokFormat'
+import { msg, t } from '@/i18n'
 
 const REAUTH_HEADLINE = 'Hay que volver a autorizar la cuenta de creador'
 const REAUTH_STEPS: readonly string[] = [
@@ -46,10 +47,10 @@ const COVERAGE_PARTIAL_WHY =
   'La API de TikTok entrega el catálogo de 20 en 20 y solo deja ver hasta el tope de productos por consulta; lo que queda fuera de ese tope no se puede cargar. Por eso la cobertura puede ser parcial.'
 
 const EXPIRY_PILL: Record<ExpiryTone, { label: string; className: string }> = {
-  ok: { label: 'Vigente', className: PILL.green },
-  soon: { label: 'Vence pronto', className: PILL.amber },
-  expired: { label: 'Vencido', className: PILL.red },
-  unknown: { label: 'Sin dato', className: PILL.slate },
+  ok: { label: msg('Vigente'), className: PILL.green },
+  soon: { label: msg('Vence pronto'), className: PILL.amber },
+  expired: { label: msg('Vencido'), className: PILL.red },
+  unknown: { label: msg('Sin dato'), className: PILL.slate },
 }
 
 const daysText = ({ daysLeft, tone }: Expiry): string => {
@@ -60,10 +61,10 @@ const daysText = ({ daysLeft, tone }: Expiry): string => {
 
 function ConnectionPills({ status }: { status: CreatorStatus }) {
   const state = status.needs_reauth
-    ? { label: 'Hay que volver a autorizar', className: PILL.amber }
+    ? { label: t('Hay que volver a autorizar'), className: PILL.amber }
     : status.connected
-      ? { label: 'Conectado', className: PILL.green }
-      : { label: 'Sin conexión', className: PILL.slate }
+      ? { label: t('Conectado'), className: PILL.green }
+      : { label: t('Sin conexión'), className: PILL.slate }
   return (
     <div className="flex flex-wrap gap-2">
       <Pill label={status.configured ? 'Autorización guardada' : 'Falta la autorización'} className={status.configured ? PILL.green : PILL.red} />
@@ -106,19 +107,19 @@ function ConnectionCard({ status }: { status: CreatorStatus }) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">Estado de la conexión</CardTitle>
+        <CardTitle className="text-base">{t('Estado de la conexión')}</CardTitle>
         <ConnectionPills status={status} />
       </CardHeader>
       <CardContent className="space-y-4">
-        {status.needs_reauth ? <ReauthNotice message={status.message} /> : <Callout tone="info">{status.message}</Callout>}
+        {status.needs_reauth ? <ReauthNotice message={status.message} /> : <Callout tone="info">{t(status.message)}</Callout>}
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-          <ExpiryFact label="El acceso vence" iso={status.tokens?.access_expires_at} />
-          <ExpiryFact label="La autorización vence" iso={status.tokens?.refresh_expires_at} />
-          <Fact label="Última sincronización ligera" value={shortDateTime(status.last_light_sync_at)} />
-          <Fact label="Última sincronización completa" value={shortDateTime(status.last_full_sync_at)} />
-          <Fact label="Próxima sincronización completa" value={shortDateTime(status.next_full_due_at)} />
+          <ExpiryFact label={t('El acceso vence')} iso={status.tokens?.access_expires_at} />
+          <ExpiryFact label={t('La autorización vence')} iso={status.tokens?.refresh_expires_at} />
+          <Fact label={t('Última sincronización ligera')} value={shortDateTime(status.last_light_sync_at)} />
+          <Fact label={t('Última sincronización completa')} value={shortDateTime(status.last_full_sync_at)} />
+          <Fact label={t('Próxima sincronización completa')} value={shortDateTime(status.next_full_due_at)} />
         </dl>
-        {status.last_run?.error && <Callout tone="warning">La última sincronización terminó con un aviso: {status.last_run.error}</Callout>}
+        {status.last_run?.error && <Callout tone="warning">{t('La última sincronización terminó con un aviso: {{error}}', { error: status.last_run.error })}</Callout>}
       </CardContent>
     </Card>
   )
@@ -130,18 +131,18 @@ function CoverageCard({ coverage }: { coverage: CreatorCoverage }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Catálogo de afiliados cargado</CardTitle>
+        <CardTitle className="text-base">{t('Catálogo de afiliados cargado')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-2xl font-semibold tabular-nums">{fraction === null ? NO_VALUE : percent(fraction)}</span>
           <span className="text-muted-foreground text-sm">
-            {count(coverage.loaded)} cargados de {count(coverage.total)} · tope visible {count(coverage.visible_cap)}
+            {t('{{count}} cargados de {{count2}} · tope visible {{count3}}', { count: count(coverage.loaded), count2: count(coverage.total), count3: count(coverage.visible_cap) })}
           </span>
         </div>
         <div
           role="progressbar"
-          aria-label="Cobertura del catálogo cargado"
+          aria-label={t('Cobertura del catálogo cargado')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={fraction === null ? undefined : Math.round(fraction * 100)}
@@ -150,7 +151,7 @@ function CoverageCard({ coverage }: { coverage: CreatorCoverage }) {
           <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(fraction ?? 0) * 100}%` }} />
         </div>
         {partial && <Callout tone="info">{COVERAGE_PARTIAL_WHY}</Callout>}
-        <Hint>{coverage.note}</Hint>
+        <Hint>{t(coverage.note)}</Hint>
       </CardContent>
     </Card>
   )
@@ -160,17 +161,17 @@ function ProfileCard({ profile }: { profile: CreatorProfileData }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Perfil</CardTitle>
+        <CardTitle className="text-base">{t('Perfil')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <ProductImage src={profile.avatar_url} title={profile.username} className="size-20" />
         <dl className="grid flex-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-          <Fact label="Usuario" value={profile.username ? `@${profile.username}` : NO_VALUE} />
-          <Fact label="Tipo de cuenta" value={[profile.user_type, profile.seller_type].filter(Boolean).join(' · ') || NO_VALUE} />
-          <Fact label="Región de registro" value={profile.register_region ?? NO_VALUE} />
-          <Fact label="Región de selección" value={profile.selection_region ?? NO_VALUE} />
-          <Fact label="Productos en el catálogo" value={count(profile.catalog_total)} />
-          <Fact label="Productos en la vitrina" value={count(profile.showcase_total)} />
+          <Fact label={t('Usuario')} value={profile.username ? `@${profile.username}` : NO_VALUE} />
+          <Fact label={t('Tipo de cuenta')} value={[profile.user_type, profile.seller_type].filter(Boolean).join(' · ') || NO_VALUE} />
+          <Fact label={t('Región de registro')} value={profile.register_region ?? NO_VALUE} />
+          <Fact label={t('Región de selección')} value={profile.selection_region ?? NO_VALUE} />
+          <Fact label={t('Productos en el catálogo')} value={count(profile.catalog_total)} />
+          <Fact label={t('Productos en la vitrina')} value={count(profile.showcase_total)} />
         </dl>
       </CardContent>
     </Card>
@@ -184,7 +185,7 @@ function PermissionCard({ permission }: { permission: CreatorPermission }) {
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
           <ShieldCheck className="text-muted-foreground size-4" aria-hidden />
-          {permission.label}
+          {t(permission.label)}
         </CardTitle>
         <Pill label={permission.granted ? 'Concedido' : 'No concedido'} className={permission.granted ? PILL.green : PILL.slate} />
       </CardHeader>
@@ -234,10 +235,10 @@ export function TikTokCreatorProfile() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Cuenta de creador" scope={description} note="Tu cuenta de creador de TikTok Shop (afiliados): conexión, perfil y permisos. Solo lectura." />
+      <PageTitle title={t('Cuenta de creador')} scope={description} note={t('Tu cuenta de creador de TikTok Shop (afiliados): conexión, perfil y permisos. Solo lectura.')} />
       <ErrorAlert message={status.error} />
       <ErrorAlert message={profile.error} />
-      {status.loading && !s && <p className="text-muted-foreground text-sm">Cargando…</p>}
+      {status.loading && !s && <p className="text-muted-foreground text-sm">{t('Cargando…')}</p>}
 
       {s && (
         <div className="grid gap-4 xl:grid-cols-2">
@@ -247,12 +248,12 @@ export function TikTokCreatorProfile() {
       )}
 
       {p?.available && p.profile && <ProfileCard profile={p.profile} />}
-      {p && !p.available && <Callout tone="info">Todavía no hay una foto del perfil de creador: aparecerá después de la primera sincronización.</Callout>}
+      {p && !p.available && <Callout tone="info">{t('Todavía no hay una foto del perfil de creador: aparecerá después de la primera sincronización.')}</Callout>}
 
       {p && p.permissions.length > 0 && (
         <section aria-labelledby="creator-permissions" className="space-y-3">
           <h2 id="creator-permissions" className="text-base font-semibold">
-            Permisos de la cuenta
+            {t('Permisos de la cuenta')}
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
             {p.permissions.map((permission) => (
@@ -264,8 +265,8 @@ export function TikTokCreatorProfile() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <GuideList title="Qué puedes hacer con esta cuenta" items={CAN_DO} tone="can" />
-        <GuideList title="Qué NO hace esta app" items={CANNOT_DO} tone="cannot" />
+        <GuideList title={t('Qué puedes hacer con esta cuenta')} items={CAN_DO} tone="can" />
+        <GuideList title={t('Qué NO hace esta app')} items={CANNOT_DO} tone="cannot" />
       </div>
     </div>
   )

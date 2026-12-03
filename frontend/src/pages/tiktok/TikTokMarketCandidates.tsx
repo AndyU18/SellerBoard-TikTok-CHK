@@ -29,6 +29,7 @@ import {
 } from './tiktokMarketFormat'
 import { MarketCreatorPanel } from './tiktokMarketPanel'
 import { CreatorAvatar, MarketBadges, MarketCoverageNotice, MarketFootnotes, MarketScoreBar, PartBars } from './tiktokMarketUi'
+import { t } from '@/i18n'
 
 const DEFAULT_SHORTLIST = 10
 const NAME_MAX = 22
@@ -46,7 +47,7 @@ function CandidateCard({ c, rank, onOpen }: { c: CandidateCreator; rank: number;
             <span className="block truncate text-sm font-medium">{displayName(c)}</span>
             <span className="text-muted-foreground block truncate text-xs">{handleText(c)}</span>
             <span className="text-muted-foreground block text-xs">
-              {followersText(c)} seguidores · GMV {gmvText(c)}
+              {t('{{followersText}} seguidores · GMV {{gmvText}}', { followersText: followersText(c), gmvText: gmvText(c) })}
             </span>
           </span>
         </span>
@@ -54,9 +55,7 @@ function CandidateCard({ c, rank, onOpen }: { c: CandidateCreator; rank: number;
           <MarketBadges c={c} />
           <MarketScoreBar score={c.score} />
           <span className="block text-sm">{candidateReason(c)}</span>
-          <span className="text-muted-foreground block text-xs">
-            Categorías: {categoriesText(c)}. Suma más en {best.map((p) => partLabel(p.name).toLowerCase()).join(' y ')}.
-          </span>
+          <span className="text-muted-foreground block text-xs">{t('Categorías: {{categoriesText}}. Suma más en {{join}}.', { categoriesText: categoriesText(c), join: best.map((p) => partLabel(p.name).toLowerCase()).join(' y ') })}</span>
         </span>
         <PartBars parts={c.score_parts} className="sm:w-56 sm:shrink-0" />
       </button>
@@ -68,24 +67,21 @@ function ScoreExplainer() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Cómo se calcula el puntaje</CardTitle>
+        <CardTitle className="text-base">{t('Cómo se calcula el puntaje')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <p>
-          El puntaje va de 0 a {SCORE_MAX} y es la suma de tres partes. Desde {CANDIDATE_SCORE} puntos un creador es &quot;Candidato&quot;; entre {WATCH_SCORE} y {CANDIDATE_SCORE}, &quot;Vigilar&quot;; por debajo, &quot;Bajo ajuste&quot;.
-        </p>
+        <p>{t('El puntaje va de 0 a {{SCORE_MAX}} y es la suma de tres partes. Desde {{CANDIDATE_SCORE}} puntos un creador es "Candidato"; entre {{WATCH_SCORE}} y {{CANDIDATE_SCORE2}}, "Vigilar"; por debajo, "Bajo ajuste".', { SCORE_MAX, CANDIDATE_SCORE, WATCH_SCORE, CANDIDATE_SCORE2: CANDIDATE_SCORE })}</p>
         <ul className="space-y-2">
           {SCORE_WEIGHTS.map((w) => (
             <li key={w.name} className="rounded-md border p-2">
               <span className="font-medium">
-                {w.label} (hasta {w.weight})
-              </span>
+                {t('{{label}} (hasta {{weight}})', { label: w.label, weight: w.weight })}</span>
               <p className="text-muted-foreground text-xs">{w.what}</p>
             </li>
           ))}
         </ul>
         <p className="text-muted-foreground text-xs">
-          Anti-recomendación: no entra a la lista quien ya recibió muestras y no vendió, quien la política de muestras pausó o cortó, ni quien ya vende con nosotros. La lista solo incluye creadores nuevos, vistos después de la carga inicial.
+          {t('Anti-recomendación: no entra a la lista quien ya recibió muestras y no vendió, quien la política de muestras pausó o cortó, ni quien ya vende con nosotros. La lista solo incluye creadores nuevos, vistos después de la carga inicial.')}
         </p>
       </CardContent>
     </Card>
@@ -95,13 +91,13 @@ function ScoreExplainer() {
 function EmptyShortlist({ onOpenTab }: { onOpenTab?: (tab: string) => void }) {
   return (
     <Callout tone="info">
-      <p className="mb-1 font-medium">Todavía no hay candidatos nuevos, y es lo esperado</p>
+      <p className="mb-1 font-medium">{t('Todavía no hay candidatos nuevos, y es lo esperado')}</p>
       <p>
-        Hoy se hizo la carga inicial del mercado: todos los creadores que entraron en ella cuentan como ya conocidos, no como nuevos. Cuando en las próximas sincronizaciones aparezcan creadores que no estaban y encajen con nuestro negocio, se listarán aquí con la razón de cada uno.
+        {t('Hoy se hizo la carga inicial del mercado: todos los creadores que entraron en ella cuentan como ya conocidos, no como nuevos. Cuando en las próximas sincronizaciones aparezcan creadores que no estaban y encajen con nuestro negocio, se listarán aquí con la razón de cada uno.')}
       </p>
       {onOpenTab && (
         <button type="button" onClick={() => onOpenTab(TAB_CREATORS)} className="mt-2 text-xs underline hover:no-underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
-          Mientras tanto, busca entre todos los creadores cargados
+          {t('Mientras tanto, busca entre todos los creadores cargados')}
         </button>
       )}
     </Callout>
@@ -133,18 +129,18 @@ export function TikTokMarketCandidates({ onOpenTab }: { onOpenTab?: (tab: string
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Candidatos recomendados" scope={scope} note="Los mejores creadores nuevos para colaborar, con la razón de cada uno. Solo lectura." />
+      <PageTitle title={t('Candidatos recomendados')} scope={scope} note={t('Los mejores creadores nuevos para colaborar, con la razón de cada uno. Solo lectura.')} />
 
       <ErrorAlert message={status.error ?? result.error} />
       <MarketCoverageNotice status={status.data} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Kpi title="Candidatos nuevos" value={result.data ? count(total) : NO_VALUE} hint="creadores nuevos con buen puntaje y sin anti-recomendación" />
-        <Kpi title="Mostrando" value={result.data ? count(rows.length) : NO_VALUE} hint={`de un máximo de ${MAX_SHORTLIST}`} />
-        <Kpi title="Mejor puntaje" value={best ? best.score.toFixed(0) : NO_VALUE} hint={best ? displayName(best) : undefined} />
+        <Kpi title={t('Candidatos nuevos')} value={result.data ? count(total) : NO_VALUE} hint={t('creadores nuevos con buen puntaje y sin anti-recomendación')} />
+        <Kpi title={t('Mostrando')} value={result.data ? count(rows.length) : NO_VALUE} hint={t('de un máximo de {{MAX_SHORTLIST}}', { MAX_SHORTLIST })} />
+        <Kpi title={t('Mejor puntaje')} value={best ? best.score.toFixed(0) : NO_VALUE} hint={best ? displayName(best) : undefined} />
       </div>
 
-      {result.loading && !result.data && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {result.loading && !result.data && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
 
       {result.data && rows.length === 0 && <EmptyShortlist onOpenTab={onOpenTab} />}
 
@@ -152,9 +148,9 @@ export function TikTokMarketCandidates({ onOpenTab }: { onOpenTab?: (tab: string
         <>
           <Card>
             <CardHeader className="space-y-3">
-              <CardTitle>Shortlist</CardTitle>
+              <CardTitle>{t('Shortlist')}</CardTitle>
               <div className="flex flex-wrap items-end gap-3">
-                <NumberField label="Cuántos mostrar" value={limit} onCommit={setLimit} min={1} max={MAX_SHORTLIST} />
+                <NumberField label={t('Cuántos mostrar')} value={limit} onCommit={setLimit} min={1} max={MAX_SHORTLIST} />
                 <CsvButton filename="tiktok-mercado-candidatos.csv" rows={rows.map(csvRow)} />
               </div>
             </CardHeader>
@@ -167,14 +163,14 @@ export function TikTokMarketCandidates({ onOpenTab }: { onOpenTab?: (tab: string
             </CardContent>
           </Card>
 
-          <ChartCard title="Comparación de puntajes" subtitle="Puntaje de candidato (0 a 100) de cada creador de la lista." filename="tiktok-mercado-candidatos-puntaje" csv={rows.map(csvRow)}>
-            <HBarChart rows={chartRows} series={[{ key: 'score', label: 'Puntaje' }]} format={(v) => v.toFixed(0)} refLine={CANDIDATE_SCORE} labelWidth={CHART_LABEL_WIDTH} />
+          <ChartCard title={t('Comparación de puntajes')} subtitle={t('Puntaje de candidato (0 a 100) de cada creador de la lista.')} filename="tiktok-mercado-candidatos-puntaje" csv={rows.map(csvRow)}>
+            <HBarChart rows={chartRows} series={[{ key: 'score', label: t('Puntaje') }]} format={(v) => v.toFixed(0)} refLine={CANDIDATE_SCORE} labelWidth={CHART_LABEL_WIDTH} />
           </ChartCard>
         </>
       )}
 
       <ScoreExplainer />
-      <Hint>La línea de referencia del gráfico marca el puntaje desde el que un creador es candidato ({CANDIDATE_SCORE}).</Hint>
+      <Hint>{t('La línea de referencia del gráfico marca el puntaje desde el que un creador es candidato ({{CANDIDATE_SCORE}}).', { CANDIDATE_SCORE })}</Hint>
       <MarketFootnotes />
 
       {selected && <MarketCreatorPanel c={selected} onClose={() => setSelected(null)} onOpenTab={onOpenTab} />}

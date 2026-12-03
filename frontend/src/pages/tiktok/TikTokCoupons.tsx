@@ -16,6 +16,7 @@ import { compareValues } from '@/pages/walmart/walmartSort'
 import { CsvButton, nextSort, SearchBox, SortHead, type SortState } from '@/pages/walmart/walmartUi'
 
 import { dateRange, humanize, NO_VALUE, toMs } from './tiktokFormat'
+import { msg, t } from '@/i18n'
 
 const TOP_RANKING = 12
 const LABEL_MAX = 34
@@ -23,8 +24,8 @@ const ACTIVE_STATUSES: readonly string[] = ['ONGOING', 'ACTIVE']
 
 type Breakdown = 'discount_type' | 'status'
 const BREAKDOWNS: { value: Breakdown; label: string }[] = [
-  { value: 'discount_type', label: 'Tipo de descuento' },
-  { value: 'status', label: 'Estado' },
+  { value: 'discount_type', label: msg('Tipo de descuento') },
+  { value: 'status', label: msg('Estado') },
 ]
 
 type SortKey = 'title' | 'type' | 'discount' | 'valid' | 'claimed' | 'redeemed' | 'rate' | 'products'
@@ -92,9 +93,9 @@ function CouponsTable({ rows }: { rows: Coupon[] }) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">Cupones ({count(shown.length)})</CardTitle>
+        <CardTitle className="text-base">{t('Cupones ({{count}})', { count: count(shown.length) })}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={search} onChange={setSearch} placeholder="Buscar cupón o código" />
+          <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar cupón o código')} />
           <CsvButton filename="tiktok-cupones.csv" rows={csvRows(shown)} />
         </div>
       </CardHeader>
@@ -102,14 +103,14 @@ function CouponsTable({ rows }: { rows: Coupon[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <SortHead sortKey="title" label="Cupón" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="type" label="Tipo" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="discount" label="Descuento" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="valid" label="Vigencia" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="claimed" label="Reclamados" sort={sort} onSort={onSort} />
-              <SortHead sortKey="redeemed" label="Canjeados" sort={sort} onSort={onSort} />
-              <SortHead sortKey="rate" label="Tasa de canje" sort={sort} onSort={onSort} />
-              <SortHead sortKey="products" label="Productos" sort={sort} onSort={onSort} />
+              <SortHead sortKey="title" label={t('Cupón')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="type" label={t('Tipo')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="discount" label={t('Descuento')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="valid" label={t('Vigencia')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="claimed" label={t('Reclamados')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="redeemed" label={t('Canjeados')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="rate" label={t('Tasa de canje')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="products" label={t('Productos')} sort={sort} onSort={onSort} />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -133,7 +134,7 @@ function CouponsTable({ rows }: { rows: Coupon[] }) {
             {shown.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} className="text-muted-foreground text-center">
-                  Ningún cupón coincide con la búsqueda.
+                  {t('Ningún cupón coincide con la búsqueda.')}
                 </TableCell>
               </TableRow>
             )}
@@ -181,51 +182,49 @@ export function TikTokCoupons() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Cupones de TikTok Shop</h1>
+        <h1 className="text-2xl font-semibold">{t('Cupones de TikTok Shop')}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
-        <Hint>Tasa de canje = cupones canjeados entre cupones reclamados por los compradores.</Hint>
+        <Hint>{t('Tasa de canje = cupones canjeados entre cupones reclamados por los compradores.')}</Hint>
       </header>
 
       <ErrorAlert message={data.error} />
 
-      <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Cupones activos" value={report ? count(activeCount) : placeholder} hint={report ? `${count(report.summary.coupons)} en el período` : undefined} />
-        <Kpi title="Reclamados" value={report ? count(claimed) : placeholder} />
-        <Kpi title="Canjes" value={report ? count(redeemed) : placeholder} />
-        <Kpi title="Tasa de canje" value={report ? pct1(overallRate) : placeholder} hint={report ? 'Canjeados / reclamados' : undefined} />
+      <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi title={t('Cupones activos')} value={report ? count(activeCount) : placeholder} hint={report ? `${count(report.summary.coupons)} en el período` : undefined} />
+        <Kpi title={t('Reclamados')} value={report ? count(claimed) : placeholder} />
+        <Kpi title={t('Canjes')} value={report ? count(redeemed) : placeholder} />
+        <Kpi title={t('Tasa de canje')} value={report ? pct1(overallRate) : placeholder} hint={report ? 'Canjeados / reclamados' : undefined} />
       </section>
 
       {report && reportedTotal != null && reportedTotal > report.summary.coupons && (
-        <Callout tone="warning">
-          El listado devuelve {count(report.summary.coupons)} cupones, pero TikTok informa {count(reportedTotal)}: faltan {count(reportedTotal - report.summary.coupons)} que la API no entrega.
-        </Callout>
+        <Callout tone="warning">{t('El listado devuelve {{count}} cupones, pero TikTok informa {{count2}}: faltan {{count3}} que la API no entrega.', { count: count(report.summary.coupons), count2: count(reportedTotal), count3: count(reportedTotal - report.summary.coupons) })}</Callout>
       )}
 
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
-      {report && coupons.length === 0 && <EmptyChart>No hay cupones en este período.</EmptyChart>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
+      {report && coupons.length === 0 && <EmptyChart>{t('No hay cupones en este período.')}</EmptyChart>}
 
       {report && coupons.length > 0 && (
         <>
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Tasa de canje por cupón"
-              subtitle={`Los ${TOP_RANKING} cupones con mayor tasa de canje.`}
+              title={t('Tasa de canje por cupón')}
+              subtitle={t('Los {{TOP_RANKING}} cupones con mayor tasa de canje.', { TOP_RANKING })}
               csv={ranking.map((r) => ({ cupon: r.label, tasa_de_canje: r.rate == null ? '' : Number(r.rate).toFixed(4) }))}
               filename="tiktok-cupones-tasa-de-canje"
             >
               {ranking.length ? (
-                <HBarChart rows={ranking} series={[{ key: 'rate', label: 'Tasa de canje', color: COLOR.blue }]} format={axisPct} labelWidth={170} />
+                <HBarChart rows={ranking} series={[{ key: 'rate', label: t('Tasa de canje'), color: COLOR.blue }]} format={axisPct} labelWidth={170} />
               ) : (
-                <EmptyChart>Ningún cupón tiene reclamos todavía.</EmptyChart>
+                <EmptyChart>{t('Ningún cupón tiene reclamos todavía.')}</EmptyChart>
               )}
             </ChartCard>
 
             <ChartCard
-              title="Cupones por categoría"
-              subtitle="Cantidad de cupones."
+              title={t('Cupones por categoría')}
+              subtitle={t('Cantidad de cupones.')}
               csv={slices.map((s) => ({ categoria: s.label, cupones: s.value }))}
               filename={`tiktok-cupones-por-${breakdown === 'status' ? 'estado' : 'tipo'}`}
-              actions={<Segmented label="Agrupar por" value={breakdown} options={BREAKDOWNS} onChange={setBreakdown} />}
+              actions={<Segmented label={t('Agrupar por')} value={breakdown} options={BREAKDOWNS} onChange={setBreakdown} />}
             >
               <Donut slices={slices} format={count} centerLabel="cupones" />
             </ChartCard>

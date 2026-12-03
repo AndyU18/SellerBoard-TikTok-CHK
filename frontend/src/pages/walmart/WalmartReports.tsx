@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { downloadCsv, walmartCatalog, type CsvRecord, type ReportColumnFill, type ReportRequest, type ReportType } from '@/lib/walmartCatalog'
+import { t } from '@/i18n'
 
 const REPORTS_LIMIT = 100
 const READY_STATUS = 'READY'
@@ -51,12 +52,12 @@ function RequestsTable({ rows, selectedId, onSelect }: { rows: ReportRequest[]; 
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Tipo</TableHead>
-          <TableHead>Estado</TableHead>
-          <TableHead>Solicitado</TableHead>
-          <TableHead>Generado</TableHead>
+          <TableHead>{t('Tipo')}</TableHead>
+          <TableHead>{t('Estado')}</TableHead>
+          <TableHead>{t('Solicitado')}</TableHead>
+          <TableHead>{t('Generado')}</TableHead>
           <TableHead>
-            <span className="sr-only">Vista previa</span>
+            <span className="sr-only">{t('Vista previa')}</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -82,7 +83,7 @@ function RequestsTable({ rows, selectedId, onSelect }: { rows: ReportRequest[]; 
                 title={isReady(r) ? undefined : 'Solo se pueden ver reportes ya generados (READY)'}
                 onClick={() => onSelect(r.request_id)}
               >
-                Vista previa
+                {t('Vista previa')}
               </Button>
             </TableCell>
           </TableRow>
@@ -96,7 +97,7 @@ function RequestsTable({ rows, selectedId, onSelect }: { rows: ReportRequest[]; 
 function FillBars({ columns }: { columns: ReportColumnFill[] }) {
   const sorted = useMemo(() => [...columns].sort(byFillAscending), [columns])
   return (
-    <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-2" aria-label="Completitud por columna">
+    <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-2" aria-label={t('Completitud por columna')}>
       {sorted.map((c) => {
         const pct = c.filled_pct
         const poor = pct != null && pct < POOR_FILL
@@ -156,14 +157,14 @@ function ReportPreviewPanel({ requestId }: { requestId: string }) {
     <Card aria-busy={preview.loading}>
       <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-3">
         <div>
-          <CardTitle className="text-base">Vista previa del reporte</CardTitle>
+          <CardTitle className="text-base">{t('Vista previa del reporte')}</CardTitle>
           <p className="text-muted-foreground mt-1 font-mono text-xs">{requestId}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
-            label="Filas de la vista previa"
+            label={t('Filas de la vista previa')}
             value={String(limit) as `${RowLimit}`}
-            options={ROW_OPTIONS.map((n) => ({ value: String(n) as `${RowLimit}`, label: `${n} filas` }))}
+            options={ROW_OPTIONS.map((n) => ({ value: String(n) as `${RowLimit}`, label: t('{{n}} filas', { n }) }))}
             onChange={(v) => setLimit(Number(v) as RowLimit)}
           />
           <Button
@@ -178,25 +179,25 @@ function ReportPreviewPanel({ requestId }: { requestId: string }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Hint>Solo lectura: se descarga el reporte ya generado para mirarlo, nunca se crea ni se modifica nada en Walmart.</Hint>
+        <Hint>{t('Solo lectura: se descarga el reporte ya generado para mirarlo, nunca se crea ni se modifica nada en Walmart.')}</Hint>
         <ErrorAlert message={preview.error} />
-        {preview.loading && <EmptyChart>Descargando y leyendo el reporte…</EmptyChart>}
+        {preview.loading && <EmptyChart>{t('Descargando y leyendo el reporte…')}</EmptyChart>}
         {data && !preview.loading && (
           <>
-            <section aria-label="Resumen del reporte" className="grid gap-3 sm:grid-cols-3">
-              <Kpi title="Filas del reporte" value={count(data.total_rows)} hint={`Se muestran ${count(data.preview_rows)}`} />
-              <Kpi title="Columnas" value={count(data.headers.length)} />
+            <section aria-label={t('Resumen del reporte')} className="grid gap-3 sm:grid-cols-3">
+              <Kpi title={t('Filas del reporte')} value={count(data.total_rows)} hint={t('Se muestran {{count}}', { count: count(data.preview_rows) })} />
+              <Kpi title={t('Columnas')} value={count(data.headers.length)} />
               <Kpi
-                title="Columnas incompletas"
+                title={t('Columnas incompletas')}
                 value={count(poorColumns)}
-                hint={`Con menos de ${percent(POOR_FILL)} de filas llenas`}
+                hint={t('Con menos de {{percent}} de filas llenas', { percent: percent(POOR_FILL) })}
                 className={poorColumns > 0 ? 'text-red-600' : ''}
               />
             </section>
-            {data.rows.length === 0 ? <EmptyChart>El reporte no trae filas.</EmptyChart> : <PreviewTable headers={data.headers} rows={data.rows} />}
+            {data.rows.length === 0 ? <EmptyChart>{t('El reporte no trae filas.')}</EmptyChart> : <PreviewTable headers={data.headers} rows={data.rows} />}
             <div className="space-y-2">
-              <h3 className="text-sm font-medium">Completitud por columna</h3>
-              <Hint>Porcentaje de filas con valor, de menos a más completa: las primeras columnas son las que más datos le faltan al catálogo.</Hint>
+              <h3 className="text-sm font-medium">{t('Completitud por columna')}</h3>
+              <Hint>{t('Porcentaje de filas con valor, de menos a más completa: las primeras columnas son las que más datos le faltan al catálogo.')}</Hint>
               <FillBars columns={data.columns} />
             </div>
           </>
@@ -224,43 +225,41 @@ export function WalmartReports() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Reportes (Reports API)</h1>
+        <h1 className="text-2xl font-semibold">{t('Reportes (Reports API)')}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
         <Hint>
-          Lista las solicitudes de reporte de Walmart y permite ver una muestra de las que ya están generadas. Esta pantalla solo lee y descarga: nunca crea reportes.
+          {t('Lista las solicitudes de reporte de Walmart y permite ver una muestra de las que ya están generadas. Esta pantalla solo lee y descarga: nunca crea reportes.')}
         </Hint>
       </header>
 
       <ErrorAlert message={data.error} />
 
-      <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-3">
-        <Kpi title="Solicitudes" value={report ? count(requests.length) : loading ? 'Cargando…' : NO_VALUE} />
-        <Kpi title="Listas para ver" value={report ? count(ready) : loading ? 'Cargando…' : NO_VALUE} hint="Estado READY" />
+      <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-3">
+        <Kpi title={t('Solicitudes')} value={report ? count(requests.length) : loading ? 'Cargando…' : NO_VALUE} />
+        <Kpi title={t('Listas para ver')} value={report ? count(ready) : loading ? 'Cargando…' : NO_VALUE} hint={t('Estado READY')} />
         <Kpi
-          title="Por tipo"
+          title={t('Por tipo')}
           value={report ? REPORT_TYPES.map((tt) => `${tt} ${countOf(tt)}`).join(' · ') : loading ? 'Cargando…' : NO_VALUE}
         />
       </section>
 
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
 
       {report && (
         <>
           {missingTypes.map((tt) => (
-            <Callout key={tt} tone="info">
-              No hay solicitudes de reporte {tt}; crear reportes requiere una acción de escritura que esta app no hace.
-            </Callout>
+            <Callout key={tt} tone="info">{t('No hay solicitudes de reporte {{tt}}; crear reportes requiere una acción de escritura que esta app no hace.', { tt })}</Callout>
           ))}
 
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-3">
-              <CardTitle className="text-base">Solicitudes</CardTitle>
+              <CardTitle className="text-base">{t('Solicitudes')}</CardTitle>
               <div className="flex flex-wrap items-center gap-2">
                 <Segmented
-                  label="Filtrar por tipo"
+                  label={t('Filtrar por tipo')}
                   value={filter}
                   options={[
-                    { value: 'all', label: 'Todos', count: requests.length },
+                    { value: 'all', label: t('Todos'), count: requests.length },
                     ...REPORT_TYPES.map((tt) => ({ value: tt, label: tt, count: countOf(tt) })),
                   ]}
                   onChange={setFilter}
@@ -272,7 +271,7 @@ export function WalmartReports() {
             </CardHeader>
             <CardContent className="overflow-x-auto">
               {visible.length === 0 ? (
-                <EmptyChart>No hay solicitudes de este tipo.</EmptyChart>
+                <EmptyChart>{t('No hay solicitudes de este tipo.')}</EmptyChart>
               ) : (
                 <RequestsTable rows={visible} selectedId={selectedId} onSelect={setSelectedId} />
               )}

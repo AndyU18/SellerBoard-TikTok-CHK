@@ -29,6 +29,7 @@ import {
 } from './tiktokMarketFormat'
 import { MarketCreatorPanel } from './tiktokMarketPanel'
 import { CreatorAvatar, MarketBadges, MarketCoverageNotice, MarketFootnotes, MarketScoreBar, PartBars } from './tiktokMarketUi'
+import { msg, t } from '@/i18n'
 
 type ViewMode = 'gallery' | 'table'
 type Filters = {
@@ -45,12 +46,12 @@ const NAME_MAX = 28
 const CATEGORY_MAX = 36
 const NO_CATEGORY = 'sin categoría'
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: 'Galería' },
-  { value: 'table', label: 'Tabla' },
+  { value: 'gallery', label: msg('Galería') },
+  { value: 'table', label: msg('Tabla') },
 ]
 const TOGGLES: { key: BooleanFilter; label: string }[] = [
-  { key: 'hideNoSamples', label: 'Ocultar a los que no debemos enviar muestras' },
-  { key: 'onlyWorking', label: 'Solo los que ya trabajamos' },
+  { key: 'hideNoSamples', label: msg('Ocultar a los que no debemos enviar muestras') },
+  { key: 'onlyWorking', label: msg('Solo los que ya trabajamos') },
 ]
 const INITIAL_FILTERS: Filters = { category: ALL, minFollowers: 0, sort: 'score', hideNoSamples: false, onlyWorking: false }
 /** Las columnas que el backend sabe ordenar (siempre de mayor a menor). */
@@ -70,9 +71,9 @@ function CategorySelect({ value, options, onChange }: { value: string; options: 
   const list = value && !options.includes(value) ? [value, ...options] : options
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-muted-foreground text-xs">Categoría</span>
+      <span className="text-muted-foreground text-xs">{t('Categoría')}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-9 max-w-56 rounded-md border bg-transparent px-2 text-sm">
-        <option value={ALL}>Todas</option>
+        <option value={ALL}>{t('Todas')}</option>
         {list.map((c) => (
           <option key={c} value={c}>
             {c}
@@ -86,11 +87,11 @@ function CategorySelect({ value, options, onChange }: { value: string; options: 
 function SortSelect({ value, onChange }: { value: MarketSort; onChange: (v: MarketSort) => void }) {
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-muted-foreground text-xs">Ordenar por</span>
+      <span className="text-muted-foreground text-xs">{t('Ordenar por')}</span>
       <select value={value} onChange={(e) => onChange(e.target.value as MarketSort)} className="h-9 rounded-md border bg-transparent px-2 text-sm">
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
@@ -116,7 +117,7 @@ function GalleryCard({ c, onOpen }: { c: MarketCreator; onOpen: (c: MarketCreato
         <MarketBadges c={c} />
         <dl className="grid grid-cols-3 gap-1 text-xs">
           <div>
-            <dt className="text-muted-foreground">Seguidores</dt>
+            <dt className="text-muted-foreground">{t('Seguidores')}</dt>
             <dd className="font-medium">{followersText(c)}</dd>
           </div>
           <div>
@@ -124,7 +125,7 @@ function GalleryCard({ c, onOpen }: { c: MarketCreator; onOpen: (c: MarketCreato
             <dd className="font-medium">{gmvText(c)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Engagement*</dt>
+            <dt className="text-muted-foreground">{t('Engagement*')}</dt>
             <dd className="font-medium">{engagementText(c)}</dd>
           </div>
         </dl>
@@ -142,13 +143,13 @@ function CreatorTable({ rows, sort, onSort, onOpen }: { rows: MarketCreator[]; s
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Creador</TableHead>
-            <SortHead sortKey="followers" label="Seguidores" sort={sort} onSort={onSort} />
-            <TableHead>Categorías</TableHead>
+            <TableHead>{t('Creador')}</TableHead>
+            <SortHead sortKey="followers" label={t('Seguidores')} sort={sort} onSort={onSort} />
+            <TableHead>{t('Categorías')}</TableHead>
             <SortHead sortKey="gmv" label="GMV" sort={sort} onSort={onSort} />
-            <TableHead className="text-right">Engagement*</TableHead>
-            <SortHead sortKey="score" label="Puntaje" sort={sort} onSort={onSort} right={false} />
-            <TableHead>Desglose</TableHead>
+            <TableHead className="text-right">{t('Engagement*')}</TableHead>
+            <SortHead sortKey="score" label={t('Puntaje')} sort={sort} onSort={onSort} right={false} />
+            <TableHead>{t('Desglose')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -252,28 +253,25 @@ export function TikTokMarketCreators({ onOpenTab }: { onOpenTab?: (tab: string) 
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Buscar creadores" scope={scope} note="Mercado de creadores afiliados de TikTok Shop (datos públicos). Solo lectura." />
+      <PageTitle title={t('Buscar creadores')} scope={scope} note={t('Mercado de creadores afiliados de TikTok Shop (datos públicos). Solo lectura.')} />
 
       <ErrorAlert message={status.error ?? summary.error} />
       <MarketCoverageNotice status={status.data} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Creadores cargados" value={s ? count(s.creators) : NO_VALUE} hint={s ? `${count(s.new)} nuevos esta semana` : undefined} />
-        <Kpi title="Cobertura con GMV exacto" value={pct1(exactGmvShare(status.data))} hint="el resto trae solo un rango" />
-        <Kpi title="Candidatos fuertes" value={s ? count(s.candidates) : NO_VALUE} hint="buen ajuste, rendimiento y tamaño" />
-        <Kpi title="A evitar" value={s ? count(s.excluded) : NO_VALUE} hint="sin ventas tras muestras, pausados o que ya trabajamos" className={s && s.excluded > 0 ? 'text-red-600' : ''} />
+        <Kpi title={t('Creadores cargados')} value={s ? count(s.creators) : NO_VALUE} hint={s ? `${count(s.new)} nuevos esta semana` : undefined} />
+        <Kpi title={t('Cobertura con GMV exacto')} value={pct1(exactGmvShare(status.data))} hint={t('el resto trae solo un rango')} />
+        <Kpi title={t('Candidatos fuertes')} value={s ? count(s.candidates) : NO_VALUE} hint={t('buen ajuste, rendimiento y tamaño')} />
+        <Kpi title={t('A evitar')} value={s ? count(s.excluded) : NO_VALUE} hint={t('sin ventas tras muestras, pausados o que ya trabajamos')} className={s && s.excluded > 0 ? 'text-red-600' : ''} />
       </div>
 
       <Card>
         <CardHeader className="space-y-3">
-          <CardTitle>
-            Creadores ({count(total)}
-            {clientFiltered ? ` entre los ${MAX_LIMIT} primeros` : ''})
-          </CardTitle>
+          <CardTitle>{t('Creadores ({{count}}{{v}})', { count: count(total), v: clientFiltered ? ` entre los ${MAX_LIMIT} primeros` : '' })}</CardTitle>
           <div className="flex flex-wrap items-end gap-3">
-            <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(0) }} placeholder="Buscar por usuario" />
+            <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(0) }} placeholder={t('Buscar por usuario')} />
             <CategorySelect value={category} options={categories} onChange={(v) => update({ category: v })} />
-            <NumberField label="Seguidores mínimos" value={minFollowers} onCommit={(v) => update({ minFollowers: v })} min={0} step={1000} />
+            <NumberField label={t('Seguidores mínimos')} value={minFollowers} onCommit={(v) => update({ minFollowers: v })} min={0} step={1000} />
             <SortSelect value={sort} onChange={(v) => update({ sort: v })} />
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -282,19 +280,19 @@ export function TikTokMarketCreators({ onOpenTab }: { onOpenTab?: (tab: string) 
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label="Vista de creadores" />
+            <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label={t('Vista de creadores')} />
             <CsvButton filename="tiktok-mercado-creadores.csv" rows={rows.map(csvRow)} />
             {dirty && (
               <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100">
-                Limpiar filtros
+                {t('Limpiar filtros')}
               </button>
             )}
           </div>
         </CardHeader>
         <CardContent>
           <ErrorAlert message={result.error} />
-          {result.loading && !data && <div className="text-muted-foreground text-sm">Cargando…</div>}
-          {data && rows.length === 0 && <EmptyChart>Ningún creador coincide con los filtros.</EmptyChart>}
+          {result.loading && !data && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
+          {data && rows.length === 0 && <EmptyChart>{t('Ningún creador coincide con los filtros.')}</EmptyChart>}
           {data && rows.length > 0 && (
             <div aria-busy={result.loading}>
               {view === 'gallery' ? (
@@ -312,9 +310,7 @@ export function TikTokMarketCreators({ onOpenTab }: { onOpenTab?: (tab: string) 
         </CardContent>
       </Card>
 
-      <Hint>
-        El puntaje (0 a 100) suma ajuste a nuestras categorías, rendimiento reportado y tamaño; abre un creador para ver la cuenta. Orden actual: {SORT_LABEL[sort]}, de mayor a menor. La categoría y los seguidores mínimos se filtran al leer los datos cargados, no en TikTok.
-      </Hint>
+      <Hint>{t('El puntaje (0 a 100) suma ajuste a nuestras categorías, rendimiento reportado y tamaño; abre un creador para ver la cuenta. Orden actual: {{v}}, de mayor a menor. La categoría y los seguidores mínimos se filtran al leer los datos cargados, no en TikTok.', { v: SORT_LABEL[sort] })}</Hint>
       <MarketFootnotes />
 
       {selected && <MarketCreatorPanel c={selected} onClose={() => setSelected(null)} onOpenTab={onOpenTab} />}

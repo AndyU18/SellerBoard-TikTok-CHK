@@ -11,6 +11,7 @@ import { useAsync } from '@/lib/useAsync'
 
 import { PageTitle } from '../walmart/walmartUi'
 import { StatusPill } from './tiktokMoneyUi'
+import { t } from '@/i18n'
 
 const KIND_LABEL: Record<WarehouseKind, string> = { sales: 'Ventas', returns: 'Devoluciones', other: 'Otros' }
 const KIND_PILL: Record<WarehouseKind, string> = { sales: PILL.blue, returns: PILL.orange, other: PILL.slate }
@@ -35,7 +36,7 @@ function WarehouseCard({ w }: { w: WarehouseRow }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Pill label={KIND_LABEL[kind]} className={KIND_PILL[kind]} />
-          {w.is_default && <Pill label="Predeterminado" className={PILL.green} />}
+          {w.is_default && <Pill label={t('Predeterminado')} className={PILL.green} />}
         </div>
         <p className="text-muted-foreground text-sm">{place(w)}</p>
         <p className="text-muted-foreground font-mono text-xs break-all">{w.warehouse_id}</p>
@@ -64,34 +65,34 @@ export function TikTokWarehouses() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Almacenes" scope={description} note="Los almacenes registrados en tu tienda de TikTok Shop." />
+      <PageTitle title={t('Almacenes')} scope={description} note={t('Los almacenes registrados en tu tienda de TikTok Shop.')} />
       <ErrorAlert message={report.error} />
       <Callout tone="info">{PRIVACY_NOTE}</Callout>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title="Almacenes" value={report.data ? count(list.length) : '—'} hint="en total" />
+        <Kpi title={t('Almacenes')} value={report.data ? count(list.length) : '—'} hint={t('en total')} />
         {kinds.map((k) => (
           <Kpi key={k} title={KIND_LABEL[k]} value={report.data ? count(byKind[k]) : '—'} hint={KIND_HINT[k]} />
         ))}
       </div>
 
-      <ChartCard title="Estados con almacenes" subtitle="Cuántos almacenes hay en cada estado de EE. UU." filename="tiktok-almacenes-estados" csv={mapData.map((d) => ({ Estado: d.state, Almacenes: d.value }))}>
+      <ChartCard title={t('Estados con almacenes')} subtitle={t('Cuántos almacenes hay en cada estado de EE. UU.')} filename="tiktok-almacenes-estados" csv={mapData.map((d) => ({ Estado: d.state, Almacenes: d.value }))}>
         {mapData.length === 0 ? (
-          <EmptyChart>{report.loading ? 'Cargando…' : 'Ningún almacén tiene un estado de EE. UU. registrado.'}</EmptyChart>
+          <EmptyChart>{report.loading ? t('Cargando…') : t('Ningún almacén tiene un estado de EE. UU. registrado.')}</EmptyChart>
         ) : (
           <UsTileMap data={mapData} format={count} describe={(state, value) => `${state}: ${count(value ?? 0)} almacén(es)`} />
         )}
       </ChartCard>
 
       {list.length > 0 ? (
-        <section aria-label="Listado de almacenes" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <section aria-label={t('Listado de almacenes')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((w) => (
             <WarehouseCard key={w.warehouse_id} w={w} />
           ))}
         </section>
       ) : (
         <Card>
-          <CardContent className="text-muted-foreground py-8 text-center text-sm">{report.loading ? 'Cargando…' : 'TikTok Shop aún no ha sincronizado almacenes.'}</CardContent>
+          <CardContent className="text-muted-foreground py-8 text-center text-sm">{report.loading ? t('Cargando…') : t('TikTok Shop aún no ha sincronizado almacenes.')}</CardContent>
         </Card>
       )}
     </div>

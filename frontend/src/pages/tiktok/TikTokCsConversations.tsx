@@ -31,6 +31,7 @@ import {
   waitTone,
 } from './tiktokServiceFormat'
 import { CopyId, ServiceHeader } from './tiktokServiceUi'
+import { t } from '@/i18n'
 
 const PAGE_SIZE = 25
 const MAX_WAIT_FILTER_HOURS = 24 * 90
@@ -94,10 +95,10 @@ function FilterSelect<T extends string>({
     <label className="flex flex-col gap-1 text-sm">
       <span className="text-muted-foreground text-xs">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value as T | '')} className="h-9 rounded-md border bg-transparent px-2 text-sm">
-        <option value="">Todas</option>
+        <option value="">{t('Todas')}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
@@ -108,15 +109,14 @@ function FilterSelect<T extends string>({
 function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
   const button = 'rounded border px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-40'
   return (
-    <nav aria-label="Paginación" className="mt-3 flex items-center justify-end gap-3 text-sm">
+    <nav aria-label={t('Paginación')} className="mt-3 flex items-center justify-end gap-3 text-sm">
       <button type="button" className={button} disabled={page === 0} onClick={() => onPage(page - 1)}>
-        Anterior
+        {t('Anterior')}
       </button>
-      <span className="text-muted-foreground">
-        Página {page + 1} de {pages}
+      <span className="text-muted-foreground">{t('Página {{v}} de {{pages}}', { v: page + 1, pages })}
       </span>
       <button type="button" className={button} disabled={page >= pages - 1} onClick={() => onPage(page + 1)}>
-        Siguiente
+        {t('Siguiente')}
       </button>
     </nav>
   )
@@ -184,45 +184,43 @@ export function TikTokCsConversations() {
   return (
     <div className="space-y-6 p-6">
       <ServiceHeader
-        title="Conversaciones de servicio al cliente"
-        note="Cada fila muestra solo el id (acortado), fechas, estado, categoría, espera y conteos de mensajes por quién escribe. La espera se mide desde el mensaje más viejo sin respuesta humana."
+        title={t('Conversaciones de servicio al cliente')}
+        note={t('Cada fila muestra solo el id (acortado), fechas, estado, categoría, espera y conteos de mensajes por quién escribe. La espera se mide desde el mensaje más viejo sin respuesta humana.')}
       />
 
       <div className="flex flex-wrap items-end gap-3">
-        <FilterSelect label="Estado" value={status} onChange={changing(setStatus)} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
-        <FilterSelect label="Categoría" value={category} onChange={changing(setCategory)} options={CATEGORY_ORDER.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} />
-        <NumberField label="Espera mínima (solo las que esperan al vendedor)" value={minWait} min={0} max={MAX_WAIT_FILTER_HOURS} suffix="horas" onCommit={changing(setMinWait)} />
+        <FilterSelect label={t('Estado')} value={status} onChange={changing(setStatus)} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
+        <FilterSelect label={t('Categoría')} value={category} onChange={changing(setCategory)} options={CATEGORY_ORDER.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} />
+        <NumberField label={t('Espera mínima (solo las que esperan al vendedor)')} value={minWait} min={0} max={MAX_WAIT_FILTER_HOURS} suffix="horas" onCommit={changing(setMinWait)} />
         <label className="flex items-center gap-2 pb-2 text-sm">
           <input type="checkbox" checked={humanOnly} onChange={(e) => changing(setHumanOnly)(e.target.checked)} />
-          Solo con intervención humana
+          {t('Solo con intervención humana')}
         </label>
       </div>
 
       <ErrorAlert message={data.error} />
       {truncated && (
-        <Callout tone="info">
-          Hay {count(report.total)} conversaciones con estos filtros; se muestran las {count(MAX_LIST_LIMIT)} con más espera. Afina los filtros para ver el resto.
-        </Callout>
+        <Callout tone="info">{t('Hay {{count}} conversaciones con estos filtros; se muestran las {{count2}} con más espera. Afina los filtros para ver el resto.', { count: count(report.total), count2: count(MAX_LIST_LIMIT) })}</Callout>
       )}
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">Conversaciones ({count(rows.length)})</CardTitle>
+          <CardTitle className="text-base">{t('Conversaciones ({{count}})', { count: count(rows.length) })}</CardTitle>
           <CsvButton filename="tiktok-servicio-conversaciones.csv" rows={csvRows(rows)} />
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <SortHead sortKey="id" label="Conversación" sort={sort} onSort={onSort} right={false} />
-                <SortHead sortKey="created" label="Creada" sort={sort} onSort={onSort} right={false} />
-                <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-                <SortHead sortKey="category" label="Categoría" sort={sort} onSort={onSort} right={false} />
-                <SortHead sortKey="wait" label="Espera" sort={sort} onSort={onSort} />
-                <SortHead sortKey="unread" label="No leídos" sort={sort} onSort={onSort} />
-                <SortHead sortKey="buyer" label="Comprador" sort={sort} onSort={onSort} />
-                <SortHead sortKey="seller" label="Vendedor" sort={sort} onSort={onSort} />
-                <SortHead sortKey="bot" label="Bot" sort={sort} onSort={onSort} />
+                <SortHead sortKey="id" label={t('Conversación')} sort={sort} onSort={onSort} right={false} />
+                <SortHead sortKey="created" label={t('Creada')} sort={sort} onSort={onSort} right={false} />
+                <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+                <SortHead sortKey="category" label={t('Categoría')} sort={sort} onSort={onSort} right={false} />
+                <SortHead sortKey="wait" label={t('Espera')} sort={sort} onSort={onSort} />
+                <SortHead sortKey="unread" label={t('No leídos')} sort={sort} onSort={onSort} />
+                <SortHead sortKey="buyer" label={t('Comprador')} sort={sort} onSort={onSort} />
+                <SortHead sortKey="seller" label={t('Vendedor')} sort={sort} onSort={onSort} />
+                <SortHead sortKey="bot" label={t('Bot')} sort={sort} onSort={onSort} />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -235,7 +233,7 @@ export function TikTokCsConversations() {
           {rows.length > PAGE_SIZE && <Pager page={current} pages={pages} onPage={setPage} />}
         </CardContent>
       </Card>
-      <p className="text-muted-foreground text-xs">{NO_VALUE} en "Espera" significa que la conversación no está esperando al vendedor.</p>
+      <p className="text-muted-foreground text-xs">{t('{{NO_VALUE}} en "Espera" significa que la conversación no está esperando al vendedor.', { NO_VALUE })}</p>
     </div>
   )
 }

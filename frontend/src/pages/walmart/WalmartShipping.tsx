@@ -13,13 +13,14 @@ import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { downloadCsv, walmartCatalog, type CsvRecord, type ShippingMethod, type ShippingTemplate } from '@/lib/walmartCatalog'
+import { msg, t } from '@/i18n'
 
 const ACTIVE_STATUS = 'ACTIVE'
 const NO_VALUE = '—'
 
 const SERIES: ComboSeries[] = [
-  { key: 'charged', label: 'Lo que cobras al comprador', type: 'bar', color: COLOR.blue },
-  { key: 'label', label: 'Lo que cuesta la etiqueta (Redo)', type: 'bar', color: COLOR.amber },
+  { key: 'charged', label: msg('Lo que cobras al comprador'), type: 'bar', color: COLOR.blue },
+  { key: 'label', label: msg('Lo que cuesta la etiqueta (Redo)'), type: 'bar', color: COLOR.amber },
 ]
 
 const methodName = (m: ShippingMethod) => m.ship_method ?? 'Sin nombre'
@@ -69,12 +70,12 @@ function MethodsTable({ methods }: { methods: ShippingMethod[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Método</TableHead>
-          <TableHead>Región</TableHead>
-          <TableHead className="text-right">Tránsito</TableHead>
-          <TableHead className="text-right">Tarifa al comprador</TableHead>
-          <TableHead>Detalle de la tarifa</TableHead>
-          <TableHead>Contra la etiqueta</TableHead>
+          <TableHead>{t('Método')}</TableHead>
+          <TableHead>{t('Región')}</TableHead>
+          <TableHead className="text-right">{t('Tránsito')}</TableHead>
+          <TableHead className="text-right">{t('Tarifa al comprador')}</TableHead>
+          <TableHead>{t('Detalle de la tarifa')}</TableHead>
+          <TableHead>{t('Contra la etiqueta')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -84,7 +85,7 @@ function MethodsTable({ methods }: { methods: ShippingMethod[] }) {
             <TableCell>{regionsText(m)}</TableCell>
             <TableCell className="text-right">{m.transit_days == null ? NO_VALUE : `${m.transit_days} d`}</TableCell>
             <TableCell className="text-right font-medium">
-              {m.charged_per_single_item_order === 0 ? 'Gratis' : money(m.charged_per_single_item_order)}
+              {m.charged_per_single_item_order === 0 ? t('Gratis') : money(m.charged_per_single_item_order)}
             </TableCell>
             <TableCell className="text-muted-foreground text-xs">{chargeBreakdown(m)}</TableCell>
             <TableCell className={`text-xs ${absorbedClass(m.absorbed_vs_label)}`}>{absorbedText(m.absorbed_vs_label)}</TableCell>
@@ -101,7 +102,7 @@ function TemplateCard({ template }: { template: ShippingTemplate }) {
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
         <div>
           <CardTitle className="text-base">{templateName(template)}</CardTitle>
-          <p className="text-muted-foreground mt-1 text-xs">{[template.type, template.rate_model_type].filter(Boolean).join(' · ') || 'Sin tipo'}</p>
+          <p className="text-muted-foreground mt-1 text-xs">{[template.type, template.rate_model_type].filter(Boolean).join(' · ') || t('Sin tipo')}</p>
         </div>
         <Pill label={template.status ?? 'Sin estado'} className={isActive(template) ? PILL.green : PILL.slate} />
       </CardHeader>
@@ -109,7 +110,7 @@ function TemplateCard({ template }: { template: ShippingTemplate }) {
         {template.methods.length > 0 ? (
           <MethodsTable methods={template.methods} />
         ) : (
-          <p className="text-muted-foreground text-sm">{template.has_detail ? 'La plantilla no tiene métodos de envío.' : 'Aún no se descargó el detalle de esta plantilla.'}</p>
+          <p className="text-muted-foreground text-sm">{template.has_detail ? t('La plantilla no tiene métodos de envío.') : t('Aún no se descargó el detalle de esta plantilla.')}</p>
         )}
       </CardContent>
     </Card>
@@ -150,30 +151,30 @@ export function WalmartShipping() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Plantillas de envío de Walmart</h1>
+        <h1 className="text-2xl font-semibold">{t('Plantillas de envío de Walmart')}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
-        <Hint>{report?.comparison_note ?? 'Compara lo que cada plantilla cobra al comprador contra el costo real promedio de las etiquetas de Redo en pedidos de Walmart.'}</Hint>
+        <Hint>{report?.comparison_note ?? t('Compara lo que cada plantilla cobra al comprador contra el costo real promedio de las etiquetas de Redo en pedidos de Walmart.')}</Hint>
       </header>
 
       <ErrorAlert message={data.error} />
 
-      <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Plantillas" value={report ? count(report.summary.templates) : placeholder} hint={report ? `${count(report.summary.active)} activas` : undefined} />
-        <Kpi title="Métodos de envío" value={report ? count(totalMethods) : placeholder} />
+      <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi title={t('Plantillas')} value={report ? count(report.summary.templates) : placeholder} hint={report ? `${count(report.summary.active)} activas` : undefined} />
+        <Kpi title={t('Métodos de envío')} value={report ? count(totalMethods) : placeholder} />
         <Kpi
-          title="Envío gratis al comprador"
+          title={t('Envío gratis al comprador')}
           value={report ? (freeMethods > 0 ? 'Sí' : 'No') : placeholder}
           hint={report ? (freeMethods > 0 ? `${count(freeMethods)} de ${count(totalMethods)} métodos no cobran envío` : 'Todos los métodos cobran envío') : undefined}
           className={freeMethods > 0 ? 'text-amber-600' : ''}
         />
         <Kpi
-          title="Costo de etiqueta (Redo)"
+          title={t('Costo de etiqueta (Redo)')}
           value={report ? money(avgLabel) : placeholder}
           hint={report ? `Promedio de ${count(report.redo_label.orders)} pedidos de Walmart en ${days} días` : undefined}
         />
       </section>
 
-      {report?.redo_label.note && <Callout tone="warning">{report.redo_label.note}</Callout>}
+      {report?.redo_label.note && <Callout tone="warning">{t(report.redo_label.note)}</Callout>}
 
       {avgLabel != null && totalMethods > 0 && (
         <Callout tone={absorbing.length > 0 ? 'danger' : 'info'}>
@@ -183,15 +184,15 @@ export function WalmartShipping() {
         </Callout>
       )}
 
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
-      {report && templates.length === 0 && <EmptyChart>No hay plantillas de envío sincronizadas.</EmptyChart>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
+      {report && templates.length === 0 && <EmptyChart>{t('No hay plantillas de envío sincronizadas.')}</EmptyChart>}
 
       {report && templates.length > 0 && (
         <>
           {chartRows.length > 0 && (
             <ChartCard
-              title="Lo que cobras vs lo que cuesta"
-              subtitle="Por método, en un pedido de 1 artículo. Si la barra azul es menor que la ámbar, absorbes la diferencia."
+              title={t('Lo que cobras vs lo que cuesta')}
+              subtitle={t('Por método, en un pedido de 1 artículo. Si la barra azul es menor que la ámbar, absorbes la diferencia.')}
               csv={chartRows.map((r) => ({ metodo: r.name, cobrado: r.charged.toFixed(2), costo_etiqueta: r.label.toFixed(2) }))}
               filename="walmart-envio-cobrado-vs-etiqueta"
             >

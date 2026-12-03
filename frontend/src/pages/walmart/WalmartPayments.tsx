@@ -44,10 +44,7 @@ function EstimateNotice({ data }: { data: PaymentsResponse }) {
   if (!k.estimated_orders) return null
   return (
     <Callout tone="warning">
-      <strong>{pct1(k.estimated_fees_pct)}</strong> de las comisiones ({money(k.fees_estimated)}) sigue siendo
-      estimada: {count(k.estimated_orders)} de {count(k.orders)} órdenes aún no aparecen en un reporte de
-      conciliación de Walmart y se calcularon con {pct1(data.assumed_commission_rate)} de la venta. Se reemplazan
-      por la comisión real cuando Walmart las incluye en su reporte.
+      {t('{{pct}} de las comisiones ({{money}}) sigue siendo estimada: {{n}} de {{total}} órdenes aún no aparecen en un reporte de conciliación de Walmart y se calcularon con {{rate}} de la venta. Se reemplazan por la comisión real cuando Walmart las incluye en su reporte.', { pct: pct1(k.estimated_fees_pct), money: money(k.fees_estimated), n: count(k.estimated_orders), total: count(k.orders), rate: pct1(data.assumed_commission_rate) })}
     </Callout>
   )
 }

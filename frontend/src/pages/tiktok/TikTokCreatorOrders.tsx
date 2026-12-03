@@ -22,6 +22,7 @@ import type { SortState } from '../walmart/walmartSort'
 import { shortDate } from './tiktokFormat'
 import { NUM_CELL, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
+import { t } from '@/i18n'
 
 const NO_MATCH = 'Ningún pedido coincide con la búsqueda.'
 
@@ -42,14 +43,12 @@ function EmptyOrders() {
   return (
     <Card>
       <CardContent className="space-y-2 pt-6 text-sm">
-        <p className="text-base font-semibold">Todavía no hay pedidos de afiliado</p>
+        <p className="text-base font-semibold">{t('Todavía no hay pedidos de afiliado')}</p>
         <p className="text-muted-foreground">
-          Un pedido aparece aquí cuando un cliente compra a través de tus enlaces o videos y TikTok lo atribuye a tu cuenta de creador. Todavía
-          no hay ventas atribuidas a tus enlaces en este período.
+          {t('Un pedido aparece aquí cuando un cliente compra a través de tus enlaces o videos y TikTok lo atribuye a tu cuenta de creador. Todavía no hay ventas atribuidas a tus enlaces en este período.')}
         </p>
         <p className="text-muted-foreground">
-          Cuando las haya verás el número de pedidos, la comisión total, lo pendiente y lo ya pagado, una gráfica diaria y el detalle de cada
-          pedido con búsqueda, orden y descarga en CSV.
+          {t('Cuando las haya verás el número de pedidos, la comisión total, lo pendiente y lo ya pagado, una gráfica diaria y el detalle de cada pedido con búsqueda, orden y descarga en CSV.')}
         </p>
       </CardContent>
     </Card>
@@ -61,10 +60,10 @@ function OrdersTable({ rows, sort, onSort }: { rows: CreatorOrder[]; sort: SortS
     <Table>
       <TableHeader>
         <TableRow>
-          <SortHead sortKey="created_at" label="Fecha" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="order_id" label="Pedido" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-          <SortHead sortKey="commission_amount" label="Comisión" sort={sort} onSort={onSort} />
+          <SortHead sortKey="created_at" label={t('Fecha')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="order_id" label={t('Pedido')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+          <SortHead sortKey="commission_amount" label={t('Comisión')} sort={sort} onSort={onSort} />
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -113,28 +112,25 @@ export function TikTokCreatorOrders() {
   return (
     <div className="space-y-6">
       <PageTitle
-        title="Pedidos de afiliado (como creador)"
+        title={t('Pedidos de afiliado (como creador)')}
         scope={description}
-        note="Ventas atribuidas a tus enlaces y la comisión que generan. Solo lectura."
+        note={t('Ventas atribuidas a tus enlaces y la comisión que generan. Solo lectura.')}
       />
       <ErrorAlert message={report.error} />
       {data && !data.available && !hasOrders && (
-        <Callout tone="info">
-          Aún no hay datos de pedidos de afiliado cargados para los últimos {count(data.days)} días. Si ya vendiste algo, aparecerá después de la próxima
-          sincronización.
-        </Callout>
+        <Callout tone="info">{t('Aún no hay datos de pedidos de afiliado cargados para los últimos {{count}} días. Si ya vendiste algo, aparecerá después de la próxima sincronización.', { count: count(data.days) })}</Callout>
       )}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title="Pedidos" value={summary ? count(summary.orders) : '—'} hint={data ? `últimos ${count(data.days)} días` : undefined} />
-        <Kpi title="Comisión total" value={summary ? money(summary.commission) : '—'} hint="suma de las comisiones de todos los pedidos" />
+        <Kpi title={t('Pedidos')} value={summary ? count(summary.orders) : '—'} hint={data ? `últimos ${count(data.days)} días` : undefined} />
+        <Kpi title={t('Comisión total')} value={summary ? money(summary.commission) : '—'} hint={t('suma de las comisiones de todos los pedidos')} />
         <Kpi
-          title="Pendiente"
+          title={t('Pendiente')}
           value={data ? money(totals.pending) : '—'}
-          hint="comisión aún no pagada (sin cancelados ni devueltos)"
+          hint={t('comisión aún no pagada (sin cancelados ni devueltos)')}
           className={totals.pending > 0 ? 'text-amber-600' : ''}
         />
-        <Kpi title="Pagada" value={data ? money(totals.paid) : '—'} hint="comisión que TikTok ya pagó" className={totals.paid > 0 ? 'text-emerald-600' : ''} />
+        <Kpi title={t('Pagada')} value={data ? money(totals.paid) : '—'} hint={t('comisión que TikTok ya pagó')} className={totals.paid > 0 ? 'text-emerald-600' : ''} />
       </div>
 
       {data && !hasOrders && <EmptyOrders />}
@@ -142,13 +138,13 @@ export function TikTokCreatorOrders() {
       {hasOrders && (
         <>
           <ChartCard
-            title={`Comisión y pedidos por día — ${description}`}
-            subtitle="Barras: comisión del día. Línea: pedidos del día."
+            title={t('Comisión y pedidos por día — {{description}}', { description })}
+            subtitle={t('Barras: comisión del día. Línea: pedidos del día.')}
             filename="tiktok-creator-pedidos-diarios"
             csv={daily.map((d) => ({ Día: d.day, Pedidos: d.orders, Comisión: d.commission.toFixed(2) }))}
           >
             {daily.length === 0 ? (
-              <EmptyChart>Los pedidos no traen fecha para graficarlos.</EmptyChart>
+              <EmptyChart>{t('Los pedidos no traen fecha para graficarlos.')}</EmptyChart>
             ) : (
               <ComboChart
                 data={daily}
@@ -157,8 +153,8 @@ export function TikTokCreatorOrders() {
                 xFormat={(v) => shortDate(String(v))}
                 rightFormat={count}
                 series={[
-                  { key: 'commission', label: 'Comisión', type: 'bar', color: COLOR.good, format: money },
-                  { key: 'orders', label: 'Pedidos', type: 'line', axis: 'right', color: COLOR.blue, format: count },
+                  { key: 'commission', label: t('Comisión'), type: 'bar', color: COLOR.good, format: money },
+                  { key: 'orders', label: t('Pedidos'), type: 'line', axis: 'right', color: COLOR.blue, format: count },
                 ]}
               />
             )}
@@ -167,9 +163,9 @@ export function TikTokCreatorOrders() {
           <Card>
             <CardContent className="space-y-3 overflow-x-auto pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-medium">Detalle de pedidos</span>
+                <span className="text-sm font-medium">{t('Detalle de pedidos')}</span>
                 <div className="flex items-center gap-2">
-                  <SearchBox value={search} onChange={setSearch} placeholder="Buscar por pedido o estado" />
+                  <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar por pedido o estado')} />
                   <CsvButton filename="tiktok-creator-pedidos.csv" rows={rows.map(csvRow)} />
                 </div>
               </div>

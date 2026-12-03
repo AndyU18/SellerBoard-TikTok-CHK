@@ -14,20 +14,20 @@ import { AdsLeads } from '@/pages/ads/AdsLeads'
 import { AdsOverview } from '@/pages/ads/AdsOverview'
 import { AdsPixels } from '@/pages/ads/AdsPixels'
 import { AdsReports } from '@/pages/ads/AdsReports'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 type TabId = 'overview' | 'campaigns' | 'reports' | 'audiences' | 'creatives' | 'pixels' | 'leads' | 'automation' | 'activity'
 
 const TABS: { id: TabId; label: string; Screen: (props: { ctx: AdsContext }) => React.ReactNode }[] = [
-  { id: 'overview', label: 'Resumen', Screen: AdsOverview },
-  { id: 'campaigns', label: 'Campañas', Screen: AdsCampaigns },
-  { id: 'reports', label: 'Reportes', Screen: AdsReports },
-  { id: 'audiences', label: 'Audiencias', Screen: AdsAudiences },
-  { id: 'creatives', label: 'Creatividades', Screen: AdsCreatives },
-  { id: 'pixels', label: 'Píxeles y eventos', Screen: AdsPixels },
-  { id: 'leads', label: 'Leads', Screen: AdsLeads },
-  { id: 'automation', label: 'Automatización', Screen: AdsAutomation },
-  { id: 'activity', label: 'Bitácora', Screen: AdsActivity },
+  { id: 'overview', label: msg('Resumen'), Screen: AdsOverview },
+  { id: 'campaigns', label: msg('Campañas'), Screen: AdsCampaigns },
+  { id: 'reports', label: msg('Reportes'), Screen: AdsReports },
+  { id: 'audiences', label: msg('Audiencias'), Screen: AdsAudiences },
+  { id: 'creatives', label: msg('Creatividades'), Screen: AdsCreatives },
+  { id: 'pixels', label: msg('Píxeles y eventos'), Screen: AdsPixels },
+  { id: 'leads', label: msg('Leads'), Screen: AdsLeads },
+  { id: 'automation', label: msg('Automatización'), Screen: AdsAutomation },
+  { id: 'activity', label: msg('Bitácora'), Screen: AdsActivity },
 ]
 
 const ACTIVE = 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900'
@@ -60,8 +60,7 @@ export function TikTokAdsHub() {
 
       {s && !s.configured && (
         <Callout tone="warning">
-          TikTok Ads no está configurado en el servidor. Agrega <code>{t('TTADS_ACCESS_TOKEN')}</code> y <code>{t('TTADS_ADVERTISER_IDS')}</code> en{' '}
-          <code>{t('backend/.env')}</code> y reinicia el backend.
+          {t('TikTok Ads no está configurado en el servidor. Agrega TTADS_ACCESS_TOKEN y TTADS_ADVERTISER_IDS en backend/.env y reinicia el backend.')}
         </Callout>
       )}
 
@@ -91,9 +90,9 @@ export function TikTokAdsHub() {
               label={ctx.canWrite ? 'Puede modificar' : s.read_only ? 'Solo lectura (congelado)' : 'Solo lectura'}
               className={ctx.canWrite ? PILL.green : PILL.slate}
             />
-            {s.budget_cap != null && <span className="text-muted-foreground text-xs">Tope de presupuesto: ${s.budget_cap}</span>}
+            {s.budget_cap != null && <span className="text-muted-foreground text-xs">{t('Tope de presupuesto: ${{budget_cap}}', { budget_cap: s.budget_cap })}</span>}
           </div>
-          {advertiser?.error && <Callout tone="danger">No se pudo leer la ficha del anunciante: {advertiser.error}</Callout>}
+          {advertiser?.error && <Callout tone="danger">{t('No se pudo leer la ficha del anunciante: {{error}}', { error: advertiser.error })}</Callout>}
           {!ctx.canWrite && tab !== 'overview' && <ReadOnlyNote canManage={s.can_manage} readOnly={s.read_only} />}
 
           <div className="flex flex-wrap gap-1 border-b pb-2" role="tablist" aria-label={t('Secciones de TikTok Ads')}>
@@ -106,7 +105,7 @@ export function TikTokAdsHub() {
                 className={`${CHIP} ${tab === tb.id ? ACTIVE : ''}`}
                 onClick={() => setTab(tb.id)}
               >
-                {tb.label}
+                {t(tb.label)}
               </button>
             ))}
           </div>

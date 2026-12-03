@@ -14,6 +14,7 @@ import { useAsync, type AsyncState } from '@/lib/useAsync'
 
 import { PageTitle } from '../walmart/walmartUi'
 import { CONNECTION_TAB, longDate, pct, videoTitle } from './tiktokOrganicHelpers'
+import { t } from '@/i18n'
 
 /** Propiedades comunes de todas las pantallas: `onOpenTab('organicConnection')` lleva a la pantalla de Conexión. */
 export interface OrganicTabProps {
@@ -27,7 +28,7 @@ const LIMITS_NOTE =
 export function TrackingNote({ since }: { since: string | null }) {
   return (
     <Callout tone="info">
-      {since ? <>Historial desde el <strong>{longDate(since)}</strong> (cuando se conectó la cuenta). </> : <>Aún no hay historial guardado. </>}
+      {since ? <>{t('Historial desde el {{d}} (cuando se conectó la cuenta).', { d: longDate(since) })} </> : <>{t('Aún no hay historial guardado.')} </>}
       {LIMITS_NOTE}
     </Callout>
   )
@@ -50,11 +51,11 @@ export function NoDataState({ onOpenTab, scopedToPeriod = false }: OrganicTabPro
     <Card>
       <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
         <Play className="text-muted-foreground size-8" aria-hidden />
-        <h2 className="text-lg font-semibold">{connected ? 'Aún no hay datos para mostrar' : 'Tu cuenta de TikTok no está conectada'}</h2>
+        <h2 className="text-lg font-semibold">{connected ? t('Aún no hay datos para mostrar') : t('Tu cuenta de TikTok no está conectada')}</h2>
         <p className="text-muted-foreground max-w-xl text-sm">{message}</p>
         {!status.loading && !connected && onOpenTab && (
           <Button type="button" onClick={() => onOpenTab(CONNECTION_TAB)}>
-            <Link2 className="size-4" /> Ir a Conexión
+            <Link2 className="size-4" /> {t('Ir a Conexión')}
           </Button>
         )}
       </CardContent>
@@ -88,7 +89,7 @@ export function OrganicPage<T>({
     <div className="space-y-6">
       <PageTitle title={title} scope={scope} note={note} />
       <ErrorAlert message={state.error} />
-      {state.loading && !data && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {state.loading && !data && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
       {data && (isEmpty(data) ? <NoDataState onOpenTab={onOpenTab} scopedToPeriod={scopedToPeriod} /> : children(data))}
       <Hint>{LIMITS_NOTE}</Hint>
     </div>
@@ -100,7 +101,7 @@ export function VideoCover({ url, alt, className = '' }: { url: string | null; a
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   if (!url || failedUrl === url) {
     return (
-      <div role="img" aria-label="Portada no disponible" title="La portada caducó; se renueva en la próxima sincronización" className={`bg-muted text-muted-foreground flex items-center justify-center ${className}`}>
+      <div role="img" aria-label={t('Portada no disponible')} title={t('La portada caducó; se renueva en la próxima sincronización')} className={`bg-muted text-muted-foreground flex items-center justify-center ${className}`}>
         <ImageOff className="size-6" aria-hidden />
       </div>
     )
@@ -120,7 +121,7 @@ export function VideoRankList({ videos, onSelect }: { videos: OrganicVideo[]; on
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 text-sm font-medium">{videoTitle(v)}</span>
               <span className="text-muted-foreground block text-xs">
-                {count(v.views)} vistas · {count(v.likes)} likes · engagement {pct(v.engagement)}
+                {t('{{count}} vistas · {{count2}} likes · engagement {{pct}}', { count: count(v.views), count2: count(v.likes), pct: pct(v.engagement) })}
               </span>
             </span>
           </button>

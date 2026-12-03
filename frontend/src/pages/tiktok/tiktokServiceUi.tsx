@@ -9,6 +9,7 @@ import type { CsSyncState } from '@/lib/tiktokService'
 
 import { shortDate } from './tiktokFormat'
 import { shortId } from './tiktokServiceFormat'
+import { t } from '@/i18n'
 
 export const PRIVACY_NOTICE = 'Esta pantalla solo usa cifras: no se guarda el texto de los mensajes ni datos de compradores.'
 
@@ -38,7 +39,7 @@ export function ServiceHeader({ title, note, children }: { title: string; note?:
 
 /** Marca las métricas que calcula TikTok (no la app), para no mezclarlas con las propias. */
 export function OfficialBadge() {
-  return <Pill label="Dato oficial de TikTok" className={PILL.blue} />
+  return <Pill label={t('Dato oficial de TikTok')} className={PILL.blue} />
 }
 
 /** Id corto de conversación que copia el id completo (opaco: no identifica a ninguna persona). */
@@ -57,13 +58,13 @@ export function CopyId({ id }: { id: string }) {
     <button
       type="button"
       onClick={copy}
-      title="Copiar id de la conversación"
-      aria-label={`Copiar id de la conversación ${shortId(id)}`}
+      title={t('Copiar id de la conversación')}
+      aria-label={t('Copiar id de la conversación {{shortId}}', { shortId: shortId(id) })}
       className="flex items-center gap-1 rounded font-mono text-xs hover:underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
     >
       {shortId(id)}
       {copied ? <Check className="size-3 text-green-700" aria-hidden /> : <Copy className="text-muted-foreground size-3" aria-hidden />}
-      {copied && <span className="sr-only">Copiado</span>}
+      {copied && <span className="sr-only">{t('Copiado')}</span>}
     </button>
   )
 }
@@ -73,18 +74,18 @@ export function CoverageNotices({ sync, windowDays, firstDay, generatedAt }: { s
   const notices: { key: string; text: string }[] = []
   if (sync.initial_load_complete === false) {
     const missing = sync.pending_remaining ? ` Faltan ${count(sync.pending_remaining)} conversaciones por revisar.` : ''
-    notices.push({ key: 'load', text: `La carga inicial de conversaciones sigue en curso: las cifras pueden estar incompletas.${missing}` })
+    notices.push({ key: 'load', text: t('La carga inicial de conversaciones sigue en curso: las cifras pueden estar incompletas.{{missing}}', { missing }) })
   }
   if ((sync.conversations_listed ?? 0) >= LISTING_CAP) {
     notices.push({
       key: 'cap',
-      text: `TikTok solo permite listar unas ${count(LISTING_CAP)} conversaciones (las de más actividad reciente): las más antiguas pueden faltar.`,
+      text: t('TikTok solo permite listar unas {{count}} conversaciones (las de más actividad reciente): las más antiguas pueden faltar.', { count: count(LISTING_CAP) }),
     })
   }
   if (firstDay) {
     const gapDays = (new Date(firstDay).getTime() - (new Date(generatedAt).getTime() - windowDays * DAY_MS)) / DAY_MS
     if (gapDays > HISTORY_GAP_DAYS) {
-      notices.push({ key: 'history', text: `El historial disponible empieza el ${shortDate(firstDay)}: el período elegido es más largo que los datos.` })
+      notices.push({ key: 'history', text: t('El historial disponible empieza el {{shortDate}}: el período elegido es más largo que los datos.', { shortDate: shortDate(firstDay) }) })
     }
   }
   if (!notices.length) return null
@@ -92,7 +93,7 @@ export function CoverageNotices({ sync, windowDays, firstDay, generatedAt }: { s
     <div className="space-y-2">
       {notices.map((n) => (
         <Callout key={n.key} tone="warning">
-          {n.text}
+          {t(n.text)}
         </Callout>
       ))}
     </div>

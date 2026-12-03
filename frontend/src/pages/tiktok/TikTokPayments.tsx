@@ -71,11 +71,10 @@ function GapNotice({ rows }: { rows: PaymentRow[] }) {
   if (!gaps.unverifiable) return null
   return (
     <Callout tone="warning">
-      <strong>{count(gaps.unverifiable)}</strong> de {count(rows.length)} pagos no se pueden cuadrar porque falta alguna
-      liquidación enlazada
-      {gaps.missingStatements > 0 && ` (${count(gaps.missingStatements)} liquidaciones por importar)`}
-      {gaps.withoutStatements > 0 && `; ${count(gaps.withoutStatements)} pagos no traen liquidaciones asociadas`}. Con una liquidación
-      faltante la diferencia saldría falsa, así que no se calcula hasta que estén todas importadas.
+      {t('{{n}} de {{total}} pagos no se pueden cuadrar porque falta alguna liquidación enlazada', { n: count(gaps.unverifiable), total: count(rows.length) })}
+      {gaps.missingStatements > 0 ? t(' ({{n}} liquidaciones por importar)', { n: count(gaps.missingStatements) }) : ''}
+      {gaps.withoutStatements > 0 ? t('; {{n}} pagos no traen liquidaciones asociadas', { n: count(gaps.withoutStatements) }) : ''}
+      {t('. Con una liquidación faltante la diferencia saldría falsa, así que no se calcula hasta que estén todas importadas.')}
     </Callout>
   )
 }

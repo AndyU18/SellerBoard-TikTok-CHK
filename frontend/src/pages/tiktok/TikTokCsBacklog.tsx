@@ -13,6 +13,7 @@ import { useAsync } from '@/lib/useAsync'
 import { NO_VALUE } from './tiktokFormat'
 import { categoryLabel, durationText, hoursText, pctText, SELLER_CENTER_URL, waitTone } from './tiktokServiceFormat'
 import { CopyId, OfficialBadge, ServiceHeader } from './tiktokServiceUi'
+import { msg, t } from '@/i18n'
 
 const OLDEST_SHOWN = 5
 const LIST_SHOWN = 25
@@ -27,8 +28,8 @@ const BUCKET_RANGES: Record<string, readonly [number, number]> = {
 }
 
 const SERIES: ComboSeries[] = [
-  { key: 'count', label: 'Sin responder', type: 'bar', color: COLOR.bad },
-  { key: 'unread', label: 'Mensajes no leídos', type: 'bar', color: COLOR.amber },
+  { key: 'count', label: msg('Sin responder'), type: 'bar', color: COLOR.bad },
+  { key: 'unread', label: msg('Mensajes no leídos'), type: 'bar', color: COLOR.amber },
 ]
 
 const inBucket = (c: CsConversation, bucket: string | null) => {
@@ -43,8 +44,8 @@ function DoNow({ rows }: { rows: CsConversation[] }) {
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <div>
-          <CardTitle className="text-base">Qué hacer ahora</CardTitle>
-          <p className="text-muted-foreground mt-1 text-xs">Responde primero las que más llevan esperando. Copia el id y búscala en el panel de TikTok Shop.</p>
+          <CardTitle className="text-base">{t('Qué hacer ahora')}</CardTitle>
+          <p className="text-muted-foreground mt-1 text-xs">{t('Responde primero las que más llevan esperando. Copia el id y búscala en el panel de TikTok Shop.')}</p>
         </div>
         <a
           href={SELLER_CENTER_URL}
@@ -52,12 +53,12 @@ function DoNow({ rows }: { rows: CsConversation[] }) {
           rel="noopener noreferrer"
           className="flex items-center gap-1 rounded border px-3 py-1.5 text-sm hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
         >
-          Abrir en TikTok Shop (seller-us.tiktok.com) <ExternalLink className="size-3.5" aria-hidden />
+          {t('Abrir en TikTok Shop (seller-us.tiktok.com)')} <ExternalLink className="size-3.5" aria-hidden />
         </a>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-sm text-green-700">No hay conversaciones esperando al vendedor.</p>
+          <p className="text-sm text-green-700">{t('No hay conversaciones esperando al vendedor.')}</p>
         ) : (
           <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((c, i) => (
@@ -82,17 +83,15 @@ function AgentsCard({ loading, error, agents }: { loading: boolean; error: strin
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">Agentes</CardTitle>
+        <CardTitle className="text-base">{t('Agentes')}</CardTitle>
         {official && official.days_with_data > 0 && <OfficialBadge />}
       </CardHeader>
       <CardContent className="space-y-1 text-sm">
         <ErrorAlert message={error} />
         <div className={`text-lg font-semibold ${agents?.status === 'accepting_chats' ? 'text-green-700' : agents?.status === 'not_accepting_chats' ? 'text-red-700' : ''}`}>{status}</div>
-        {agents?.status === 'not_accepting_chats' && <p className="text-xs text-red-700">TikTok no asigna chats nuevos a los agentes: revisa su configuración en el panel de TikTok Shop.</p>}
+        {agents?.status === 'not_accepting_chats' && <p className="text-xs text-red-700">{t('TikTok no asigna chats nuevos a los agentes: revisa su configuración en el panel de TikTok Shop.')}</p>}
         {official && official.days_with_data > 0 && (
-          <p className="text-muted-foreground text-xs">
-            Últimos 7 días (TikTok): {count(official.sessions)} sesiones · respuesta {pctText(official.response_percentage)} en {durationText(official.response_seconds)} · satisfacción{' '}
-            {pctText(official.satisfaction_percentage)}
+          <p className="text-muted-foreground text-xs">{t('Últimos 7 días (TikTok): {{count}} sesiones · respuesta {{pctText}} en {{durationText}} · satisfacción {{pctText2}}', { count: count(official.sessions), pctText: pctText(official.response_percentage), durationText: durationText(official.response_seconds), pctText2: pctText(official.satisfaction_percentage) })}
           </p>
         )}
       </CardContent>
@@ -115,26 +114,26 @@ export function TikTokCsBacklog() {
   return (
     <div className="space-y-6 p-6">
       <ServiceHeader
-        title="Pendientes de respuesta"
-        note="Conversaciones donde el comprador escribió después de la última respuesta humana. La antigüedad se cuenta desde el mensaje más viejo sin responder."
+        title={t('Pendientes de respuesta')}
+        note={t('Conversaciones donde el comprador escribió después de la última respuesta humana. La antigüedad se cuenta desde el mensaje más viejo sin responder.')}
       />
 
       <ErrorAlert message={backlog.error ?? waiting.error} />
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
 
       {report && (
         <>
-          <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-2">
-            <Kpi title="Sin responder" value={count(report.total)} className={report.total > 0 ? 'text-red-700' : 'text-green-700'} />
-            <Kpi title="La más antigua" value={hoursText(report.oldest_wait_hours)} className={waitTone(report.oldest_wait_hours)} />
+          <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2">
+            <Kpi title={t('Sin responder')} value={count(report.total)} className={report.total > 0 ? 'text-red-700' : 'text-green-700'} />
+            <Kpi title={t('La más antigua')} value={hoursText(report.oldest_wait_hours)} className={waitTone(report.oldest_wait_hours)} />
           </section>
 
           {report.total === 0 ? (
-            <Callout tone="info">No hay conversaciones esperando al vendedor.</Callout>
+            <Callout tone="info">{t('No hay conversaciones esperando al vendedor.')}</Callout>
           ) : (
             <ChartCard
-              title="Antigüedad de lo pendiente"
-              subtitle="Haz clic en una barra para filtrar la lista de abajo."
+              title={t('Antigüedad de lo pendiente')}
+              subtitle={t('Haz clic en una barra para filtrar la lista de abajo.')}
               csv={report.buckets.map((b) => ({ antiguedad: b.bucket, sin_responder: b.count, no_leidos: b.unread }))}
               filename="tiktok-servicio-pendientes"
             >
@@ -158,12 +157,10 @@ export function TikTokCsBacklog() {
 
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-base">
-                Pendientes{bucket ? ` de ${bucket}` : ''} ({count(filtered.length)})
-              </CardTitle>
+              <CardTitle className="text-base">{t('Pendientes{{v}} ({{count}})', { v: bucket ? ` de ${bucket}` : '', count: count(filtered.length) })}</CardTitle>
               {bucket && (
                 <button type="button" onClick={() => setBucket(null)} className="rounded border px-3 py-1.5 text-xs hover:bg-slate-100">
-                  Quitar filtro
+                  {t('Quitar filtro')}
                 </button>
               )}
             </CardHeader>
@@ -171,10 +168,10 @@ export function TikTokCsBacklog() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Conversación</TableHead>
-                    <TableHead>Categoría</TableHead>
-                    <TableHead className="text-right">Espera</TableHead>
-                    <TableHead className="text-right">No leídos</TableHead>
+                    <TableHead>{t('Conversación')}</TableHead>
+                    <TableHead>{t('Categoría')}</TableHead>
+                    <TableHead className="text-right">{t('Espera')}</TableHead>
+                    <TableHead className="text-right">{t('No leídos')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -191,13 +188,13 @@ export function TikTokCsBacklog() {
                   {filtered.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={4} className="text-muted-foreground text-center">
-                        {waiting.loading ? 'Cargando…' : 'No hay conversaciones en este rango.'}
+                        {waiting.loading ? t('Cargando…') : t('No hay conversaciones en este rango.')}
                       </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
               </Table>
-              {filtered.length > LIST_SHOWN && <p className="text-muted-foreground mt-2 text-xs">Se muestran las {LIST_SHOWN} con más espera. La lista completa está en Conversaciones.</p>}
+              {filtered.length > LIST_SHOWN && <p className="text-muted-foreground mt-2 text-xs">{t('Se muestran las {{LIST_SHOWN}} con más espera. La lista completa está en Conversaciones.', { LIST_SHOWN })}</p>}
             </CardContent>
           </Card>
         </>

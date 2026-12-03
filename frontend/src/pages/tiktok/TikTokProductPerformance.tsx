@@ -19,6 +19,7 @@ import { PageTitle, SearchBox, CsvButton, SortHead, compareValues, nextSort, typ
 import { clip, marginClass, matchesSearch } from './tiktokCatalogFormat'
 import { Fact, ProductImage, SidePanel } from './tiktokCatalogUi'
 import { humanize, NO_VALUE } from './tiktokFormat'
+import { t } from '@/i18n'
 
 type SortKey =
   | 'title'
@@ -50,7 +51,7 @@ const shortDate = (v: string | number) => String(v).slice(5)
 function ProductPanel({ product, trend, onClose }: { product: ProductPerformanceRow; trend: { date: string; gmv: number; orders: number; units_sold: number }[]; onClose: () => void }) {
   const slices = SOURCES.map<DonutSlice>((k) => ({ id: k, label: SOURCE_LABEL[k], value: product.gmv_by_source[k] ?? 0 }))
   const hasSources = slices.some((s) => s.value > 0)
-  const series: ComboSeries[] = [{ key: 'gmv', label: 'GMV de la tienda', type: 'area', color: COLOR.blue, format: money }]
+  const series: ComboSeries[] = [{ key: 'gmv', label: t('GMV de la tienda'), type: 'area', color: COLOR.blue, format: money }]
   return (
     <SidePanel title={product.title ?? product.product_id} subtitle={`ID ${product.product_id}`} onClose={onClose}>
       <div className="flex items-center gap-3">
@@ -58,28 +59,28 @@ function ProductPanel({ product, trend, onClose }: { product: ProductPerformance
         <div className="space-y-1">
           {product.status && <Pill label={humanize(product.status)} className={PILL.slate} />}
           {product.high_traffic_low_conversion && <Pill label={BUBBLE_GROUP_FLAGGED} className={PILL.amber} />}
-          {!product.linked_to_master && <p className="text-muted-foreground text-xs">Sin SKU maestro: no hay utilidad real.</p>}
+          {!product.linked_to_master && <p className="text-muted-foreground text-xs">{t('Sin SKU maestro: no hay utilidad real.')}</p>}
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <Fact label="GMV" value={money(product.gmv)} />
-        <Fact label="Órdenes" value={count(product.orders)} />
-        <Fact label="Unidades" value={count(product.units_sold)} />
-        <Fact label="Visitas a la página" value={count(product.page_views)} />
+        <Fact label={t('Órdenes')} value={count(product.orders)} />
+        <Fact label={t('Unidades')} value={count(product.units_sold)} />
+        <Fact label={t('Visitas a la página')} value={count(product.page_views)} />
         <Fact label="CTR" value={rate(product.click_through_rate)} />
-        <Fact label="Conversión" value={rate(product.conversion_rate)} />
-        <Fact label="Utilidad" value={money(product.profit)} className={product.profit != null && product.profit < 0 ? 'text-red-600' : ''} />
-        <Fact label="Margen" value={rate(product.margin)} className={marginClass(product.margin)} />
+        <Fact label={t('Conversión')} value={rate(product.conversion_rate)} />
+        <Fact label={t('Utilidad')} value={money(product.profit)} className={product.profit != null && product.profit < 0 ? 'text-red-600' : ''} />
+        <Fact label={t('Margen')} value={rate(product.margin)} className={marginClass(product.margin)} />
       </dl>
       <section>
-        <h3 className="mb-2 text-sm font-medium">GMV por origen</h3>
-        {hasSources ? <Donut slices={slices} format={money} height={180} centerLabel="GMV" /> : <EmptyChart>TikTok no desglosa el GMV de este producto por origen.</EmptyChart>}
+        <h3 className="mb-2 text-sm font-medium">{t('GMV por origen')}</h3>
+        {hasSources ? <Donut slices={slices} format={money} height={180} centerLabel="GMV" /> : <EmptyChart>{t('TikTok no desglosa el GMV de este producto por origen.')}</EmptyChart>}
       </section>
       <section>
-        <h3 className="mb-2 text-sm font-medium">Tendencia diaria del GMV (toda la tienda)</h3>
+        <h3 className="mb-2 text-sm font-medium">{t('Tendencia diaria del GMV (toda la tienda)')}</h3>
         <ComboChart data={trend} xKey="date" series={series} xFormat={shortDate} leftFormat={axisMoney} height={180} />
       </section>
-      <Hint>La utilidad es lo ya liquidado vía el SKU maestro; el GMV es la demanda. Pueden no coincidir.</Hint>
+      <Hint>{t('La utilidad es lo ya liquidado vía el SKU maestro; el GMV es la demanda. Pueden no coincidir.')}</Hint>
     </SidePanel>
   )
 }
@@ -88,19 +89,19 @@ function OpportunityList({ rows, onOpen }: { rows: ProductPerformanceRow[]; onOp
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Oportunidades: mucho tráfico y poca conversión</CardTitle>
+        <CardTitle>{t('Oportunidades: mucho tráfico y poca conversión')}</CardTitle>
       </CardHeader>
       <CardContent className="overflow-x-auto">
         {rows.length === 0 ? (
-          <EmptyChart>Ningún producto combina tráfico alto con conversión baja.</EmptyChart>
+          <EmptyChart>{t('Ningún producto combina tráfico alto con conversión baja.')}</EmptyChart>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead className="text-right">Visitas</TableHead>
+                <TableHead>{t('Producto')}</TableHead>
+                <TableHead className="text-right">{t('Visitas')}</TableHead>
                 <TableHead className="text-right">CTR</TableHead>
-                <TableHead className="text-right">Conversión</TableHead>
+                <TableHead className="text-right">{t('Conversión')}</TableHead>
                 <TableHead className="text-right">GMV</TableHead>
               </TableRow>
             </TableHeader>
@@ -195,38 +196,38 @@ export function TikTokProductPerformance() {
   return (
     <div className="space-y-6">
       <PageTitle
-        title="Rendimiento por producto"
+        title={t('Rendimiento por producto')}
         scope={scope}
         note={d?.window ? `Foto del ${d.window.snapshot_date} (ventana ${d.window.start} a ${d.window.end}); la tendencia cubre ${days} días` : undefined}
       />
 
       <ErrorAlert message={state.error} />
-      {state.loading && !d && <div className="text-muted-foreground text-sm">Cargando…</div>}
-      {d && !d.available && <Callout tone="info">Todavía no hay datos de rendimiento por producto de TikTok Shop. Aparecerán tras la próxima sincronización.</Callout>}
+      {state.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
+      {d && !d.available && <Callout tone="info">{t('Todavía no hay datos de rendimiento por producto de TikTok Shop. Aparecerán tras la próxima sincronización.')}</Callout>}
 
       {s && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <Kpi title="GMV" value={money(s.gmv)} hint={`${count(s.products)} productos`} />
-            <Kpi title="Órdenes" value={count(s.orders)} />
-            <Kpi title="Unidades" value={count(s.units_sold)} />
-            <Kpi title="CTR promedio" value={rate(avgCtr)} hint="promedio simple entre productos" />
-            <Kpi title="Conversión de la tienda" value={rate(s.store_conversion_rate)} hint="órdenes / visitantes" />
+            <Kpi title="GMV" value={money(s.gmv)} hint={t('{{count}} productos', { count: count(s.products) })} />
+            <Kpi title={t('Órdenes')} value={count(s.orders)} />
+            <Kpi title={t('Unidades')} value={count(s.units_sold)} />
+            <Kpi title={t('CTR promedio')} value={rate(avgCtr)} hint={t('promedio simple entre productos')} />
+            <Kpi title={t('Conversión de la tienda')} value={rate(s.store_conversion_rate)} hint={t('órdenes / visitantes')} />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Ranking por GMV"
-              subtitle={`Los ${TOP_BARS} productos con más GMV. Un clic abre su detalle.`}
+              title={t('Ranking por GMV')}
+              subtitle={t('Los {{TOP_BARS}} productos con más GMV. Un clic abre su detalle.', { TOP_BARS })}
               filename="tiktok-productos-gmv"
               csv={products.slice(0, TOP_BARS).map((p) => ({ Producto: p.title, GMV: p.gmv }))}
             >
-              <HBarChart rows={barRows} series={[{ key: 'gmv', label: 'GMV' }]} format={axisMoney} labelWidth={170} selectedId={selectedId} onRowClick={openById} />
+              <HBarChart rows={barRows} series={[{ key: 'gmv', label: t('GMV') }]} format={axisMoney} labelWidth={170} selectedId={selectedId} onRowClick={openById} />
             </ChartCard>
 
             <ChartCard
-              title="Tráfico frente a conversión"
-              subtitle={`Tamaño = GMV. En rojo, los de tráfico alto (desde ${count(s.high_traffic_views_threshold)} visitas) y conversión bajo la mitad de la tienda; línea horizontal = ese corte.`}
+              title={t('Tráfico frente a conversión')}
+              subtitle={t('Tamaño = GMV. En rojo, los de tráfico alto (desde {{count}} visitas) y conversión bajo la mitad de la tienda; línea horizontal = ese corte.', { count: count(s.high_traffic_views_threshold) })}
               filename="tiktok-productos-trafico-conversion"
               csv={bubbles.map((b) => ({ Producto: b.label, Visitas: b.x, Conversión: b.y, GMV: b.z, Grupo: b.group }))}
             >
@@ -249,9 +250,9 @@ export function TikTokProductPerformance() {
 
           <Card>
             <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <CardTitle>Todos los productos</CardTitle>
+              <CardTitle>{t('Todos los productos')}</CardTitle>
               <div className="flex flex-wrap items-center gap-2">
-                <SearchBox value={search} onChange={setSearch} placeholder="Buscar producto" />
+                <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar producto')} />
                 <CsvButton filename="tiktok-rendimiento-productos.csv" rows={csvRows} />
               </div>
             </CardHeader>
@@ -259,23 +260,23 @@ export function TikTokProductPerformance() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <SortHead sortKey="title" label="Producto" sort={sort} onSort={onSort} right={false} />
+                    <SortHead sortKey="title" label={t('Producto')} sort={sort} onSort={onSort} right={false} />
                     <SortHead sortKey="gmv" label="GMV" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="orders" label="Órdenes" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="units_sold" label="Unidades" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="impressions" label="Impresiones" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="page_views" label="Visitas" sort={sort} onSort={onSort} />
+                    <SortHead sortKey="orders" label={t('Órdenes')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="units_sold" label={t('Unidades')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="impressions" label={t('Impresiones')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="page_views" label={t('Visitas')} sort={sort} onSort={onSort} />
                     <SortHead sortKey="click_through_rate" label="CTR" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="conversion_rate" label="Conversión" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="profit" label="Utilidad" sort={sort} onSort={onSort} />
-                    <SortHead sortKey="margin" label="Margen" sort={sort} onSort={onSort} />
+                    <SortHead sortKey="conversion_rate" label={t('Conversión')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="profit" label={t('Utilidad')} sort={sort} onSort={onSort} />
+                    <SortHead sortKey="margin" label={t('Margen')} sort={sort} onSort={onSort} />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={10} className="text-muted-foreground py-8 text-center">
-                        Ningún producto coincide con la búsqueda.
+                        {t('Ningún producto coincide con la búsqueda.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -303,10 +304,7 @@ export function TikTokProductPerformance() {
             </CardContent>
           </Card>
 
-          <Hint>
-            GMV, órdenes y tráfico vienen de la última foto de TikTok; la utilidad es lo ya liquidado, unido por SKU maestro. {count(s.with_traffic_detail)} de{' '}
-            {count(s.products)} productos traen detalle de tráfico.
-          </Hint>
+          <Hint>{t('GMV, órdenes y tráfico vienen de la última foto de TikTok; la utilidad es lo ya liquidado, unido por SKU maestro. {{count}} de {{count2}} productos traen detalle de tráfico.', { count: count(s.with_traffic_detail), count2: count(s.products) })}</Hint>
         </>
       )}
 

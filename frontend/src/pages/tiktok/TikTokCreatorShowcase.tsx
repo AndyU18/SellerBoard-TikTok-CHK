@@ -16,6 +16,7 @@ import { ProductImage } from './tiktokCatalogUi'
 import { NO_VALUE } from './tiktokFormat'
 import { NUM_CELL } from './tiktokMoneyFormat'
 import { EmptyRows } from './tiktokMoneyUi'
+import { msg, t } from '@/i18n'
 
 const SAME_LIST_NOTICE =
   'La API de TikTok devuelve la misma lista de productos para la vitrina y para el LIVE: aquí no se puede distinguir cuáles se muestran en cada uno.'
@@ -24,19 +25,19 @@ const NO_MATCH = 'Ningún producto coincide con la búsqueda.'
 
 type ViewMode = 'gallery' | 'table'
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: 'Galería' },
-  { value: 'table', label: 'Tabla' },
+  { value: 'gallery', label: msg('Galería') },
+  { value: 'table', label: msg('Tabla') },
 ]
 
 const UNKNOWN_STATUS = 'UNKNOWN'
 const REVIEW_LABEL: Record<string, { label: string; className: string }> = {
-  APPROVED: { label: 'Aprobado', className: PILL.green },
-  PASSED: { label: 'Aprobado', className: PILL.green },
-  IN_REVIEW: { label: 'En revisión', className: PILL.amber },
-  PENDING: { label: 'En revisión', className: PILL.amber },
-  REJECTED: { label: 'Rechazado', className: PILL.red },
-  FAILED: { label: 'Rechazado', className: PILL.red },
-  [UNKNOWN_STATUS]: { label: 'Sin estado', className: PILL.slate },
+  APPROVED: { label: msg('Aprobado'), className: PILL.green },
+  PASSED: { label: msg('Aprobado'), className: PILL.green },
+  IN_REVIEW: { label: msg('En revisión'), className: PILL.amber },
+  PENDING: { label: msg('En revisión'), className: PILL.amber },
+  REJECTED: { label: msg('Rechazado'), className: PILL.red },
+  FAILED: { label: msg('Rechazado'), className: PILL.red },
+  [UNKNOWN_STATUS]: { label: msg('Sin estado'), className: PILL.slate },
 }
 const INVENTORY_LABEL: Record<string, string> = {
   IN_STOCK: 'Con inventario',
@@ -81,7 +82,7 @@ function ProductCard({ product }: { product: ShowcaseProduct }) {
           <div className="flex flex-wrap gap-1.5">
             <Pill label={review.label} className={review.className} />
             <Pill label={inventoryLabel(product.inventory_status)} className={PILL.slate} />
-            {product.is_hidden && <Pill label="Oculto" className={PILL.orange} />}
+            {product.is_hidden && <Pill label={t('Oculto')} className={PILL.orange} />}
           </div>
         </div>
       </CardContent>
@@ -94,11 +95,11 @@ function ProductsTable({ rows }: { rows: ShowcaseProduct[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Producto</TableHead>
-          <TableHead>Tienda</TableHead>
-          <TableHead className="text-right">Precio</TableHead>
-          <TableHead>Revisión</TableHead>
-          <TableHead>Inventario</TableHead>
+          <TableHead>{t('Producto')}</TableHead>
+          <TableHead>{t('Tienda')}</TableHead>
+          <TableHead className="text-right">{t('Precio')}</TableHead>
+          <TableHead>{t('Revisión')}</TableHead>
+          <TableHead>{t('Inventario')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -147,26 +148,26 @@ export function TikTokCreatorShowcase() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Vitrina" scope={description} note="Los productos de tu vitrina de creador y su estado de revisión. Solo lectura." />
+      <PageTitle title={t('Vitrina')} scope={description} note={t('Los productos de tu vitrina de creador y su estado de revisión. Solo lectura.')} />
       <ErrorAlert message={report.error} />
       <Callout tone="info">{SAME_LIST_NOTICE}</Callout>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi title="Productos en la vitrina" value={summary ? count(summary.products) : '—'} />
-        <Kpi title="Aprobados" value={summary ? count(approved) : '—'} hint="pasaron la revisión de TikTok" className={approved > 0 ? 'text-emerald-600' : ''} />
-        <Kpi title="Ocultos" value={summary ? count(summary.hidden) : '—'} hint="no se muestran a los compradores" />
+        <Kpi title={t('Productos en la vitrina')} value={summary ? count(summary.products) : '—'} />
+        <Kpi title={t('Aprobados')} value={summary ? count(approved) : '—'} hint={t('pasaron la revisión de TikTok')} className={approved > 0 ? 'text-emerald-600' : ''} />
+        <Kpi title={t('Ocultos')} value={summary ? count(summary.hidden) : '—'} hint={t('no se muestran a los compradores')} />
         <Kpi
-          title="Sin inventario"
+          title={t('Sin inventario')}
           value={summary ? count(summary.by_inventory_status.OUT_OF_STOCK ?? 0) : '—'}
-          hint="agotados según TikTok"
+          hint={t('agotados según TikTok')}
           className={(summary?.by_inventory_status.OUT_OF_STOCK ?? 0) > 0 ? 'text-amber-600' : ''}
         />
       </div>
 
       {reviewSlices.length > 0 && (
         <ChartCard
-          title="Estado de revisión"
-          subtitle="Cuántos productos de la vitrina hay en cada estado de revisión de TikTok."
+          title={t('Estado de revisión')}
+          subtitle={t('Cuántos productos de la vitrina hay en cada estado de revisión de TikTok.')}
           filename="tiktok-creator-vitrina-revision"
           csv={reviewSlices.map((s) => ({ Estado: s.label, Productos: s.value }))}
         >
@@ -177,9 +178,9 @@ export function TikTokCreatorShowcase() {
       <Card>
         <CardContent className="space-y-3 overflow-x-auto pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Segmented label="Vista de la vitrina" value={view} options={VIEW_OPTIONS} onChange={setView} />
+            <Segmented label={t('Vista de la vitrina')} value={view} options={VIEW_OPTIONS} onChange={setView} />
             <div className="flex items-center gap-2">
-              <SearchBox value={search} onChange={setSearch} placeholder="Buscar por producto o tienda" />
+              <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar por producto o tienda')} />
               <CsvButton filename="tiktok-creator-vitrina.csv" rows={rows.map(csvRow)} />
             </div>
           </div>

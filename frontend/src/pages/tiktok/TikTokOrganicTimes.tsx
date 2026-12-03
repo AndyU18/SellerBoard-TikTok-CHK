@@ -12,14 +12,15 @@ import { useAsync } from '@/lib/useAsync'
 
 import { avgViews, useTrackingSince } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, type OrganicTabProps } from './tiktokOrganicUi'
+import { msg, t } from '@/i18n'
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
 const HOUR_LABELS = HOURS.map(String)
 const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`
 
 const BAR_SERIES: ComboSeries[] = [
-  { key: 'avg_views', label: 'Vistas medias', type: 'bar', color: '#3b82f6', format: avgViews },
-  { key: 'videos', label: 'Videos publicados', type: 'line', axis: 'right', color: '#f59e0b', format: count },
+  { key: 'avg_views', label: msg('Vistas medias'), type: 'bar', color: '#3b82f6', format: avgViews },
+  { key: 'videos', label: msg('Videos publicados'), type: 'line', axis: 'right', color: '#f59e0b', format: count },
 ]
 
 interface CellSelection {
@@ -35,13 +36,13 @@ function CellDetail({ data, cell }: { data: OrganicPostingTimes; cell: CellSelec
       <strong>
         {data.weekday_names[cell.weekday]} {hourLabel(cell.hour)}
       </strong>
-      : {stats?.videos ? `${count(stats.videos)} ${stats.videos === 1 ? 'video' : 'videos'} · ${avgViews(stats.avg_views)} vistas medias` : 'sin publicaciones en esta franja'}
+      : {stats?.videos ? `${count(stats.videos)} ${stats.videos === 1 ? 'video' : 'videos'} · ${avgViews(stats.avg_views)} vistas medias` : t('sin publicaciones en esta franja')}
     </p>
   )
 }
 
 function BestSlots({ slots }: { slots: OrganicPostingTimes['best_slots'] }) {
-  if (!slots.length) return <p className="text-muted-foreground text-sm">Todavía no hay franjas con videos para recomendar.</p>
+  if (!slots.length) return <p className="text-muted-foreground text-sm">{t('Todavía no hay franjas con videos para recomendar.')}</p>
   return (
     <ol className="space-y-2">
       {slots.map((s, i) => (
@@ -53,11 +54,11 @@ function BestSlots({ slots }: { slots: OrganicPostingTimes['best_slots'] }) {
             </strong>
           </span>
           <span className="flex flex-wrap items-center gap-2">
-            <span className="tabular-nums">{avgViews(s.avg_views)} vistas medias</span>
+            <span className="tabular-nums">{t('{{avgViews}} vistas medias', { avgViews: avgViews(s.avg_views) })}</span>
             <span className="text-muted-foreground text-xs">
               {count(s.videos)} {s.videos === 1 ? 'video' : 'videos'}
             </span>
-            {s.low_sample && <Pill label="Muestra baja" className={PILL.amber} />}
+            {s.low_sample && <Pill label={t('Muestra baja')} className={PILL.amber} />}
           </span>
         </li>
       ))}
@@ -78,7 +79,7 @@ export function TikTokOrganicTimes({ onOpenTab }: OrganicTabProps) {
 
   return (
     <OrganicPage
-      title="TikTok orgánico · Mejores horarios para publicar"
+      title={t('TikTok orgánico · Mejores horarios para publicar')}
       note={d ? `${count(d.videos)} videos publicados en los últimos ${d.days} días · zona horaria ${d.timezone}` : undefined}
       state={state}
       isEmpty={(x) => x.videos === 0}
@@ -88,14 +89,14 @@ export function TikTokOrganicTimes({ onOpenTab }: OrganicTabProps) {
       {(x) => (
         <>
           <TrackingNote since={since} />
-          {lowSampleShown && <Callout tone="warning">Hay franjas con pocos videos (menos de 3): úsalas como pista, no como regla. Con más publicaciones el resultado se vuelve más confiable.</Callout>}
+          {lowSampleShown && <Callout tone="warning">{t('Hay franjas con pocos videos (menos de 3): úsalas como pista, no como regla. Con más publicaciones el resultado se vuelve más confiable.')}</Callout>}
           <div className="grid gap-4 xl:grid-cols-3">
-            <ChartCard title="Mejores franjas" subtitle="Día y hora de publicación con más vistas medias" filename="tiktok-organico-mejores-franjas" csv={x.best_slots.map((s) => ({ Día: s.weekday_name, Hora: hourLabel(s.hour), 'Vistas medias': s.avg_views, Videos: s.videos, 'Muestra baja': s.low_sample ? 'sí' : 'no' }))}>
+            <ChartCard title={t('Mejores franjas')} subtitle={t('Día y hora de publicación con más vistas medias')} filename="tiktok-organico-mejores-franjas" csv={x.best_slots.map((s) => ({ Día: s.weekday_name, Hora: hourLabel(s.hour), 'Vistas medias': s.avg_views, Videos: s.videos, 'Muestra baja': s.low_sample ? 'sí' : 'no' }))}>
               <BestSlots slots={x.best_slots} />
             </ChartCard>
             <ChartCard
-              title="Mapa de calor: vistas medias por día y hora"
-              subtitle={`Hora de publicación en ${x.timezone}. Más oscuro = más vistas medias; las celdas vacías no tienen publicaciones. Un clic muestra el detalle.`}
+              title={t('Mapa de calor: vistas medias por día y hora')}
+              subtitle={t('Hora de publicación en {{timezone}}. Más oscuro = más vistas medias; las celdas vacías no tienen publicaciones. Un clic muestra el detalle.', { timezone: x.timezone })}
               filename="tiktok-organico-mapa-horarios"
               className="xl:col-span-2"
             >
@@ -111,10 +112,10 @@ export function TikTokOrganicTimes({ onOpenTab }: OrganicTabProps) {
             </ChartCard>
           </div>
           <div className="grid gap-4 xl:grid-cols-2">
-            <ChartCard title="Por día de la semana" subtitle="Vistas medias y cantidad de videos" filename="tiktok-organico-por-dia" csv={x.by_weekday.map((r) => ({ Día: r.name, 'Vistas medias': r.avg_views, Videos: r.videos }))}>
+            <ChartCard title={t('Por día de la semana')} subtitle={t('Vistas medias y cantidad de videos')} filename="tiktok-organico-por-dia" csv={x.by_weekday.map((r) => ({ Día: r.name, 'Vistas medias': r.avg_views, Videos: r.videos }))}>
               <ComboChart data={x.by_weekday.map((r) => ({ ...r }))} xKey="name" series={BAR_SERIES} height={260} leftFormat={axisNumber} rightFormat={axisNumber} />
             </ChartCard>
-            <ChartCard title="Por hora del día" subtitle={`Vistas medias y cantidad de videos (${x.timezone})`} filename="tiktok-organico-por-hora" csv={x.by_hour.map((r) => ({ Hora: hourLabel(r.hour), 'Vistas medias': r.avg_views, Videos: r.videos }))}>
+            <ChartCard title={t('Por hora del día')} subtitle={t('Vistas medias y cantidad de videos ({{timezone}})', { timezone: x.timezone })} filename="tiktok-organico-por-hora" csv={x.by_hour.map((r) => ({ Hora: hourLabel(r.hour), 'Vistas medias': r.avg_views, Videos: r.videos }))}>
               <ComboChart data={x.by_hour.map((r) => ({ ...r }))} xKey="hour" series={BAR_SERIES} height={260} xFormat={(v) => hourLabel(Number(v))} leftFormat={axisNumber} rightFormat={axisNumber} />
             </ChartCard>
           </div>

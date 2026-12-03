@@ -16,6 +16,7 @@ import { compareValues } from '@/pages/walmart/walmartSort'
 import { CsvButton, nextSort, SearchBox, SortHead, type SortState } from '@/pages/walmart/walmartUi'
 
 import { humanize, NO_VALUE, shortDate, shortDateTime, toMs } from './tiktokFormat'
+import { t } from '@/i18n'
 
 const DEFAULT_STUCK_DAYS = 5
 const MIN_STUCK_DAYS = 1
@@ -69,22 +70,21 @@ function FeaturedStuck({ rows, stuckDays }: { rows: StuckPackage[]; stuckDays: n
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Paquetes atascados más urgentes</CardTitle>
-        <p className="text-muted-foreground text-xs">No están terminados y llevan más de {stuckDays} días sin movimiento.</p>
+        <CardTitle className="text-base">{t('Paquetes atascados más urgentes')}</CardTitle>
+        <p className="text-muted-foreground text-xs">{t('No están terminados y llevan más de {{stuckDays}} días sin movimiento.', { stuckDays })}</p>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No hay paquetes atascados con este criterio.</p>
+          <p className="text-muted-foreground text-sm">{t('No hay paquetes atascados con este criterio.')}</p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {rows.slice(0, FEATURED_STUCK).map((p) => (
               <li key={p.package_id} className="rounded-md border border-red-200 bg-red-50 p-3 text-sm">
-                <div className="font-medium text-red-800">{daysText(p.days_without_movement)} sin movimiento</div>
-                <div className="truncate" title={trackingOf(p)}>
-                  Rastreo: {trackingOf(p)}
+                <div className="font-medium text-red-800">{t('{{daysText}} sin movimiento', { daysText: daysText(p.days_without_movement) })}</div>
+                <div className="truncate" title={trackingOf(p)}>{t('Rastreo: {{trackingOf}}', { trackingOf: trackingOf(p) })}
                 </div>
                 <div className="text-muted-foreground text-xs">
-                  {statusLabel(p.status)} · {count(p.order_count)} pedido(s) · último evento: {p.last_event ?? NO_VALUE}
+                  {t('{{statusLabel}} · {{count}} pedido(s) · último evento: {{v}}', { statusLabel: statusLabel(p.status), count: count(p.order_count), v: p.last_event ?? NO_VALUE })}
                 </div>
               </li>
             ))}
@@ -110,9 +110,9 @@ function PackagesTable({ rows }: { rows: StuckPackage[] }) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">Paquetes atascados ({count(shown.length)})</CardTitle>
+        <CardTitle className="text-base">{t('Paquetes atascados ({{count}})', { count: count(shown.length) })}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={search} onChange={setSearch} placeholder="Buscar rastreo o paquete" />
+          <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar rastreo o paquete')} />
           <CsvButton filename="tiktok-paquetes-atascados.csv" rows={csvRows(shown)} />
         </div>
       </CardHeader>
@@ -120,13 +120,13 @@ function PackagesTable({ rows }: { rows: StuckPackage[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <SortHead sortKey="package" label="Paquete" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="tracking" label="Rastreo" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-              <SortHead sortKey="orders" label="Pedidos" sort={sort} onSort={onSort} />
-              <SortHead sortKey="created" label="Creado" sort={sort} onSort={onSort} />
-              <SortHead sortKey="movement" label="Último movimiento" sort={sort} onSort={onSort} />
-              <SortHead sortKey="days" label="Días sin movimiento" sort={sort} onSort={onSort} />
+              <SortHead sortKey="package" label={t('Paquete')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="tracking" label={t('Rastreo')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+              <SortHead sortKey="orders" label={t('Pedidos')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="created" label={t('Creado')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="movement" label={t('Último movimiento')} sort={sort} onSort={onSort} />
+              <SortHead sortKey="days" label={t('Días sin movimiento')} sort={sort} onSort={onSort} />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -144,7 +144,7 @@ function PackagesTable({ rows }: { rows: StuckPackage[] }) {
             {shown.length === 0 && (
               <TableRow>
                 <TableCell colSpan={7} className="text-muted-foreground text-center">
-                  Ningún paquete coincide con la búsqueda.
+                  {t('Ningún paquete coincide con la búsqueda.')}
                 </TableCell>
               </TableRow>
             )}
@@ -187,19 +187,19 @@ export function TikTokPackages() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Paquetes de TikTok Shop</h1>
+        <h1 className="text-2xl font-semibold">{t('Paquetes de TikTok Shop')}</h1>
         <p className="text-muted-foreground text-sm">{description}</p>
-        <Hint>Paquetes creados en el período. Solo se muestran identificadores de paquete y rastreo, sin datos personales.</Hint>
+        <Hint>{t('Paquetes creados en el período. Solo se muestran identificadores de paquete y rastreo, sin datos personales.')}</Hint>
       </header>
 
       <ErrorAlert message={data.error} />
 
-      <section aria-label="Indicadores" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Paquetes" value={summary ? count(summary.packages) : placeholder} />
-        <Kpi title="Tasa de entrega" value={summary ? pct1(summary.delivery_rate) : placeholder} hint={summary ? 'Entregados / no cancelados' : undefined} />
-        <Kpi title="Días promedio de entrega" value={summary ? daysText(summary.avg_delivery_days) : placeholder} />
+      <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi title={t('Paquetes')} value={summary ? count(summary.packages) : placeholder} />
+        <Kpi title={t('Tasa de entrega')} value={summary ? pct1(summary.delivery_rate) : placeholder} hint={summary ? 'Entregados / no cancelados' : undefined} />
+        <Kpi title={t('Días promedio de entrega')} value={summary ? daysText(summary.avg_delivery_days) : placeholder} />
         <Kpi
-          title="Atascados"
+          title={t('Atascados')}
           value={summary ? count(summary.stuck) : placeholder}
           hint={summary ? `Más de ${summary.stuck_days} días sin movimiento` : undefined}
           className={summary && summary.stuck > 0 ? 'text-red-700' : ''}
@@ -209,18 +209,18 @@ export function TikTokPackages() {
       {summary && <Callout tone="info">{summary.delivered_at_note}</Callout>}
 
       <div className="flex flex-wrap items-end gap-3">
-        <NumberField label="Días sin movimiento para marcar atascado" value={stuckDays} min={MIN_STUCK_DAYS} max={MAX_STUCK_DAYS} suffix="días" onCommit={setStuckDays} />
-        {data.loading && report && <span className="text-muted-foreground pb-2 text-xs">Actualizando…</span>}
+        <NumberField label={t('Días sin movimiento para marcar atascado')} value={stuckDays} min={MIN_STUCK_DAYS} max={MAX_STUCK_DAYS} suffix="días" onCommit={setStuckDays} />
+        {data.loading && report && <span className="text-muted-foreground pb-2 text-xs">{t('Actualizando…')}</span>}
       </div>
 
-      {loading && <EmptyChart>Cargando…</EmptyChart>}
-      {report && !report.available && <EmptyChart>No hay paquetes en este período.</EmptyChart>}
+      {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}
+      {report && !report.available && <EmptyChart>{t('No hay paquetes en este período.')}</EmptyChart>}
 
       {report && report.available && (
         <>
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Paquetes por estado"
+              title={t('Paquetes por estado')}
               csv={statusSlices.map((s) => ({ estado: s.label, paquetes: s.value }))}
               filename="tiktok-paquetes-por-estado"
             >
@@ -228,15 +228,15 @@ export function TikTokPackages() {
             </ChartCard>
 
             <ChartCard
-              title="Tiempos de entrega"
-              subtitle="Paquetes entregados según los días que tardaron desde su creación."
+              title={t('Tiempos de entrega')}
+              subtitle={t('Paquetes entregados según los días que tardaron desde su creación.')}
               csv={report.delivery_distribution.map((d) => ({ tiempo: d.bucket, paquetes: d.count }))}
               filename="tiktok-paquetes-tiempos-de-entrega"
             >
               <ComboChart
                 data={report.delivery_distribution}
                 xKey="bucket"
-                series={[{ key: 'count', label: 'Paquetes', type: 'bar', color: COLOR.blue }]}
+                series={[{ key: 'count', label: t('Paquetes'), type: 'bar', color: COLOR.blue }]}
                 leftFormat={axisNumber}
                 height={240}
               />
@@ -244,8 +244,8 @@ export function TikTokPackages() {
           </div>
 
           <ChartCard
-            title="Paquetes por día"
-            subtitle="Paquetes creados cada día, por estado actual."
+            title={t('Paquetes por día')}
+            subtitle={t('Paquetes creados cada día, por estado actual.')}
             csv={report.by_day.map((d) => ({ ...d }))}
             filename="tiktok-paquetes-por-dia"
           >

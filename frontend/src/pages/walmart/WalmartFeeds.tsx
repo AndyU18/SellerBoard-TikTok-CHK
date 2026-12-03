@@ -14,6 +14,7 @@ import { useAsync } from '@/lib/useAsync'
 import { type FeedView, walmartQuality } from '@/lib/walmartQuality'
 
 import { CsvButton, PageTitle, SearchBox } from './walmartUi'
+import { msg, t } from '@/i18n'
 
 const UNKNOWN_TYPE = 'Sin tipo'
 const DAY_LENGTH = 10 // "YYYY-MM-DD" dentro de una fecha ISO
@@ -21,11 +22,11 @@ const STACK = 'items'
 
 /** Estado de Walmart (en mayúsculas) -> etiqueta y color de la insignia. */
 const STATUS_PILL: Record<string, { label: string; className: string }> = {
-  PROCESSED: { label: 'Procesada', className: PILL.green },
-  ERROR: { label: 'Con error', className: PILL.red },
-  FAILED: { label: 'Fallida', className: PILL.red },
-  RECEIVED: { label: 'Recibida', className: PILL.blue },
-  INPROGRESS: { label: 'En proceso', className: PILL.blue },
+  PROCESSED: { label: msg('Procesada'), className: PILL.green },
+  ERROR: { label: msg('Con error'), className: PILL.red },
+  FAILED: { label: msg('Fallida'), className: PILL.red },
+  RECEIVED: { label: msg('Recibida'), className: PILL.blue },
+  INPROGRESS: { label: msg('En proceso'), className: PILL.blue },
 }
 
 function StatusPill({ status }: { status: string | null }) {
@@ -52,8 +53,8 @@ function feedsPerDay(feeds: FeedView[]) {
 }
 
 const DAY_SERIES: ComboSeries[] = [
-  { key: 'with_failures', label: 'Con fallos', type: 'bar', color: COLOR.bad, format: count },
-  { key: 'feeds', label: 'Cargas', type: 'line', color: COLOR.blue, format: count },
+  { key: 'with_failures', label: msg('Con fallos'), type: 'bar', color: COLOR.bad, format: count },
+  { key: 'feeds', label: msg('Cargas'), type: 'line', color: COLOR.blue, format: count },
 ]
 
 function FeedsTable({ feeds, loading, emptyText }: { feeds: FeedView[]; loading: boolean; emptyText: string }) {
@@ -61,21 +62,21 @@ function FeedsTable({ feeds, loading, emptyText }: { feeds: FeedView[]; loading:
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Fecha</TableHead>
-          <TableHead>Tipo</TableHead>
-          <TableHead>Estado</TableHead>
-          <TableHead className="text-right">Recibidos</TableHead>
-          <TableHead className="text-right">Correctos</TableHead>
-          <TableHead className="text-right">Fallidos</TableHead>
-          <TableHead className="text-right">En proceso</TableHead>
-          <TableHead>ID de carga</TableHead>
+          <TableHead>{t('Fecha')}</TableHead>
+          <TableHead>{t('Tipo')}</TableHead>
+          <TableHead>{t('Estado')}</TableHead>
+          <TableHead className="text-right">{t('Recibidos')}</TableHead>
+          <TableHead className="text-right">{t('Correctos')}</TableHead>
+          <TableHead className="text-right">{t('Fallidos')}</TableHead>
+          <TableHead className="text-right">{t('En proceso')}</TableHead>
+          <TableHead>{t('ID de carga')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {feeds.length === 0 && (
           <TableRow>
             <TableCell colSpan={8} className="text-muted-foreground py-8 text-center">
-              {loading ? 'Cargando…' : emptyText}
+              {loading ? t('Cargando…') : emptyText}
             </TableCell>
           </TableRow>
         )}
@@ -106,7 +107,7 @@ export function WalmartFeeds() {
   const d = state.data
   const s = d?.summary
   const [search, setSearch] = useState('')
-  const empty = (msg: string) => <EmptyChart>{state.loading ? 'Cargando…' : msg}</EmptyChart>
+  const empty = (msg: string) => <EmptyChart>{state.loading ? t('Cargando…') : msg}</EmptyChart>
 
   const typeRows = useMemo<HBarRow[]>(
     () => (d?.by_type ?? []).map((tt) => ({ id: tt.feed_type, label: tt.feed_type, succeeded: tt.succeeded, failed: tt.failed })),
@@ -135,38 +136,37 @@ export function WalmartFeeds() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Estado de cargas (Feeds)" scope={scope} note={d ? `Cargas de los últimos ${d.days} días (período global)` : undefined} />
+      <PageTitle title={t('Estado de cargas (Feeds)')} scope={scope} note={d ? `Cargas de los últimos ${d.days} días (período global)` : undefined} />
 
       <ErrorAlert message={state.error} />
-      {state.loading && !d && <div className="text-muted-foreground text-sm">Cargando…</div>}
+      {state.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          title="Tasa de éxito"
+          title={t('Tasa de éxito')}
           value={pct1(rate)}
-          hint="artículos correctos / recibidos"
+          hint={t('artículos correctos / recibidos')}
           className={rate == null ? '' : rate >= 0.98 ? 'text-emerald-600' : rate >= 0.9 ? 'text-amber-600' : 'text-red-600'}
         />
-        <Kpi title="Cargas" value={count(s?.feeds ?? 0)} hint="en el período" />
+        <Kpi title={t('Cargas')} value={count(s?.feeds ?? 0)} hint={t('en el período')} />
         <Kpi
-          title="Cargas con fallos"
+          title={t('Cargas con fallos')}
           value={count(s?.feeds_with_failures ?? 0)}
-          hint={`${count(s?.items_failed ?? 0)} artículos fallidos`}
+          hint={t('{{count}} artículos fallidos', { count: count(s?.items_failed ?? 0) })}
           className={(s?.feeds_with_failures ?? 0) > 0 ? 'text-red-600' : ''}
         />
-        <Kpi title="Artículos procesados" value={count(s?.items_succeeded ?? 0)} hint={`de ${count(s?.items_received ?? 0)} recibidos`} />
+        <Kpi title={t('Artículos procesados')} value={count(s?.items_succeeded ?? 0)} hint={t('de {{count}} recibidos', { count: count(s?.items_received ?? 0) })} />
       </div>
 
       {failing.length > 0 && (
         <Callout tone="danger">
-          {count(failing.length)} {failing.length === 1 ? 'carga trae' : 'cargas traen'} artículos fallidos. Revisa la lista de abajo: corrige los datos y vuelve a enviarlas.
-        </Callout>
+          {t('{{count}}{{v}} artículos fallidos. Revisa la lista de abajo: corrige los datos y vuelve a enviarlas.', { count: count(failing.length), v: failing.length === 1 ? 'carga trae' : 'cargas traen' })}</Callout>
       )}
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Artículos por tipo de carga"
-          subtitle="Correctos y fallidos apilados por tipo de carga."
+          title={t('Artículos por tipo de carga')}
+          subtitle={t('Correctos y fallidos apilados por tipo de carga.')}
           filename="walmart-feeds-por-tipo"
           csv={(d?.by_type ?? []).map((tt) => ({ Tipo: tt.feed_type, Cargas: tt.feeds, Recibidos: tt.received, Correctos: tt.succeeded, Fallidos: tt.failed, 'Tasa de éxito': tt.success_rate }))}
         >
@@ -176,8 +176,8 @@ export function WalmartFeeds() {
             <HBarChart
               rows={typeRows}
               series={[
-                { key: 'succeeded', label: 'Correctos', color: COLOR.good, stack: STACK },
-                { key: 'failed', label: 'Fallidos', color: COLOR.bad, stack: STACK },
+                { key: 'succeeded', label: t('Correctos'), color: COLOR.good, stack: STACK },
+                { key: 'failed', label: t('Fallidos'), color: COLOR.bad, stack: STACK },
               ]}
               format={count}
               labelWidth={150}
@@ -187,8 +187,8 @@ export function WalmartFeeds() {
         </ChartCard>
 
         <ChartCard
-          title="Cargas por día"
-          subtitle="Línea: cargas enviadas. Barras: cargas con artículos fallidos."
+          title={t('Cargas por día')}
+          subtitle={t('Línea: cargas enviadas. Barras: cargas con artículos fallidos.')}
           filename="walmart-feeds-por-dia"
           csv={perDay.map((r) => ({ Fecha: r.date, Cargas: r.feeds, 'Con fallos': r.with_failures }))}
         >
@@ -198,29 +198,28 @@ export function WalmartFeeds() {
 
       <Card className={failing.length > 0 ? 'border-red-300' : ''}>
         <CardHeader>
-          <CardTitle>Cargas con fallos</CardTitle>
+          <CardTitle>{t('Cargas con fallos')}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <FeedsTable feeds={failing} loading={state.loading} emptyText="Ninguna carga con fallos en este período." />
+          <FeedsTable feeds={failing} loading={state.loading} emptyText={t('Ninguna carga con fallos en este período.')} />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>Cargas recientes</CardTitle>
+          <CardTitle>{t('Cargas recientes')}</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
-            <SearchBox value={search} onChange={setSearch} placeholder="Buscar tipo o ID de carga" />
+            <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar tipo o ID de carga')} />
             <CsvButton filename="walmart-feeds-recientes.csv" rows={csvRows} />
           </div>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <FeedsTable feeds={recent} loading={state.loading} emptyText="Ninguna carga coincide o no hay cargas en este período." />
+          <FeedsTable feeds={recent} loading={state.loading} emptyText={t('Ninguna carga coincide o no hay cargas en este período.')} />
         </CardContent>
       </Card>
 
       <Hint>
-        Una carga (feed) es un envío masivo de artículos, precios o inventario a Walmart. Se considera con fallos si algún artículo
-        falló o el estado es de error. Se muestran hasta las 200 cargas más recientes; los totales de arriba cubren todo el período.
+        {t('Una carga (feed) es un envío masivo de artículos, precios o inventario a Walmart. Se considera con fallos si algún artículo falló o el estado es de error. Se muestran hasta las 200 cargas más recientes; los totales de arriba cubren todo el período.')}
       </Hint>
     </div>
   )

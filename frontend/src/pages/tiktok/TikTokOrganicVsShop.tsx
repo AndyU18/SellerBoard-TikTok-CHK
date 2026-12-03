@@ -10,6 +10,7 @@ import { useAsync } from '@/lib/useAsync'
 import { CsvButton } from '../walmart/walmartUi'
 import { useTrackingSince, videoTitle } from './tiktokOrganicHelpers'
 import { OrganicPage, TrackingNote, type OrganicTabProps } from './tiktokOrganicUi'
+import { t } from '@/i18n'
 
 const LINK_STEPS = [
   'Al publicar un video en TikTok, agrega el enlace de producto de tu tienda (carrito amarillo) para el producto que aparece.',
@@ -20,11 +21,11 @@ const LINK_STEPS = [
 function Totals({ t: tt, matched }: { t: OrganicVsShop['totals']; matched: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-      <Kpi title="Videos con ventas" value={count(matched)} hint="aparecen en las ventas de TikTok Shop" />
-      <Kpi title="Ventas de la tienda" value={money(tt.shop_gmv)} hint={`${count(tt.shop_orders)} órdenes · ${count(tt.shop_units)} unidades`} />
-      <Kpi title="Ventas por afiliados" value={money(tt.affiliate_sales)} hint={`${count(tt.affiliate_orders)} órdenes · ${count(tt.affiliate_units)} unidades`} />
-      <Kpi title="Comisión de afiliados" value={money(tt.affiliate_commission)} />
-      <Kpi title="Vistas en la tienda" value={count(tt.shop_views)} hint="vistas del video como contenido de la tienda" />
+      <Kpi title={t('Videos con ventas')} value={count(matched)} hint={t('aparecen en las ventas de TikTok Shop')} />
+      <Kpi title={t('Ventas de la tienda')} value={money(tt.shop_gmv)} hint={t('{{count}} órdenes · {{count2}} unidades', { count: count(tt.shop_orders), count2: count(tt.shop_units) })} />
+      <Kpi title={t('Ventas por afiliados')} value={money(tt.affiliate_sales)} hint={t('{{count}} órdenes · {{count2}} unidades', { count: count(tt.affiliate_orders), count2: count(tt.affiliate_units) })} />
+      <Kpi title={t('Comisión de afiliados')} value={money(tt.affiliate_commission)} />
+      <Kpi title={t('Vistas en la tienda')} value={count(tt.shop_views)} hint={t('vistas del video como contenido de la tienda')} />
     </div>
   )
 }
@@ -35,7 +36,7 @@ function NoMatches({ note }: { note: string }) {
       <Callout tone="info">{note}</Callout>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Cómo lograr que tus videos aparezcan en las ventas</CardTitle>
+          <CardTitle className="text-base">{t('Cómo lograr que tus videos aparezcan en las ventas')}</CardTitle>
         </CardHeader>
         <CardContent>
           <ol className="list-decimal space-y-2 pl-5 text-sm">
@@ -63,20 +64,20 @@ function MatchesTable({ videos }: { videos: OrganicVsShop['videos'] }) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>Videos orgánicos con ventas</CardTitle>
+        <CardTitle>{t('Videos orgánicos con ventas')}</CardTitle>
         <CsvButton filename="tiktok-organico-vs-shop.csv" rows={csv} />
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Video</TableHead>
-              <TableHead className="text-right">Vistas orgánicas</TableHead>
-              <TableHead className="text-right">Ventas tienda</TableHead>
-              <TableHead className="text-right">Órdenes tienda</TableHead>
-              <TableHead className="text-right">Ventas afiliados</TableHead>
-              <TableHead className="text-right">Órdenes afiliados</TableHead>
-              <TableHead className="text-right">Comisión</TableHead>
+              <TableHead>{t('Video')}</TableHead>
+              <TableHead className="text-right">{t('Vistas orgánicas')}</TableHead>
+              <TableHead className="text-right">{t('Ventas tienda')}</TableHead>
+              <TableHead className="text-right">{t('Órdenes tienda')}</TableHead>
+              <TableHead className="text-right">{t('Ventas afiliados')}</TableHead>
+              <TableHead className="text-right">{t('Órdenes afiliados')}</TableHead>
+              <TableHead className="text-right">{t('Comisión')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -118,8 +119,8 @@ export function TikTokOrganicVsShop({ onOpenTab }: OrganicTabProps) {
 
   return (
     <OrganicPage
-      title="TikTok orgánico · Ventas en TikTok Shop"
-      note="Qué videos de la cuenta orgánica generaron ventas en la tienda (se cruzan por el id del video)"
+      title={t('TikTok orgánico · Ventas en TikTok Shop')}
+      note={t('Qué videos de la cuenta orgánica generaron ventas en la tienda (se cruzan por el id del video)')}
       state={state}
       isEmpty={(d) => d.videos_tracked === 0}
       onOpenTab={onOpenTab}
@@ -133,7 +134,7 @@ export function TikTokOrganicVsShop({ onOpenTab }: OrganicTabProps) {
             <>
               <Totals t={d.totals} matched={d.matched_videos} />
               <MatchesTable videos={d.videos} />
-              <Hint>{d.note}</Hint>
+              <Hint>{t(d.note)}</Hint>
             </>
           )}
         </>

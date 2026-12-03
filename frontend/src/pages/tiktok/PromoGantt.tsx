@@ -4,6 +4,7 @@ import type { PromoActivity } from '@/lib/tiktokPromos'
 
 import { GROUP_LABEL, GROUP_STYLE, statusStyle, type PromoGroup } from './promoStatus'
 import { dateRange, toMs } from './tiktokFormat'
+import { t } from '@/i18n'
 
 const DAY_MS = 86_400_000
 const MIN_BAR_PERCENT = 1.5
@@ -40,7 +41,7 @@ export function PromoGantt({
 }) {
   const [now] = useState(() => Date.now())
   const bars = useMemo(() => buildBars(activities, now), [activities, now])
-  if (!bars.length) return <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">Ninguna actividad tiene fecha de inicio.</div>
+  if (!bars.length) return <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">{t('Ninguna actividad tiene fecha de inicio.')}</div>
 
   const min = Math.min(...bars.map((b) => b.start))
   const max = Math.max(...bars.map((b) => b.end), now)
@@ -58,7 +59,7 @@ export function PromoGantt({
           </span>
         ))}
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-px bg-slate-500" /> Hoy
+          <span className="inline-block h-3 w-px bg-slate-500" /> {t('Hoy')}
         </span>
       </div>
       <div className="max-h-96 overflow-auto rounded-md border">
@@ -93,8 +94,7 @@ export function PromoGantt({
         </ul>
       </div>
       <p className="text-muted-foreground mt-1 text-xs">
-        {new Date(min).toLocaleDateString('es-US', { dateStyle: 'medium' })} → {new Date(max).toLocaleDateString('es-US', { dateStyle: 'medium' })}. Haz clic en una barra para ver sus productos.
-      </p>
+        {t('{{toLocaleDateString}} → {{toLocaleDateString2}}. Haz clic en una barra para ver sus productos.', { toLocaleDateString: new Date(min).toLocaleDateString('es-US', { dateStyle: 'medium' }), toLocaleDateString2: new Date(max).toLocaleDateString('es-US', { dateStyle: 'medium' }) })}</p>
     </div>
   )
 }

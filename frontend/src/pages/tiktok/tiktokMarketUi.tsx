@@ -21,6 +21,7 @@ import {
   type ScoreTier,
 } from './tiktokMarketFormat'
 import { shortDateTime } from './tiktokFormat'
+import { t } from '@/i18n'
 
 const SCORE_BAR_CLASS: Record<ScoreTier, string> = { high: 'bg-emerald-500', mid: 'bg-amber-500', low: 'bg-slate-400' }
 const PART_BAR_CLASS = 'bg-sky-500'
@@ -32,7 +33,7 @@ export function CreatorAvatar({ c, className = 'size-12' }: { c: MarketCreator; 
   const src = c.avatar_url
   if (!src || failedSrc === src) {
     return (
-      <span role="img" aria-label={`Sin avatar: ${name}`} className={`${className} flex shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500`}>
+      <span role="img" aria-label={t('Sin avatar: {{name}}', { name })} className={`${className} flex shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500`}>
         {initials(name)}
       </span>
     )
@@ -47,7 +48,7 @@ export function MarketScoreBar({ score, className = '' }: { score: number; class
     <div className={`flex items-center gap-2 ${className}`}>
       <div
         role="meter"
-        aria-label="Puntaje de candidato"
+        aria-label={t('Puntaje de candidato')}
         aria-valuemin={0}
         aria-valuemax={SCORE_MAX}
         aria-valuenow={score}
@@ -64,7 +65,7 @@ export function MarketScoreBar({ score, className = '' }: { score: number; class
 /** Desglose del puntaje: una barra fina por parte (ajuste, rendimiento, tamaño) con sus puntos. */
 export function PartBars({ parts, className = '' }: { parts: ScorePart[]; className?: string }) {
   return (
-    <div role="list" className={`block space-y-1 ${className}`} aria-label="Desglose del puntaje">
+    <div role="list" className={`block space-y-1 ${className}`} aria-label={t('Desglose del puntaje')}>
       {parts.map((p) => (
         <div role="listitem" key={p.name} className="flex items-center gap-2 text-xs">
           <span className="text-muted-foreground w-20 shrink-0">{partLabel(p.name)}</span>
@@ -84,10 +85,10 @@ export function PartBars({ parts, className = '' }: { parts: ScorePart[]; classN
 export function MarketBadges({ c }: { c: MarketCreator }) {
   return (
     <div className="flex flex-wrap gap-1">
-      {c.is_candidate && <Pill label="Candidato" className={PILL.green} />}
-      {isNoSamples(c) && <Pill label="No enviar muestras" className={PILL.red} />}
-      {isWorkingWith(c) && <Pill label="Ya trabajamos con él" className={PILL.blue} />}
-      {c.is_new && <Pill label="Nuevo" className={PILL.slate} />}
+      {c.is_candidate && <Pill label={t('Candidato')} className={PILL.green} />}
+      {isNoSamples(c) && <Pill label={t('No enviar muestras')} className={PILL.red} />}
+      {isWorkingWith(c) && <Pill label={t('Ya trabajamos con él')} className={PILL.blue} />}
+      {c.is_new && <Pill label={t('Nuevo')} className={PILL.slate} />}
     </div>
   )
 }
@@ -108,11 +109,9 @@ export function MarketCoverageNotice({ status }: { status: MarketStatus | null }
   const when = sync ? shortDateTime(sync.finished_at ?? sync.started_at) : null
   return (
     <>
-      <Callout tone="warning">
-        Cobertura parcial: TikTok entrega {count(status.limits.creator_page_size)} creadores por consulta, así que solo están cargados {count(coverage.creators)} ({count(coverage.creators_active)} activos). Los resultados describen solo lo cargado.
-        {when ? ` Última sincronización: ${when}.` : ' Todavía no hay una sincronización registrada.'}
+      <Callout tone="warning">{t('Cobertura parcial: TikTok entrega {{count}} creadores por consulta, así que solo están cargados {{count2}} ({{count3}} activos). Los resultados describen solo lo cargado.{{v}}', { count: count(status.limits.creator_page_size), count2: count(coverage.creators), count3: count(coverage.creators_active), v: when ? ` Última sincronización: ${when}.` : ' Todavía no hay una sincronización registrada.' })}
       </Callout>
-      {sync?.error && <Callout tone="danger">La última sincronización terminó con un error: {sync.error}</Callout>}
+      {sync?.error && <Callout tone="danger">{t('La última sincronización terminó con un error: {{error}}', { error: sync.error })}</Callout>}
     </>
   )
 }
@@ -123,7 +122,7 @@ export function MarketFootnotes() {
     <div className="space-y-1">
       <Hint>{ENGAGEMENT_NOTE}</Hint>
       <Hint>{RANGE_NOTE}</Hint>
-      <Hint>Son datos públicos de creadores (usuario, seguidores, categorías). Esta pantalla es solo de lectura: invitar, enviar muestras o crear colaboraciones se hace en el Seller Center de TikTok Shop.</Hint>
+      <Hint>{t('Son datos públicos de creadores (usuario, seguidores, categorías). Esta pantalla es solo de lectura: invitar, enviar muestras o crear colaboraciones se hace en el Seller Center de TikTok Shop.')}</Hint>
     </div>
   )
 }

@@ -29,6 +29,7 @@ import {
 import { CreatorProductPanel } from './tiktokCreatorPanel'
 import { CoverageNotice, OpportunityBadges, Pager, ScoreBar } from './tiktokCreatorUi'
 import { NO_VALUE } from './tiktokFormat'
+import { msg, t } from '@/i18n'
 
 type ViewMode = 'gallery' | 'table'
 type Filters = {
@@ -45,13 +46,13 @@ type BooleanFilter = 'onlyNew' | 'onlyRelated' | 'includeSuspect'
 const ALL = ''
 const TITLE_MAX = 60
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: 'Galería' },
-  { value: 'table', label: 'Tabla' },
+  { value: 'gallery', label: msg('Galería') },
+  { value: 'table', label: msg('Tabla') },
 ]
 const TOGGLES: { key: BooleanFilter; label: string }[] = [
-  { key: 'onlyNew', label: 'Solo nuevos esta semana' },
-  { key: 'onlyRelated', label: 'Solo los que se relacionan con nuestro catálogo' },
-  { key: 'includeSuspect', label: 'Mostrar datos sospechosos' },
+  { key: 'onlyNew', label: msg('Solo nuevos esta semana') },
+  { key: 'onlyRelated', label: msg('Solo los que se relacionan con nuestro catálogo') },
+  { key: 'includeSuspect', label: msg('Mostrar datos sospechosos') },
 ]
 const INITIAL_FILTERS: Filters = { category: ALL, minCommission: 0, minUnits: 0, sort: 'score', onlyNew: false, onlyRelated: false, includeSuspect: false }
 /** Las columnas de la tabla que el backend sabe ordenar (siempre de mayor a menor). */
@@ -71,9 +72,9 @@ function CategorySelect({ value, options, onChange }: { value: string; options: 
   const list = value && !options.includes(value) ? [value, ...options] : options
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-muted-foreground text-xs">Categoría</span>
+      <span className="text-muted-foreground text-xs">{t('Categoría')}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-9 max-w-56 rounded-md border bg-transparent px-2 text-sm">
-        <option value={ALL}>Todas</option>
+        <option value={ALL}>{t('Todas')}</option>
         {list.map((c) => (
           <option key={c} value={c}>
             {c}
@@ -87,11 +88,11 @@ function CategorySelect({ value, options, onChange }: { value: string; options: 
 function SortSelect({ value, onChange }: { value: OpportunitySort; onChange: (v: OpportunitySort) => void }) {
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-muted-foreground text-xs">Ordenar por</span>
+      <span className="text-muted-foreground text-xs">{t('Ordenar por')}</span>
       <select value={value} onChange={(e) => onChange(e.target.value as OpportunitySort)} className="h-9 rounded-md border bg-transparent px-2 text-sm">
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
@@ -112,15 +113,15 @@ function GalleryCard({ p, onOpen }: { p: CreatorOpportunity; onOpen: (p: Creator
         <OpportunityBadges p={p} />
         <dl className="grid grid-cols-3 gap-1 text-xs">
           <div>
-            <dt className="text-muted-foreground">Comisión</dt>
+            <dt className="text-muted-foreground">{t('Comisión')}</dt>
             <dd className="font-medium">{rateText(p)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Precio</dt>
+            <dt className="text-muted-foreground">{t('Precio')}</dt>
             <dd className="font-medium">{priceText(p)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Unidades</dt>
+            <dt className="text-muted-foreground">{t('Unidades')}</dt>
             <dd className="font-medium">{unitsText(p)}</dd>
           </div>
         </dl>
@@ -136,12 +137,12 @@ function OpportunityTable({ rows, sort, onSort, onOpen }: { rows: CreatorOpportu
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Producto</TableHead>
-            <TableHead>Categoría</TableHead>
-            <SortHead sortKey="commission" label="Comisión" sort={sort} onSort={onSort} />
-            <SortHead sortKey="price" label="Precio" sort={sort} onSort={onSort} />
-            <SortHead sortKey="units" label="Unidades" sort={sort} onSort={onSort} />
-            <SortHead sortKey="score" label="Puntaje" sort={sort} onSort={onSort} />
+            <TableHead>{t('Producto')}</TableHead>
+            <TableHead>{t('Categoría')}</TableHead>
+            <SortHead sortKey="commission" label={t('Comisión')} sort={sort} onSort={onSort} />
+            <SortHead sortKey="price" label={t('Precio')} sort={sort} onSort={onSort} />
+            <SortHead sortKey="units" label={t('Unidades')} sort={sort} onSort={onSort} />
+            <SortHead sortKey="score" label={t('Puntaje')} sort={sort} onSort={onSort} />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -159,7 +160,7 @@ function OpportunityTable({ rows, sort, onSort, onOpen }: { rows: CreatorOpportu
               <TableCell>{clip(p.category_leaf ?? p.category, TITLE_MAX)}</TableCell>
               <TableCell className="text-right">
                 {rateText(p)}
-                <span className="text-muted-foreground block text-xs">{perUnitText(p)} / unidad</span>
+                <span className="text-muted-foreground block text-xs">{t('{{perUnitText}} / unidad', { perUnitText: perUnitText(p) })}</span>
               </TableCell>
               <TableCell className="text-right">{priceText(p)}</TableCell>
               <TableCell className="text-right">{unitsText(p)}</TableCell>
@@ -244,29 +245,26 @@ export function TikTokCreatorOpportunities() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Oportunidades de productos para promocionar" scope={scope} note="Catálogo de afiliados de nuestra cuenta de creador. Solo lectura." />
+      <PageTitle title={t('Oportunidades de productos para promocionar')} scope={scope} note={t('Catálogo de afiliados de nuestra cuenta de creador. Solo lectura.')} />
 
       <ErrorAlert message={status.error ?? summary.error} />
       <CoverageNotice status={status.data} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Productos cargados" value={coverage ? count(coverage.loaded) : NO_VALUE} hint={coverage?.total != null ? `de ${count(coverage.total)} en el catálogo` : 'total no informado por TikTok'} />
-        <Kpi title="Comisión promedio" value={pct1(summary.data?.avg_commission_rate)} hint="sin datos sospechosos" />
-        <Kpi title="Nuevos esta semana" value={count(summary.data?.new_this_week.count)} />
-        <Kpi title="Afines a nuestro negocio" value={summary.data ? count(affineProducts) : NO_VALUE} hint="hogar, cocina, navidad o empaque" />
+        <Kpi title={t('Productos cargados')} value={coverage ? count(coverage.loaded) : NO_VALUE} hint={coverage?.total != null ? `de ${count(coverage.total)} en el catálogo` : 'total no informado por TikTok'} />
+        <Kpi title={t('Comisión promedio')} value={pct1(summary.data?.avg_commission_rate)} hint={t('sin datos sospechosos')} />
+        <Kpi title={t('Nuevos esta semana')} value={count(summary.data?.new_this_week.count)} />
+        <Kpi title={t('Afines a nuestro negocio')} value={summary.data ? count(affineProducts) : NO_VALUE} hint={t('hogar, cocina, navidad o empaque')} />
       </div>
 
       <Card>
         <CardHeader className="space-y-3">
-          <CardTitle>
-            Productos ({count(total)}
-            {clientFiltered ? ` entre los ${MAX_LIMIT} primeros` : ''})
-          </CardTitle>
+          <CardTitle>{t('Productos ({{count}}{{v}})', { count: count(total), v: clientFiltered ? ` entre los ${MAX_LIMIT} primeros` : '' })}</CardTitle>
           <div className="flex flex-wrap items-end gap-3">
-            <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(0) }} placeholder="Buscar producto" />
+            <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(0) }} placeholder={t('Buscar producto')} />
             <CategorySelect value={category} options={categories} onChange={(v) => update({ category: v })} />
-            <NumberField label="Comisión mínima" value={minCommission} onCommit={(v) => update({ minCommission: v })} min={0} max={100} step={0.5} suffix="%" />
-            <NumberField label="Unidades mínimas" value={minUnits} onCommit={(v) => update({ minUnits: v })} min={0} />
+            <NumberField label={t('Comisión mínima')} value={minCommission} onCommit={(v) => update({ minCommission: v })} min={0} max={100} step={0.5} suffix="%" />
+            <NumberField label={t('Unidades mínimas')} value={minUnits} onCommit={(v) => update({ minUnits: v })} min={0} />
             <SortSelect value={sort} onChange={(v) => update({ sort: v })} />
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -275,19 +273,19 @@ export function TikTokCreatorOpportunities() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label="Vista de oportunidades" />
+            <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label={t('Vista de oportunidades')} />
             {view === 'table' && <CsvButton filename="tiktok-creator-oportunidades.csv" rows={rows.map(csvRow)} />}
             {dirty && (
               <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100">
-                Limpiar filtros
+                {t('Limpiar filtros')}
               </button>
             )}
           </div>
         </CardHeader>
         <CardContent>
           <ErrorAlert message={result.error} />
-          {result.loading && !data && <div className="text-muted-foreground text-sm">Cargando…</div>}
-          {data && rows.length === 0 && <EmptyChart>Ningún producto coincide con los filtros.</EmptyChart>}
+          {result.loading && !data && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
+          {data && rows.length === 0 && <EmptyChart>{t('Ningún producto coincide con los filtros.')}</EmptyChart>}
           {data && rows.length > 0 && (
             <div aria-busy={result.loading}>
               {view === 'gallery' ? (
@@ -305,9 +303,7 @@ export function TikTokCreatorOpportunities() {
         </CardContent>
       </Card>
 
-      <Hint>
-        El puntaje (0 a 100) combina comisión por unidad, demanda, disponibilidad y parecido con nuestro negocio; abre un producto para ver la cuenta. Orden actual: {SORT_LABEL[sort]}, de mayor a menor. Los productos con datos de prueba absurdos se ocultan por defecto y, si los muestras, aparecen sin importes.
-      </Hint>
+      <Hint>{t('El puntaje (0 a 100) combina comisión por unidad, demanda, disponibilidad y parecido con nuestro negocio; abre un producto para ver la cuenta. Orden actual: {{v}}, de mayor a menor. Los productos con datos de prueba absurdos se ocultan por defecto y, si los muestras, aparecen sin importes.', { v: SORT_LABEL[sort] })}</Hint>
 
       {selected && data && <CreatorProductPanel p={selected} formula={data.score_formula} constants={data.constants} onClose={() => setSelected(null)} />}
     </div>

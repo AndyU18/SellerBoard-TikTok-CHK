@@ -12,6 +12,10 @@ import profit from '@/i18n/en-profit'
 import ops from '@/i18n/en-ops'
 import creators from '@/i18n/en-creators'
 import catalog from '@/i18n/en-catalog'
+import tiktok1 from '@/i18n/en-tiktok1'
+import tiktok2 from '@/i18n/en-tiktok2'
+import tiktok3 from '@/i18n/en-tiktok3'
+import walmart from '@/i18n/en-walmart'
 
 const en: Record<string, string> = {
   ...money,
@@ -19,6 +23,10 @@ const en: Record<string, string> = {
   ...ops,
   ...creators,
   ...catalog,
+  ...tiktok1,
+  ...tiktok2,
+  ...tiktok3,
+  ...walmart,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',
@@ -609,9 +617,6 @@ const en: Record<string, string> = {
   'ads.manage': 'ads.manage',
   TEST12345: 'TEST12345',
   'https://…/video.mp4': 'https://…/video.mp4',
-  TTADS_ACCESS_TOKEN: 'TTADS_ACCESS_TOKEN',
-  TTADS_ADVERTISER_IDS: 'TTADS_ADVERTISER_IDS',
-  'backend/.env': 'backend/.env',
 }
 
 export default en

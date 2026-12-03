@@ -17,6 +17,7 @@ import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead, typ
 import { clip, matchesSearch } from './tiktokCatalogFormat'
 import { Fact, ProductImage, SidePanel } from './tiktokCatalogUi'
 import { humanize, NO_VALUE, shortDate } from './tiktokFormat'
+import { msg, t } from '@/i18n'
 
 type ViewMode = 'gallery' | 'table'
 type SortKey = 'title' | 'status' | 'audit_status' | 'listing_quality_tier' | 'min_price' | 'gmv_30d' | 'settled_sales'
@@ -30,30 +31,30 @@ const NO_FILTERS: Filters = { status: ALL, quality: ALL, audit: ALL }
 const TITLE_MAX = 60
 
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: 'gallery', label: 'Galería' },
-  { value: 'table', label: 'Tabla' },
+  { value: 'gallery', label: msg('Galería') },
+  { value: 'table', label: msg('Tabla') },
 ]
 
 type Badge = { label: string; pill: string }
 const STATUS_BADGE: Record<string, Badge> = {
-  ACTIVATE: { label: 'Activo', pill: PILL.green },
-  DRAFT: { label: 'Borrador', pill: PILL.slate },
-  PENDING: { label: 'En revisión', pill: PILL.amber },
-  FAILED: { label: 'Fallido', pill: PILL.red },
-  SELLER_DEACTIVATED: { label: 'Desactivado por ti', pill: PILL.orange },
-  PLATFORM_DEACTIVATED: { label: 'Desactivado por TikTok', pill: PILL.red },
-  FREEZE: { label: 'Congelado', pill: PILL.red },
-  DELETED: { label: 'Eliminado', pill: PILL.red },
+  ACTIVATE: { label: msg('Activo'), pill: PILL.green },
+  DRAFT: { label: msg('Borrador'), pill: PILL.slate },
+  PENDING: { label: msg('En revisión'), pill: PILL.amber },
+  FAILED: { label: msg('Fallido'), pill: PILL.red },
+  SELLER_DEACTIVATED: { label: msg('Desactivado por ti'), pill: PILL.orange },
+  PLATFORM_DEACTIVATED: { label: msg('Desactivado por TikTok'), pill: PILL.red },
+  FREEZE: { label: msg('Congelado'), pill: PILL.red },
+  DELETED: { label: msg('Eliminado'), pill: PILL.red },
 }
 const AUDIT_BADGE: Record<string, Badge> = {
-  APPROVED: { label: 'Aprobado', pill: PILL.green },
-  PENDING: { label: 'Pendiente', pill: PILL.amber },
-  FAILED: { label: 'Rechazado', pill: PILL.red },
+  APPROVED: { label: msg('Aprobado'), pill: PILL.green },
+  PENDING: { label: msg('Pendiente'), pill: PILL.amber },
+  FAILED: { label: msg('Rechazado'), pill: PILL.red },
 }
 const QUALITY_BADGE: Record<string, Badge & { color: string }> = {
-  GOOD: { label: 'Buena', pill: PILL.green, color: COLOR.good },
-  FAIR: { label: 'Regular', pill: PILL.amber, color: COLOR.amber },
-  POOR: { label: 'Baja', pill: PILL.red, color: COLOR.bad },
+  GOOD: { label: msg('Buena'), pill: PILL.green, color: COLOR.good },
+  FAIR: { label: msg('Regular'), pill: PILL.amber, color: COLOR.amber },
+  POOR: { label: msg('Baja'), pill: PILL.red, color: COLOR.bad },
 }
 const UNKNOWN_BADGE: Badge = { label: NO_VALUE, pill: PILL.slate }
 
@@ -69,8 +70,8 @@ function ProductBadges({ p }: { p: CatalogProduct }) {
   return (
     <div className="flex flex-wrap gap-1">
       <Pill label={status.label} className={status.pill} />
-      <Pill label={`Auditoría: ${audit.label}`} className={audit.pill} />
-      <Pill label={`Calidad: ${quality.label}`} className={quality.pill} />
+      <Pill label={t('Auditoría: {{label}}', { label: audit.label })} className={audit.pill} />
+      <Pill label={t('Calidad: {{label}}', { label: quality.label })} className={quality.pill} />
     </div>
   )
 }
@@ -85,10 +86,10 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
     <label className="flex flex-col gap-1 text-sm">
       <span className="text-muted-foreground text-xs">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-9 rounded-md border bg-transparent px-2 text-sm">
-        <option value={ALL}>Todos</option>
+        <option value={ALL}>{t('Todos')}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
@@ -129,7 +130,7 @@ function GalleryCard({ p, onOpen }: { p: CatalogProduct; onOpen: (p: CatalogProd
         <span className="line-clamp-2 text-sm font-medium">{p.title ?? p.product_id}</span>
         <ProductBadges p={p} />
         <span className="text-muted-foreground mt-auto text-xs">
-          {priceText(p)} · GMV {money(p.gmv_30d)}
+          {t('{{priceText}} · GMV {{money}}', { priceText: priceText(p), money: money(p.gmv_30d) })}
         </span>
       </button>
     </li>
@@ -141,9 +142,9 @@ function ProblemBlock({ rows, total, days, onOpen }: { rows: CatalogProduct[]; t
   return (
     <Card className="border-red-300 bg-red-50/50">
       <CardHeader>
-        <CardTitle className="text-red-800">Productos con problemas ({count(rows.length)})</CardTitle>
+        <CardTitle className="text-red-800">{t('Productos con problemas ({{count}})', { count: count(rows.length) })}</CardTitle>
         <p className="text-sm text-red-800">
-          Rechazados en la auditoría o no activos. Ventas liquidadas que se pierden en {days} días: <strong>{money(total)}</strong>.
+          {t('Rechazados en la auditoría o no activos. Ventas liquidadas que se pierden en {{days}} días: {{total}}.', { days, total: money(total) })}
         </p>
       </CardHeader>
       <CardContent>
@@ -177,7 +178,7 @@ function ProductPanel({ p, days, onClose }: { p: CatalogProduct; days: number; o
       <ProductBadges p={p} />
       {p.audit_reasons.length > 0 && (
         <Callout tone="danger">
-          <p className="mb-1 font-medium">Motivos de la auditoría</p>
+          <p className="mb-1 font-medium">{t('Motivos de la auditoría')}</p>
           <ul className="list-disc pl-5">
             {p.audit_reasons.map((r) => (
               <li key={r}>{r}</li>
@@ -186,16 +187,16 @@ function ProductPanel({ p, days, onClose }: { p: CatalogProduct; days: number; o
         </Callout>
       )}
       <dl className="grid grid-cols-2 gap-3 text-sm">
-        <Fact label="SKU (precio)" value={`${count(p.sku_count)} · ${priceText(p)}`} />
-        <Fact label="Marca" value={p.brand ?? NO_VALUE} />
-        <Fact label="GMV (última foto)" value={money(p.gmv_30d)} />
-        <Fact label={`Ventas liquidadas (${days} d)`} value={money(p.settled_sales)} />
-        <Fact label="Imágenes" value={count(p.image_count)} />
-        <Fact label="A la venta" value={p.is_not_for_sale == null ? NO_VALUE : p.is_not_for_sale ? 'No' : 'Sí'} />
-        <Fact label="Creado" value={shortDate(p.created_at)} />
-        <Fact label="Actualizado" value={shortDate(p.updated_at)} />
-        <Fact label="Categorías" value={p.categories.join(' › ') || NO_VALUE} />
-        <Fact label="Regiones de venta" value={p.sales_regions.join(', ') || NO_VALUE} />
+        <Fact label={t('SKU (precio)')} value={`${count(p.sku_count)} · ${priceText(p)}`} />
+        <Fact label={t('Marca')} value={p.brand ?? NO_VALUE} />
+        <Fact label={t('GMV (última foto)')} value={money(p.gmv_30d)} />
+        <Fact label={t('Ventas liquidadas ({{days}} d)', { days })} value={money(p.settled_sales)} />
+        <Fact label={t('Imágenes')} value={count(p.image_count)} />
+        <Fact label={t('A la venta')} value={p.is_not_for_sale == null ? NO_VALUE : p.is_not_for_sale ? 'No' : 'Sí'} />
+        <Fact label={t('Creado')} value={shortDate(p.created_at)} />
+        <Fact label={t('Actualizado')} value={shortDate(p.updated_at)} />
+        <Fact label={t('Categorías')} value={p.categories.join(' › ') || NO_VALUE} />
+        <Fact label={t('Regiones de venta')} value={p.sales_regions.join(', ') || NO_VALUE} />
       </dl>
     </SidePanel>
   )
@@ -260,47 +261,47 @@ export function TikTokCatalog() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Catálogo de productos" scope={scope} note={s ? `Ventas liquidadas de los últimos ${s.sales_days} días` : undefined} />
+      <PageTitle title={t('Catálogo de productos')} scope={scope} note={s ? `Ventas liquidadas de los últimos ${s.sales_days} días` : undefined} />
 
       <ErrorAlert message={state.error} />
-      {state.loading && !d && <div className="text-muted-foreground text-sm">Cargando…</div>}
-      {d && !d.available && <Callout tone="info">Todavía no hay productos de TikTok Shop sincronizados. Aparecerán tras la próxima sincronización.</Callout>}
+      {state.loading && !d && <div className="text-muted-foreground text-sm">{t('Cargando…')}</div>}
+      {d && !d.available && <Callout tone="info">{t('Todavía no hay productos de TikTok Shop sincronizados. Aparecerán tras la próxima sincronización.')}</Callout>}
 
       {d && s && d.available && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi title="Productos" value={count(s.products)} />
-            <Kpi title="Con problemas" value={count(s.problems)} hint="rechazados o no activos" className={s.problems > 0 ? 'text-red-600' : ''} />
-            <Kpi title="Ventas que se pierden" value={money(s.problem_settled_sales)} hint={`liquidadas en ${s.sales_days} días`} className={s.problem_settled_sales > 0 ? 'text-red-600' : ''} />
-            <Kpi title="Sin imagen" value={count(s.without_image)} className={s.without_image > 0 ? 'text-amber-600' : ''} />
+            <Kpi title={t('Productos')} value={count(s.products)} />
+            <Kpi title={t('Con problemas')} value={count(s.problems)} hint={t('rechazados o no activos')} className={s.problems > 0 ? 'text-red-600' : ''} />
+            <Kpi title={t('Ventas que se pierden')} value={money(s.problem_settled_sales)} hint={t('liquidadas en {{sales_days}} días', { sales_days: s.sales_days })} className={s.problem_settled_sales > 0 ? 'text-red-600' : ''} />
+            <Kpi title={t('Sin imagen')} value={count(s.without_image)} className={s.without_image > 0 ? 'text-amber-600' : ''} />
           </div>
 
           <ProblemBlock rows={d.problem_products} total={s.problem_settled_sales} days={s.sales_days} onOpen={open} />
 
           <div className="grid gap-4 md:grid-cols-3">
-            <SummaryCard title="Por estado" counts={s.by_status} map={STATUS_BADGE} />
-            <SummaryCard title="Por calidad del listado" counts={s.by_quality} map={QUALITY_BADGE} />
-            <SummaryCard title="Por auditoría" counts={s.by_audit} map={AUDIT_BADGE} />
+            <SummaryCard title={t('Por estado')} counts={s.by_status} map={STATUS_BADGE} />
+            <SummaryCard title={t('Por calidad del listado')} counts={s.by_quality} map={QUALITY_BADGE} />
+            <SummaryCard title={t('Por auditoría')} counts={s.by_audit} map={AUDIT_BADGE} />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartCard
-              title="Productos por estado"
-              subtitle="Un clic en una porción filtra el catálogo."
+              title={t('Productos por estado')}
+              subtitle={t('Un clic en una porción filtra el catálogo.')}
               filename="tiktok-catalogo-estado"
               csv={statusSlices.map((x) => ({ Estado: x.label, Productos: x.value }))}
             >
               <Donut slices={statusSlices} format={count} centerLabel="productos" onSliceClick={(x) => setFilter('status', x.id)} />
             </ChartCard>
             <ChartCard
-              title="Productos por nivel de calidad"
-              subtitle="Un clic en una barra filtra el catálogo; otro clic quita el filtro."
+              title={t('Productos por nivel de calidad')}
+              subtitle={t('Un clic en una barra filtra el catálogo; otro clic quita el filtro.')}
               filename="tiktok-catalogo-calidad"
               csv={qualityRows.map((r) => ({ Calidad: r.label, Productos: Number(r.products) }))}
             >
               <HBarChart
                 rows={qualityRows}
-                series={[{ key: 'products', label: 'Productos' }]}
+                series={[{ key: 'products', label: t('Productos') }]}
                 format={count}
                 labelWidth={90}
                 rowColor={(row) => QUALITY_BADGE[row.id]?.color}
@@ -312,13 +313,13 @@ export function TikTokCatalog() {
 
           <Card>
             <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-              <CardTitle>Productos ({count(rows.length)})</CardTitle>
+              <CardTitle>{t('Productos ({{count}})', { count: count(rows.length) })}</CardTitle>
               <div className="flex flex-wrap items-end gap-2">
-                <FilterSelect label="Estado" value={filters.status} options={options(s.by_status, STATUS_BADGE)} onChange={(v) => setFilters((c) => ({ ...c, status: v }))} />
-                <FilterSelect label="Calidad" value={filters.quality} options={options(s.by_quality, QUALITY_BADGE)} onChange={(v) => setFilters((c) => ({ ...c, quality: v }))} />
-                <FilterSelect label="Auditoría" value={filters.audit} options={options(s.by_audit, AUDIT_BADGE)} onChange={(v) => setFilters((c) => ({ ...c, audit: v }))} />
-                <SearchBox value={search} onChange={setSearch} placeholder="Buscar producto" />
-                <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label="Vista del catálogo" />
+                <FilterSelect label={t('Estado')} value={filters.status} options={options(s.by_status, STATUS_BADGE)} onChange={(v) => setFilters((c) => ({ ...c, status: v }))} />
+                <FilterSelect label={t('Calidad')} value={filters.quality} options={options(s.by_quality, QUALITY_BADGE)} onChange={(v) => setFilters((c) => ({ ...c, quality: v }))} />
+                <FilterSelect label={t('Auditoría')} value={filters.audit} options={options(s.by_audit, AUDIT_BADGE)} onChange={(v) => setFilters((c) => ({ ...c, audit: v }))} />
+                <SearchBox value={search} onChange={setSearch} placeholder={t('Buscar producto')} />
+                <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label={t('Vista del catálogo')} />
                 {view === 'table' && <CsvButton filename="tiktok-catalogo.csv" rows={csvRows} />}
                 {filtered && (
                   <button
@@ -329,14 +330,14 @@ export function TikTokCatalog() {
                     }}
                     className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100"
                   >
-                    Limpiar filtros
+                    {t('Limpiar filtros')}
                   </button>
                 )}
               </div>
             </CardHeader>
             <CardContent>
               {rows.length === 0 ? (
-                <EmptyChart>Ningún producto coincide con los filtros.</EmptyChart>
+                <EmptyChart>{t('Ningún producto coincide con los filtros.')}</EmptyChart>
               ) : view === 'gallery' ? (
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                   {rows.map((p) => (
@@ -348,13 +349,13 @@ export function TikTokCatalog() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <SortHead sortKey="title" label="Producto" sort={sort} onSort={onSort} right={false} />
-                        <SortHead sortKey="status" label="Estado" sort={sort} onSort={onSort} right={false} />
-                        <SortHead sortKey="audit_status" label="Auditoría" sort={sort} onSort={onSort} right={false} />
-                        <SortHead sortKey="listing_quality_tier" label="Calidad" sort={sort} onSort={onSort} right={false} />
-                        <SortHead sortKey="min_price" label="Precio" sort={sort} onSort={onSort} />
+                        <SortHead sortKey="title" label={t('Producto')} sort={sort} onSort={onSort} right={false} />
+                        <SortHead sortKey="status" label={t('Estado')} sort={sort} onSort={onSort} right={false} />
+                        <SortHead sortKey="audit_status" label={t('Auditoría')} sort={sort} onSort={onSort} right={false} />
+                        <SortHead sortKey="listing_quality_tier" label={t('Calidad')} sort={sort} onSort={onSort} right={false} />
+                        <SortHead sortKey="min_price" label={t('Precio')} sort={sort} onSort={onSort} />
                         <SortHead sortKey="gmv_30d" label="GMV" sort={sort} onSort={onSort} />
-                        <SortHead sortKey="settled_sales" label="Ventas liquidadas" sort={sort} onSort={onSort} />
+                        <SortHead sortKey="settled_sales" label={t('Ventas liquidadas')} sort={sort} onSort={onSort} />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -393,7 +394,7 @@ export function TikTokCatalog() {
           </Card>
 
           <Hint>
-            Un producto cuenta como “con problemas” si fue rechazado en la auditoría o no está activo. Las ventas liquidadas salen de la capa de utilidad vía el SKU maestro; el GMV es el de la última foto de TikTok.
+            {t('Un producto cuenta como “con problemas” si fue rechazado en la auditoría o no está activo. Las ventas liquidadas salen de la capa de utilidad vía el SKU maestro; el GMV es el de la última foto de TikTok.')}
           </Hint>
         </>
       )}

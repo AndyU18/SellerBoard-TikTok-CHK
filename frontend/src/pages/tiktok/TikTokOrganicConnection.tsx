@@ -12,16 +12,17 @@ import {
   type OrganicStatus,
 } from '@/lib/tiktokOrganic'
 import { useAsync } from '@/lib/useAsync'
+import { msg, t } from '@/i18n'
 
 /** Cuenta de marca que el reporte mensual espera ver conectada (hoja S12). */
 const BRAND_HANDLE = 'victoriacookwareus'
 
 /** Permisos que debe tener activados la app en el portal de TikTok for Developers. */
 const REQUIRED_SCOPES: { scope: string; why: string }[] = [
-  { scope: 'user.info.basic', why: 'nombre y foto de la cuenta' },
-  { scope: 'user.info.profile', why: 'usuario, biografía y enlace del perfil' },
-  { scope: 'user.info.stats', why: 'seguidores, siguiendo, likes y número de videos' },
-  { scope: 'video.list', why: 'lista de videos y sus vistas, likes, comentarios y compartidos' },
+  { scope: 'user.info.basic', why: msg('nombre y foto de la cuenta') },
+  { scope: 'user.info.profile', why: msg('usuario, biografía y enlace del perfil') },
+  { scope: 'user.info.stats', why: msg('seguidores, siguiendo, likes y número de videos') },
+  { scope: 'video.list', why: msg('lista de videos y sus vistas, likes, comentarios y compartidos') },
 ]
 
 const ENV_LABEL = { production: 'Producción', sandbox: 'Sandbox (pruebas)' } as const
@@ -35,7 +36,7 @@ function Step({ n, done, title, children }: { n: number; done?: boolean; title: 
     <li className="flex gap-3">
       <span className="mt-0.5 shrink-0">
         {done ? (
-          <CheckCircle2 className="size-5 text-emerald-600" aria-label="Hecho" />
+          <CheckCircle2 className="size-5 text-emerald-600" aria-label={t('Hecho')} />
         ) : (
           <Circle className="text-muted-foreground size-5" aria-hidden="true" />
         )}
@@ -67,27 +68,27 @@ function CopyField({ value, label }: { value: string; label: string }) {
         {value}
       </code>
       <Button type="button" variant="outline" size="sm" onClick={copy}>
-        <Copy className="size-3.5" /> {copied ? 'Copiado' : 'Copiar'}
+        <Copy className="size-3.5" /> {copied ? t('Copiado') : t('Copiar')}
       </Button>
     </div>
   )
 }
 
 function accountState(a: OrganicConnectedAccount): { label: string; className: string } {
-  if (a.token_file_error) return { label: 'Autorización dañada', className: PILL.red }
-  if (a.needs_reauthorization) return { label: 'Hay que volver a autorizar', className: PILL.amber }
-  if (a.missing_scopes.length) return { label: 'Faltan permisos', className: PILL.amber }
-  return { label: 'Conectada', className: PILL.green }
+  if (a.token_file_error) return { label: t('Autorización dañada'), className: PILL.red }
+  if (a.needs_reauthorization) return { label: t('Hay que volver a autorizar'), className: PILL.amber }
+  if (a.missing_scopes.length) return { label: t('Faltan permisos'), className: PILL.amber }
+  return { label: t('Conectada'), className: PILL.green }
 }
 
 function StatusCard({ status }: { status: OrganicStatus }) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">Estado de la conexión</CardTitle>
+        <CardTitle className="text-base">{t('Estado de la conexión')}</CardTitle>
         <div className="flex flex-wrap gap-2">
           {status.env && (
-            <Pill label={`Entorno: ${ENV_LABEL[status.env]}`} className={status.env === 'production' ? PILL.green : PILL.amber} />
+            <Pill label={t('Entorno: {{v}}', { v: ENV_LABEL[status.env] })} className={status.env === 'production' ? PILL.green : PILL.amber} />
           )}
           <Pill label={status.configured ? 'Claves configuradas' : 'Faltan claves'} className={status.configured ? PILL.green : PILL.red} />
           <Pill
@@ -99,9 +100,7 @@ function StatusCard({ status }: { status: OrganicStatus }) {
       <CardContent className="space-y-3 text-sm">
         {status.env === 'sandbox' && (
           <Callout tone="warning">
-            El servidor está en <strong>sandbox</strong>: solo ve las cuentas de prueba. Para datos reales pon{' '}
-            <code>TIKTOK_ORGANIC_ENV=production</code> en <code>backend/.env</code> y reinicia el backend; las cuentas se
-            autorizan de nuevo (los permisos del sandbox no pasan a producción).
+            {t('El servidor está en sandbox: solo ve las cuentas de prueba. Para datos reales pon TIKTOK_ORGANIC_ENV=production en backend/.env y reinicia el backend; las cuentas se autorizan de nuevo (los permisos del sandbox no pasan a producción).')}
           </Callout>
         )}
         {status.pending_steps.length > 0 && (
@@ -113,8 +112,7 @@ function StatusCard({ status }: { status: OrganicStatus }) {
         )}
         {status.connected && !status.accounts.some((a) => a.account_key === BRAND_HANDLE) && (
           <Callout tone="info">
-            Falta conectar la cuenta de marca <strong>@{BRAND_HANDLE}</strong>: el reporte mensual (hoja S12) la espera. Usa{' '}
-            “Conectar otra cuenta” más abajo.
+            {t('Falta conectar la cuenta de marca @{{handle}}: el reporte mensual (hoja S12) la espera. Usa “Conectar otra cuenta” más abajo.', { handle: BRAND_HANDLE })}
           </Callout>
         )}
       </CardContent>
@@ -135,20 +133,20 @@ function AccountsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Cuentas autorizadas</CardTitle>
+        <CardTitle className="text-base">{t('Cuentas autorizadas')}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-muted-foreground text-left text-xs">
-                <th scope="col" className="py-1 pr-3">Cuenta</th>
-                <th scope="col" className="py-1 pr-3">Estado</th>
-                <th scope="col" className="py-1 pr-3 text-right">Seguidores</th>
-                <th scope="col" className="py-1 pr-3">Último dato</th>
-                <th scope="col" className="py-1 pr-3">La autorización vence</th>
+                <th scope="col" className="py-1 pr-3">{t('Cuenta')}</th>
+                <th scope="col" className="py-1 pr-3">{t('Estado')}</th>
+                <th scope="col" className="py-1 pr-3 text-right">{t('Seguidores')}</th>
+                <th scope="col" className="py-1 pr-3">{t('Último dato')}</th>
+                <th scope="col" className="py-1 pr-3">{t('La autorización vence')}</th>
                 <th scope="col" className="py-1">
-                  <span className="sr-only">Acciones</span>
+                  <span className="sr-only">{t('Acciones')}</span>
                 </th>
               </tr>
             </thead>
@@ -160,9 +158,9 @@ function AccountsCard({
                   <tr key={a.open_id ?? name} className="border-t align-top">
                     <td className="py-2 pr-3">
                       <div className="font-medium">{name}</div>
-                      {!a.username && <div className="text-muted-foreground text-xs">El nombre aparece tras la primera sincronización.</div>}
+                      {!a.username && <div className="text-muted-foreground text-xs">{t('El nombre aparece tras la primera sincronización.')}</div>}
                       {a.missing_scopes.length > 0 && (
-                        <div className="text-xs text-amber-700">Faltan: {a.missing_scopes.join(', ')}</div>
+                        <div className="text-xs text-amber-700">{t('Faltan: {{join}}', { join: a.missing_scopes.join(', ') })}</div>
                       )}
                       {a.token_file_error && <div className="text-xs text-red-700">{a.token_file_error}</div>}
                     </td>
@@ -173,12 +171,12 @@ function AccountsCard({
                     <td className="py-2 pr-3">{a.last_snapshot_date ?? '—'}</td>
                     <td className="py-2 pr-3">
                       {dateTime(a.refresh_expires_at)}
-                      {a.refresh_days_left != null && <span className="text-muted-foreground"> ({a.refresh_days_left} días)</span>}
+                      {a.refresh_days_left != null && <span className="text-muted-foreground">{t(' ({{refresh_days_left}} días)', { refresh_days_left: a.refresh_days_left })}</span>}
                     </td>
                     <td className="py-2 text-right">
                       {a.open_id && (
                         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => onDisconnect(a)}>
-                          <Link2Off className="size-3.5" /> Desconectar
+                          <Link2Off className="size-3.5" /> {t('Desconectar')}
                         </Button>
                       )}
                     </td>
@@ -273,9 +271,9 @@ export function TikTokOrganicConnection() {
       {s && hasAccounts && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" onClick={syncNow} disabled={busy !== null}>
-            <RefreshCw className="size-4" /> {busy === 'sync' ? 'Sincronizando…' : 'Sincronizar ahora'}
+            <RefreshCw className="size-4" /> {busy === 'sync' ? t('Sincronizando…') : t('Sincronizar ahora')}
           </Button>
-          <span className="text-muted-foreground text-xs">Lee el perfil y los videos de cada cuenta conectada (solo lectura).</span>
+          <span className="text-muted-foreground text-xs">{t('Lee el perfil y los videos de cada cuenta conectada (solo lectura).')}</span>
         </div>
       )}
 
@@ -283,34 +281,34 @@ export function TikTokOrganicConnection() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
-              {hasAccounts ? 'Conectar otra cuenta' : 'Cómo conectar tu cuenta (solo se hace una vez por cuenta)'}
+              {hasAccounts ? t('Conectar otra cuenta') : t('Cómo conectar tu cuenta (solo se hace una vez por cuenta)')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <ol className="space-y-5">
-              <Step n={1} done={!!s.configured && !!s.redirect_uri} title="Claves y URL de retorno">
+              <Step n={1} done={!!s.configured && !!s.redirect_uri} title={t('Claves y URL de retorno')}>
                 {s.configured ? (
                   <p>
-                    Las claves del entorno <strong>{s.env ? ENV_LABEL[s.env] : ''}</strong> ya están en <code>backend/.env</code>.
+                    {t('Las claves del entorno {{env}} ya están en backend/.env.', { env: s.env ? ENV_LABEL[s.env] : '' })}
                   </p>
                 ) : (
                   <Callout tone="warning">
-                    Faltan las claves de TikTok orgánico del entorno activo en <code>backend/.env</code>. Reinicia el backend después de cambiarlas.
+                    {t('Faltan las claves de TikTok orgánico del entorno activo en backend/.env. Reinicia el backend después de cambiarlas.')}
                   </Callout>
                 )}
                 {s.redirect_uri ? (
                   <>
-                    <p>Esta misma URL debe estar registrada, exacta, en el portal de TikTok (Login Kit → Redirect URI):</p>
-                    <CopyField value={s.redirect_uri} label="URL de retorno" />
+                    <p>{t('Esta misma URL debe estar registrada, exacta, en el portal de TikTok (Login Kit → Redirect URI):')}</p>
+                    <CopyField value={s.redirect_uri} label={t('URL de retorno')} />
                   </>
                 ) : (
                   <Callout tone="warning">
-                    Todavía no hay URL de retorno en el servidor (<code>TIKTOK_ORGANIC_PROD_REDIRECT_URI</code> en producción).
+                    {t('Todavía no hay URL de retorno en el servidor (TIKTOK_ORGANIC_PROD_REDIRECT_URI en producción).')}
                   </Callout>
                 )}
               </Step>
 
-              <Step n={2} title="Permisos de la app en TikTok for Developers">
+              <Step n={2} title={t('Permisos de la app en TikTok for Developers')}>
                 <ul className="space-y-1">
                   {REQUIRED_SCOPES.map((r) => (
                     <li key={r.scope}>
@@ -319,28 +317,25 @@ export function TikTokOrganicConnection() {
                   ))}
                 </ul>
                 <p>
-                  La app no usa <code>video.manage</code> (editar o borrar publicaciones): no hace falta pedirlo.
-                  {s.env === 'sandbox' && ' En sandbox, agrega la cuenta como usuario de prueba.'}
+                  {t('La app no usa video.manage (editar o borrar publicaciones): no hace falta pedirlo.')}
+                  {s.env === 'sandbox' && t('En sandbox, agrega la cuenta como usuario de prueba.')}
                 </p>
               </Step>
 
-              <Step n={3} done={!!auth} title="Autoriza la cuenta en TikTok">
+              <Step n={3} done={!!auth} title={t('Autoriza la cuenta en TikTok')}>
                 <Callout tone="info">
-                  Antes de continuar, entra a TikTok con <strong>la cuenta que quieres conectar</strong> (p. ej. @{BRAND_HANDLE}). Si en el
-                  navegador ya tienes otra sesión, usa una ventana de incógnito o cierra esa sesión: TikTok autoriza la cuenta que tenga la sesión
-                  abierta.
+                  {t('Antes de continuar, entra a TikTok con la cuenta que quieres conectar (p. ej. @{{handle}}). Si en el navegador ya tienes otra sesión, usa una ventana de incógnito o cierra esa sesión: TikTok autoriza la cuenta que tenga la sesión abierta.', { handle: BRAND_HANDLE })}
                 </Callout>
                 <Button type="button" onClick={authorize} disabled={busy !== null || !s.configured || !s.redirect_uri}>
-                  <ExternalLink className="size-4" /> {busy === 'auth' ? 'Abriendo…' : 'Abrir autorización de TikTok'}
+                  <ExternalLink className="size-4" /> {busy === 'auth' ? t('Abriendo…') : t('Abrir autorización de TikTok')}
                 </Button>
-                {auth && <p>El enlace es válido {Math.round(auth.expires_in_seconds / 60)} minutos. Si caduca, genéralo de nuevo.</p>}
+                {auth && <p>{t('El enlace es válido {{round}} minutos. Si caduca, genéralo de nuevo.', { round: Math.round(auth.expires_in_seconds / 60) })}</p>}
               </Step>
 
-              <Step n={4} title="Pega aquí la URL a la que TikTok te redirigió">
+              <Step n={4} title={t('Pega aquí la URL a la que TikTok te redirigió')}>
                 <p>
-                  Al terminar, la barra de direcciones tendrá algo como <code>…?code=…&amp;state=…</code> (aunque la página que abra no
-                  muestre nada útil). Copia la URL completa y pégala.
-                  <strong> No compartas ese código con nadie, ni lo pegues en un chat:</strong> da acceso a la cuenta.
+                  {t('Al terminar, la barra de direcciones tendrá algo como …?code=…&state=… (aunque la página que abra no muestre nada útil). Copia la URL completa y pégala.')}{' '}
+                  <strong>{t('No compartas ese código con nadie, ni lo pegues en un chat:')}</strong> {t('da acceso a la cuenta.')}
                 </p>
                 <textarea
                   value={pasted}
@@ -348,12 +343,12 @@ export function TikTokOrganicConnection() {
                   rows={3}
                   spellCheck={false}
                   autoComplete="off"
-                  aria-label="URL de retorno de TikTok"
-                  placeholder="https://tu-url-de-retorno/?code=…&state=…"
+                  aria-label={t('URL de retorno de TikTok')}
+                  placeholder={t('https://tu-url-de-retorno/?code=…&state=…')}
                   className="bg-background w-full rounded-md border p-2 font-mono text-xs text-slate-900 dark:text-slate-100"
                 />
                 <Button type="button" onClick={connect} disabled={busy !== null || !pasted.trim()}>
-                  {busy === 'connect' ? 'Conectando…' : 'Conectar cuenta'}
+                  {busy === 'connect' ? t('Conectando…') : t('Conectar cuenta')}
                 </Button>
               </Step>
             </ol>
@@ -366,7 +361,7 @@ export function TikTokOrganicConnection() {
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => setReload((n) => n + 1)} disabled={status.loading}>
-          <RefreshCw className="size-3.5" /> Actualizar estado
+          <RefreshCw className="size-3.5" /> {t('Actualizar estado')}
         </Button>
       </div>
     </div>

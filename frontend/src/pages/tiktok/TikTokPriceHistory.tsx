@@ -18,10 +18,10 @@ import { count, money, percent } from '@/lib/format'
 import type { GranularityChoice } from '@/lib/insights'
 import { priceHistory, type PriceBasis, type PriceHistory, type PromoFilter } from '@/lib/priceHistory'
 import { useAsync } from '@/lib/useAsync'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 const GRANULARITY_OPTIONS: { value: GranularityChoice; label: string }[] = [
-  { value: 'auto', label: 'Auto' },
+  { value: 'auto', label: msg('Auto') },
   { value: 'day', label: 'D' },
   { value: 'week', label: 'S' },
   { value: 'month', label: 'M' },
@@ -30,12 +30,12 @@ const STEPS = [0, 0.5, 1, 2, 5, 10]
 const THRESHOLDS = [0.01, 0.03, 0.05, 0.1]
 
 const SHOW_LABELS: { key: keyof TimelineShow; label: string }[] = [
-  { key: 'avg', label: 'Precio pagado' },
-  { key: 'list', label: 'Precio de lista' },
-  { key: 'band', label: 'Rango mín–máx' },
-  { key: 'units', label: 'Unidades' },
-  { key: 'changes', label: 'Cambios de precio' },
-  { key: 'rolling', label: 'Media móvil' },
+  { key: 'avg', label: msg('Precio pagado') },
+  { key: 'list', label: msg('Precio de lista') },
+  { key: 'band', label: msg('Rango mín–máx') },
+  { key: 'units', label: msg('Unidades') },
+  { key: 'changes', label: msg('Cambios de precio') },
+  { key: 'rolling', label: msg('Media móvil') },
 ]
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -190,7 +190,7 @@ export function TikTokPriceHistory() {
                 setZoom(null)
               }}
             >
-              {!visible.some((s) => s.sku === sku) && <option value="">{sku ? `${sku} (fuera de la búsqueda)` : 'Sin productos'}</option>}
+              {!visible.some((s) => s.sku === sku) && <option value="">{sku ? `${sku} (fuera de la búsqueda)` : t('Sin productos')}</option>}
               {visible.map((s) => (
                 <option key={s.sku} value={s.sku}>
                   {s.sku} · {t('{{n}} unid.', { n: count(s.units) })}
@@ -223,7 +223,7 @@ export function TikTokPriceHistory() {
             <select className={SELECT} aria-label={t('Ancho del nivel de precio')} value={step} onChange={(e) => setStep(Number(e.target.value))}>
               {STEPS.map((v) => (
                 <option key={v} value={v}>
-                  {v === 0 ? 'Automático' : `Cada $${v}`}
+                  {v === 0 ? t('Automático') : `Cada $${v}`}
                 </option>
               ))}
             </select>
@@ -244,7 +244,7 @@ export function TikTokPriceHistory() {
           {SHOW_LABELS.map((o) => (
             <label key={o.key} className="flex items-center gap-1.5 text-sm">
               <input type="checkbox" checked={show[o.key]} onChange={(e) => setShow({ ...show, [o.key]: e.target.checked })} />
-              {o.label}
+              {t(o.label)}
             </label>
           ))}
         </fieldset>
@@ -261,13 +261,13 @@ export function TikTokPriceHistory() {
           <PromoNote d={d} />
           {d.stats.units > 0 && (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Stat label={t('Precio pagado medio')} value={money(d.stats.avg_price)} hint={`Mediana ${money(d.stats.median_price)}`} />
-              <Stat label={t('Rango de precios')} value={`${money(d.stats.min_price)} – ${money(d.stats.max_price)}`} hint={`Variación típica ${percent(d.stats.volatility)}`} />
+              <Stat label={t('Precio pagado medio')} value={money(d.stats.avg_price)} hint={t('Mediana {{money}}', { money: money(d.stats.median_price) })} />
+              <Stat label={t('Rango de precios')} value={`${money(d.stats.min_price)} – ${money(d.stats.max_price)}`} hint={t('Variación típica {{percent}}', { percent: percent(d.stats.volatility) })} />
               <Stat label={t('Descuento medio vs. lista')} value={d.stats.avg_discount_pct == null ? '—' : percent(d.stats.avg_discount_pct)} hint={t('Cupones y promociones')} />
               <Stat
                 label={t('Unidades vendidas')}
                 value={count(d.stats.units)}
-                hint={`${money(d.stats.revenue)} en ${count(d.stats.days_with_sales)} días con ventas${d.stats.free_units ? ` · ${d.stats.free_units} de $0 aparte` : ''}`}
+                hint={t('{{money}} en {{count}} días con ventas{{v}}', { money: money(d.stats.revenue), count: count(d.stats.days_with_sales), v: d.stats.free_units ? ` · ${d.stats.free_units} de $0 aparte` : '' })}
               />
             </div>
           )}
@@ -282,7 +282,7 @@ export function TikTokPriceHistory() {
 
           <ChartCard
             title={`${d.sku}${productName ? ` · ${productName}` : ''}`}
-            subtitle={`${d.start} a ${d.end} · por ${d.granularity === 'day' ? 'día' : d.granularity === 'week' ? 'semana' : d.granularity === 'month' ? 'mes' : 'trimestre'} · arrastra sobre la gráfica para acercar`}
+            subtitle={t('{{start}} a {{end}} · por {{v}} · arrastra sobre la gráfica para acercar', { start: d.start, end: d.end, v: d.granularity === 'day' ? 'día' : d.granularity === 'week' ? 'semana' : d.granularity === 'month' ? 'mes' : 'trimestre' })}
             csv={csv}
             filename={`precios-${d.sku}`}
             actions={
@@ -311,7 +311,7 @@ export function TikTokPriceHistory() {
             </ChartCard>
           </div>
 
-          <ChartCard title={t('Cambios de precio detectados')} subtitle={`Movimientos de ${(d.threshold * 100).toFixed(0)} % o más que duraron al menos dos días`}>
+          <ChartCard title={t('Cambios de precio detectados')} subtitle={t('Movimientos de {{toFixed}} % o más que duraron al menos dos días', { toFixed: (d.threshold * 100).toFixed(0) })}>
             <ChangesTable changes={d.changes} threshold={d.threshold} />
           </ChartCard>
         </>
