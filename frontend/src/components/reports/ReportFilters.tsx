@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { formatCell, tiktokReportApi, type ChannelId, type ReportCatalog, type SkuOption } from '@/lib/tiktokMonthlyReport'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const MAX_VISIBLE = 60
 
@@ -164,7 +165,7 @@ export function ChannelFilter({
         {cat.channels.map((c) => (
           <label key={c.id} className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={current.has(c.id)} onChange={(e) => set(c.id, e.target.checked)} />
-            {t(c.label)}
+            {tb(c.label)}
           </label>
         ))}
       </div>

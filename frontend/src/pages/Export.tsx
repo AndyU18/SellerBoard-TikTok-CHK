@@ -10,6 +10,7 @@ import { isoDate } from '@/lib/format'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const DEFAULT_DAYS: Record<string, number> = { pricing_floor: 60, reorder: 30, returns_cost: 90, inventory: 30 }
@@ -85,10 +86,10 @@ function ExportCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t(item.title)}</CardTitle>
+        <CardTitle className="text-base">{tb(item.title)}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-muted-foreground text-sm">{t(item.description)}</p>
+        <p className="text-muted-foreground text-sm">{tb(item.description)}</p>
         <p className="text-xs">
           <span className="text-muted-foreground">{t('Usa:')} </span>
           {applied.length ? applied.join(', ') : t('sin filtros (datos al día de hoy)')}

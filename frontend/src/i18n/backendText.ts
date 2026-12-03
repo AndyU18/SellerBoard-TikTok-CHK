@@ -47,6 +47,13 @@ function translate(text: string, depth: number): string {
     return tpl.en.replace(HOLE, (_, n) => values.get(Number(n)) ?? '')
   }
 
+  // El punto final no siempre está en el molde: «… tras 14 días.» ≈ «… tras 14 días».
+  if (text.endsWith('.')) {
+    const body = text.slice(0, -1)
+    const out = translate(body, depth + 1)
+    if (out !== body) return out + '.'
+  }
+
   // Varias oraciones juntas: «Pasaron… Revisa su estado…».
   const sentences = text.split(/(?<=[.!?])\s+/)
   if (sentences.length > 1) {

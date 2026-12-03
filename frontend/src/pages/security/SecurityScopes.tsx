@@ -24,6 +24,7 @@ import { CsvButton } from '@/pages/walmart/walmartUi'
 import { dateTime, EDIT_PERMISSION, LEVEL_BADGE, LEVEL_EXPLANATION, LEVEL_ORDER, NO_EDIT_PERMISSION_HINT, yesNo } from './securityFormat'
 import { BadgePill, LoadingNote, SecurityHeader } from './securityUi'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const CAPTURE_CONFIRM =
   t('Se renovará una vez el token del vendedor de TikTok Shop y se guardarán los NOMBRES de sus permisos (nunca el token). ¿Continuar?')
@@ -121,7 +122,7 @@ function RemovableScopes({ rec, cannotRevoke }: { rec: ScopeRecommendation; cann
         <CardTitle className="text-base">{t('Permisos que puedes quitar')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm">{rec.summary}</p>
+        <p className="text-sm">{tb(rec.summary)}</p>
         <ScopeList title={t('Quitar ahora (escritura o eliminación)')} names={rec.remove_now} />
         <ScopeList title={t('Opcional (lectura que la app no usa)')} names={rec.remove_optional} />
         {rec.steps.length > 0 && (
@@ -129,7 +130,7 @@ function RemovableScopes({ rec, cannotRevoke }: { rec: ScopeRecommendation; cann
             <div className="text-sm font-medium">{t('Paso a paso en Partner Center')}</div>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
               {rec.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{tb(step)}</li>
               ))}
             </ol>
           </div>
@@ -213,11 +214,11 @@ function PlatformDetail({ data, platform, canEdit, onCaptured }: { data: ScopesR
         {platform.source === 'declared' && t('Permisos declarados: la plataforma no informa los suyos, por eso no están verificados.')}
         {platform.source === 'not_captured' && t('Aún no se capturaron los permisos concedidos.')}
       </div>
-      {platform.source === 'not_captured' && <Callout tone="warning">{platform.recommendation.summary}</Callout>}
+      {platform.source === 'not_captured' && <Callout tone="warning">{tb(platform.recommendation.summary)}</Callout>}
       {platform.capturable && <CaptureControl canEdit={canEdit} onDone={onCaptured} />}
       <LevelCards scopes={platform.scopes} />
       <RemovableScopes rec={platform.recommendation} cannotRevoke={data.cannot_revoke_from_app} />
-      {platform.source !== 'not_captured' && !hasRemovable(platform.recommendation) && <Callout tone="info">{platform.recommendation.summary}</Callout>}
+      {platform.source !== 'not_captured' && !hasRemovable(platform.recommendation) && <Callout tone="info">{tb(platform.recommendation.summary)}</Callout>}
       <ScopeList title={t('Permisos a revisar (sin documentar o por verificar)')} names={platform.recommendation.review} />
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">

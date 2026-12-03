@@ -9,6 +9,7 @@ import { useAsync } from '@/lib/useAsync'
 import { RISK_ORDER, RISK_STYLE } from './securityFormat'
 import { LoadingNote, SecurityHeader } from './securityUi'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const OK_TEXT = 'text-emerald-600'
 const BAD_TEXT = 'text-red-600'
@@ -25,7 +26,7 @@ function RiskLight({ risk }: { risk: OverviewData['risk'] }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-lg font-semibold">{t(style.title)}</div>
-        <p className="text-sm">{risk.reason}</p>
+        <p className="text-sm">{tb(risk.reason)}</p>
       </div>
     </div>
   )

@@ -27,6 +27,7 @@ import {
 } from '@/lib/tiktokMonthlyReport'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const SELECT = 'h-9 rounded-md border bg-white px-2 text-sm dark:bg-slate-900'
 const CHIP = 'rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -208,7 +209,7 @@ function SheetPreview({ section }: { section: ReportSection }) {
                 : 'text-muted-foreground'
             }
           >
-            • {n}
+            • {tb(n)}
           </li>
         ))}
       </ul>
@@ -638,8 +639,8 @@ export function TikTokMonthlyReport() {
                   {cat.manual.map((m) => (
                     <tr key={m.source} className="border-t align-top">
                       <td className="py-1 pr-3 whitespace-nowrap">{m.slides}</td>
-                      <td className="py-1 pr-3">{m.source}</td>
-                      <td className="py-1">{m.missing}</td>
+                      <td className="py-1 pr-3">{tb(m.source)}</td>
+                      <td className="py-1">{tb(m.missing)}</td>
                     </tr>
                   ))}
                 </tbody>

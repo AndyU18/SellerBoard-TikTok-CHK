@@ -10,6 +10,7 @@ import { count, money } from '@/lib/format'
 import { skus, type QualityCheck, type QualitySeverity } from '@/lib/skus'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const SEVERITY: Record<QualitySeverity, { label: string; pill: string; border: string }> = {
   critical: { label: t('Crítico'), pill: PILL.red, border: 'border-l-red-500' },
@@ -153,7 +154,7 @@ function CheckRow({ check, onNavigate }: { check: QualityCheck; onNavigate?: (pa
       <CardContent className="flex flex-wrap items-start justify-between gap-3 pt-4">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{t(check.title)}</span>
+            <span className="font-medium">{tb(check.title)}</span>
             <Pill label={s.label} className={s.pill} />
             {check.severity !== 'ok' && (
               <span className="text-muted-foreground text-xs">{t('{{count}} afectados', { count: count(check.count) })}</span>
@@ -162,11 +163,11 @@ function CheckRow({ check, onNavigate }: { check: QualityCheck; onNavigate?: (pa
               <span className="text-xs font-medium">{t('{{money}} involucrados', { money: money(check.impact) })}</span>
             )}
           </div>
-          <p className="text-muted-foreground text-sm">{check.detail}</p>
+          <p className="text-muted-foreground text-sm">{tb(check.detail)}</p>
         </div>
         {check.severity !== 'ok' && onNavigate && (
           <Button size="sm" variant="outline" onClick={() => onNavigate(check.action.page)}>
-            {t(check.action.label)}
+            {tb(check.action.label)}
           </Button>
         )}
       </CardContent>
@@ -201,7 +202,7 @@ export function DataQuality({ onNavigate }: { onNavigate?: (page: string) => voi
                 <span className="text-muted-foreground text-2xl font-normal"> / 100</span>
               </div>
               <div className="space-y-2">
-                <p className="font-medium">{d.summary.headline}</p>
+                <p className="font-medium">{tb(d.summary.headline)}</p>
                 <div className="flex flex-wrap gap-2">
                   {(['critical', 'warning', 'info', 'ok'] as const).map((k) => (
                     <Pill key={k} label={`${d.summary[k]} ${SEVERITY[k].label.toLowerCase()}`} className={SEVERITY[k].pill} />

@@ -21,6 +21,7 @@ import {
 } from '@/lib/samplePolicy'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
+import { tb } from '@/i18n/backendText'
 
 const REC_COLOR: Record<Recommendation, string> = {
   'Seguir enviando': COLOR.good,
@@ -90,7 +91,7 @@ function ScoreBreakdown({ row }: { row: SamplePolicyRow }) {
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">{row.creator}</h2>
           <Pill label={t(row.recommendation)} className={REC_PILL[row.recommendation]} />
-          <span className="text-muted-foreground text-sm">{row.reason}</span>
+          <span className="text-muted-foreground text-sm">{tb(row.reason)}</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {row.score_parts.map((p) => (
@@ -287,7 +288,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
       {noData && <Callout tone="info">{t('No hay muestras enviadas a creadores en este período.')}</Callout>}
       {d?.notes.map((n) => (
         <Callout key={n} tone="info">
-          {n}
+          {tb(n)}
         </Callout>
       ))}
 
@@ -408,7 +409,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
                 {filtered.slice(0, TABLE_ROWS_SHOWN).map((r) => (
                   <TableRow key={r.creator} onClick={() => setSelected(r.creator)} className={`cursor-pointer ${selected === r.creator ? 'bg-slate-100' : ''}`}>
                     <TableCell className="max-w-[14rem]">
-                      <div className="truncate font-medium" title={r.reason}>
+                      <div className="truncate font-medium" title={tb(r.reason)}>
                         {r.creator}
                       </div>
                     </TableCell>
