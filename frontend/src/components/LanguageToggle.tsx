@@ -19,7 +19,11 @@ export function LanguageToggle({ onChange, className = '', variant = 'dark' }: {
           lang={l.code}
           aria-pressed={current === l.code}
           title={l.name}
-          onClick={() => current !== l.code && onChange?.(setLang(l.code))}
+          onClick={() => {
+            if (current === l.code) return
+            const next = setLang(l.code)
+            onChange?.(next)
+          }}
           className={`px-2 py-1 ${current === l.code ? palette.on : palette.off}`}
         >
           {t(l.label)}
