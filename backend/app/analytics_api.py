@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require
 from app.cashflow_forecast import cash_projection
 from app.config import settings
+from app.cost_review import cost_review
 from app.creators import creator_decisions_report
 from app.db import get_session
 from app.forecast import (
@@ -28,7 +29,12 @@ from app.forecast import (
     upsert_goal,
 )
 from app.gold import refresh_daily_profit
-from app.landed import LandedFileError, import_landed_workbook, tariff_report
+from app.landed import (
+    LandedFileError,
+    apply_receipts_to_costs,
+    import_landed_workbook,
+    tariff_report,
+)
 from app.models import Channel
 from app.pnl import (
     ExpenseError,
@@ -103,6 +109,23 @@ async def upload_landed_costs(session: SessionDep, file: UploadFile, apply_costs
     if apply_costs and result.get("cost_changes"):
         # Un costo nuevo cambia la utilidad de todo el historial.
         await refresh_daily_profit(session, None, None, reason="import_landed_costs")
+    await session.commit()
+    return result
+
+
+@router.get("/costs/review", dependencies=VIEW)
+async def costs_review(session: SessionDep, days: Days = 30) -> dict:
+    """Productos sin costo (con o sin fuente para llenarlo), variantes con costo y desvíos contra la última recepción."""
+    return await cost_review(session, days=days)
+
+
+@router.post("/costs/apply-receipts", dependencies=[Depends(require("costs.edit", writes=True))])
+async def apply_receipts(session: SessionDep) -> dict:
+    """Escribe en el historial el costo de las recepciones ya cargadas (solo productos que existen)."""
+    result = await apply_receipts_to_costs(session)
+    if result["cost_changes"]:
+        # Un costo nuevo cambia la utilidad de todo el historial.
+        await refresh_daily_profit(session, None, None, reason="apply_receipt_costs")
     await session.commit()
     return result
 

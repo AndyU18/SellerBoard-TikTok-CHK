@@ -12,6 +12,7 @@ from typing import Any
 import polars as pl
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.cost_review import GROUPS, cost_review
 from app.gold import load_gold_frame
 from app.lang import DEFAULT_LANG, Lang, tr
 from app.platform_text import platform_error, publication_reasons, publication_status
@@ -30,6 +31,8 @@ LOSS_CRITICAL = -50.0  # pérdida acumulada desde la que es crítica
 RETURN_RATE_ALERT = 0.20
 RETURN_MIN_UNITS = 2
 MAX_PER_CATEGORY = 8
+COST_LISTED = 6  # SKUs que se nombran en una alerta de costos
+COST_GAP_CRITICAL_SALES = 500.0  # ventas sin costo desde las que la alerta es crítica
 SEVERITY_ORDER = {"critical": 0, "warning": 1, "info": 2}
 
 
@@ -120,6 +123,93 @@ async def _profit_alerts(session: AsyncSession, today: date, lang: Lang = DEFAUL
                     "Representan {share} de las ventas de 30 días; su utilidad aparece inflada. "
                     "Cárgalos en Costos (COGS) o importa el CSV.",
                     share=f"{share:.0%}",
+                ),
+            )
+        )
+    return out
+
+
+def _listed(lang: Lang, items: list[str]) -> str:
+    """Los primeros elementos separados por coma y, si hay más, cuántos faltan."""
+    shown = ", ".join(items[:COST_LISTED])
+    return shown + (tr(lang, " y {n} más", n=len(items) - COST_LISTED) if len(items) > COST_LISTED else "")
+
+
+async def _cost_alerts(session: AsyncSession, today: date, lang: Lang = DEFAULT_LANG) -> list[dict[str, Any]]:
+    """Costos por revisar (ver `cost_review`): productos sin costo con o sin fuente, variantes y desvíos."""
+    review = await cost_review(session, today)
+    out: list[dict[str, Any]] = []
+    fillable, variant, no_source, drift = (review[g] for g in GROUPS)
+    if fillable:
+        out.append(
+            _alert(
+                "cost:fillable",
+                "warning",
+                "costs",
+                tr(lang, "{count} productos sin costo se pueden llenar con recepciones", count=len(fillable)),
+                tr(
+                    lang,
+                    "Ya hay recepciones de contenedor con su costo puesto en bodega: {skus}. "
+                    "Aplica las recepciones en Costos para llenarlos.",
+                    skus=_listed(lang, [r["sku"] for r in fillable]),
+                ),
+            )
+        )
+    if variant:
+        out.append(
+            _alert(
+                "cost:variant",
+                "warning",
+                "costs",
+                tr(lang, "{count} productos sin costo tienen una variante con costo", count=len(variant)),
+                tr(
+                    lang,
+                    "Parecen el mismo producto: {pairs}. Unifica los SKU duplicados o carga el costo.",
+                    pairs=_listed(lang, [f"{r['sku']} ← {r['from_sku']} ({_money(r['suggested'])})" for r in variant]),
+                ),
+            )
+        )
+    if no_source:
+        sales = sum(r["sales"] for r in no_source)
+        out.append(
+            _alert(
+                "cost:no_source",
+                "critical" if sales >= COST_GAP_CRITICAL_SALES else "warning",
+                "costs",
+                tr(lang, "{count} productos vendidos sin costo ni fuente para obtenerlo", count=len(no_source)),
+                tr(
+                    lang,
+                    "Vendieron {sales} en {days} días y no hay recepción ni variante con costo: {skus}. "
+                    "Cárgalos en Costos (COGS).",
+                    sales=_money(sales),
+                    days=review["days"],
+                    skus=_listed(lang, [r["sku"] for r in no_source]),
+                ),
+            )
+        )
+    if drift:
+        out.append(
+            _alert(
+                "cost:drift",
+                "info",
+                "costs",
+                tr(lang, "{count} productos con un costo distinto al de su última recepción", count=len(drift)),
+                tr(
+                    lang,
+                    "Revisa si el costo cargado quedó desactualizado: {pairs}.",
+                    pairs=_listed(
+                        lang,
+                        [
+                            tr(
+                                lang,
+                                "{sku} (costo {current} frente a {received} en la recepción)",
+                                sku=r["sku"],
+                                current=_money(r["current"]),
+                                received=_money(r["suggested"]),
+                            )
+                            for r in drift
+                        ],
+                    ),
                 ),
             )
         )
@@ -341,6 +431,7 @@ async def build_alerts(
     for part in (
         await _sync_alerts(session, lang),
         await _profit_alerts(session, today, lang),
+        await _cost_alerts(session, today, lang),
         await _inventory_alerts(session, today, lang),
         await _performance_alerts(session, lang),
         await _operations_alerts(session, today, lang),

@@ -695,6 +695,26 @@ _MONTHLY_DYNAMIC: dict[str, str] = {
     ),
 }
 
+# Alertas de revisión de costos (cost_review.py -> alerts.py).
+_COST_REVIEW: dict[str, str] = {
+    " y {n} más": " and {n} more",
+    "{count} productos sin costo se pueden llenar con recepciones": "{count} products without a cost can be filled from receipts",
+    "Ya hay recepciones de contenedor con su costo puesto en bodega: {skus}. Aplica las recepciones en Costos para llenarlos.": (
+        "Container receipts with their landed cost already exist: {skus}. Apply the receipts in Costs to fill them in."
+    ),
+    "{count} productos sin costo tienen una variante con costo": "{count} products without a cost have a variant with a cost",
+    "Parecen el mismo producto: {pairs}. Unifica los SKU duplicados o carga el costo.": (
+        "They look like the same product: {pairs}. Merge the duplicate SKUs or enter the cost."
+    ),
+    "{count} productos vendidos sin costo ni fuente para obtenerlo": "{count} sold products with no cost and no source to get it from",
+    "Vendieron {sales} en {days} días y no hay recepción ni variante con costo: {skus}. Cárgalos en Costos (COGS).": (
+        "They sold {sales} in {days} days and there is no receipt or variant with a cost: {skus}. Enter them in Costs (COGS)."
+    ),
+    "{count} productos con un costo distinto al de su última recepción": "{count} products with a cost different from their latest receipt",
+    "Revisa si el costo cargado quedó desactualizado: {pairs}.": "Check whether the stored cost is out of date: {pairs}.",
+    "{sku} (costo {current} frente a {received} en la recepción)": "{sku} (cost {current} vs {received} on the receipt)",
+}
+
 # Resumen programado (digest.py) y su entrega (notify.py).
 _DIGEST: dict[str, str] = {
     "Resumen diario": "Daily summary",
@@ -742,4 +762,5 @@ EN: dict[str, str] = {
     **_ALERTS,
     **_MONTHLY_DYNAMIC,
     **_DIGEST,
+    **_COST_REVIEW,
 }
