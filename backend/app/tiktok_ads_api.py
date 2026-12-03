@@ -48,6 +48,7 @@ from app.connectors.tiktok_ads_hub import (
     AdsApi,
 )
 from app.db import get_session
+from app.lang import LangDep, tr
 from app.tiktok_ads_logic import DEFAULT_METRICS, LEVELS, metric_catalog, rows_to_xlsx
 from app.tiktok_ads_schemas import (
     EVENTS,
@@ -214,22 +215,24 @@ async def post_report(req: ReportDef, _: Viewer, api: ApiDep, advertiser_id: Id 
 
 
 @router.post("/reports/export")
-async def export_report(req: ReportDef, _: Viewer, api: ApiDep, advertiser_id: Id | None = None,
+async def export_report(req: ReportDef, _: Viewer, api: ApiDep, lang: LangDep, advertiser_id: Id | None = None,
                         format: Literal["csv", "xlsx"] = "csv") -> Response:
     from app.tiktok_report_export import table_csv
 
     a = _require_api(api)
     adv = _advertiser(a, advertiser_id)
     report = await _do(svc.run_report(a, adv, req))
-    labels = {c["key"]: c["label"] for c in report["columns"]}
+    labels = {c["key"]: tr(lang, c["label"]) for c in report["columns"]}
     stem = f"tiktok_ads_{req.level}_{req.start.isoformat()}_{req.end.isoformat()}"
     if format == "csv":
         rows = [{labels[k]: v for k, v in r.items()} for r in report["rows"]]
         body, media = table_csv(rows), "text/csv; charset=utf-8"
     else:
-        notes = [f"TikTok Ads · anunciante {adv} · {req.start} a {req.end} · nivel {req.level}"
-                 + (" · por día" if req.daily else "")]
-        body = rows_to_xlsx("Reporte", [(c["key"], c["label"]) for c in report["columns"]], report["rows"], notes)
+        notes = [tr(lang, "TikTok Ads · anunciante {adv} · {start} a {end} · nivel {level}",
+                    adv=adv, start=req.start, end=req.end, level=req.level)
+                 + (tr(lang, " · por día") if req.daily else "")]
+        body = rows_to_xlsx(tr(lang, "Reporte"), [(c["key"], labels[c["key"]]) for c in report["columns"]],
+                            report["rows"], notes)
         media = XLSX
     return Response(body, media_type=media, headers={"Content-Disposition": f'attachment; filename="{stem}.{format}"'})
 

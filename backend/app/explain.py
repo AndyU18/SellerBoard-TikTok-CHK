@@ -22,6 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.gold import UNASSIGNED_SKU, load_gold_frame
+from app.lang import DEFAULT_LANG, Lang, tr
 from app.models import Channel, Settlement
 from app.profit import add_line_profit
 
@@ -66,18 +67,20 @@ def totals(df: pl.DataFrame) -> dict[str, float]:
     return {c: float(row[c] or 0.0) for c in _SUM_COLUMNS}
 
 
-def component_effects(current: dict[str, float], previous: dict[str, float]) -> list[dict[str, Any]]:
+def component_effects(
+    current: dict[str, float], previous: dict[str, float], lang: Lang = DEFAULT_LANG
+) -> list[dict[str, Any]]:
     """Efecto de cada renglón en la utilidad (con signo), ordenado por magnitud."""
     rows = [
         {
             "key": key,
-            "label": label,
+            "label": tr(lang, label),
             "current": current[col],
             "previous": previous[col],
             "delta": current[col] - previous[col],
             "effect": sign * (current[col] - previous[col]),
-            "worse": worse,
-            "better": better,
+            "worse": tr(lang, worse),
+            "better": tr(lang, better),
         }
         for key, col, sign, label, worse, better in COMPONENTS
     ]
@@ -167,32 +170,56 @@ def build_headline(
     components: list[dict[str, Any]],
     products: list[dict[str, Any]],
     has_data: bool,
+    lang: Lang = DEFAULT_LANG,
 ) -> str:
-    """Una o dos frases en español que nombran la causa principal con cifras."""
+    """Una o dos frases (en `lang`) que nombran la causa principal con cifras."""
     if not has_data:
-        return f"No hay ventas registradas en los últimos {2 * days} días: no hay nada que comparar todavía."
+        return tr(
+            lang, "No hay ventas registradas en los últimos {days} días: no hay nada que comparar todavía.", days=2 * days
+        )
     now, before, delta = change["profit_current"], change["profit_previous"], change["profit_delta"]
     if abs(delta) < max(1.0, FLAT_THRESHOLD * abs(before)):
-        return f"La utilidad se mantuvo estable en los últimos {days} días ({money(now)} contra {money(before)})."
+        return tr(
+            lang,
+            "La utilidad se mantuvo estable en los últimos {days} días ({now} contra {before}).",
+            days=days,
+            now=money(now),
+            before=money(before),
+        )
     up = delta > 0
     pct = f" ({abs(delta) / abs(before):.0%})" if before else ""
-    first = (
-        f"La utilidad {'subió' if up else 'bajó'} {money(delta)}{pct} en los últimos {days} días: "
-        f"de {money(before)} a {money(now)}."
+    first = tr(
+        lang,
+        "La utilidad {verb} {delta}{pct} en los últimos {days} días: de {before} a {now}.",
+        verb=tr(lang, "subió" if up else "bajó"),
+        delta=money(delta),
+        pct=pct,
+        days=days,
+        before=money(before),
+        now=money(now),
     )
     # Causa principal: el renglón de mayor efecto que va en la misma dirección que el cambio.
     causes = [c for c in components if (c["effect"] > 0) == up and abs(c["effect"]) >= 0.01]
     if not causes:
         return first
     main = causes[0]
-    phrase = main["better"] if up else main["worse"]
-    second = f"La causa principal es {phrase} ({'+' if up else '-'}{money(main['effect'])} de utilidad)"
+    phrase = main["better"] if up else main["worse"]  # ya vienen en `lang` (ver component_effects)
+    sign = "+" if up else "-"
+    second = tr(
+        lang, "La causa principal es {phrase} ({sign}{amount} de utilidad)", phrase=phrase, sign=sign, amount=money(main["effect"])
+    )
     movers = [p for p in products if (p["delta"] > 0) == up and p["delta"] != 0]
     if movers:
         top = movers[0]
-        lever = "el volumen" if abs(top["volume_effect"]) >= abs(top["rate_effect"]) else "la utilidad por unidad"
-        label = top["product_name"] or top["sku"]
-        second += f"; el producto que más pesa es {label} ({'+' if up else '-'}{money(top['delta'])}, por {lever})"
+        lever = tr(lang, "el volumen" if abs(top["volume_effect"]) >= abs(top["rate_effect"]) else "la utilidad por unidad")
+        second += tr(
+            lang,
+            "; el producto que más pesa es {label} ({sign}{amount}, por {lever})",
+            label=top["product_name"] or top["sku"],
+            sign=sign,
+            amount=money(top["delta"]),
+            lever=lever,
+        )
     return f"{first} {second}."
 
 
@@ -207,26 +234,56 @@ async def _pending_settlements(session: AsyncSession) -> float:
 
 
 async def _caveats(
-    session: AsyncSession, current: pl.DataFrame, previous: pl.DataFrame, today: date, days: int
+    session: AsyncSession,
+    current: pl.DataFrame,
+    previous: pl.DataFrame,
+    today: date,
+    days: int,
+    lang: Lang = DEFAULT_LANG,
 ) -> list[str]:
     notes: list[str] = []
     if previous.height == 0 and current.height:
-        notes.append(f"No hay ventas en los {days} días anteriores: la comparación no es representativa.")
+        notes.append(
+            tr(lang, "No hay ventas en los {days} días anteriores: la comparación no es representativa.", days=days)
+        )
     if current.height:
         last = current["date"].max()
         if last < today - timedelta(days=1):
-            notes.append(f"Los datos llegan hasta el {last.isoformat()}: los últimos días pueden estar sin cargar.")
+            notes.append(
+                tr(
+                    lang,
+                    "Los datos llegan hasta el {day}: los últimos días pueden estar sin cargar.",
+                    day=last.isoformat(),
+                )
+            )
     no_cost = sorted(r["sku"] for r in _by_sku(current).values() if r["units"] > 0 and r["cogs"] == 0 and r["sku"] != UNASSIGNED_SKU)
     if no_cost:
         shown = ", ".join(no_cost[:5]) + ("…" if len(no_cost) > 5 else "")
-        notes.append(f"{len(no_cost)} producto(s) vendidos sin costo cargado ({shown}): su utilidad está sobrestimada.")
+        notes.append(
+            tr(
+                lang,
+                "{count} producto(s) vendidos sin costo cargado ({shown}): su utilidad está sobrestimada.",
+                count=len(no_cost),
+                shown=shown,
+            )
+        )
     unassigned = _by_sku(current).get(UNASSIGNED_SKU)
     if unassigned and unassigned["sales"]:
-        notes.append(f"Hay {money(unassigned['sales'])} en ventas sin SKU asignado; no se atribuyen a ningún producto.")
+        notes.append(
+            tr(
+                lang,
+                "Hay {amount} en ventas sin SKU asignado; no se atribuyen a ningún producto.",
+                amount=money(unassigned["sales"]),
+            )
+        )
     pending = await _pending_settlements(session)
     if pending > 0:
         notes.append(
-            f"Hay {money(pending)} en liquidaciones pendientes: las ventas recientes pueden no estar cobradas todavía."
+            tr(
+                lang,
+                "Hay {amount} en liquidaciones pendientes: las ventas recientes pueden no estar cobradas todavía.",
+                amount=money(pending),
+            )
         )
     return notes
 
@@ -236,8 +293,9 @@ async def explain_profit_change(
     days: int = 7,
     today: date | None = None,
     channel: Channel | None = None,
+    lang: Lang = DEFAULT_LANG,
 ) -> dict[str, Any]:
-    """Explica el cambio de utilidad de los últimos `days` días frente a los `days` anteriores."""
+    """Explica el cambio de utilidad de los últimos `days` días frente a los `days` anteriores (textos en `lang`)."""
     today = today or datetime.now(UTC).date()
     (cs, ce), (ps, pe) = window_bounds(today, days)
     frame = await load_gold_frame(session, start=ps, end=ce, channel=channel)
@@ -253,7 +311,7 @@ async def explain_profit_change(
         "units_current": int(cur["units"]),
         "units_previous": int(prev["units"]),
     }
-    components = component_effects(cur, prev)
+    components = component_effects(cur, prev, lang)
     products = product_effects(current, previous)
     return {
         "days": days,
@@ -264,6 +322,6 @@ async def explain_profit_change(
         "components": components,
         "products": products,
         "channels": channel_breakdown(current, previous),
-        "caveats": await _caveats(session, current, previous, today, days),
-        "headline": build_headline(days, change, components, products, frame.height > 0),
+        "caveats": await _caveats(session, current, previous, today, days, lang),
+        "headline": build_headline(days, change, components, products, frame.height > 0, lang),
     }

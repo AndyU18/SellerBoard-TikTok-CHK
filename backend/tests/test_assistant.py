@@ -388,7 +388,7 @@ async def test_ask_endpoint_rate_limit_returns_429(env, with_key, monkeypatch):
     assert third.status_code == 429 and "Límite" in third.json()["detail"]["problems"][0]
 
 
-async def _fake_call(system, user, transport):
+async def _fake_call(system, user, transport, lang="es"):
     return {"content": [{"type": "text", "text": "ok"}], "usage": {}}
 
 
@@ -396,7 +396,7 @@ async def _fake_call(system, user, transport):
 async def test_ask_endpoint_502_on_upstream_error(env, with_key, monkeypatch):
     client, _ = env
 
-    async def boom(system, user, transport):
+    async def boom(system, user, transport, lang="es"):
         raise AssistantError("Anthropic limitó las consultas")
 
     monkeypatch.setattr(assistant, "_call", boom)

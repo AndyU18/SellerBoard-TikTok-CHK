@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import { t } from '@/i18n'
+import { getLang, t } from '@/i18n'
 
 export type Channel = 'amazon' | 'tiktok_shop' | 'walmart' | 'shopify'
 export type GroupBy = 'channel' | 'product' | 'channel_product' | 'account'
@@ -458,6 +458,8 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   const { data } = await supabase.auth.getSession()
   const headers = new Headers(init.headers)
   if (data.session) headers.set('Authorization', `Bearer ${data.session.access_token}`)
+  // El servidor escribe algunos textos (exportaciones, PDF, asistente): se los pedimos en el idioma de la interfaz.
+  if (!headers.has('Accept-Language')) headers.set('Accept-Language', getLang())
   const res = await fetch(input, { ...init, headers })
   if (res.status === 401) await supabase.auth.signOut()
   return res

@@ -21,6 +21,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from app.exports import BOM, FORMULA_STARTS
+from app.lang import DEFAULT_LANG, Lang, tr
 from app.tiktok_monthly_report import MANUAL
 
 H1 = Font(bold=True, size=14, color="FFFFFF")
@@ -55,30 +56,47 @@ def _columns(rows: list[dict[str, Any]]) -> list[str]:
     return cols
 
 
-def _readme_lines(report: dict[str, Any]) -> list[tuple[str, Any]]:
+def _readme_lines(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> list[tuple[str, Any]]:
     m = report["meta"]
     return [
-        ("Ventana del reporte", f"{m['window'][0]} a {m['window'][1]}"),
-        ("Ventana de comparación", f"{m['previous_window'][0]} a {m['previous_window'][1]}"),
-        ("Filtros activos", "; ".join(m.get("filters") or []) or "Ninguno (tienda completa)"),
-        ("Familia", m.get("family") or "Todas (tienda completa)"),
-        ("Canceladas", "Incluidas (definición de Seller Center)" if m.get("include_cancelled") else "Excluidas"),
-        ("Generado", m.get("generated_at")),
-        ("Órdenes en la base",
-         f"{m.get('snapshot_orders')} (del {m.get('first_order_day')} al {m.get('last_order_day')})"),
-        ("Último día en Analytics oficial", m.get("last_analytics_day")),
-        ("Última liquidación (fee)", m.get("last_settlement_fee")),
-        ("Zona horaria", "Fechas de órdenes en hora del Pacífico (como Seller Center)."),
+        (tr(lang, "Ventana del reporte"), tr(lang, "{start} a {end}", start=m["window"][0], end=m["window"][1])),
+        (
+            tr(lang, "Ventana de comparación"),
+            tr(lang, "{start} a {end}", start=m["previous_window"][0], end=m["previous_window"][1]),
+        ),
+        (
+            tr(lang, "Filtros activos"),
+            "; ".join(m.get("filters") or []) or tr(lang, "Ninguno (tienda completa)"),
+        ),
+        (tr(lang, "Familia"), m.get("family") or tr(lang, "Todas (tienda completa)")),
+        (
+            tr(lang, "Canceladas"),
+            tr(lang, "Incluidas (definición de Seller Center)") if m.get("include_cancelled") else tr(lang, "Excluidas"),
+        ),
+        (tr(lang, "Generado"), m.get("generated_at")),
+        (
+            tr(lang, "Órdenes en la base"),
+            tr(
+                lang,
+                "{count} (del {first} al {last})",
+                count=m.get("snapshot_orders"),
+                first=m.get("first_order_day"),
+                last=m.get("last_order_day"),
+            ),
+        ),
+        (tr(lang, "Último día en Analytics oficial"), m.get("last_analytics_day")),
+        (tr(lang, "Última liquidación (fee)"), m.get("last_settlement_fee")),
+        (tr(lang, "Zona horaria"), tr(lang, "Fechas de órdenes en hora del Pacífico (como Seller Center).")),
     ]
 
 
 # --------------------------------------------------------------------------------------- Excel
-def _write_table(ws: Any, r: int, table: dict[str, Any]) -> int:
-    ws.cell(r, 1, table["name"]).font = H2
+def _write_table(ws: Any, r: int, table: dict[str, Any], lang: Lang = DEFAULT_LANG) -> int:
+    ws.cell(r, 1, tr(lang, table["name"])).font = H2
     r += 1
     rows = table["rows"]
     if not rows:
-        ws.cell(r, 1, "(sin filas en el periodo)").font = NOTE
+        ws.cell(r, 1, tr(lang, "(sin filas en el periodo)")).font = NOTE
         return r + 2
     cols = _columns(rows)
     for j, k in enumerate(cols, 1):
@@ -108,39 +126,43 @@ def _autosize(ws: Any, first_row: int) -> None:
         ws.column_dimensions[get_column_letter(col)].width = max(10, min(w + 2, 62))
 
 
-def to_xlsx(report: dict[str, Any]) -> bytes:
+def to_xlsx(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> bytes:
     wb = Workbook()
     ws = wb.active
     ws.title = "README"
-    ws["A1"] = "TikTok Shop US — datos para la presentación mensual"
+    ws["A1"] = tr(lang, "TikTok Shop US — datos para la presentación mensual")
     ws["A1"].font, ws["A1"].fill = H1, H1_FILL
     r = 3
-    for k, v in _readme_lines(report):
+    for k, v in _readme_lines(report, lang):
         ws.cell(r, 1, k).font = Font(bold=True)
         ws.cell(r, 2, _cell_value(v))
         r += 1
     r += 1
-    ws.cell(r, 1, "Última sincronización exitosa por fuente").font = H2
+    ws.cell(r, 1, tr(lang, "Última sincronización exitosa por fuente")).font = H2
     for f in report["meta"].get("freshness", []):
         r += 1
         ws.cell(r, 1, _cell_value(f.get("job_type")))
         ws.cell(r, 2, _cell_value(f.get("last_success")))
     r += 2
-    ws.cell(r, 1, "Hojas incluidas").font = H2
+    ws.cell(r, 1, tr(lang, "Hojas incluidas")).font = H2
     for s in report["sections"]:
         r += 1
-        ws.cell(r, 1, s["sheet"])
-        ws.cell(r, 2, f"[{s['label']}] {s['title']} — {len(s['tables'])} tabla(s)")
+        ws.cell(r, 1, tr(lang, s["sheet"]))
+        ws.cell(
+            r,
+            2,
+            tr(lang, "[{label}] {title} — {count} tabla(s)", label=s["label"], title=s["title"], count=len(s["tables"])),
+        )
     r += 2
-    ws.cell(r, 1, "PENDIENTE: datos que no exponen las APIs (llenar a mano)").font = H2
+    ws.cell(r, 1, tr(lang, "PENDIENTE: datos que no exponen las APIs (llenar a mano)")).font = H2
     r += 1
-    for j, h in enumerate(("Diapositiva", "Fuente", "Qué falta"), 1):
+    for j, h in enumerate((tr(lang, "Diapositiva"), tr(lang, "Fuente"), tr(lang, "Qué falta")), 1):
         c = ws.cell(r, j, h)
         c.font, c.fill = HEAD, HEAD_FILL
     for row in MANUAL:
         r += 1
         for j, v in enumerate(row, 1):
-            c = ws.cell(r, j, v)
+            c = ws.cell(r, j, tr(lang, v))
             c.fill = PENDING
             c.alignment = Alignment(wrap_text=True, vertical="top")
     ws.column_dimensions["A"].width = 38
@@ -148,22 +170,22 @@ def to_xlsx(report: dict[str, Any]) -> bytes:
     ws.column_dimensions["C"].width = 90
 
     for s in report["sections"]:
-        w = wb.create_sheet(s["sheet"][:31])
+        w = wb.create_sheet(tr(lang, s["sheet"])[:31])
         w["A1"] = s["title"]
         w["A1"].font, w["A1"].fill = H1, H1_FILL
-        w["A2"] = f"Etiqueta: {s['label']}"
+        w["A2"] = tr(lang, "Etiqueta: {label}", label=s["label"])
         w["A2"].fill, w["A2"].font = LABEL_FILL, Font(bold=True)
         r = 3
         for n in s["notes"]:
-            c = w.cell(r, 1, safe_text("• " + n))
+            c = w.cell(r, 1, safe_text("• " + tr(lang, n)))
             c.font = NOTE
-            if "PENDIENTE" in n or "ERROR" in n:
+            if "PENDIENTE" in n or "ERROR" in n:  # se decide sobre el texto original, no el traducido
                 c.fill = PENDING
             r += 1
         r += 1
         first = r
         for t in s["tables"]:
-            r = _write_table(w, r, t)
+            r = _write_table(w, r, t, lang)
         _autosize(w, first)
         w.column_dimensions["A"].width = max(w.column_dimensions["A"].width or 0, 30)
     buf = io.BytesIO()
@@ -197,20 +219,26 @@ def _slug(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_")[:60] or "tabla"
 
 
-def to_csv_zip(report: dict[str, Any]) -> bytes:
+def to_csv_zip(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        lines = [f"{k}: {v}" for k, v in _readme_lines(report)]
-        lines += ["", "Archivos (uno por tabla):"]
+        lines = [f"{k}: {v}" for k, v in _readme_lines(report, lang)]
+        lines += ["", tr(lang, "Archivos (uno por tabla):")]
         for s in report["sections"]:
-            lines.append(f"- {s['sheet']}: {s['title']} [{s['label']}]")
-            lines += [f"    nota: {n}" for n in s["notes"]]
+            lines.append(f"- {tr(lang, s['sheet'])}: {s['title']} [{s['label']}]")
+            lines += [tr(lang, "    nota: {note}", note=tr(lang, n)) for n in s["notes"]]
             for t in s["tables"]:
                 name = f"{_slug(s['id'])}__{_slug(t['id'].split('.', 1)[-1])}.csv"
-                lines.append(f"    {name}: {t['name']} ({len(t['rows'])} filas)")
-                body = table_csv(t["rows"]) if t["rows"] else (BOM + "(sin filas)\r\n").encode("utf-8")
+                lines.append(
+                    f"    {name}: " + tr(lang, "{name} ({count} filas)", name=tr(lang, t["name"]), count=len(t["rows"]))
+                )
+                body = (
+                    table_csv(t["rows"])
+                    if t["rows"]
+                    else (BOM + tr(lang, "(sin filas)") + "\r\n").encode("utf-8")
+                )
                 z.writestr(name, body)
-        lines += ["", "PENDIENTE: datos que no exponen las APIs (llenar a mano):"]
-        lines += [f"- {a} | {b} | {c}" for a, b, c in MANUAL]
+        lines += ["", tr(lang, "PENDIENTE: datos que no exponen las APIs (llenar a mano):")]
+        lines += [f"- {tr(lang, a)} | {tr(lang, b)} | {tr(lang, c)}" for a, b, c in MANUAL]
         z.writestr("README.txt", (BOM + "\r\n".join(lines) + "\r\n").encode("utf-8"))
     return buf.getvalue()

@@ -3,7 +3,8 @@
 Cada exportación es una función `build(session, params) -> (columnas, filas)` registrada en `EXPORTS`.
 Decisiones:
 - El CSV va en UTF-8 CON BOM: Excel lo necesita para abrir bien los acentos.
-- Los encabezados están en español; los importes salen como número con 2 decimales, sin símbolo de
+- Los encabezados se escriben en español en el código y se entregan en el idioma pedido (`lang`, catálogo
+  `app.lang_en`); los importes salen como número con 2 decimales, sin símbolo de
   moneda ni separador de miles (así Excel y el software contable los leen como número).
 - Las razones (margen, tasas) salen en porcentaje con 2 decimales; las fechas en ISO (AAAA-MM-DD).
 - Protección contra inyección de fórmulas: una celda de TEXTO que empiece con = + - @ (o tabulador /
@@ -25,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.alerts import build_alerts
 from app.gold import load_gold_frame
+from app.lang import DEFAULT_LANG, Lang, tr
 from app.models import Channel
 from app.pnl import MONEY_FIELDS, pnl_report
 from app.pricing import price_floor_report
@@ -80,7 +82,7 @@ def _escape_text(text: str) -> str:
     return "'" + text if text.startswith(FORMULA_STARTS) else text
 
 
-def format_cell(value: Any, kind: Kind) -> str:
+def format_cell(value: Any, kind: Kind, lang: Lang = DEFAULT_LANG) -> str:
     """Convierte un valor al texto del CSV según su tipo. None y no finitos quedan vacíos."""
     if value is None:
         return ""
@@ -89,7 +91,7 @@ def format_cell(value: Any, kind: Kind) -> str:
     if kind == "date":
         return value.isoformat() if isinstance(value, date | datetime) else _escape_text(str(value))
     if kind == "bool":
-        return "Sí" if value else "No"
+        return tr(lang, "Sí") if value else tr(lang, "No")
     number = float(value)
     if not math.isfinite(number):
         return ""
@@ -100,13 +102,13 @@ def format_cell(value: Any, kind: Kind) -> str:
     return f"{number:.2f}"  # money y num
 
 
-def to_csv(columns: list[Column], rows: list[Row]) -> bytes:
-    """CSV en UTF-8 con BOM: encabezados legibles y una línea por fila (CRLF, como espera Excel)."""
+def to_csv(columns: list[Column], rows: list[Row], lang: Lang = DEFAULT_LANG) -> bytes:
+    """CSV en UTF-8 con BOM: encabezados en `lang` y una línea por fila (CRLF, como espera Excel)."""
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
-    writer.writerow([_escape_text(c.label) for c in columns])
+    writer.writerow([_escape_text(tr(lang, c.label)) for c in columns])
     for row in rows:
-        writer.writerow([format_cell(row.get(c.key), c.kind) for c in columns])
+        writer.writerow([format_cell(row.get(c.key), c.kind, lang) for c in columns])
     return (BOM + buffer.getvalue()).encode("utf-8")
 
 

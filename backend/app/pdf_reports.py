@@ -23,6 +23,7 @@ from fpdf.fonts import FontFace
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.forecast import month_end
+from app.lang import DEFAULT_LANG, Lang, tr
 from app.models import Channel
 from app.pnl import MONEY_FIELDS, pnl_report
 from app.returns_cost import returns_cost_report
@@ -91,8 +92,9 @@ def channel_name(code: str) -> str:
 class _Report(FPDF):
     """Hoja A4 con encabezado de la app y pie con fecha de generación y número de página."""
 
-    def __init__(self, title: str, subtitle: str, generated: str, *, landscape: bool) -> None:
+    def __init__(self, title: str, subtitle: str, generated: str, *, landscape: bool, lang: Lang = DEFAULT_LANG) -> None:
         super().__init__(orientation="L" if landscape else "P", unit="mm", format="A4")
+        self.lang = lang
         self.doc_title = latin1(title)
         self.subtitle = latin1(subtitle)
         self.generated = latin1(generated)
@@ -116,9 +118,10 @@ class _Report(FPDF):
         self.set_y(-10)
         self.set_font("Helvetica", "", 7)
         self.set_text_color(*MUTED)
-        self.cell(0, 5, f"Generado el {self.generated}", align="L")
+        self.cell(0, 5, tr(self.lang, "Generado el {when}", when=self.generated), align="L")
         self.set_x(self.l_margin)
-        self.cell(0, 5, f"Pagina {self.page_no()} de {{nb}}", align="R")
+        # `{nb}` lo sustituye fpdf2 con el total de páginas; se pasa ya resuelto para que `tr` no lo toque.
+        self.cell(0, 5, tr(self.lang, "Pagina {page} de {total}", page=self.page_no(), total="{nb}"), align="R")
 
     def heading(self, text: str) -> None:
         self.ln(3)
@@ -173,20 +176,27 @@ def _stamp(generated_at: datetime | None) -> str:
     return (generated_at or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
 
 
-def _range_text(start: str, end: str, channel: str | None) -> str:
-    where = channel_name(channel) if channel else "Todos los canales"
-    return f"Periodo: {start[:7]} a {end[:7]}  |  Canal: {where}"
+def _range_text(start: str, end: str, channel: str | None, lang: Lang) -> str:
+    where = channel_name(channel) if channel else tr(lang, "Todos los canales")
+    return tr(lang, "Periodo: {start} a {end}  |  Canal: {where}", start=start[:7], end=end[:7], where=where)
 
 
-def pnl_pdf(report: dict[str, Any], *, channel: str | None = None, generated_at: datetime | None = None) -> bytes:
+def pnl_pdf(
+    report: dict[str, Any],
+    *,
+    channel: str | None = None,
+    generated_at: datetime | None = None,
+    lang: Lang = DEFAULT_LANG,
+) -> bytes:
     """Estado de resultados mensual (una fila por canal y una de total por mes) en hoja horizontal."""
     pdf = _Report(
-        "Estado de resultados mensual",
-        _range_text(report["start"], report["end"], channel),
+        tr(lang, "Estado de resultados mensual"),
+        _range_text(report["start"], report["end"], channel, lang),
         _stamp(generated_at),
         landscape=True,
+        lang=lang,
     )
-    header = ["Mes / canal", *[SHORT_LABELS[f] for f in MONEY_FIELDS], "Margen"]
+    header = [tr(lang, "Mes / canal"), *[tr(lang, SHORT_LABELS[f]) for f in MONEY_FIELDS], tr(lang, "Margen")]
     widths = [27.0] + [20.0] * len(MONEY_FIELDS) + [10.0]
     rows: list[list[str]] = []
     bold: set[int] = set()
@@ -197,16 +207,21 @@ def pnl_pdf(report: dict[str, Any], *, channel: str | None = None, generated_at:
         rows.append([f"{m['month'][:7]} TOTAL", *[money(m["total"][f]) for f in MONEY_FIELDS], percent(m["total"]["margin"])])
     summary = report["summary"]
     bold.add(len(rows))
-    rows.append(["TOTAL DEL PERIODO", *[money(summary[f]) for f in MONEY_FIELDS], percent(summary["margin"])])
+    rows.append([tr(lang, "TOTAL DEL PERIODO"), *[money(summary[f]) for f in MONEY_FIELDS], percent(summary["margin"])])
     pdf.grid(header, rows, widths, bold_rows=bold, size=6.5)
 
     unallocated = sum(m["unallocated_expenses"] for m in report["months"])
     if unallocated:
-        pdf.paragraph(f"Gastos indirectos sin repartir por falta de ventas en el mes: {money(unallocated)}.")
-    pdf.paragraph(report["note"])
+        pdf.paragraph(
+            tr(lang, "Gastos indirectos sin repartir por falta de ventas en el mes: {amount}.", amount=money(unallocated))
+        )
+    pdf.paragraph(tr(lang, report["note"]))
     pdf.paragraph(
-        "La utilidad neta de este estado de resultados INCLUYE los gastos indirectos (renta, sueldos, "
-        "software...); la utilidad por producto de otras pantallas NO los incluye."
+        tr(
+            lang,
+            "La utilidad neta de este estado de resultados INCLUYE los gastos indirectos (renta, sueldos, "
+            "software...); la utilidad por producto de otras pantallas NO los incluye.",
+        )
     )
     return bytes(pdf.output())
 
@@ -253,38 +268,43 @@ async def collect_summary(
     }
 
 
-def summary_pdf(data: dict[str, Any], *, generated_at: datetime | None = None) -> bytes:
+def summary_pdf(data: dict[str, Any], *, generated_at: datetime | None = None, lang: Lang = DEFAULT_LANG) -> bytes:
     """'Resumen del periodo para el contador': ventas, costos, utilidad por canal, devoluciones y calidad."""
     pdf = _Report(
-        "Resumen del periodo para el contador",
-        _range_text(data["start"], data["end"], data["channel"]),
+        tr(lang, "Resumen del periodo para el contador"),
+        _range_text(data["start"], data["end"], data["channel"], lang),
         _stamp(generated_at),
         landscape=False,
+        lang=lang,
     )
     t = data["total"]
-    pdf.heading("Totales del periodo")
+
+    def label(text: str) -> str:
+        return tr(lang, text)
+
+    pdf.heading(label("Totales del periodo"))
     pdf.grid(
-        ["Concepto", "Importe"],
+        [label("Concepto"), label("Importe")],
         [
-            ["Ventas brutas", money(t["gross_sales"])],
-            ["(-) Promociones", money(t["promo"])],
-            ["Ventas netas", money(t["net_sales"])],
-            ["(-) Comisiones de plataforma", money(t["platform_fees"])],
-            ["(-) Costo de envio", money(t["shipping_cost"])],
-            ["(-) Reembolsos", money(t["refund_amount"])],
-            ["(-) Costo de producto", money(t["cogs"])],
-            ["Utilidad bruta", money(t["gross_profit"])],
-            ["(-) Publicidad", money(t["ad_spend"])],
-            ["(-) Gastos indirectos", money(t["expenses"])],
-            ["Utilidad neta", money(t["net_profit"])],
-            ["Margen neto sobre ventas netas", percent(t["margin"])],
+            [label("Ventas brutas"), money(t["gross_sales"])],
+            [label("(-) Promociones"), money(t["promo"])],
+            [label("Ventas netas"), money(t["net_sales"])],
+            [label("(-) Comisiones de plataforma"), money(t["platform_fees"])],
+            [label("(-) Costo de envio"), money(t["shipping_cost"])],
+            [label("(-) Reembolsos"), money(t["refund_amount"])],
+            [label("(-) Costo de producto"), money(t["cogs"])],
+            [label("Utilidad bruta"), money(t["gross_profit"])],
+            [label("(-) Publicidad"), money(t["ad_spend"])],
+            [label("(-) Gastos indirectos"), money(t["expenses"])],
+            [label("Utilidad neta"), money(t["net_profit"])],
+            [label("Margen neto sobre ventas netas"), percent(t["margin"])],
         ],
         [120.0, 70.0],
         bold_rows={2, 7, 10},
         size=9,
     )
 
-    pdf.heading("Utilidad por canal")
+    pdf.heading(label("Utilidad por canal"))
     channel_rows = [
         [
             channel_name(code),
@@ -298,25 +318,25 @@ def summary_pdf(data: dict[str, Any], *, generated_at: datetime | None = None) -
     ]
     if channel_rows:
         pdf.grid(
-            ["Canal", "Ventas netas", "Costos directos", "Gastos ind.", "Utilidad neta", "Margen"],
+            [label("Canal"), label("Ventas netas"), label("Costos directos"), label("Gastos ind."), label("Utilidad neta"), label("Margen")],
             channel_rows,
             [38.0, 33.0, 33.0, 29.0, 33.0, 24.0],
             size=8,
         )
     else:
-        pdf.paragraph("Sin ventas registradas en el periodo.")
+        pdf.paragraph(label("Sin ventas registradas en el periodo."))
 
     r = data["returns"]
-    pdf.heading(f"Devoluciones (ultimos {data['returns_days']} dias del periodo)")
+    pdf.heading(tr(lang, "Devoluciones (ultimos {days} dias del periodo)", days=data["returns_days"]))
     pdf.grid(
-        ["Concepto", "Valor"],
+        [label("Concepto"), label("Valor")],
         [
-            ["Casos de devolucion", str(r["cases"])],
-            ["Unidades devueltas", str(r["units"])],
-            ["Reembolsado", money(r["refund"])],
-            ["Envio perdido", money(r["shipping_lost"])],
-            ["Producto perdido (estimado)", money(r["product_lost"])],
-            ["Costo real de devoluciones", money(r["real_cost"])],
+            [label("Casos de devolucion"), str(r["cases"])],
+            [label("Unidades devueltas"), str(r["units"])],
+            [label("Reembolsado"), money(r["refund"])],
+            [label("Envio perdido"), money(r["shipping_lost"])],
+            [label("Producto perdido (estimado)"), money(r["product_lost"])],
+            [label("Costo real de devoluciones"), money(r["real_cost"])],
         ],
         [120.0, 70.0],
         bold_rows={5},
@@ -324,12 +344,12 @@ def summary_pdf(data: dict[str, Any], *, generated_at: datetime | None = None) -
     )
 
     if data["quality"]:
-        pdf.heading("Revisiones de calidad de datos (las mas importantes)")
+        pdf.heading(label("Revisiones de calidad de datos (las mas importantes)"))
         pdf.grid(
-            ["Severidad", "Revision"],
+            [label("Severidad"), label("Revision")],
             [
                 [
-                    SEVERITY_NAMES.get(str(i.get("severity")), str(i.get("severity", "-"))),
+                    label(SEVERITY_NAMES.get(str(i.get("severity")), str(i.get("severity", "-")))),
                     f"{i.get('title', '')}: {i.get('detail', '')}".strip(": "),
                 ]
                 for i in data["quality"]
@@ -338,6 +358,6 @@ def summary_pdf(data: dict[str, Any], *, generated_at: datetime | None = None) -
             size=8,
         )
 
-    pdf.paragraph(data["note"])
-    pdf.paragraph("Cifras en la moneda de las plataformas (USD). Documento informativo, no sustituye la contabilidad oficial.")
+    pdf.paragraph(label(data["note"]))
+    pdf.paragraph(label("Cifras en la moneda de las plataformas (USD). Documento informativo, no sustituye la contabilidad oficial."))
     return bytes(pdf.output())

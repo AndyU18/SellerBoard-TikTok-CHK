@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import CurrentUser, require
 from app.db import get_session
+from app.lang import LangDep
 from app.report_templates import (
     TemplateError,
     create_template,
@@ -80,15 +81,15 @@ async def preview(
 
 @router.post("/export", dependencies=VIEW)
 async def export(
-    req: ReportRequest, session: SessionDep, format: Literal["xlsx", "csv"] = "xlsx"
+    req: ReportRequest, session: SessionDep, lang: LangDep, format: Literal["xlsx", "csv"] = "xlsx"
 ) -> Response:
     params = req.to_params()
     report = await build_report(session, params)
     stem = f"tiktok_mensual_{params.start.isoformat()}_{params.end.isoformat()}"
     if format == "xlsx":
-        body, media, ext = to_xlsx(report), XLSX, "xlsx"
+        body, media, ext = to_xlsx(report, lang), XLSX, "xlsx"
     else:
-        body, media, ext = to_csv_zip(report), "application/zip", "zip"
+        body, media, ext = to_csv_zip(report, lang), "application/zip", "zip"
     return Response(body, media_type=media, headers={"Content-Disposition": f'attachment; filename="{stem}.{ext}"'})
 
 
