@@ -2,6 +2,7 @@
 // Importado por pages/SecurityHub y pages/security/*. Ninguna respuesta del backend trae valores de secretos:
 // solo nombres, fechas, estados y conteos; este módulo tampoco expone ninguna forma de enviarlos.
 import { authFetch, parse } from '@/lib/api'
+import { msg, t } from '@/i18n'
 
 export type SecurityTabId = 'overview' | 'scopes' | 'credentials' | 'rotation'
 
@@ -17,7 +18,7 @@ export type RecommendedAction = 'capture' | 'remove' | 'trim' | 'verify' | 'none
 const PLATFORM_LABELS: Readonly<Record<string, string>> = {
   tiktok_shop: 'TikTok Shop (vendedor)',
   tiktok_creator: 'TikTok Creator',
-  tiktok_organic: 'TikTok orgánico',
+  tiktok_organic: msg('TikTok orgánico'),
   tiktok_ads: 'TikTok Ads',
   walmart: 'Walmart',
   redo: 'Redo',
@@ -28,7 +29,7 @@ const PLATFORM_LABELS: Readonly<Record<string, string>> = {
   digest_webhook: 'Webhook del resumen',
 }
 
-export const platformLabel = (id: string): string => PLATFORM_LABELS[id] ?? id
+export const platformLabel = (id: string): string => t(PLATFORM_LABELS[id] ?? id)
 
 /** Plataforma cuyos permisos se pueden leer por API (captura segura). */
 export const SELLER_PLATFORM = 'tiktok_shop'
@@ -212,7 +213,7 @@ export interface UrgentStep {
 
 export const URGENT_STEP_LIMIT = 3
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const pl = (n: number, one: string, many: string, vars: Record<string, string | number> = {}) => (n === 1 ? t(one, vars) : t(many, { n, ...vars }))
 
 /** Los pasos más urgentes, del más grave al menos grave: secretos sin ignorar, rotaciones, permisos sobrantes y vencimientos. */
 export function urgentSteps(o: SecurityOverview): UrgentStep[] {
@@ -220,38 +221,38 @@ export function urgentSteps(o: SecurityOverview): UrgentStep[] {
   if (o.files_not_git_ignored.length > 0) {
     steps.push({
       id: 'git',
-      title: 'Haz que git ignore los archivos con secretos',
-      detail: `${plural(o.files_not_git_ignored.length, 'archivo podría', 'archivos podrían')} subirse a un repositorio: ${o.files_not_git_ignored.join(', ')}.`,
+      title: t('Haz que git ignore los archivos con secretos'),
+      detail: pl(o.files_not_git_ignored.length, '1 archivo podría subirse a un repositorio: {{files}}.', '{{n}} archivos podrían subirse a un repositorio: {{files}}.', { files: o.files_not_git_ignored.join(', ') }),
       tab: 'credentials',
-      tabLabel: 'Ver credenciales',
+      tabLabel: t('Ver credenciales'),
     })
   }
   if (o.pending_rotation_count > 0) {
     steps.push({
       id: 'rotation',
-      title: 'Rota las credenciales expuestas',
-      detail: `${plural(o.pending_rotation_count, 'plataforma sigue', 'plataformas siguen')} pendiente de rotar: ${o.pending_rotation.map(platformLabel).join(', ')}.`,
+      title: t('Rota las credenciales expuestas'),
+      detail: pl(o.pending_rotation_count, '1 plataforma sigue pendiente de rotar: {{list}}.', '{{n}} plataformas siguen pendientes de rotar: {{list}}.', { list: o.pending_rotation.map(platformLabel).join(', ') }),
       tab: 'rotation',
-      tabLabel: 'Ir a la rotación',
+      tabLabel: t('Ir a la rotación'),
     })
   }
   if (o.unused_write_scopes > 0) {
     steps.push({
       id: 'scopes',
-      title: 'Quita los permisos de escritura que la app no usa',
-      detail: `${plural(o.unused_write_scopes, 'permiso', 'permisos')} en ${o.platforms_with_unused_write.map(platformLabel).join(', ')}. Se desmarcan en el portal de la plataforma.`,
+      title: t('Quita los permisos de escritura que la app no usa'),
+      detail: pl(o.unused_write_scopes, '1 permiso en {{list}}. Se desmarcan en el portal de la plataforma.', '{{n}} permisos en {{list}}. Se desmarcan en el portal de la plataforma.', { list: o.platforms_with_unused_write.map(platformLabel).join(', ') }),
       tab: 'scopes',
-      tabLabel: 'Ver permisos',
+      tabLabel: t('Ver permisos'),
     })
   }
   if (o.upcoming_expirations.length > 0) {
     const next = o.upcoming_expirations[0]
     steps.push({
       id: 'expiry',
-      title: 'Reautoriza antes de que venza el acceso',
-      detail: `${plural(o.upcoming_expirations.length, 'token vence', 'tokens vencen')} pronto o ya venció. El primero: ${next.name} (${platformLabel(next.platform)}).`,
+      title: t('Reautoriza antes de que venza el acceso'),
+      detail: pl(o.upcoming_expirations.length, '1 token vence pronto o ya venció. El primero: {{name}} ({{platform}}).', '{{n}} tokens vencen pronto o ya vencieron. El primero: {{name}} ({{platform}}).', { name: next.name, platform: platformLabel(next.platform) }),
       tab: 'credentials',
-      tabLabel: 'Ver vencimientos',
+      tabLabel: t('Ver vencimientos'),
     })
   }
   return steps.slice(0, URGENT_STEP_LIMIT)

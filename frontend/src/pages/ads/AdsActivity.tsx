@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button'
 import { ACTION_LABEL, SELECT, TD, TH } from '@/lib/adsFormat'
 import { tiktokAds, type ActionLogRow, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 const STATUS_PILL: Record<ActionLogRow['status'], { label: string; className: string }> = {
-  ok: { label: 'Hecho', className: PILL.green },
-  error: { label: 'TikTok lo rechazó', className: PILL.red },
-  blocked: { label: 'Bloqueado por la app', className: PILL.amber },
+  ok: { label: msg('Hecho'), className: PILL.green },
+  error: { label: msg('TikTok lo rechazó'), className: PILL.red },
+  blocked: { label: msg('Bloqueado por la app'), className: PILL.amber },
 }
 
 /** Resumen corto de lo pedido y del estado de antes, sin identificadores de personas. */
@@ -78,7 +78,7 @@ export function AdsActivity({ ctx }: { ctx: AdsContext }) {
                 {r.user ?? '—'}
                 {r.source === 'rule' && <span className="text-muted-foreground ml-2 text-[10px]">{t('por regla')}</span>}
               </td>
-              <td className={TD}>{ACTION_LABEL[r.action] ?? r.action}</td>
+              <td className={TD}>{t(ACTION_LABEL[r.action] ?? r.action)}</td>
               <td className={`${TD} max-w-96 truncate`} title={summary(r)}>
                 {summary(r)}
               </td>

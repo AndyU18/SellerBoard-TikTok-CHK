@@ -6,6 +6,7 @@ import { count, money } from '@/lib/format'
 import type { CreatorOpportunity, OpportunitySort, ScoreConstants } from '@/lib/tiktokCreatorCatalog'
 
 import { NO_VALUE } from './tiktokFormat'
+import { msg } from '@/i18n'
 
 /** La pantalla de Panorama deja aquí la categoría elegida y la de Oportunidades la lee al montar. */
 export const CREATOR_CATEGORY_KEY = 'chk.creator.category'
@@ -22,10 +23,10 @@ export const SCORE_HIGH = 60
 export const SCORE_MID = 30
 
 export const SORT_OPTIONS: { value: OpportunitySort; label: string }[] = [
-  { value: 'score', label: 'Puntaje' },
-  { value: 'commission', label: 'Comisión por unidad' },
-  { value: 'units', label: 'Unidades vendidas' },
-  { value: 'price', label: 'Precio' },
+  { value: 'score', label: msg('Puntaje') },
+  { value: 'commission', label: msg('Comisión por unidad') },
+  { value: 'units', label: msg('Unidades vendidas') },
+  { value: 'price', label: msg('Precio') },
 ]
 
 /** Nombre legible de cada grupo de afinidad que define el backend. */

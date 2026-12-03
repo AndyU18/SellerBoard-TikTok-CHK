@@ -2,6 +2,7 @@
 import { PILL } from '@/components/analytics/ui'
 
 import { humanize } from './tiktokFormat'
+import { msg } from '@/i18n'
 
 export type PromoGroup = 'active' | 'scheduled' | 'ended'
 
@@ -20,10 +21,10 @@ export const GROUP_STYLE: Record<PromoGroup, Pick<StatusStyle, 'pill' | 'bar'>> 
 }
 
 const STATUS: Record<string, { label: string; group: PromoGroup }> = {
-  ONGOING: { label: 'Activa', group: 'active' },
-  NOT_START: { label: 'Programada', group: 'scheduled' },
-  EXPIRED: { label: 'Terminada', group: 'ended' },
-  DEACTIVATED: { label: 'Desactivada', group: 'ended' },
+  ONGOING: { label: msg('Activa'), group: 'active' },
+  NOT_START: { label: msg('Programada'), group: 'scheduled' },
+  EXPIRED: { label: msg('Terminada'), group: 'ended' },
+  DEACTIVATED: { label: msg('Desactivada'), group: 'ended' },
 }
 
 export const GROUP_LABEL: Record<PromoGroup, string> = { active: 'Activas', scheduled: 'Programadas', ended: 'Terminadas' }

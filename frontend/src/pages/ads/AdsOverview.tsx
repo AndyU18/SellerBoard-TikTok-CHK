@@ -50,12 +50,11 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
             onClick={() => setDays(r)}
             className={`${CHIP} ${days === r ? 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900' : ''}`}
           >
-            {r} días
-          </button>
+            {t('{{r}} días', { r })}</button>
         ))}
         {d && (
           <span className="text-muted-foreground text-xs">
-            {d.window.start} a {d.window.end}
+            {t('{{start}} a {{end}}', { start: d.window.start, end: d.window.end })}
           </span>
         )}
       </div>
@@ -68,18 +67,16 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <Kpi title={t('Gasto')} value={formatMetric('money', tot.spend)} />
             <Kpi title={t('Impresiones')} value={formatInt(tot.impressions)} />
-            <Kpi title={t('Clics')} value={formatInt(tot.clicks)} hint={`CTR ${formatMetric(kind('ctr'), tot.ctr)}`} />
+            <Kpi title={t('Clics')} value={formatInt(tot.clicks)} hint={t('CTR {{formatMetric}}', { formatMetric: formatMetric(kind('ctr'), tot.ctr) })} />
             <Kpi title="CPC" value={formatMetric('money', tot.cpc)} />
             <Kpi title={t('Conversiones')} value={formatInt(tot.conversion)} />
             <Kpi title={t('Costo por conversión')} value={formatMetric('money', tot.cost_per_conversion)} />
           </div>
 
           {empty && (
-            <Callout tone="info">
-              No hay gasto ni entrega en este periodo.{' '}
-              {d.counts.campaigns.total === 0
+            <Callout tone="info">{t('No hay gasto ni entrega en este periodo. {{v}}', { v: d.counts.campaigns.total === 0
                 ? 'La cuenta todavía no tiene campañas: crea una en la pestaña Campañas (siempre se crea apagada).'
-                : 'Hay campañas, pero ninguna entregó anuncios en estos días.'}
+                : 'Hay campañas, pero ninguna entregó anuncios en estos días.' })}
             </Callout>
           )}
 
@@ -92,8 +89,7 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
                 <CardContent className="space-y-1 text-sm">
                   <div className="text-2xl font-semibold">{d.counts[k].total}</div>
                   <div className="text-muted-foreground">
-                    {d.counts[k].enabled} activos · {d.counts[k].paused} pausados
-                  </div>
+                    {t('{{enabled}} activos · {{paused}} pausados', { enabled: d.counts[k].enabled, paused: d.counts[k].paused })}</div>
                 </CardContent>
               </Card>
             ))}
@@ -143,7 +139,7 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
                 )}
                 <div>
                   <span className="text-muted-foreground">{t('Activos:')} </span>
-                  {d.assets.pixels} píxeles · {d.assets.audiences} audiencias · {d.assets.videos} videos
+                  {t('{{pixels}} píxeles · {{audiences}} audiencias · {{videos}} videos', { pixels: d.assets.pixels, audiences: d.assets.audiences, videos: d.assets.videos })}
                 </div>
               </CardContent>
             </Card>
@@ -152,7 +148,7 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base">{t('Permisos de la API')}</CardTitle>
                 <Button type="button" variant="outline" size="sm" onClick={probe} disabled={checking}>
-                  {checking ? 'Probando…' : 'Probar módulos'}
+                  {checking ? t('Probando…') : t('Probar módulos')}
                 </Button>
               </CardHeader>
               <CardContent>

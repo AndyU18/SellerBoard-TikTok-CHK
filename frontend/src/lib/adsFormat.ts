@@ -1,3 +1,4 @@
+import { msg } from '@/i18n'
 // Formatos y constantes de estilo del apartado TikTok Ads (sin componentes: así se pueden importar desde cualquier lado).
 import type { MetricInfo } from '@/lib/tiktokAds'
 
@@ -42,29 +43,29 @@ export function lastDays(days: number): { start: string; end: string } {
 }
 
 export const OBJECTIVE_LABEL: Record<string, string> = {
-  TRAFFIC: 'Tráfico',
-  WEB_CONVERSIONS: 'Conversiones web',
-  REACH: 'Alcance',
-  VIDEO_VIEWS: 'Vistas de video',
-  LEAD_GENERATION: 'Generación de leads',
-  APP_PROMOTION: 'Promoción de app',
-  PRODUCT_SALES: 'Ventas de producto (Shop)',
-  ENGAGEMENT: 'Interacción',
+  TRAFFIC: msg('Tráfico'),
+  WEB_CONVERSIONS: msg('Conversiones web'),
+  REACH: msg('Alcance'),
+  VIDEO_VIEWS: msg('Vistas de video'),
+  LEAD_GENERATION: msg('Generación de leads'),
+  APP_PROMOTION: msg('Promoción de app'),
+  PRODUCT_SALES: msg('Ventas de producto (Shop)'),
+  ENGAGEMENT: msg('Interacción'),
 }
 
 export const BUDGET_MODE_LABEL: Record<string, string> = {
-  BUDGET_MODE_DAY: 'Diario',
-  BUDGET_MODE_TOTAL: 'Total de la campaña',
-  BUDGET_MODE_INFINITE: 'Sin límite',
+  BUDGET_MODE_DAY: msg('Diario'),
+  BUDGET_MODE_TOTAL: msg('Total de la campaña'),
+  BUDGET_MODE_INFINITE: msg('Sin límite'),
 }
 
 export const ACTION_LABEL: Record<string, string> = {
-  set_status: 'Encender / pausar',
-  update_budget: 'Cambiar presupuesto',
-  create_campaign: 'Crear campaña',
-  create_audience: 'Crear audiencia',
-  delete_audience: 'Borrar audiencia',
-  upload_creative: 'Subir creativo',
-  test_event: 'Evento de prueba',
-  download_leads: 'Descargar leads',
+  set_status: msg('Encender / pausar'),
+  update_budget: msg('Cambiar presupuesto'),
+  create_campaign: msg('Crear campaña'),
+  create_audience: msg('Crear audiencia'),
+  delete_audience: msg('Borrar audiencia'),
+  upload_creative: msg('Subir creativo'),
+  test_event: msg('Evento de prueba'),
+  download_leads: msg('Descargar leads'),
 }

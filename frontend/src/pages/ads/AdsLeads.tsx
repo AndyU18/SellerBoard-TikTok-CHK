@@ -26,8 +26,7 @@ export function AdsLeads({ ctx }: { ctx: AdsContext }) {
     <div className="space-y-4">
       <ReadOnlyNote canManage={ctx.status.can_manage} readOnly={ctx.status.read_only} />
       <Callout tone="info">
-        Los leads contienen datos de personas (nombre, correo, teléfono). La app los descarga directo a tu equipo en un CSV y <strong>{t('no los guarda')}</strong>:
-        en la bitácora solo queda de qué formulario se descargaron. Para llevarlos a tu CRM, importa ese CSV.
+        {t('Los leads contienen datos de personas (nombre, correo, teléfono). La app los descarga directo a tu equipo en un CSV y no los guarda: en la bitácora solo queda de qué formulario se descargaron. Para llevarlos a tu CRM, importa ese CSV.')}
       </Callout>
       {notice && <Callout tone="info">{notice}</Callout>}
       <ErrorAlert message={data.error} />
@@ -36,7 +35,7 @@ export function AdsLeads({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Formularios ({forms.length})</CardTitle>
+          <CardTitle className="text-base">{t('Formularios ({{length}})', { length: forms.length })}</CardTitle>
         </CardHeader>
         <CardContent>
           {forms.length === 0 && !data.loading ? (
@@ -82,8 +81,8 @@ export function AdsLeads({ ctx }: { ctx: AdsContext }) {
         open={target !== null}
         title={t('Descargar leads')}
         lines={[
-          { label: 'Formulario', value: target?.name ?? target?.id ?? '' },
-          { label: 'Contenido', value: 'Datos de personas (nombre, correo, teléfono…)' },
+          { label: t('Formulario'), value: target?.name ?? target?.id ?? '' },
+          { label: t('Contenido'), value: 'Datos de personas (nombre, correo, teléfono…)' },
         ]}
         note={t('Se pide a TikTok que prepare la descarga (puede tardar unos segundos) y el CSV se guarda en tu equipo.')}
         confirmLabel={t('Pedir y descargar CSV')}

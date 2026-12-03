@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 // Reporte mensual de TikTok Shop (backend: app/tiktok_report_api.py).
 import { authFetch, parse, query } from '@/lib/api'
 
@@ -197,7 +198,7 @@ const PCT_HINTS = ['share', '_pct_of', 'hit_rate', 'ratio']
 /** Texto de una celda para la vista previa: miles con coma, 2 decimales y % en columnas de proporción. */
 export function formatCell(column: string, value: Cell): string {
   if (value === null || value === undefined || value === '') return '—'
-  if (typeof value === 'boolean') return value ? 'sí' : 'no'
+  if (typeof value === 'boolean') return value ? t('sí') : t('no')
   if (typeof value === 'number') {
     const isPct = PCT_HINTS.some((h) => column.toLowerCase().includes(h)) && Math.abs(value) <= 1.5
     if (isPct) return `${(value * 100).toFixed(1)}%`

@@ -1,6 +1,7 @@
 // Simulador "¿y si...?": tipos, llamada a la API (backend: app/simulator_api.py) y el cálculo puro `simulate`.
 // Importado por pages/Simulator. Todo el recálculo ocurre en el navegador sobre la base ya descargada.
 import { authFetch, parse, query, type Channel } from '@/lib/api'
+import { msg, t } from '@/i18n'
 
 export interface SimRow {
   sku: string
@@ -203,12 +204,12 @@ export function profitCurve(b: Baseline, c: Changes, from = -40, to = 80, step =
 export type VariableKey = 'price' | 'cost' | 'promo' | 'commission' | 'shipping' | 'units'
 
 export const VARIABLE_LABEL: Record<VariableKey, string> = {
-  price: 'Precio',
-  cost: 'Costo (COGS)',
-  promo: 'Promoción',
-  commission: 'Comisión',
-  shipping: 'Envío',
-  units: 'Unidades',
+  price: msg('Precio'),
+  cost: msg('Costo (COGS)'),
+  promo: msg('Promoción'),
+  commission: msg('Comisión'),
+  shipping: msg('Envío'),
+  units: msg('Unidades'),
 }
 
 /** Aplica un cambio relativo de `pct`% a una variable, sumado a lo que ya tenga el escenario. */
@@ -245,7 +246,7 @@ export function sensitivity(b: Baseline, c: Changes, pct = 10): TornadoBar[] {
   return keys
     .map((key) => ({
       key,
-      label: VARIABLE_LABEL[key],
+      label: t(VARIABLE_LABEL[key]),
       down: simulate(b, nudge(b, c, key, -pct)).monthlyProfit - base,
       up: simulate(b, nudge(b, c, key, pct)).monthlyProfit - base,
     }))
@@ -261,12 +262,12 @@ export interface DeltaStep {
 /** Cambio de la utilidad mensual por concepto: se aplican uno a uno y cada paso suma lo que aportó. */
 export function monthlyDeltas(b: Baseline, c: Changes): DeltaStep[] {
   const order: { id: string; label: string; apply: (acc: Changes) => Changes }[] = [
-    { id: 'price', label: 'Precio', apply: (a) => ({ ...a, pricePct: c.pricePct, elasticity: c.elasticity }) },
-    { id: 'promo', label: 'Promoción', apply: (a) => ({ ...a, promoPct: c.promoPct }) },
-    { id: 'commission', label: 'Comisión', apply: (a) => ({ ...a, commissionPts: c.commissionPts }) },
-    { id: 'shipping', label: 'Envío', apply: (a) => ({ ...a, shippingPct: c.shippingPct }) },
-    { id: 'cost', label: 'Costo', apply: (a) => ({ ...a, costPct: c.costPct }) },
-    { id: 'units', label: 'Unidades', apply: (a) => ({ ...a, unitsPct: c.unitsPct }) },
+    { id: 'price', label: t('Precio'), apply: (a) => ({ ...a, pricePct: c.pricePct, elasticity: c.elasticity }) },
+    { id: 'promo', label: t('Promoción'), apply: (a) => ({ ...a, promoPct: c.promoPct }) },
+    { id: 'commission', label: t('Comisión'), apply: (a) => ({ ...a, commissionPts: c.commissionPts }) },
+    { id: 'shipping', label: t('Envío'), apply: (a) => ({ ...a, shippingPct: c.shippingPct }) },
+    { id: 'cost', label: t('Costo'), apply: (a) => ({ ...a, costPct: c.costPct }) },
+    { id: 'units', label: t('Unidades'), apply: (a) => ({ ...a, unitsPct: c.unitsPct }) },
   ]
   let acc: Changes = { ...NO_CHANGES, includeAds: c.includeAds }
   let prev = simulate(b, acc).monthlyProfit
@@ -291,12 +292,12 @@ export function leverGains(b: Baseline, elasticity: number, includeAds = false):
   const base: Changes = { ...NO_CHANGES, elasticity, includeAds }
   const start = simulate(b, base).monthlyProfit
   const tries: { key: string; label: string; c: Changes }[] = [
-    { key: 'price', label: 'Precio +5%', c: { ...base, pricePct: 5 } },
-    { key: 'cost', label: 'Costo -10%', c: { ...base, costPct: -10 } },
-    { key: 'promo', label: 'Promo -25%', c: { ...base, promoPct: -25 } },
-    { key: 'commission', label: 'Comisión -1 pt', c: { ...base, commissionPts: -1 } },
-    { key: 'shipping', label: 'Envío -10%', c: { ...base, shippingPct: -10 } },
-    { key: 'units', label: 'Unidades +10%', c: { ...base, unitsPct: 10 } },
+    { key: 'price', label: t('Precio +5%'), c: { ...base, pricePct: 5 } },
+    { key: 'cost', label: t('Costo -10%'), c: { ...base, costPct: -10 } },
+    { key: 'promo', label: t('Promo -25%'), c: { ...base, promoPct: -25 } },
+    { key: 'commission', label: t('Comisión -1 pt'), c: { ...base, commissionPts: -1 } },
+    { key: 'shipping', label: t('Envío -10%'), c: { ...base, shippingPct: -10 } },
+    { key: 'units', label: t('Unidades +10%'), c: { ...base, unitsPct: 10 } },
   ]
   return tries.map((tt) => ({ key: tt.key, label: tt.label, gain: simulate(b, tt.c).monthlyProfit - start }))
 }

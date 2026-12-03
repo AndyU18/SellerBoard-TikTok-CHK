@@ -18,6 +18,7 @@ import tiktok3 from '@/i18n/en-tiktok3'
 import walmart from '@/i18n/en-walmart'
 import components from '@/i18n/en-components'
 import alerts from '@/i18n/en-alerts'
+import lib from '@/i18n/en-lib'
 
 const en: Record<string, string> = {
   ...money,
@@ -31,6 +32,7 @@ const en: Record<string, string> = {
   ...walmart,
   ...components,
   ...alerts,
+  ...lib,
   // ---- Aplicación y sesión
   'Cargando…': 'Loading…',
   'Cerrar sesión': 'Sign out',
@@ -231,7 +233,6 @@ const en: Record<string, string> = {
   compartida: 'shared',
   'Sin audiencias guardadas (segmentaciones por intereses, edad, etc.).': 'No saved audiences (targeting by interests, age, etc.).',
   'Crear audiencia desde una lista de clientes': 'Create an audience from a customer list',
-  'nunca se guardan ni quedan en la bitácora': 'are never stored or kept in the activity log',
   'Qué contiene la lista': 'What the list contains',
   'Lista de clientes': 'Customer list',
   'Revisar y crear': 'Review and create',
@@ -241,7 +242,6 @@ const en: Record<string, string> = {
   'Borrar una audiencia es irreversible y deja sin público a los grupos de anuncios que la usan.': 'Deleting an audience cannot be undone and leaves the ad groups that use it without an audience.',
 
   // ---- TikTok Ads: automatización
-  'no se ejecutan solas': 'do not run on their own',
   'Nueva regla': 'New rule',
   'Aún no hay reglas. Ejemplos útiles: «pausar un anuncio que gastó $20 sin conversiones en 3 días», «subir 20 % el presupuesto si el costo por conversión es menor a $8».':
     'There are no rules yet. Useful examples: “pause an ad that spent $20 with no conversions in 3 days”, “raise the budget 20% if the cost per conversion is under $8”.',
@@ -279,7 +279,6 @@ const en: Record<string, string> = {
   Buscar: 'Search',
   'Nombre o ID': 'Name or ID',
   'Nueva campaña': 'New campaign',
-  apagada: 'off',
   Objetivo: 'Objective',
   Presupuesto: 'Budget',
   Clics: 'Clicks',
@@ -327,7 +326,6 @@ const en: Record<string, string> = {
   'Subir creativo': 'Upload creative',
 
   // ---- TikTok Ads: leads, resumen, píxeles
-  'no los guarda': 'does not store them',
   'Esta cuenta no tiene formularios de leads. Se crean en TikTok Ads Manager (Instant Form) para campañas con objetivo «Generación de leads».':
     'This account has no lead forms. They are created in TikTok Ads Manager (Instant Form) for campaigns with the “Lead generation” objective.',
   Formulario: 'Form',
@@ -356,7 +354,6 @@ const en: Record<string, string> = {
   'Eventos configurados': 'Configured events',
   'Sin conversiones personalizadas asociadas a los píxeles.': 'No custom conversions linked to the pixels.',
   'Events API: enviar un evento de prueba': 'Events API: send a test event',
-  prueba: 'test',
   'Sin píxeles': 'No pixels',
   'Código de prueba': 'Test code',
   Moneda: 'Currency',

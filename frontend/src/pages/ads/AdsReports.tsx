@@ -9,13 +9,13 @@ import { Input } from '@/components/ui/input'
 import { CHIP, SELECT, TD, TH, formatMetric, lastDays } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext, type ReportDefinition, type ReportLevel, type ReportResponse, type SavedReport } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 const LEVELS: { id: ReportLevel; label: string }[] = [
-  { id: 'advertiser', label: 'Cuenta' },
-  { id: 'campaign', label: 'Campañas' },
-  { id: 'adgroup', label: 'Grupos de anuncios' },
-  { id: 'ad', label: 'Anuncios' },
+  { id: 'advertiser', label: msg('Cuenta') },
+  { id: 'campaign', label: msg('Campañas') },
+  { id: 'adgroup', label: msg('Grupos de anuncios') },
+  { id: 'ad', label: msg('Anuncios') },
 ]
 const PRESETS = [7, 14, 30, 90]
 const ACTIVE = 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900'
@@ -103,7 +103,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
               <select className={SELECT} value={level} onChange={(e) => setLevel(e.target.value as ReportLevel)}>
                 {LEVELS.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.label}
+                    {t(l.label)}
                   </option>
                 ))}
               </select>
@@ -122,8 +122,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
                       setDays(p)
                     }}
                   >
-                    {p} días
-                  </button>
+                    {t('{{p}} días', { p })}</button>
                 ))}
                 <button type="button" aria-pressed={custom} className={`${CHIP} ${custom ? ACTIVE : ''}`} onClick={() => setCustom(!custom)}>
                   {t('Fechas')}
@@ -144,7 +143,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
             )}
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={daily} onChange={(e) => setDaily(e.target.checked)} />
-              Desglosar por día
+              {t('Desglosar por día')}
             </label>
           </div>
 
@@ -154,7 +153,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
               {ctx.status.metrics.map((m) => (
                 <label key={m.id} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={metrics.includes(m.id)} onChange={(e) => toggleMetric(m.id, e.target.checked)} />
-                  {m.label}
+                  {t(m.label)}
                 </label>
               ))}
             </div>
@@ -163,10 +162,10 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
             </p>
           </fieldset>
 
-          {invalid && <Callout tone="danger">{metrics.length === 0 ? 'Elige al menos una métrica.' : 'La fecha inicial no puede ser posterior a la final.'}</Callout>}
+          {invalid && <Callout tone="danger">{metrics.length === 0 ? t('Elige al menos una métrica.') : t('La fecha inicial no puede ser posterior a la final.')}</Callout>}
           <div className="flex flex-wrap items-start gap-2">
             <Button type="button" onClick={run} disabled={invalid || running}>
-              {running ? 'Generando…' : 'Generar reporte'}
+              {running ? t('Generando…') : t('Generar reporte')}
             </Button>
             <DownloadButton label={t('Descargar CSV')} disabled={invalid} onDownload={() => tiktokAds.exportReport(ctx.advertiserId, definition, 'csv')} />
             <DownloadButton label={t('Descargar Excel')} disabled={invalid} onDownload={() => tiktokAds.exportReport(ctx.advertiserId, definition, 'xlsx')} />
@@ -178,9 +177,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
       {result && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">
-              Resultado · {result.window.start} a {result.window.end} · {result.rows.length} fila(s)
-            </CardTitle>
+            <CardTitle className="text-base">{t('Resultado · {{start}} a {{end}} · {{length}} fila(s)', { start: result.window.start, end: result.window.end, length: result.rows.length })}</CardTitle>
           </CardHeader>
           <CardContent>
             {result.rows.length === 0 ? (
@@ -190,7 +187,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
                 maxHeight="max-h-[30rem]"
                 head={result.columns.map((c) => (
                   <th key={c.key} className={`${TH} ${TEXT_COLUMNS.has(c.key) ? '' : 'text-right'}`}>
-                    {c.label}
+                    {t(c.label)}
                   </th>
                 ))}
               >
@@ -206,7 +203,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
                 <tr className="border-t-2 bg-slate-50 font-semibold dark:bg-slate-900">
                   {result.columns.map((c, i) => (
                     <td key={c.key} className={`${TD} ${TEXT_COLUMNS.has(c.key) ? '' : 'text-right tabular-nums'}`}>
-                      {i === 0 ? 'Total' : c.key in result.totals ? formatMetric(kind(c.key), result.totals[c.key]) : ''}
+                      {i === 0 ? t('Total') : c.key in result.totals ? formatMetric(kind(c.key), result.totals[c.key]) : ''}
                     </td>
                   ))}
                 </tr>
@@ -228,7 +225,7 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
-              Compartir con el equipo
+              {t('Compartir con el equipo')}
             </label>
             <Button type="button" variant="outline" disabled={!saveName.trim() || metrics.length === 0} onClick={save}>
               {t('Guardar')}
@@ -245,11 +242,10 @@ export function AdsReports({ ctx }: { ctx: AdsContext }) {
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">
                       {r.name}
-                      {r.is_shared && <span className="text-muted-foreground ml-2 text-xs">compartido{r.owner_email ? ` · ${r.owner_email}` : ''}</span>}
+                      {r.is_shared && <span className="text-muted-foreground ml-2 text-xs">{t('compartido{{v}}', { v: r.owner_email ? ` · ${r.owner_email}` : '' })}</span>}
                     </div>
                     <div className="text-muted-foreground text-xs">
-                      {LEVELS.find((l) => l.id === r.definition.level)?.label} · {r.definition.metrics.length} métricas · últimos {r.definition.days} días
-                      {r.definition.daily ? ' · por día' : ''}
+                      {t('{{v}} · {{length}} métricas · últimos {{days}} días{{v2}}', { v: LEVELS.find((l) => l.id === r.definition.level)?.label, length: r.definition.metrics.length, days: r.definition.days, v2: r.definition.daily ? ' · por día' : '' })}
                     </div>
                   </div>
                   <Button type="button" size="sm" variant="outline" onClick={() => apply(r)}>

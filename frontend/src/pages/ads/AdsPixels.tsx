@@ -56,7 +56,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Píxeles ({pixels.length})</CardTitle>
+          <CardTitle className="text-base">{t('Píxeles ({{length}})', { length: pixels.length })}</CardTitle>
         </CardHeader>
         <CardContent>
           {pixels.length === 0 && !data.loading ? (
@@ -96,7 +96,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Conversiones personalizadas ({data.data?.custom_conversions.length ?? 0})</CardTitle>
+          <CardTitle className="text-base">{t('Conversiones personalizadas ({{v}})', { v: data.data?.custom_conversions.length ?? 0 })}</CardTitle>
         </CardHeader>
         <CardContent>
           {(data.data?.custom_conversions ?? []).length === 0 ? (
@@ -120,8 +120,7 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
         <CardContent className="space-y-3">
           {notice && <Callout tone="info">{notice}</Callout>}
           <Callout tone="info">
-            Solo se envían eventos de <strong>{t('prueba')}</strong>: necesitas el «código de evento de prueba» de Events Manager → Probar eventos, y el evento
-            aparece ahí sin tocar tus conversiones reales. El correo y el teléfono se convierten a SHA-256 en el servidor y no se guardan.
+            {t('Solo se envían eventos de prueba: necesitas el «código de evento de prueba» de Events Manager → Probar eventos, y el evento aparece ahí sin tocar tus conversiones reales. El correo y el teléfono se convierten a SHA-256 en el servidor y no se guardan.')}
           </Callout>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
@@ -184,11 +183,11 @@ export function AdsPixels({ ctx }: { ctx: AdsContext }) {
         open={confirm}
         title={t('Enviar evento de prueba')}
         lines={[
-          { label: 'Píxel', value: pixelCode },
-          { label: 'Código de prueba', value: form.testCode.trim() },
-          { label: 'Evento', value: form.event },
-          { label: 'Valor', value: form.value === '' ? '—' : `${form.value} ${form.currency}` },
-          { label: 'Datos del cliente', value: form.email || form.phone ? 'Sí (se envían en SHA-256)' : 'No' },
+          { label: t('Píxel'), value: pixelCode },
+          { label: t('Código de prueba'), value: form.testCode.trim() },
+          { label: t('Evento'), value: form.event },
+          { label: t('Valor'), value: form.value === '' ? '—' : `${form.value} ${form.currency}` },
+          { label: t('Datos del cliente'), value: form.email || form.phone ? 'Sí (se envían en SHA-256)' : 'No' },
         ]}
         confirmLabel={t('Enviar evento de prueba')}
         onConfirm={send}

@@ -308,7 +308,7 @@ export function Creatives() {
                   <TableCell>
                     @{c.creator ?? '—'}
                     {c.sampled && (
-                      <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800" title="Recibió una muestra tuya">
+                      <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800" title={t('Recibió una muestra tuya')}>
                         {t('muestra')}
                       </span>
                     )}
@@ -327,7 +327,7 @@ export function Creatives() {
                   <TableCell className="text-right">
                     {count(c.orders)}
                     {c.orders_pending > 0 && (
-                      <span className="text-muted-foreground text-xs" title="Órdenes aún sin liquidar">
+                      <span className="text-muted-foreground text-xs" title={t('Órdenes aún sin liquidar')}>
                         {t(' ({{orders_pending}} sin liquidar)', { orders_pending: c.orders_pending })}</span>
                     )}
                   </TableCell>

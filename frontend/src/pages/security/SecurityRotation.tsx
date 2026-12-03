@@ -154,7 +154,7 @@ export function SecurityRotation() {
       if (confirmed) apply(platform, confirmed)
     } catch (e) {
       apply(platform, previous)
-      setActionError(`No se pudo guardar el cambio de ${platformLabel(platform)}: ${errorText(e)}`)
+      setActionError(t('No se pudo guardar el cambio de {{platform}}: {{error}}', { platform: platformLabel(platform), error: errorText(e) }))
     }
   }
 

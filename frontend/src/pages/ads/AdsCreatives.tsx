@@ -8,13 +8,13 @@ import { Input } from '@/components/ui/input'
 import { CHIP, SELECT, TD, TH, formatInt, formatMetric, formatMoney } from '@/lib/adsFormat'
 import { tiktokAds, type AdsContext } from '@/lib/tiktokAds'
 import { useAsync } from '@/lib/useAsync'
-import { t } from '@/i18n'
+import { msg, t } from '@/i18n'
 
 type Sub = 'library' | 'fatigue' | 'upload'
 const SUBS: { id: Sub; label: string }[] = [
-  { id: 'library', label: 'Biblioteca' },
-  { id: 'fatigue', label: 'Rendimiento y fatiga' },
-  { id: 'upload', label: 'Subir' },
+  { id: 'library', label: msg('Biblioteca') },
+  { id: 'fatigue', label: msg('Rendimiento y fatiga') },
+  { id: 'upload', label: msg('Subir') },
 ]
 const ACTIVE = 'bg-slate-900 text-white hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900'
 const PAGE = 24
@@ -30,7 +30,7 @@ export function AdsCreatives({ ctx }: { ctx: AdsContext }) {
       <div className="flex gap-1" role="tablist" aria-label={t('Creativos')}>
         {SUBS.map((s) => (
           <button key={s.id} type="button" role="tab" aria-selected={sub === s.id} className={`${CHIP} ${sub === s.id ? ACTIVE : ''}`} onClick={() => setSub(s.id)}>
-            {s.label}
+            {t(s.label)}
           </button>
         ))}
       </div>
@@ -64,7 +64,7 @@ function Library({ ctx }: { ctx: AdsContext }) {
           </div>
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-base">Videos ({videos.length})</CardTitle>
+              <CardTitle className="text-base">{t('Videos ({{length}})', { length: videos.length })}</CardTitle>
               <Input
                 className="w-56"
                 placeholder={t('Buscar por nombre o ID')}
@@ -107,7 +107,7 @@ function Library({ ctx }: { ctx: AdsContext }) {
                     {t('Anterior')}
                   </Button>
                   <span className="text-muted-foreground text-xs">
-                    {page * PAGE + 1}–{Math.min((page + 1) * PAGE, videos.length)} de {videos.length}
+                    {t('{{v}}–{{min}} de {{length}}', { v: page * PAGE + 1, min: Math.min((page + 1) * PAGE, videos.length), length: videos.length })}
                   </span>
                   <Button type="button" size="sm" variant="outline" disabled={(page + 1) * PAGE >= videos.length} onClick={() => setPage(page + 1)}>
                     {t('Siguiente')}
@@ -120,7 +120,7 @@ function Library({ ctx }: { ctx: AdsContext }) {
           {d.images.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Imágenes ({d.images.length})</CardTitle>
+                <CardTitle className="text-base">{t('Imágenes ({{length}})', { length: d.images.length })}</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {d.images.slice(0, 24).map((i) => (
@@ -169,8 +169,7 @@ function Fatigue({ ctx }: { ctx: AdsContext }) {
           <select className={SELECT} value={days} onChange={(e) => setDays(Number(e.target.value))}>
             {[7, 14, 21, 30, 60].map((n) => (
               <option key={n} value={n}>
-                {n} días
-              </option>
+                {t('{{n}} días', { n })}</option>
             ))}
           </select>
         </label>
@@ -218,7 +217,7 @@ function Fatigue({ ctx }: { ctx: AdsContext }) {
                   </td>
                   <td className={TD}>
                     <FatiguePill state={r.status} />
-                    <span className="text-muted-foreground ml-2 text-[10px]">{r.days} días con datos</span>
+                    <span className="text-muted-foreground ml-2 text-[10px]">{t('{{days}} días con datos', { days: r.days })}</span>
                   </td>
                   <td className={`${TD} text-right tabular-nums`}>{formatMetric('pct', r.ctr_early)}</td>
                   <td className={`${TD} text-right tabular-nums`}>{formatMetric('pct', r.ctr_recent)}</td>
@@ -298,7 +297,7 @@ function Upload({ ctx }: { ctx: AdsContext }) {
             <label className="flex flex-col gap-1 text-sm">
               <span className="text-muted-foreground text-xs">{t('Archivo')}</span>
               <input type="file" accept={kind === 'video' ? 'video/mp4,video/quicktime,video/webm' : 'image/png,image/jpeg'} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              {tooBig && <span className="text-xs text-red-700">El archivo pasa el límite de {limit / MB} MB.</span>}
+              {tooBig && <span className="text-xs text-red-700">{t('El archivo pasa el límite de {{v}} MB.', { v: limit / MB })}</span>}
             </label>
           )}
           <Button type="button" disabled={!ready} onClick={() => setConfirm(true)}>
@@ -310,9 +309,9 @@ function Upload({ ctx }: { ctx: AdsContext }) {
         open={confirm}
         title={t('Subir creativo')}
         lines={[
-          { label: 'Tipo', value: kind === 'video' ? 'Video' : 'Imagen' },
-          { label: 'Origen', value: mode === 'url' ? url.trim() : `${file?.name ?? ''} (${bytes(file?.size ?? null)})` },
-          ...(mode === 'url' ? [{ label: 'Nombre', value: name.trim() }] : []),
+          { label: t('Tipo'), value: kind === 'video' ? 'Video' : 'Imagen' },
+          { label: t('Origen'), value: mode === 'url' ? url.trim() : `${file?.name ?? ''} (${bytes(file?.size ?? null)})` },
+          ...(mode === 'url' ? [{ label: t('Nombre'), value: name.trim() }] : []),
         ]}
         onConfirm={send}
         onClose={() => setConfirm(false)}

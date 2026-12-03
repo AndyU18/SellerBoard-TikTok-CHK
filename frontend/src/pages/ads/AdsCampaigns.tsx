@@ -67,23 +67,23 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
   const lines = (p: Pending): ConfirmLine[] => {
     if (p.kind === 'status') {
       return [
-        { label: 'Acción', value: p.operation === 'ENABLE' ? 'ENCENDER (empieza a gastar)' : 'PAUSAR' },
+        { label: t('Acción'), value: p.operation === 'ENABLE' ? 'ENCENDER (empieza a gastar)' : 'PAUSAR' },
         { label: LEVEL_LABEL[level], value: p.names.join(', ') },
       ]
     }
     if (p.kind === 'budget') {
       return [
         { label: LEVEL_ONE[level], value: p.entity.name ?? p.entity.id },
-        { label: 'Presupuesto actual', value: formatMoney(p.entity.budget) },
-        { label: 'Presupuesto nuevo', value: formatMoney(p.budget) },
-        { label: 'Tope permitido', value: formatMoney(cap) },
+        { label: t('Presupuesto actual'), value: formatMoney(p.entity.budget) },
+        { label: t('Presupuesto nuevo'), value: formatMoney(p.budget) },
+        { label: t('Tope permitido'), value: formatMoney(cap) },
       ]
     }
     return [
-      { label: 'Nombre', value: p.name },
-      { label: 'Objetivo', value: OBJECTIVE_LABEL[p.objective] ?? p.objective },
-      { label: 'Presupuesto', value: `${BUDGET_MODE_LABEL[p.budgetMode] ?? p.budgetMode}${p.budget ? ` · ${formatMoney(p.budget)}` : ''}` },
-      { label: 'Estado inicial', value: 'APAGADA' },
+      { label: t('Nombre'), value: p.name },
+      { label: t('Objetivo'), value: t(OBJECTIVE_LABEL[p.objective] ?? p.objective) },
+      { label: t('Presupuesto'), value: `${t(BUDGET_MODE_LABEL[p.budgetMode] ?? p.budgetMode)}${p.budget ? ` · ${formatMoney(p.budget)}` : ''}` },
+      { label: t('Estado inicial'), value: 'APAGADA' },
     ]
   }
 
@@ -143,9 +143,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
           <span className="text-muted-foreground text-xs">{t('Métricas de')}</span>
           <select className={SELECT} value={days} onChange={(e) => setDays(Number(e.target.value))}>
             {RANGES.map((r) => (
-              <option key={r} value={r}>
-                últimos {r} días
-              </option>
+              <option key={r} value={r}>{t('últimos {{r}} días', { r })}</option>
             ))}
           </select>
         </label>
@@ -162,12 +160,8 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
           <Input className="w-56" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Nombre o ID')} />
         </label>
         <div className="ml-auto flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={!ctx.canWrite || chosen.length === 0} title={writeTitle} onClick={() => setPending(bulk('DISABLE'))}>
-            Pausar ({chosen.length})
-          </Button>
-          <Button type="button" variant="outline" size="sm" disabled={!ctx.canWrite || chosen.length === 0} title={writeTitle} onClick={() => setPending(bulk('ENABLE'))}>
-            Encender ({chosen.length})
-          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={!ctx.canWrite || chosen.length === 0} title={writeTitle} onClick={() => setPending(bulk('DISABLE'))}>{t('Pausar ({{length}})', { length: chosen.length })}</Button>
+          <Button type="button" variant="outline" size="sm" disabled={!ctx.canWrite || chosen.length === 0} title={writeTitle} onClick={() => setPending(bulk('ENABLE'))}>{t('Encender ({{length}})', { length: chosen.length })}</Button>
           <Button type="button" size="sm" disabled={!ctx.canWrite} title={writeTitle} onClick={() => setShowCreate(!showCreate)}>
             {t('Nueva campaña')}
           </Button>
@@ -181,7 +175,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
           </CardHeader>
           <CardContent className="space-y-3">
             <Callout tone="info">
-              La campaña se crea <strong>{t('apagada')}</strong> y vacía. Los grupos de anuncios y anuncios se arman después; enciéndela cuando esté lista.
+              {t('La campaña se crea apagada y vacía. Los grupos de anuncios y anuncios se arman después; enciéndela cuando esté lista.')}
             </Callout>
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex flex-col gap-1 text-sm">
@@ -193,7 +187,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
                 <select className={SELECT} value={form.objective} onChange={(e) => setForm({ ...form, objective: e.target.value })}>
                   {ctx.status.objectives.map((o) => (
                     <option key={o} value={o}>
-                      {OBJECTIVE_LABEL[o] ?? o}
+                      {t(OBJECTIVE_LABEL[o] ?? o)}
                     </option>
                   ))}
                 </select>
@@ -203,14 +197,14 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
                 <select className={SELECT} value={form.budgetMode} onChange={(e) => setForm({ ...form, budgetMode: e.target.value })}>
                   {ctx.status.budget_modes.map((m) => (
                     <option key={m} value={m}>
-                      {BUDGET_MODE_LABEL[m] ?? m}
+                      {t(BUDGET_MODE_LABEL[m] ?? m)}
                     </option>
                   ))}
                 </select>
               </label>
               {needsBudget && (
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground text-xs">Monto (máx. {formatMoney(cap)})</span>
+                  <span className="text-muted-foreground text-xs">{t('Monto (máx. {{formatMoney}})', { formatMoney: formatMoney(cap) })}</span>
                   <Input
                     className="w-32"
                     type="number"
@@ -243,13 +237,13 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi title={t('Gasto')} value={formatMoney(tot.spend)} />
-            <Kpi title={t('Clics')} value={formatInt(tot.clicks)} hint={`CTR ${formatMetric('pct', tot.ctr)}`} />
+            <Kpi title={t('Clics')} value={formatInt(tot.clicks)} hint={t('CTR {{formatMetric}}', { formatMetric: formatMetric('pct', tot.ctr) })} />
             <Kpi title={t('Conversiones')} value={formatInt(tot.conversion)} />
             <Kpi title={t('Costo por conversión')} value={formatMoney(tot.cost_per_conversion)} />
           </div>
           {rows.length === 0 ? (
             <Callout tone="info">
-              {data.data.items.length === 0 ? `Esta cuenta no tiene ${LEVEL_LABEL[level].toLowerCase()} todavía.` : 'Ningún resultado con ese filtro.'}
+              {data.data.items.length === 0 ? `Esta cuenta no tiene ${LEVEL_LABEL[level].toLowerCase()} todavía.` : t('Ningún resultado con ese filtro.')}
             </Callout>
           ) : (
             <DataTable
@@ -279,16 +273,16 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
               {rows.map((e) => (
                 <tr key={e.id} className="border-t">
                   <td className={TD}>
-                    <input type="checkbox" aria-label={`Elegir ${e.name ?? e.id}`} checked={selected.has(e.id)} onChange={(ev) => toggleSel(e.id, ev.target.checked)} />
+                    <input type="checkbox" aria-label={t('Elegir {{v}}', { v: e.name ?? e.id })} checked={selected.has(e.id)} onChange={(ev) => toggleSel(e.id, ev.target.checked)} />
                   </td>
                   <td className={TD}>
-                    <div className="font-medium">{e.name ?? '(sin nombre)'}</div>
+                    <div className="font-medium">{e.name ?? t('(sin nombre)')}</div>
                     <div className="text-muted-foreground font-mono text-[10px]">{e.id}</div>
                   </td>
                   <td className={TD}>
                     <StatusPill status={e.status} />
                   </td>
-                  {level === 'campaign' && <td className={TD}>{OBJECTIVE_LABEL[e.objective ?? ''] ?? e.objective ?? '—'}</td>}
+                  {level === 'campaign' && <td className={TD}>{t(OBJECTIVE_LABEL[e.objective ?? ''] ?? e.objective ?? '—')}</td>}
                   {canBudget && (
                     <td className={TD}>
                       {budgetEdit?.id === e.id ? (
@@ -317,7 +311,7 @@ export function AdsCampaigns({ ctx }: { ctx: AdsContext }) {
                       ) : (
                         <span className="flex items-center gap-2">
                           {formatMoney(e.budget)}
-                          <span className="text-muted-foreground text-[10px]">{e.budget_mode ? (BUDGET_MODE_LABEL[e.budget_mode] ?? '') : ''}</span>
+                          <span className="text-muted-foreground text-[10px]">{e.budget_mode ? t(BUDGET_MODE_LABEL[e.budget_mode] ?? '') : ''}</span>
                           {ctx.canWrite && e.budget != null && (
                             <button type="button" className="text-blue-700 hover:underline dark:text-blue-300" onClick={() => setBudgetEdit({ id: e.id, value: String(e.budget) })}>
                               {t('Cambiar')}

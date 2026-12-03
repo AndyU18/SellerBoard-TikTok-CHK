@@ -270,7 +270,7 @@ export default function App() {
     return (
       <Centered>
         <div className="max-w-sm space-y-3">
-          <p>{accessError ?? 'Cargando tu perfil…'}</p>
+          <p>{accessError ?? t('Cargando tu perfil…')}</p>
           {accessError && (
             <Button variant="outline" onClick={signOut}>
               {t('Cerrar sesión')}
@@ -363,7 +363,7 @@ export default function App() {
           <div className="truncate" title={me.email ?? ''}>
             {me.email}
           </div>
-          <div className="text-slate-400">{me.roles.join(', ') || 'sin rol'}</div>
+          <div className="text-slate-400">{me.roles.join(', ') || t('sin rol')}</div>
           <button onClick={signOut} className="mt-2 flex items-center gap-1 text-slate-300 hover:text-white">
             <LogOut className="size-3" /> {t('Salir')}
           </button>

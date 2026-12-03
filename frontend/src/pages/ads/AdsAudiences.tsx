@@ -62,10 +62,8 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">Audiencias de clientes ({custom.length})</CardTitle>
-          <Button type="button" variant="outline" size="sm" disabled={!ctx.canWrite || chosen.length === 0} onClick={() => setConfirm('delete')}>
-            Borrar seleccionadas ({chosen.length})
-          </Button>
+          <CardTitle className="text-base">{t('Audiencias de clientes ({{length}})', { length: custom.length })}</CardTitle>
+          <Button type="button" variant="outline" size="sm" disabled={!ctx.canWrite || chosen.length === 0} onClick={() => setConfirm('delete')}>{t('Borrar seleccionadas ({{length}})', { length: chosen.length })}</Button>
         </CardHeader>
         <CardContent>
           {custom.length === 0 && !data.loading ? (
@@ -91,7 +89,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
                   <td className={TD}>
                     <input
                       type="checkbox"
-                      aria-label={`Elegir ${a.name ?? a.id}`}
+                      aria-label={t('Elegir {{v}}', { v: a.name ?? a.id })}
                       checked={selected.has(a.id)}
                       onChange={(e) => {
                         const next = new Set(selected)
@@ -128,7 +126,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Audiencias guardadas ({data.data?.saved.length ?? 0})</CardTitle>
+          <CardTitle className="text-base">{t('Audiencias guardadas ({{v}})', { v: data.data?.saved.length ?? 0 })}</CardTitle>
         </CardHeader>
         <CardContent>
           {(data.data?.saved ?? []).length === 0 ? (
@@ -138,7 +136,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
               {data.data?.saved.map((s) => (
                 <li key={s.id} className="p-2">
                   <div className="font-medium">{s.name ?? s.id}</div>
-                  <div className="text-muted-foreground text-xs">Segmentación: {s.targeting.length ? s.targeting.join(', ') : 'sin criterios'}</div>
+                  <div className="text-muted-foreground text-xs">{t('Segmentación: {{v}}', { v: s.targeting.length ? s.targeting.join(', ') : 'sin criterios' })}</div>
                 </li>
               ))}
             </ul>
@@ -152,8 +150,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
         </CardHeader>
         <CardContent className="space-y-3">
           <Callout tone="info">
-            Pega correos o teléfonos (uno por línea). El servidor los normaliza y los convierte a SHA-256 antes de enviarlos;{' '}
-            <strong>{t('nunca se guardan ni quedan en la bitácora')}</strong>. Úsala para prospección, retargeting o exclusiones.
+            {t('Pega correos o teléfonos (uno por línea). El servidor los normaliza y los convierte a SHA-256 antes de enviarlos; nunca se guardan ni quedan en la bitácora. Úsala para prospección, retargeting o exclusiones.')}
           </Callout>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
@@ -172,7 +169,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={form.hashed} onChange={(e) => setForm({ ...form, hashed: e.target.checked })} />
-              Ya vienen en SHA-256
+              {t('Ya vienen en SHA-256')}
             </label>
           </div>
           <textarea
@@ -189,7 +186,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
             <Button type="button" disabled={!canCreate} onClick={() => setConfirm('create')}>
               {t('Revisar y crear')}
             </Button>
-            <span className="text-muted-foreground text-xs">{identifiers.length.toLocaleString('en-US')} identificadores</span>
+            <span className="text-muted-foreground text-xs">{t('{{toLocaleString}} identificadores', { toLocaleString: identifiers.length.toLocaleString('en-US') })}</span>
           </div>
         </CardContent>
       </Card>
@@ -198,10 +195,10 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
         open={confirm === 'create'}
         title={t('Crear audiencia de clientes')}
         lines={[
-          { label: 'Nombre', value: form.name.trim() },
-          { label: 'Tipo', value: KIND_LABEL[form.kind] ?? form.kind },
-          { label: 'Identificadores a enviar', value: identifiers.length.toLocaleString('en-US') },
-          { label: 'Formato', value: form.hashed ? 'Ya en SHA-256' : 'Se convierten a SHA-256 en el servidor' },
+          { label: t('Nombre'), value: form.name.trim() },
+          { label: t('Tipo'), value: KIND_LABEL[form.kind] ?? form.kind },
+          { label: t('Identificadores a enviar'), value: identifiers.length.toLocaleString('en-US') },
+          { label: t('Formato'), value: form.hashed ? 'Ya en SHA-256' : 'Se convierten a SHA-256 en el servidor' },
         ]}
         onConfirm={create}
         onClose={() => setConfirm(null)}
@@ -211,7 +208,7 @@ export function AdsAudiences({ ctx }: { ctx: AdsContext }) {
         title={t('Borrar audiencias')}
         danger
         confirmLabel={t('Borrar en TikTok')}
-        lines={[{ label: 'Audiencias', value: chosen.map((a) => a.name ?? a.id).join(', ') }]}
+        lines={[{ label: t('Audiencias'), value: chosen.map((a) => a.name ?? a.id).join(', ') }]}
         note={t('Borrar una audiencia es irreversible y deja sin público a los grupos de anuncios que la usan.')}
         onConfirm={remove}
         onClose={() => setConfirm(null)}

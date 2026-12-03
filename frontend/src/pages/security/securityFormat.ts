@@ -1,6 +1,7 @@
 // Textos, colores y formatos compartidos por las pantallas de Seguridad. Solo metadatos: nunca valores de secretos.
 import { PILL } from '@/components/analytics/ui'
 import type { RiskLevel, ScopeLevel } from '@/lib/security'
+import { msg, t } from '@/i18n'
 
 /** Permiso que exige el backend para marcar rotaciones y renovar el token del vendedor. */
 export const EDIT_PERMISSION = 'settings.edit'
@@ -24,9 +25,9 @@ export interface Badge {
 }
 
 export const LEVEL_BADGE: Readonly<Record<ScopeLevel, Badge>> = {
-  read: { label: 'Lectura', className: PILL.green },
-  write: { label: 'Escritura', className: PILL.amber },
-  delete: { label: 'Eliminación', className: PILL.red },
+  read: { label: msg('Lectura'), className: PILL.green },
+  write: { label: msg('Escritura'), className: PILL.amber },
+  delete: { label: msg('Eliminación'), className: PILL.red },
 }
 
 export const LEVEL_ORDER: readonly ScopeLevel[] = ['read', 'write', 'delete']
@@ -46,17 +47,17 @@ interface RiskStyle {
 }
 
 export const RISK_STYLE: Readonly<Record<RiskLevel, RiskStyle>> = {
-  low: { title: 'Riesgo bajo', box: 'border-emerald-300 bg-emerald-50 text-emerald-900', light: 'bg-emerald-500' },
-  medium: { title: 'Riesgo medio', box: 'border-amber-300 bg-amber-50 text-amber-900', light: 'bg-amber-500' },
-  high: { title: 'Riesgo alto', box: 'border-red-300 bg-red-50 text-red-900', light: 'bg-red-500' },
+  low: { title: msg('Riesgo bajo'), box: 'border-emerald-300 bg-emerald-50 text-emerald-900', light: 'bg-emerald-500' },
+  medium: { title: msg('Riesgo medio'), box: 'border-amber-300 bg-amber-50 text-amber-900', light: 'bg-amber-500' },
+  high: { title: msg('Riesgo alto'), box: 'border-red-300 bg-red-50 text-red-900', light: 'bg-red-500' },
 }
 
 export const RISK_ORDER: readonly RiskLevel[] = ['high', 'medium', 'low']
 
 /** Semáforo de un vencimiento: vencido o en pocos días = rojo, un mes = ámbar, resto = verde. */
 export function expiryBadge(daysLeft: number | null, expired: boolean): Badge {
-  if (expired) return { label: 'Vencido', className: PILL.red }
-  if (daysLeft == null) return { label: 'Sin vencimiento', className: PILL.slate }
+  if (expired) return { label: t('Vencido'), className: PILL.red }
+  if (daysLeft == null) return { label: t('Sin vencimiento'), className: PILL.slate }
   const label = `${Math.max(0, Math.floor(daysLeft))} días`
   if (daysLeft <= EXPIRY_DANGER_DAYS) return { label, className: PILL.red }
   if (daysLeft <= EXPIRY_WARNING_DAYS) return { label, className: PILL.amber }
@@ -65,9 +66,9 @@ export function expiryBadge(daysLeft: number | null, expired: boolean): Badge {
 
 export const gitBadge = (ignored: boolean | null): Badge =>
   ignored === true
-    ? { label: 'Git lo ignora', className: PILL.green }
+    ? { label: t('Git lo ignora'), className: PILL.green }
     : ignored === false
-      ? { label: 'Git NO lo ignora', className: PILL.red }
-      : { label: 'Git: sin verificar', className: PILL.slate }
+      ? { label: t('Git NO lo ignora'), className: PILL.red }
+      : { label: t('Git: sin verificar'), className: PILL.slate }
 
 export const yesNo = (value: boolean): string => (value ? 'Sí' : 'No')
