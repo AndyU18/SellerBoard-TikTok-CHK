@@ -3,6 +3,7 @@
 > Instrucciones para la IA que construirá la presentación. Léelas completas antes de empezar.
 > Todas las cifras salen del archivo de datos indicado abajo. **No inventes números**: si un dato no está en el archivo ni en esta guía, deja el marcador `[PENDIENTE: …]`.
 > Octubre es la presentación **de referencia** y lleva **menos detalle** que noviembre (decisión con dirección). Mismo estilo y misma estructura, menos diapositivas.
+> **v2 (3-dic):** aplica el feedback de dirección igual que la guía de noviembre (ver su sección 0.1): impresiones ≠ personas, cascada que separa fees de reembolsos, crecimiento de creadores, ranking, videos generados, top videos con capturas y links, y las reglas para que no parezca hecha por IA (sección 3.1 de la guía de noviembre, obligatoria aquí también).
 
 ---
 
@@ -59,8 +60,8 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
 - **4 tarjetas:**
   - **Store GMV $28.5K** · $918 al día · septiembre $89 al día → **10.3x por día**
   - **Orders 703** · septiembre 148 → 4.8x · ticket promedio $40.48 (septiembre $21.15)
-  - **Contribution before marketing $4.2K** (14.7% del GMV)
-  - **Net result −$5.0K** (−17.6% del GMV) · *antes de herramientas y flat fee*
+  - **Contribution before marketing $4.2K** (14.6% del GMV)
+  - **Net result −$5.0K** (−17.7% del GMV) · *antes de herramientas y flat fee*
 - **Tabla septiembre vs octubre:**
 
   | Métrica | Septiembre | Octubre |
@@ -78,20 +79,26 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
 - Nota al pie: "Net result = TikTok settlement − shipping − product cost − ads − samples. Tools and flat fees pending from accounting. 702 of 703 orders are already settled."
 
 #### 3. Cuánto quedó: cascada del mes — "From $28.5K in Sales to −$5.0K After Marketing" · `REAL + ESTIMATED`
-Hoja: `P&L Ejecutivo`. **Waterfall** (columna TOTAL):
+Hoja: `Cascada fees vs refunds`. **Waterfall con colores por tipo de costo** (columna `color_sugerido`): rojo = controlable, gris = fees de plataforma, azul = marketing, verde = lo paga TikTok.
 
-| Paso | Monto |
-|---|---|
-| Store GMV | $28,459 |
-| Cancelaciones | −$4,601 |
-| Reembolsos, fees y comisiones de TikTok (ajuste a settlement) | −$2,314 (cifra de cuadre: $28,459 − $4,601 − $21,544) |
-| **TikTok settlement** | **$21,544** |
-| Envío (Redo) | −$7,418 |
-| Costo de producto | −$9,931 |
-| **Contribución antes de marketing** | **$4,195** |
-| Anuncios GMV Max | −$6,251 |
-| Muestras gratis | −$2,945 |
-| **Resultado neto (antes de herramientas y flat fee)** | **−$5,001** |
+| Paso | Monto | Color |
+|---|---|---|
+| Store GMV | $28,459 | negro |
+| Canceled orders | −$4,601 | **rojo** |
+| Refunds after shipping | −$1,229 | **rojo** |
+| TikTok-funded discounts | +$3,264 | **verde** |
+| TikTok platform fees (referral $1,554 + Smart Promotion $965 + otros $31) | −$2,550 | **gris** |
+| Creator commissions | −$1,788 | **azul** |
+| Settlement adjustments | −$46 | gris |
+| **TikTok settlement** | **$21,509** | subtotal |
+| Shipping (Redo) | −$7,418 | naranja |
+| Product cost | −$9,931 | naranja |
+| **Contribution before marketing** | **$4,160** | subtotal |
+| Ads GMV Max | −$6,251 | azul |
+| Free samples | −$2,945 | azul |
+| **Net result (pre-tools)** | **−$5,035** | rojo oscuro |
+
+- Mensaje lateral: "Cancellations and refunds cost $5.8K (20.5% of GMV), mostly the 1-pack inflatable (55 of 64 units cancelled). Platform fees were 9% of GMV."
 
 - Fees reales (export de Income): referral −$1,554 (6.0% de las ventas netas), Smart Promotion −$965 (3.7%), comisiones de afiliados −$1,788 (6.9%), reembolsos netos −$6,117. Todos los fees juntos: 16.9% de las ventas netas.
 - Octubre está prácticamente cerrado: solo 1 orden sin liquidar y 5 envíos estimados.
@@ -103,10 +110,10 @@ Hojas: `P&L Ejecutivo` (Victoria y Navidad) y `Mezcla productos`.
 |---|---|---|
 | GMV | $7.9K (28%) | $20.5K (72%) |
 | Órdenes (canceladas) | 361 (16) | 342 (67) |
-| Contribución antes de marketing | −$210 | $4,395 |
+| Contribución antes de marketing | −$231 | $4,395 |
 | Anuncios | −$6,038 | −$212 |
 | Muestras | −$2,945 | $0 |
-| **Resultado neto** | **−$9,194** | **+$4,183** |
+| **Resultado neto** | **−$9,214** | **+$4,183** |
 
 - Navidad entró en la última semana: la semana del 26-oct vendió $21.8K (hoja `S08 Ventas diarias`, tabla "GMV por semana").
 - Top SKU (tabla "Por SKU"): XMAS-8895 inflable PR ($14.1K), TOR-003 prensa 8" ($4.4K), XMAS-8895-1PK ($3.8K; **55 de 64 unidades canceladas**), TOR-000 prensa 6.5" ($2.5K).
@@ -118,6 +125,7 @@ Hojas: `P&L Ejecutivo` (Victoria y Navidad) y `Mezcla productos`.
 Hojas: `S08 Ventas diarias` y `S12 Embudo superior`.
 - Barras por semana: 5-oct $1.7K · 12-oct $1.6K · 19-oct $2.3K · **26-oct $21.8K**. Día pico: 31-oct con 99 órdenes ($5.9K).
 - Embudo: impresiones **1.24M** (40.1K al día, **4.5x** septiembre), click-to-order **1.17%** (septiembre 1.03%), conversión de visitantes 1.54%. El 81% de las impresiones viene de creadores.
+- Redacción: "products shown 1.24M times (impressions, not unique people)". Comparativo con Amazon solo si Pablo consigue el dato de Amazon Ads de octubre (hoja `Amazon vs TikTok`); si no, se omite en octubre.
 
 #### 6. Creadores y contenido — "Creators Doubled and Drove Half of Sales" · `ACTUAL DATA`
 Hojas: `S06 Target vs Open` y `S04 Contenido`.
@@ -125,6 +133,17 @@ Hojas: `S06 Target vs Open` y `S04 Contenido`.
 - Open Collaboration $8.2K (59%), Target $3.0K (21%), Shop Ads $2.7K (19%).
 - Top creadores: brightlinecommerce_ ($2.5K), chrisdeals97 ($2.2K), alvareseli5 ($1.2K), liz.tiktokshop24 ($1.1K), paty.bustamante44 ($0.8K). El top 5 hace el 60%.
 - Contenido: 76 creadores publicaron 122 videos; hit rate 43%; 292 sesiones LIVE de 84 creadores.
+
+#### 6b. Red de creadores, ranking y videos — "96 Creators Have Sold for Us; 392 Videos in October" · `ACTUAL DATA` (feedback)
+Hojas: `Creadores crecimiento`, `Ranking tienda`, `Videos generados` y `Top videos (links)`. Una sola diapositiva en tres columnas:
+- **Creadores:** contactados 363 (acumulado 1,231), aceptaron 59 (16%), recibieron muestra 137 (134 por primera vez), publicaron videos 184, vendieron 73 (**55 por primera vez**); acumulado de creadores con venta: 41 → **96**.
+- **Videos:** **392** (92 propios + 300 de 184 creadores) y 292 sesiones LIVE.
+- **Ranking:** solo hay capturas al cierre de noviembre. Octubre aproximado, derivado de esas capturas: Kitchenware ~#2,301, Home Supplies ~#461, Toys & Hobbies ~#1,338. Márcalo "approx." o pide a Pablo la captura con la ventana 1–31 oct. Referencia de septiembre: Kitchenware #1,116 (30 días).
+- **Capturas con link** (feedback #4), debajo:
+  - Video propio "Light up your yard this Navidad" — 227K vistas, $5.1K atribuidos — `https://www.tiktok.com/@creativehomeandkitchen/video/7700445171015503135`
+  - liz.tiktokshop24 (Burrito) — 502K vistas, $9.6K GMV — `https://www.tiktok.com/@liz.tiktokshop24/video/7698525848764304654`
+  - brightlinecommerce_ (inflable PR) — $2.4K atribuidos — `https://www.tiktok.com/@brightlinecommerce_/video/7701796769193037087`
+  - Capturas a tomar por Pablo: `Presentaciones/Capturas_TikTok/oct_video_1..3.png` y `followers_oct.png` (TikTok Studio, 1–31 oct: 8 → 415 seguidores).
 
 #### 7. Campañas y muestras — "141 Samples, 81% Posted" · `REAL + ESTIMATED`
 Hojas: `S05 Campañas`, `S03 Embudo creadores` y `S13 Muestras`.
@@ -199,4 +218,6 @@ Una diapositiva corta que remite a la presentación de noviembre: "November resu
 - [ ] La sección de mejora es constructiva: muestra qué aprendimos y qué cambió en noviembre.
 - [ ] No aparecen Kalodata ni Amazon Brand Analytics.
 - [ ] Los `[PENDIENTE: …]` quedan visibles.
-- [ ] Las cifras coinciden entre diapositivas (GMV $28.5K, 703 órdenes, neto −$5.0K).
+- [ ] Las cifras coinciden entre diapositivas (GMV $28.5K, 703 órdenes, neto −$5.0K / −$5,035).
+- [ ] La cascada usa los colores por tipo de costo (rojo controlable, gris fees, azul marketing, verde TikTok).
+- [ ] Ninguna diapositiva dice "people" para las impresiones; hay capturas reales con fecha y links de los videos.
