@@ -79,7 +79,7 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
 - Nota al pie: "Net result = TikTok settlement − shipping − product cost − ads − samples. Tools and flat fees pending from accounting. 702 of 703 orders are already settled."
 
 #### 3. Cuánto quedó: cascada del mes — "From $28.5K in Sales to −$5.0K After Marketing" · `REAL + ESTIMATED`
-Hoja: `Cascada fees vs refunds`. **Waterfall con colores por tipo de costo** (columna `color_sugerido`): rojo = controlable, gris = fees de plataforma, azul = marketing, verde = lo paga TikTok.
+**Gráfica principal (v3): el Sankey** `Presentaciones/Datos/Graficos/Sankey_PnL_Octubre_2026.png`, a ancho completo. Muestra cómo la pérdida de $5.0K cubre lo que la contribución no alcanzó a pagar de anuncios. La tabla de abajo (hoja `Cascada fees vs refunds`) queda como apoyo; colores en la columna `color_sugerido`: rojo = controlable, gris = fees de plataforma, azul = marketing, verde = lo paga TikTok.
 
 | Paso | Monto | Color |
 |---|---|---|
@@ -105,6 +105,7 @@ Hoja: `Cascada fees vs refunds`. **Waterfall con colores por tipo de costo** (co
 
 #### 4. Por línea de negocio — "Christmas Was Profitable From Week One; Victoria Carried the Investment" · `REAL + ESTIMATED`
 Hojas: `P&L Ejecutivo` (Victoria y Navidad) y `Mezcla productos`.
+- **Gráficas (v4):** `Datos/Graficos/Sankey_PnL_Navidad_Octubre_2026.png` (margen de contribución 21.4%, neto +20.4%) y `Sankey_PnL_Victoria_Octubre_2026.png` (contribución −2.9%, neto −116.3%: la pérdida de $9.2K cubre las muestras y casi todo el gasto de anuncios). Ponlas lado a lado: el contraste entre las dos líneas es el mensaje del mes.
 
 | | Victoria Cast Iron | Navidad |
 |---|---|---|
@@ -119,13 +120,22 @@ Hojas: `P&L Ejecutivo` (Victoria y Navidad) y `Mezcla productos`.
 - Top SKU (tabla "Por SKU"): XMAS-8895 inflable PR ($14.1K), TOR-003 prensa 8" ($4.4K), XMAS-8895-1PK ($3.8K; **55 de 64 unidades canceladas**), TOR-000 prensa 6.5" ($2.5K).
 - Mensaje: los anuncios de Victoria (~$6.0K, ROAS ≈ 1.3x) compraron rank y volumen, pero con una contribución de $1.78 por orden no se pagaron. La lección se aplicó en noviembre: el presupuesto pasó a Navidad.
 
+#### 4b. Cuánto invertimos y qué productos dejaron dinero — "$10.8K of Marketing, Mostly on the 8-Inch Press" · `REAL + ESTIMATED` (pedido del 4-dic)
+Hojas: `Inversion vs retorno` y `Rentabilidad por producto`. Imagen: `Datos/Graficos/Sankey_Inversion_Octubre_2026.png`.
+- Marketing: **$10,753** (37.8% del GMV) = anuncios $6,251 + comisiones $1,557 + muestras $2,945 → **$2.6 de venta por cada $1** (noviembre: $6.5).
+- Campañas: las de Victoria (Victoria Cookware GMV Max y 8TP W1/W2) gastaron $5,836 con ROAS 1.0–1.3x → unos **−$6.0K** estimados para la empresa. **AllXmas W2: $154 → $9.4K** atribuidos (+$1.9K).
+- Creadores: Open Collaboration $8.2K de ventas (+$1.2K estimados); Target $3.0K de ventas, pero con $2.9K de muestras quedó en −$2.5K.
+- Productos (barras de resultado neto): **inflable de Puerto Rico +$3.9K** ($18.2K de ventas); **prensa 8" −$7.6K** (cargó $5.9K de anuncios y $1.6K de muestras); prensa 6.5" −$1.6K.
+- Mensaje: "October's loss came from ads and samples on the tortilla press; the Christmas products paid from day one."
+
 ### BLOQUE B — Desglose operativo (diapositivas 5–10)
 
 #### 5. Ventas y embudo — "Christmas Took Off in the Last Week" · `ACTUAL DATA`
 Hojas: `S08 Ventas diarias` y `S12 Embudo superior`.
 - Barras por semana: 5-oct $1.7K · 12-oct $1.6K · 19-oct $2.3K · **26-oct $21.8K**. Día pico: 31-oct con 99 órdenes ($5.9K).
 - Embudo: impresiones **1.24M** (40.1K al día, **4.5x** septiembre), click-to-order **1.17%** (septiembre 1.03%), conversión de visitantes 1.54%. El 81% de las impresiones viene de creadores.
-- Redacción: "products shown 1.24M times (impressions, not unique people)". Comparativo con Amazon solo si Pablo consigue el dato de Amazon Ads de octubre (hoja `Amazon vs TikTok`); si no, se omite en octubre.
+- Redacción: "products shown 1.24M times (impressions, not unique people)".
+- Comparativo con Amazon (hoja `Amazon vs TikTok`, datos de Adriana): TikTok **1.24M** impresiones (orgánicas + pagadas) con $6,251 de anuncios; Amazon **4.71M** impresiones pagadas (IronIsTheWay 4.32M + Kitchenest 0.40M) con $27,001 de anuncios y $198.8K de ventas atribuidas (ROAS 7.4x). Gasto por cada 1,000 impresiones: TikTok $5.03, Amazon $5.73. En octubre el costo por impresión fue parecido; en noviembre TikTok fue 5 veces más eficiente. Misma aclaración de "no es comparación exacta" que en noviembre.
 
 #### 6. Creadores y contenido — "Creators Doubled and Drove Half of Sales" · `ACTUAL DATA`
 Hojas: `S06 Target vs Open` y `S04 Contenido`.

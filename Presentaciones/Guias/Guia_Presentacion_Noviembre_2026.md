@@ -20,6 +20,15 @@ Noviembre fue el mes de Navidad: la tienda **multiplicó por 2.8 su GMV** ($80.1
 | 4 | "La presentación se ve muy de IA. ¿Se pueden agregar screenshots de los followers y los links de los videos que trajeron más impresiones?" | Reglas de estilo nuevas (sección 3.1) y diapositivas 8, 12 y 13 con **capturas reales** de TikTok Studio y de los videos, más links (hoja `Top videos (links)`). |
 | 5 | "¿Cuántos videos generamos a nivel cuenta (propios + creadores)?" | Diapositiva 12 (hoja `Videos generados`): **995 videos en noviembre** (653 propios + 342 de 119 creadores) y 281 LIVE. |
 
+## 0.2 Pedidos de dirección del 4-dic (v3)
+
+| Pedido | Dónde está | Diapositiva |
+|---|---|---|
+| Impresiones de Amazon Ads de octubre y noviembre (datos de Adriana) | Hoja `Amazon vs TikTok` (ya con cifras reales) | 7 |
+| Ganancia neta, ventas por producto, cuánto dejan las campañas y cuánto invertimos | Hojas `Inversion vs retorno` y `Rentabilidad por producto` | 5b y 5c (nuevas) |
+| Gráficas tipo Sankey (como SankeyArt) | `Datos/Graficos/Sankey_PnL_Noviembre_2026.png` y `Sankey_Inversion_Noviembre_2026.png`; datos en la hoja `Sankey (datos)` | 3 y 5b |
+| Antes y después del video viral del inflable de Puerto Rico | Presentación aparte: `Guias/Guia_Presentacion_Video_Viral_2026.md` | — |
+
 ## 1. Entradas
 
 | Archivo | Uso |
@@ -86,7 +95,8 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
 - Nota al pie: "Net result = TikTok settlement − shipping − product cost − ads − samples − FBT. Tools and flat fees pending from accounting. The 607 orders not settled on Nov 30 are projected in proportion to their value."
 
 #### 3. Cuánto ganamos: cascada del mes — "From $80.1K in Sales to $14.5K Left" · `REAL + ESTIMATED`
-Hoja: `Cascada fees vs refunds` (pestaña nueva). **Waterfall con colores por tipo de costo** (feedback #2). Usa la columna `color_sugerido`.
+**Gráfica principal (v3): el diagrama Sankey** `Presentaciones/Datos/Graficos/Sankey_PnL_Noviembre_2026.png`, insertado como imagen a ancho completo. Ya trae los colores por tipo de costo, los montos, el % de las ventas y los recuadros de margen (24.3% de contribución y 18.1% neto). Si hace falta editarlo, la versión interactiva es el `.html` del mismo nombre y los flujos están en la hoja `Sankey (datos)`.
+La tabla de abajo (hoja `Cascada fees vs refunds`) queda como nota del orador o como tabla pequeña junto al Sankey. Usa la columna `color_sugerido`.
 
 | Paso | Monto | Color | Tipo |
 |---|---|---|---|
@@ -110,6 +120,7 @@ Hoja: `Cascada fees vs refunds` (pestaña nueva). **Waterfall con colores por ti
 
 #### 4. Por línea de negocio — "Christmas Carried the Month; Victoria Needs a Reset" · `REAL + ESTIMATED`
 Hojas: `P&L Ejecutivo` (Victoria / Navidad) y `Mezcla productos`.
+- **Gráficas (v4):** dos Sankey lado a lado, o uno por diapositiva (4a Navidad y 4b Victoria): `Datos/Graficos/Sankey_PnL_Navidad_Noviembre_2026.png` y `Sankey_PnL_Victoria_Noviembre_2026.png`. Cada uno arranca con sus productos principales a la izquierda (como los segmentos del ejemplo de SankeyArt) y termina en su resultado neto. Navidad: margen de contribución 24.7% y neto 19.4%. Victoria: 7.4% y −11.9%.
 - **Navidad:** GMV $78.3K (97.7%), 1,636 órdenes, contribución $19.4K, anuncios $3.6K, muestras $570, **neto +$15.2K** (19.4%).
 - **Victoria:** GMV $1.8K (2.3%), 87 órdenes, contribución $135, muestras $352, **neto −$217**.
 - Barras apiladas oct vs nov por familia (octubre: Navidad $20.5K / Victoria $7.9K; noviembre: $78.3K / $1.8K).
@@ -129,6 +140,28 @@ Hoja: `P&L Ejecutivo`, tabla "Proyección de diciembre 2026".
 - Texto: "Illustrative. Christmas demand stops after the last shipping day; January returns to Victoria-only sales unless we plan the next season."
 - `[PENDIENTE: comparación contra Financial Plan — confirmar con Ángel]`. No inventes cifras del plan.
 
+#### 5b. Cuánto invertimos y cuánto nos dejó — "$12.2K of Marketing Brought $80.1K of Sales" · `REAL + ESTIMATED` (pedido del 4-dic)
+Hoja: `Inversion vs retorno`. Imagen: `Datos/Graficos/Sankey_Inversion_Noviembre_2026.png` (a la izquierda) + tabla resumen (a la derecha).
+
+| Inversión del mes | Monto | % del GMV | Qué trajo |
+|---|---|---|---|
+| Anuncios GMV Max | $3,606 | 4.5% | $45.2K en ventas atribuidas por TikTok |
+| Comisiones a creadores (solo si venden) | $7,719 | 9.6% | $62.2K en ventas con creador |
+| Muestras gratis | $921 | 1.1% | contenido de 51 creadores |
+| **Total marketing** | **$12,247** | **15.3%** | **$6.5 de venta por cada $1** (octubre $2.6) |
+| Descuentos que pone CHK (precio) | $44,427 | 55.4% | ya restados del GMV: no son salida de caja aparte |
+
+- **Campañas de anuncios** (tabla "Campañas de anuncios"): BF26 Rest of Catalog $379 → $28.4K atribuidos (+$6.7K estimados para la empresa); XMAS8220 Recovery $382 → $5.3K (+$0.9K); BF26 Santas 18" $1,266 → $2.0K (−$0.8K); BF26 Stock Push $938 → $2.2K (−$0.4K). Mensaje: "The broad campaigns returned the most; the narrow Santa campaigns did not pay back."
+- **Creadores** (tabla "Canales de afiliados"): Open Collaboration $36.7K de ventas por $4.5K de comisiones (+$8.9K estimados); Target $11.9K por $2.4K de comisiones y $0.9K de muestras (+$2.0K).
+- Aclaración obligatoria: "What a campaign leaves = attributed sales × the family's contribution margin (24.7% Christmas) − spend. TikTok's attribution can also credit sales that creators drove."
+- Lectura para dirección: el descuento del vendedor (55% del GMV) es la palanca más grande; una prueba de precio con menos descuento pesa más que cualquier ajuste de anuncios.
+
+#### 5c. Qué productos dejan dinero — "Two Christmas Products Made $16.8K of the $14.5K Net" · `REAL + ESTIMATED` (pedido del 4-dic)
+Hoja: `Rentabilidad por producto` (cuadra con el P&L). Barras horizontales del **resultado neto por producto** (verde positivo, rojo negativo), con el GMV como etiqueta.
+- Mejores: **Santa de Puerto Rico 18"** $38.4K de ventas → **+$11.7K** (30.6%); **inflable de Puerto Rico** $15.0K → **+$5.1K** (34.0%); inflable cubano 6 ft +$0.4K; cascanueces PR +$0.2K; Santa PR 32" +$0.2K.
+- Para revisar: **Burrito Sabanero** $16.0K → −$62 (costo de producto estimado: falta su costo landed); **Santa mexicano** −$940 y **Abuela Santa** −$927 (cargan gasto de anuncios sin suficientes ventas); prensa Victoria 6.5" −$323 (muestras sin ventas).
+- Nota al pie: "Ads per product are allocated from each product's share of ad spend in Ads Manager. Christmas products without a loaded landed cost use an estimated cost."
+
 ---
 
 ### BLOQUE B — Desglose operativo (diapositivas 6–20)
@@ -140,8 +173,20 @@ Hoja `S08 Ventas diarias`: línea de `gmv_api` por día; semanas del 2-nov $17.2
 Hojas: `S12 Embudo superior` y `Amazon vs TikTok`.
 - **Redacción corregida (feedback #1):** "Our products were shown **3.6M times** (impressions, not unique people)". Nunca "3.6M people".
 - Embudo en barras: impresiones 3.62M (3.0x octubre) → page views 116.3K → visitantes 85.1K → órdenes 1,716 en analytics (click-to-order 1.48%; octubre 1.17%). El 85% de las impresiones vino de videos y LIVE de creadores.
-- **Recuadro comparativo Amazon vs TikTok** (hoja `Amazon vs TikTok`): impresiones, page views, gasto en anuncios ($3,606), ventas atribuidas ($45.2K) y gasto por cada 1,000 impresiones de la tienda ($1.00). Columna Amazon: `[PENDIENTE: Amazon Ads console, noviembre — Impressions, Clicks, Spend, Sales]`.
-- Nota: las impresiones pagadas de anuncios de producto en TikTok fueron 380,847 en octubre y noviembre juntos (Ads Manager no las separa por mes).
+- **Comparativo Amazon vs TikTok, noviembre** (hoja `Amazon vs TikTok`; Amazon = datos de Adriana, exports de Campaign Manager):
+
+| | TikTok Shop | Amazon Ads (solo pagado) |
+|---|---|---|
+| Impresiones | **3.62M** (orgánicas + pagadas) | **7.04M** (IronIsTheWay 4.15M + Kitchenest 2.89M) |
+| Gasto en anuncios | $3,606 | $36,640 |
+| Ventas atribuidas a anuncios | $45.2K | $218.8K |
+| ROAS | 12.5x | 6.0x |
+| Gasto por cada 1,000 impresiones | $1.00 | $5.20 |
+| Impresiones por cada $1 de anuncios | **1,004** | **192** |
+
+- Mensaje: "With one tenth of Amazon's ad budget, TikTok showed our products half as many times: about 5x more impressions per dollar."
+- Aclaración obligatoria al pie: "Not like for like: TikTok counts all product impressions (organic + paid); Amazon counts paid ads only (Sponsored Products, Brands, Brands Video, Display). Each platform attributes sales its own way."
+- Detalle por tipo de anuncio de Amazon (Sponsored Products 6.73M, Brands Video 197K, Brands 87K, Display 27K): tabla de la misma hoja, para el apéndice.
 
 #### 8. Cuenta propia @creativehomeandkitchen — "Our Account Grew From 415 to 2,279 Followers" · `ACTUAL DATA`
 Hoja: `Cuenta propia (Studio)`, más las capturas `followers_nov.png`, `overview_nov.png` y `video_own_1.png`.
