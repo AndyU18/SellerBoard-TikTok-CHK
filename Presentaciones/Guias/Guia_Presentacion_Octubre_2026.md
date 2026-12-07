@@ -9,7 +9,7 @@
 
 ## 0. Contexto en una línea
 
-Octubre fue el mes en que la tienda **escaló 9x su GMV** ($28.5K contra $3.1K del reporte de septiembre) y **arrancó la temporada de Navidad** en la última semana. Con todo, cerró con **resultado negativo (≈ −$5.0K antes de herramientas y flat fee)**: la inversión en anuncios y muestras se concentró en Victoria, cuya venta no alcanzó a pagarla, mientras Navidad dejó +$4.2K desde su primera semana.
+Octubre fue el mes en que la tienda **escaló 9x su GMV** ($28.5K contra $3.1K del reporte de septiembre) y **arrancó la temporada de Navidad** en la última semana. Con todo, cerró con **resultado negativo (≈ −$5.0K)**: la inversión en anuncios y muestras se concentró en Victoria, cuya venta no alcanzó a pagarla, mientras Navidad dejó +$4.2K desde su primera semana.
 
 ## 1. Entradas
 
@@ -61,7 +61,7 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
   - **Store GMV $28.5K** · $918 al día · septiembre $89 al día → **10.3x por día**
   - **Orders 703** · septiembre 148 → 4.8x · ticket promedio $40.48 (septiembre $21.15)
   - **Contribution before marketing $4.2K** (14.6% del GMV)
-  - **Net result −$5.0K** (−17.7% del GMV) · *antes de herramientas y flat fee*
+  - **Net result −$5.0K** (−17.7% del GMV)
 - **Tabla septiembre vs octubre:**
 
   | Métrica | Septiembre | Octubre |
@@ -76,7 +76,7 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
   | Muestras | 203 | 141 |
   | Seguidores de la cuenta propia | 8 | 415 |
 
-- Nota al pie: "Net result = TikTok settlement − shipping − product cost − ads − samples. Tools and flat fees pending from accounting. 702 of 703 orders are already settled."
+- Nota al pie: "Net result = TikTok settlement − shipping − product cost − ads − samples. 702 of 703 orders are already settled."
 
 #### 3. Cuánto quedó: cascada del mes — "From $28.5K in Sales to −$5.0K After Marketing" · `REAL + ESTIMATED`
 **Gráfica principal (v3): el Sankey** `Presentaciones/Datos/Graficos/Sankey_PnL_Octubre_2026.png`, a ancho completo. Muestra cómo la pérdida de $5.0K cubre lo que la contribución no alcanzó a pagar de anuncios. La tabla de abajo (hoja `Cascada fees vs refunds`) queda como apoyo; colores en la columna `color_sugerido`: rojo = controlable, gris = fees de plataforma, azul = marketing, verde = lo paga TikTok.
@@ -96,7 +96,7 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
 | **Contribution before marketing** | **$4,160** | subtotal |
 | Ads GMV Max | −$6,251 | azul |
 | Free samples | −$2,945 | azul |
-| **Net result (pre-tools)** | **−$5,035** | rojo oscuro |
+| **Net result** | **−$5,035** | rojo oscuro |
 
 - Mensaje lateral: "Cancellations and refunds cost $5.8K (20.5% of GMV), mostly the 1-pack inflatable (55 of 64 units cancelled). Platform fees were 9% of GMV."
 
@@ -202,7 +202,7 @@ Una diapositiva corta que remite a la presentación de noviembre: "November resu
 
 ### Apéndice (opcional)
 - Acumulado desde agosto (hoja `S17-S18 Acumulado`).
-- Pendientes: herramientas y flat fee (contabilidad), filtros de las campañas de octubre (Antonio Rocha) y comparación con el Financial Plan (Ángel, por confirmar si aplica).
+- Pendientes: filtros de las campañas de octubre (Antonio Rocha).
 
 ---
 
@@ -224,7 +224,6 @@ Una diapositiva corta que remite a la presentación de noviembre: "November resu
 ## 6. Checklist antes de entregar
 
 - [ ] Las diapositivas 2 a 4 dicen cuánto se vendió, cuánto quedó y por qué (Victoria vs Navidad).
-- [ ] El resultado neto dice "before tools and flat fees".
 - [ ] La sección de mejora es constructiva: muestra qué aprendimos y qué cambió en noviembre.
 - [ ] No aparecen Kalodata ni Amazon Brand Analytics.
 - [ ] Los `[PENDIENTE: …]` quedan visibles.

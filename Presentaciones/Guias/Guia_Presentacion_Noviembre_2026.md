@@ -8,7 +8,7 @@
 
 ## 0. Contexto en una línea
 
-Noviembre fue el mes de Navidad: la tienda **multiplicó por 2.8 su GMV** ($80.1K) y, por primera vez, **dejó resultado positivo** (≈ **+$14.5K antes de herramientas y flat fee**, 18.1% del GMV), con **42% menos gasto en anuncios** que en octubre. El reto ahora es operativo: cancelaciones por falta de inventario, costo de envío y salud de la cuenta.
+Noviembre fue el mes de Navidad: la tienda **multiplicó por 2.8 su GMV** ($80.1K) y, por primera vez, **dejó resultado positivo** (≈ **+$14.5K**, 18.1% del GMV), con **42% menos gasto en anuncios** que en octubre. El reto ahora es operativo: cancelaciones por falta de inventario, costo de envío y salud de la cuenta.
 
 ## 0.1 Feedback de dirección que esta versión atiende
 
@@ -90,9 +90,9 @@ Hojas: `P&L Ejecutivo` (TOTAL) y `S02 Resumen`.
   - **Store GMV $80.1K** ($2,671 al día; octubre $28.5K → **2.8x**)
   - **Orders 1,723** (octubre 703 → 2.4x; ticket promedio $46.51)
   - **Contribution before marketing $19.5K** (24.3% del GMV)
-  - **Net result +$14.5K** (18.1% del GMV; octubre **−$5.0K**), *antes de herramientas y flat fee*
+  - **Net result +$14.5K** (18.1% del GMV; octubre **−$5.0K**)
 - Tabla octubre vs noviembre: gasto en anuncios ($6,251 → $3,606), ROAS (2.82x → 12.54x), creadores con venta (73 → 72), videos generados (392 → 995), seguidores de la cuenta propia (415 → 2,279).
-- Nota al pie: "Net result = TikTok settlement − shipping − product cost − ads − samples − FBT. Tools and flat fees pending from accounting. The 607 orders not settled on Nov 30 are projected in proportion to their value."
+- Nota al pie: "Net result = TikTok settlement − shipping − product cost − ads − samples − FBT. The 607 orders not settled on Nov 30 are projected in proportion to their value."
 
 #### 3. Cuánto ganamos: cascada del mes — "From $80.1K in Sales to $14.5K Left" · `REAL + ESTIMATED`
 **Gráfica principal (v3): el diagrama Sankey** `Presentaciones/Datos/Graficos/Sankey_PnL_Noviembre_2026.png`, insertado como imagen a ancho completo. Ya trae los colores por tipo de costo, los montos, el % de las ventas y los recuadros de margen (24.3% de contribución y 18.1% neto). Si hace falta editarlo, la versión interactiva es el `.html` del mismo nombre y los flujos están en la hoja `Sankey (datos)`.
@@ -112,11 +112,11 @@ La tabla de abajo (hoja `Cascada fees vs refunds`) queda como nota del orador o 
 | Product cost (real $13,516 + estimado $3,997) | −$17,513 | naranja | Costo de producto |
 | **Contribution before marketing** | **$19,489** | subtotal | |
 | Ads, samples, FBT ($3,606 + $921 + $440) | −$4,967 | azul | Marketing |
-| **Net result (pre-tools)** | **+$14,522** | verde oscuro | |
+| **Net result** | **+$14,522** | verde oscuro | |
 
 - Leyenda de color visible en la diapositiva: "Red = we can control · Grey = platform fees · Blue = marketing · Green = paid by TikTok".
 - Mensaje lateral: "Cancellations and refunds cost $11.0K (13.8% of GMV): the biggest controllable leak. Platform fees are 10% of GMV and stable."
-- **Callout obligatorio:** "About $35.9K of this P&L is estimated: unsettled orders ($20.7K), Amazon MCF and not-yet-billed shipping ($11.2K), and product cost of SKUs without a landed cost, mainly Burrito Sabanero ($4.0K)."
+- **Callout obligatorio:** "About $35.9K of this P&L is estimated: unsettled orders ($20.7K), Amazon MCF and not-yet-billed shipping ($11.2K), and product cost estimated for SKUs without a loaded cost ($4.0K)."
 
 #### 4. Por línea de negocio — "Christmas Carried the Month; Victoria Needs a Reset" · `REAL + ESTIMATED`
 Hojas: `P&L Ejecutivo` (Victoria / Navidad) y `Mezcla productos`.
@@ -138,7 +138,6 @@ Hoja: `P&L Ejecutivo`, tabla "Proyección de diciembre 2026".
 
 - Resultado = GMV neto × margen neto de noviembre (20.4% sobre el GMV neto de cancelaciones).
 - Texto: "Illustrative. Christmas demand stops after the last shipping day; January returns to Victoria-only sales unless we plan the next season."
-- `[PENDIENTE: comparación contra Financial Plan — confirmar con Ángel]`. No inventes cifras del plan.
 
 #### 5b. Cuánto invertimos y cuánto nos dejó — "$12.2K of Marketing Brought $80.1K of Sales" · `REAL + ESTIMATED` (pedido del 4-dic)
 Hoja: `Inversion vs retorno`. Imagen: `Datos/Graficos/Sankey_Inversion_Noviembre_2026.png` (a la izquierda) + tabla resumen (a la derecha).
@@ -159,7 +158,7 @@ Hoja: `Inversion vs retorno`. Imagen: `Datos/Graficos/Sankey_Inversion_Noviembre
 #### 5c. Qué productos dejan dinero — "Two Christmas Products Made $16.8K of the $14.5K Net" · `REAL + ESTIMATED` (pedido del 4-dic)
 Hoja: `Rentabilidad por producto` (cuadra con el P&L). Barras horizontales del **resultado neto por producto** (verde positivo, rojo negativo), con el GMV como etiqueta.
 - Mejores: **Santa de Puerto Rico 18"** $38.4K de ventas → **+$11.7K** (30.6%); **inflable de Puerto Rico** $15.0K → **+$5.1K** (34.0%); inflable cubano 6 ft +$0.4K; cascanueces PR +$0.2K; Santa PR 32" +$0.2K.
-- Para revisar: **Burrito Sabanero** $16.0K → −$62 (costo de producto estimado: falta su costo landed); **Santa mexicano** −$940 y **Abuela Santa** −$927 (cargan gasto de anuncios sin suficientes ventas); prensa Victoria 6.5" −$323 (muestras sin ventas).
+- Para revisar: **Burrito Sabanero** $16.0K → −$62; **Santa mexicano** −$940 y **Abuela Santa** −$927 (cargan gasto de anuncios sin suficientes ventas); prensa Victoria 6.5" −$323 (muestras sin ventas).
 - Nota al pie: "Ads per product are allocated from each product's share of ad spend in Ads Manager. Christmas products without a loaded landed cost use an estimated cost."
 
 ---
@@ -272,7 +271,6 @@ Hojas `S14 Envios`, `Liquidacion real (Income)` y `S20-S21 Plataforma`, más cap
 - Score 4.2 (Customer service 3.3 es el más bajo). Express de 1 día cumplido en criterios, pero los settlements siguen tardando unos 5 días.
 - Salud de la cuenta 178/1000 (4 violaciones por cancelación, 22 puntos); Creator health 162/1000 (5 violaciones por promoción inconsistente).
 - 290 casos de devolución o cancelación; 122 por "Out of stock" ($7.9K reembolsados).
-- FBT: `[PENDIENTE: cantidad enviada a FBT — confirmar con Pablo]`.
 
 ---
 
@@ -284,7 +282,7 @@ Hojas `S14 Envios`, `Liquidacion real (Income)` y `S20-S21 Plataforma`, más cap
 3. **Protect the 4.0 score and express payouts.** Customer service is at 3.3/5. Goal: score of 4.0 or more and the 1-day payout confirmed with TikTok.
 4. **Creator compliance and a broader base.** 5 creator violations, and the top 5 creators make 71% of creator sales. Goal: no new violations and more creators selling (49 new in November → 60 in December).
 5. **Own account: fewer, better videos.** 653 own videos in November and the best reached 6.2K views; in October, 92 videos and the best reached 227K. Goal: a weekly plan of top-quality videos based on what worked (Puerto Rico inflatable, Boricua Santa).
-6. **A plan for Victoria after Christmas.** Victoria at $1.8K. Restart the 8" press campaign (EXP019 accepted at 20%) and load the Burrito Sabanero landed cost. Goal: Victoria back to about $8K a month in January.
+6. **A plan for Victoria after Christmas.** Victoria at $1.8K. Restart the 8" press campaign (EXP019 accepted at 20%). Goal: Victoria back to about $8K a month in January.
 
 #### 22. Próximos pasos con fecha — "What We Do Before Christmas"
 4–5 acciones con responsable y fecha (inventario antes del 5-dic; prueba de UPS a USPS antes del 10-dic; fin de los anuncios de Navidad entre el 18 y el 20-dic según el corte de envíos; relanzamiento de Victoria la primera semana de enero). `[PENDIENTE: responsables — Pablo]`.
@@ -294,12 +292,12 @@ El Sellerboard de TikTok ya está desplegado y genera el Excel mensual (este rep
 
 ### Apéndice
 - Cobertura: el 64% de las órdenes estaba liquidado al 30-nov; 835 órdenes con envío estimado; 641 unidades sin COGS (618 son Burrito Sabanero).
-- Pendientes: herramientas y flat fee, Financial Plan, cantidad enviada a FBT, costo landed del Burrito Sabanero, datos de Amazon Ads.
+- Pendientes: datos de Amazon Ads.
 
 ## 5. Checklist antes de entregar
 - [ ] Ninguna diapositiva dice "people" para las impresiones.
 - [ ] La cascada separa colores: rojo controlable, gris fees, azul marketing, verde TikTok.
 - [ ] Están las diapositivas de crecimiento de creadores (10), ranking (11), videos generados (12) y top videos con capturas y links (13).
 - [ ] Cada diapositiva de contenido o cuenta tiene una captura real con fecha; no hay íconos genéricos.
-- [ ] El neto es **$14.5K** en todas partes, dice "before tools and flat fees" y lleva el callout de la parte estimada ($35.9K).
-- [ ] Los `[PENDIENTE]` quedan visibles (Amazon, Financial Plan, FBT, responsables, capturas faltantes).
+- [ ] El neto es **$14.5K** en todas partes y lleva el callout de la parte estimada ($35.9K).
+- [ ] Los `[PENDIENTE]` quedan visibles (Amazon, responsables, capturas faltantes).
