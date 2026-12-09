@@ -139,6 +139,26 @@ def _client(path: Path, fake: FakeTikTok, sleeps: list[float] | None = None) -> 
     return tc.TikTokCreatorClient(_settings(path), httpx.Client(transport=httpx.MockTransport(fake)), sleep=record.append)
 
 
+def test_seed_creates_tokens_file_only_when_missing_and_valid(tmp_path: Path):
+    import base64
+
+    seed = base64.b64encode(json.dumps({"access_token": "a", "refresh_token": "r"}).encode()).decode()
+    path = tmp_path / "data" / "tokens_creator.json"
+    tc.TikTokCreatorSettings(app_key="k", app_secret="s", tokens_file=path, tokens_seed_b64=seed)
+    assert json.loads(path.read_text())["refresh_token"] == "r"
+
+    # con el archivo ya presente, la semilla (vieja) no lo pisa
+    path.write_text(json.dumps({"access_token": "nuevo", "refresh_token": "rotado"}))
+    tc.TikTokCreatorSettings(app_key="k", app_secret="s", tokens_file=path, tokens_seed_b64=seed)
+    assert json.loads(path.read_text())["refresh_token"] == "rotado"
+
+    # semilla inválida: no autoriza
+    bad = tmp_path / "otro.json"
+    with pytest.raises(ValueError):
+        tc.TikTokCreatorSettings(app_key="k", app_secret="s", tokens_file=bad, tokens_seed_b64="no-es-base64!!")
+    assert not bad.exists()
+
+
 def test_refresh_is_atomic_keeps_backup_and_uses_new_token(tmp_path: Path):
     path = tmp_path / "tokens_creator.json"
     old = json.dumps(_tokens())

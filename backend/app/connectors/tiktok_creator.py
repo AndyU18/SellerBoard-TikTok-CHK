@@ -23,6 +23,7 @@ colaboraciones dirigidas exigen un `shop_id` que ningún otro endpoint expone.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import tempfile
@@ -113,13 +114,32 @@ class TikTokCreatorSettings(TikTokShopSettings):
 
     tokens_file: Path = Field(default=Path("tokens_creator.json"), validation_alias=AliasChoices("TTS_CREATOR_TOKENS_FILE"))
 
+    # Semilla opcional (despliegues sin acceso al volumen, p. ej. Railway): el JSON completo del archivo de tokens en
+    # base64. Solo se usa si el archivo NO existe; tras la primera renovación el archivo manda y la variable se borra.
+    tokens_seed_b64: str = Field(default="", validation_alias=AliasChoices("TTS_CREATOR_TOKENS_SEED_B64"))
+
     model_config = SettingsConfigDict(env_file=".env", env_prefix="TTS_", extra="ignore", populate_by_name=True)
 
     @model_validator(mode="after")
     def _require_tokens_file(self) -> TikTokCreatorSettings:
         if not self.tokens_file.exists():
+            self._seed_tokens_file()
+        if not self.tokens_file.exists():
             raise ValueError("TikTok Creator no está autorizado: falta el archivo de tokens")
         return self
+
+    def _seed_tokens_file(self) -> None:
+        """Crea el archivo de tokens desde la semilla si es un JSON con credenciales; si no, no hace nada."""
+        if not self.tokens_seed_b64.strip():
+            return
+        try:
+            text = base64.b64decode(self.tokens_seed_b64, validate=True).decode("utf-8")
+            if not has_credentials(json.loads(text)):
+                return
+            self.tokens_file.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write_text(self.tokens_file, text)
+        except (ValueError, OSError):
+            return
 
 
 # --- archivos: escritura atómica, respaldo y bloqueo -------------------------------------------------------
