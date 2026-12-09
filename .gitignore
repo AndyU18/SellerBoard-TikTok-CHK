@@ -34,3 +34,5 @@ tiktok_organic_tokens*.json
 # Respaldo/bloqueo/temporal de los tokens del vendedor y del orgánico (la renovación atómica los crea junto al archivo)
 tts_tokens*.json.*
 tiktok_organic_tokens*.json.*
+
+.codegraph/daemon.pid
