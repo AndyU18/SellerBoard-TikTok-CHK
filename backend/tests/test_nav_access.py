@@ -9,6 +9,7 @@ from app import nav_access
 from app.auth import CurrentUser
 from app.nav_access_map import NAV_MAP
 
+
 def user(*perms: str, roles: tuple[str, ...] = ("analyst",)) -> CurrentUser:
     return CurrentUser(None, "x@y.z", frozenset(perms), roles)
 
@@ -22,14 +23,22 @@ def test_is_denied_reglas():
     needed = ("nav.pnl",)
     assert not nav_access.is_denied(user("nav.pnl"), needed)
     assert nav_access.is_denied(user("nav.sales"), needed)
-    assert not nav_access.is_denied(user("profit.view"), needed)  # sin matriz: no cambia
-    assert not nav_access.is_denied(user("nav.sales"), ("*",))  # común: cualquier pantalla
+    assert not nav_access.is_denied(
+        user("profit.view"), needed
+    )  # sin matriz: no cambia
+    assert not nav_access.is_denied(
+        user("nav.sales"), ("*",)
+    )  # común: cualquier pantalla
     assert not nav_access.is_denied(user("nav.sales", roles=("owner",)), needed)
     assert not nav_access.is_denied(user("*"), needed)
 
 
 def _request(path: str):
-    return SimpleNamespace(scope={"route": SimpleNamespace(path=path)}, method="GET", state=SimpleNamespace())
+    return SimpleNamespace(
+        scope={"route": SimpleNamespace(path=path)},
+        method="GET",
+        state=SimpleNamespace(),
+    )
 
 
 async def _run(monkeypatch, mode: str, u: CurrentUser, path: str = "/api/pnl"):
