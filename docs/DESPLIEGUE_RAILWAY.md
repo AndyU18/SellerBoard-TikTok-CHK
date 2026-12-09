@@ -1,116 +1,125 @@
 # Despliegue en Railway (plan gratis para la demo, plan de pago después)
 
+> 🇬🇧 English version: [DEPLOY_RAILWAY.en.md](DEPLOY_RAILWAY.en.md)
+
 Deja CHK Profit (backend + frontend) en Railway, sin servidor que administrar. Pensado para **enseñarlo a la dirección con
 el plan gratis** y, si se aprueba, pasar al plan de pago sin rehacer nada. Alternativa 24/7 gratuita con más trabajo manual:
 [DESPLIEGUE_ORACLE.md](DESPLIEGUE_ORACLE.md).
 
-> Los límites y nombres de botones de Railway cambian. Confirma el plan vigente en https://railway.com/pricing y la guía de
-> red privada en https://docs.railway.com antes de decidir. Lo que sigue lo escribí con información que podría haber cambiado.
+> Los límites y los nombres de botones de Railway cambian. Confirma el plan vigente en https://railway.com/pricing.
+> Esta guía refleja un despliegue real hecho en diciembre de 2026 (proyecto `chk-profit`, entorno `production`).
 
 ## 0. Qué pasa cuando el proyecto se duerme (y cómo se actualiza la data)
 
-En el plan gratis, un servicio sin tráfico entra en reposo y **despierta con la siguiente visita**. Al despertar, el backend
-arranca de cero y el propio código recupera lo que faltó:
+Con **Serverless** activado (o en planes que lo fuerzan), un servicio sin tráfico se duerme y **despierta con la siguiente
+visita**. Al despertar, el backend arranca de cero y el propio código recupera lo que faltó:
 
-1. El programador espera `CHK_AUTO_SYNC_START_DELAY_SECONDS` (90 s por defecto; en Railway pon **10**).
+1. El programador espera `CHK_AUTO_SYNC_START_DELAY_SECONDS` (90 s por defecto; en Railway usamos **10**).
 2. Hace una corrida de **arranque** de todas las fuentes configuradas, ignorando el intervalo de 6 h
    (salvo que la última corrida tenga menos de 10 minutos).
 3. Relee el **hueco completo** desde la última sincronización exitosa: hasta 365 días en TikTok Shop y 180 en TikTok Ads y
    Walmart, más 2 días de traslape (`catch_up_days` en `backend/app/sync_jobs.py`). No hace falta carga manual.
 
-Consecuencias para la demo:
-- La **primera visita tras un reposo** carga lento (arranque en frío) y los datos nuevos aparecen **uno o dos minutos
-  después**, cuando termina la sincronización. Abre la app **unos 5 minutos antes** de presentar.
-- Mientras duerme, no corren la sincronización periódica ni el resumen por correo/Slack. Para eso sirve pagar el plan.
-- Tras un hueco muy largo, las fuentes con límite menor (180 días) pueden dejar sin recuperar lo más antiguo.
+Para la demo: la primera visita tras un reposo carga lento y los datos nuevos aparecen 1 o 2 minutos después. Con
+**Serverless apagado** (el valor por defecto) esto no ocurre, pero el crédito se consume mientras el servicio está encendido.
 
-## 1. Preparación (una vez)
+## 1. Requisitos
 
-1. Crea la cuenta en https://railway.com (entra con GitHub).
-2. Sube el repo a GitHub si aún no está (privado está bien) y autoriza a Railway a leerlo.
-3. Ten a mano tu `backend\.env` y las dos variables públicas del frontend (`VITE_SUPABASE_URL`,
-   `VITE_SUPABASE_PUBLISHABLE_KEY`).
+- Cuenta en https://railway.com y el repo en GitHub (privado está bien).
+- **CLI de Railway reciente.** Una 4.x antigua no veía el proyecto y no podía crear nada. Instala la última:
+  `npm install -g @railway/cli@latest`, y comprueba con `railway --version`.
+- Tu `backend\.env` y `frontend\.env.local` con los valores de producción.
 
-## 2. Crear el proyecto con dos servicios
+## 2. Crear el proyecto y los servicios
 
-1. **New Project → Deploy from GitHub repo** y elige este repo. Se crea un servicio.
-2. Ábrelo, **Settings → Source → Root Directory** = `backend`. Renómbralo **`backend`** (el nombre importa: forma la
-   dirección interna `backend.railway.internal`).
-3. En el lienzo del proyecto: **New → GitHub Repo** (el mismo repo) → Root Directory = `frontend`. Renómbralo **`frontend`**.
-4. No agregues Postgres de Railway: la base de datos sigue en Supabase.
+1. Inicia sesión con `railway login` en una **terminal interactiva** (en un entorno sin terminal responde
+   "Cannot login in non-interactive mode").
+2. Crea el proyecto vacío `chk-profit`. Si el CLI se niega a crearlo, hazlo en el panel (**New Project → Empty Project**).
+3. Enlázalo: `railway link -p <ID-DEL-PROYECTO> -e production`.
+4. Crea los dos servicios con sus variables no secretas:
+   ```bash
+   railway add -s backend  -v PORT=8000 -v RAILWAY_RUN_UID=0 -v CHK_AUTO_SYNC_START_DELAY_SECONDS=10
+   railway add -s frontend -v BACKEND_URL=http://backend.railway.internal:8000 -v 'NGINX_RESOLVER=[fd12::10]'
+   ```
+   Los nombres `backend` y `frontend` importan: forman la dirección interna `backend.railway.internal`.
+5. **Volumen del backend** en `/data` (en Git Bash en Windows antepón `MSYS_NO_PATHCONV=1`, o `/data` se convierte en una
+   ruta de Windows):
+   ```bash
+   railway service link backend
+   MSYS_NO_PATHCONV=1 railway volume add -m /data
+   ```
+6. **Dominio público solo para el frontend:** `railway domain -s frontend`. El backend se queda privado.
 
-## 3. Variables de entorno (de una sola vez)
+## 3. Variables de entorno
 
-En cada servicio, pestaña **Variables → Raw Editor**, pega y guarda. Tú pegas los secretos en el navegador; no los
-compartas por chat.
+**Backend** (todas las de `backend\.env` más las de abajo). No definas `CHK_AUTH_REQUIRED`. `CHK_DATABASE_URL` debe ser el
+*Session pooler* de Supabase (puerto 5432).
 
-**Servicio `backend`**
-- Pega **todo el contenido de `backend\.env`** (con `CHK_DATABASE_URL` de Supabase, *Session pooler* puerto 5432, y
-  `SUPABASE_URL`). **No definas `CHK_AUTH_REQUIRED`.**
-- Agrega además:
-  ```
-  PORT=8000
-  RAILWAY_RUN_UID=0
-  CHK_AUTO_SYNC_START_DELAY_SECONDS=10
-  ```
-  `RAILWAY_RUN_UID=0` es necesario porque el contenedor corre como usuario sin privilegios y los volúmenes de Railway se
-  montan como root; sin esto el backend no puede escribir en `/data`.
-
-**Servicio `frontend`**
-```
-VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=la-clave-publishable
-BACKEND_URL=http://backend.railway.internal:8000
-NGINX_RESOLVER=[fd12::10]
-```
-Solo la clave **publishable** (va dentro del JavaScript del navegador). `NGINX_RESOLVER` es el DNS de la red privada de
-Railway; confirma el valor en su documentación de *private networking* y, si la API responde 502, es lo primero que hay
-que revisar.
-
-## 4. Volumen y dominio
-
-1. **Volumen** en `backend`: clic derecho sobre el servicio (o ⌘K / Ctrl+K → *volume*) → **Attach volume**, *Mount path*
-   = `/data`. Ahí viven los tokens de TikTok (rotan) y las copias de seguridad; sin volumen se pierden en cada despliegue.
-2. **Dominio público solo para `frontend`**: Settings → Networking → **Generate Domain**. El backend se queda privado.
-3. **Reposo:** en Settings del servicio revisa la opción de *App Sleeping / Serverless*. En el plan gratis puede estar
-   forzada. En la prueba inicial los servicios no se duermen.
-
-## 5. Primer despliegue y ajustes
-
-1. Railway construye al guardar las variables. Espera a que ambos estén en **Active**.
-2. Abre el dominio del frontend; el login lo da Supabase.
-3. **Supabase → Authentication → URL Configuration:** *Site URL* = el dominio de Railway, y agrégalo a *Redirect URLs*.
-4. **TikTok (portal de desarrolladores):** registra la URL de redirección nueva y ponla en `TIKTOK_ORGANIC_REDIRECT_URI` y
-   `TIKTOK_ORGANIC_PROD_REDIRECT_URI` (variables del backend en Railway). Los tokens se autorizan de nuevo desde la app
-   desplegada; no copies archivos de tokens desde tu PC (los refresh tokens rotan).
-5. Revisa en la app la pantalla de estado de sincronización y que `https://TU-DOMINIO/api/health` responda.
-
-## 6. Preparar la demo
-
-- Pon la fecha de la demo dentro de los **30 días de la prueba** si quieres servicios siempre encendidos.
-- Pasada la prueba, abre la app 5 minutos antes y confirma que la última sincronización sea reciente.
-- Ten a mano los avisos de "cargando": el primer arranque tras reposo es lento. No es un error.
-
-## 7. Qué cambia con el plan de pago (para la propuesta)
-
-| | Plan gratis | Plan de pago |
+| Variable | Valor | Para qué |
 |---|---|---|
-| Servicios siempre encendidos | No (reposo) | Sí |
-| Sincronización periódica y resumen por correo/Slack | Se detienen al dormir | Continuos |
-| Primer acceso | Arranque en frío + 1–2 min de actualización | Inmediato, datos al día |
+| `PORT` | `8000` | Puerto del backend |
+| `RAILWAY_RUN_UID` | `0` | Los volúmenes de Railway se montan como root; sin esto no se puede escribir en `/data` |
+| `CHK_AUTO_SYNC_START_DELAY_SECONDS` | `10` | Sincronizar pronto tras despertar |
+| `TIKTOK_ORGANIC_TOKENS_FILE` | `/data/tiktok_organic_tokens.json` | **Obligatoria:** sin ella el token de TikTok orgánico vive en el disco del contenedor y se pierde en cada despliegue |
+| `TTS_CREATOR_TOKENS_FILE` | `/data/tokens_creator.json` | Ídem para el token de Creator |
+
+`TTS_TOKENS_FILE` (TikTok Shop) ya apunta a `/data` desde el Dockerfile.
+
+**Frontend:** `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (solo la clave *publishable*; van dentro del JavaScript
+del navegador), más `BACKEND_URL` y `NGINX_RESOLVER=[fd12::10]` (verificado: el proxy `/api` funciona con ese resolver).
+
+**Cómo subirlas sin exponerlas:** pega el contenido de `backend\.env` en *Raw Editor* del servicio (pestaña Variables), o
+por CLI con un script que lea el archivo en el momento (`railway variables --service backend --skip-deploys --set K=V ...`)
+sin imprimir valores. Tras subirlas, el panel muestra un aviso "Apply N changes": el siguiente despliegue las aplica.
+
+## 4. Desplegar
+
+Con el CLI (sube el código local, no necesita que esté en GitHub):
+```bash
+railway up backend  --path-as-root -s backend  -d
+railway up frontend --path-as-root -s frontend -d
+```
+Alternativa: conectar el repo de GitHub a cada servicio (Root Directory `backend` y `frontend`). El estado se ve con
+`railway service list`. Comprueba `https://TU-DOMINIO/api/health` (debe responder `{"status":"ok"}`).
+
+**Lo que falló la primera vez:** el build del backend se rechazó con *"docker VOLUME is not supported, use Railway
+Volumes"*. Railway no admite la instrucción `VOLUME` del Dockerfile; ya está quitada de `backend/Dockerfile`.
+
+## 5. Ajustes después del primer despliegue
+
+1. **Supabase → Authentication → URL Configuration:** *Site URL* = el dominio de Railway y agrégalo a *Redirect URLs*.
+2. **TikTok orgánico:** la autorización se hace **pegando la URL**. En la app, pulsa autorizar, acepta en TikTok, y TikTok
+   te redirige a la URL registrada en el portal (`TIKTOK_ORGANIC_PROD_REDIRECT_URI`). Aunque esa página salga vacía o con
+   error, copia la **URL completa** de la barra y pégala en la app. No hace falta cambiar el redirect del portal.
+   Confirma que `TIKTOK_ORGANIC_ENV` sea el que quieres (`production` solo si TikTok ya aprobó la app; si no, `sandbox`).
+3. **TikTok Shop:** reautoriza desde su pantalla de conexión. Los tokens rotan y no se copian entre entornos.
+4. **Serverless:** servicio → Settings → *Serverless*. Apagado = no se duerme. Revísalo en backend **y** frontend.
+5. **Probar la persistencia:** `railway service redeploy -s backend -y` y comprueba que TikTok orgánico sigue conectado.
+
+## 6. Qué cambia con el plan de pago (para la propuesta)
+
+| | Prueba / plan gratis | Plan de pago |
+|---|---|---|
+| Servicios siempre encendidos | Mientras dure el crédito | Sí |
+| Sincronización periódica y resumen por correo/Slack | Se detienen si el servicio duerme | Continuos |
+| Primer acceso | Posible arranque en frío + 1–2 min | Inmediato, datos al día |
 | Dominio propio | No | Sí |
 | Recursos por servicio | Límites bajos | Ajustables a la medida |
 
-Con el plan de pago se pone `CHK_AUTO_SYNC_START_DELAY_SECONDS` de nuevo en un valor normal y se añade el dominio propio.
-Precios y topes: ver https://railway.com/pricing.
+La prueba mostró **30 días o $4.98** (lo que se acabe primero). Dos servicios encendidos 24/7 pueden agotar el crédito antes;
+revisa *Usage*. Precios y topes: https://railway.com/pricing.
 
 ## Si algo falla
 
 | Síntoma | Qué revisar |
 |---|---|
-| El frontend responde 502 en `/api` | `BACKEND_URL` (nombre del servicio exacto y puerto 8000) y `NGINX_RESOLVER` |
-| El backend no arranca / error en `/data` | Falta `RAILWAY_RUN_UID=0` o el volumen en `/data` |
-| Healthcheck del backend falla | Debe existir `PORT=8000` en el backend |
+| El CLI no ve el proyecto o no puede crearlo | Actualizar el CLI (`npm i -g @railway/cli@latest`) |
+| `Cannot login in non-interactive mode` | Ejecutar `railway login` en una terminal normal |
+| `railway volume add` dice "Mount path must start with /" | Usar `MSYS_NO_PATHCONV=1` en Git Bash |
+| `railway volume add` se cae con un `panic` | Enlazar antes el servicio: `railway service link backend` |
+| Build del backend: "docker VOLUME is not supported" | Quitar `VOLUME` del Dockerfile |
+| El frontend responde 502 en `/api` | `BACKEND_URL` (nombre exacto y puerto 8000) y `NGINX_RESOLVER` |
+| TikTok orgánico se desconecta tras un despliegue | Falta `TIKTOK_ORGANIC_TOKENS_FILE=/data/...` |
+| TikTok Shop: `98001004 Invalid parameters` | No hay tokens en el volumen: reautorizar |
 | Login falla | *Site URL* y *Redirect URLs* de Supabase; `SUPABASE_URL` en el backend |
-| Datos viejos tras despertar | Espera 1–2 min; revisa los logs del backend y el estado de sincronización |
-| Compilación del frontend falla | Las dos `VITE_*` deben estar definidas en el servicio `frontend` |
+| Datos viejos tras despertar | Esperar 1–2 min; ver logs del backend y estado de sincronización |

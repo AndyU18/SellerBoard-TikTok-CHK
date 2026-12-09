@@ -25,7 +25,8 @@ RUN useradd --create-home --uid 10001 appuser \
     && mkdir -p /data/backups \
     && chown -R appuser /app /data
 USER appuser
-VOLUME ["/data"]
+# /data es un volumen: en docker compose lo monta `chk_data:/data`; en Railway, un Railway Volume (Railway no admite la
+# instrucción VOLUME del Dockerfile).
 ENV TTS_TOKENS_FILE=/data/tts_tokens.json
 
 EXPOSE 8000
