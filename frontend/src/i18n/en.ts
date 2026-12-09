@@ -18,6 +18,7 @@ import tiktok3 from '@/i18n/en-tiktok3'
 import walmart from '@/i18n/en-walmart'
 import components from '@/i18n/en-components'
 import alerts from '@/i18n/en-alerts'
+import planner from '@/i18n/en-planner'
 import gaps from '@/i18n/en-gaps'
 import backend from '@/i18n/en-backend'
 import lib from '@/i18n/en-lib'
@@ -35,6 +36,7 @@ const en: Record<string, string> = {
   ...walmart,
   ...components,
   ...alerts,
+  ...planner,
   ...lib,
   ...gaps,
   ...backend,

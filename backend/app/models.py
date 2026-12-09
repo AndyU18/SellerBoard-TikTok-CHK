@@ -451,6 +451,47 @@ class InboundReceipt(Base):
     freight_unit: Mapped[Decimal] = mapped_column(Numeric(14, 6), default=Decimal(0))
 
 
+class WarehouseStock(Base):
+    """Foto de la bodega (descarga de NetSuite): existencias por SKU. Cada importación reemplaza la anterior."""
+
+    __tablename__ = "warehouse_stock"
+    __table_args__ = ({"schema": "ops"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    sku: Mapped[str] = mapped_column(String, unique=True)
+    description: Mapped[str | None] = mapped_column(String)
+    vendor: Mapped[str | None] = mapped_column(String)
+    pack_size: Mapped[int | None]
+    on_hand: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    on_po: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    committed: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    back_ordered: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    to_order: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    in_transit: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    source: Mapped[str] = mapped_column(String, default="inventory_tracker")
+    imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
+class SupplyLine(Base):
+    """Unidades que todavía no están en bodega: en producción (orden de compra) o en tránsito (embarque)."""
+
+    __tablename__ = "supply_line"
+    __table_args__ = ({"schema": "ops"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    kind: Mapped[str] = mapped_column(String, index=True)  # production | transit
+    sku: Mapped[str] = mapped_column(String, index=True)
+    qty: Mapped[int]
+    reference: Mapped[str] = mapped_column(String, default="")  # orden de compra (producción) o embarque (tránsito)
+    container: Mapped[str | None] = mapped_column(String)
+    vendor_po: Mapped[str | None] = mapped_column(String)
+    status: Mapped[str | None] = mapped_column(String)
+    eta_warehouse: Mapped[date | None] = mapped_column(Date)
+    eta_fba: Mapped[date | None] = mapped_column(Date)
+    source: Mapped[str] = mapped_column(String, default="inventory_tracker")
+    imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
 class Goal(Base):
     """Meta mensual (ventas, utilidad o unidades), global o de un canal."""
 

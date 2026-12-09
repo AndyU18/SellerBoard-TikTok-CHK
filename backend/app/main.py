@@ -28,6 +28,7 @@ from app.nav_access import nav_guard
 from app.notifications_api import router as notifications_router
 from app.notify import digest_loop
 from app.order_profit_api import router as order_profit_router
+from app.planner_api import router as planner_router
 from app.redo_api import router as redo_router
 from app.roles_admin_api import router as roles_admin_router
 from app.sample_policy_api import router as sample_policy_router
@@ -78,6 +79,7 @@ app.add_middleware(
 )
 app.include_router(router)
 app.include_router(analytics_router)
+app.include_router(planner_router)
 app.include_router(redo_router)
 app.include_router(ads_router)
 app.include_router(chartdata_dinero_router)
