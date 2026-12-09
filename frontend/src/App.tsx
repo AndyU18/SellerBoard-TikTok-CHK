@@ -97,6 +97,7 @@ import { MinPrice } from '@/pages/MinPrice'
 import { SampleStrategy } from '@/pages/SampleStrategy'
 import { SettlementAging } from '@/pages/SettlementAging'
 import { loadTikTokTab, saveTikTokTab, TIKTOK_MENU, type TikTokTab } from '@/components/tiktok/tiktokMenu'
+import { buildNavCatalog, makeNavAccess, navCode, tiktokNavCode } from '@/lib/navAccess'
 import { SecurityHub } from '@/pages/SecurityHub'
 import { TikTokHub } from '@/pages/TikTokHub'
 import { TikTokAdsHub } from '@/pages/TikTokAdsHub'
@@ -256,7 +257,7 @@ function Centered({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  const { session, me, accessError, can, signOut } = useAuth()
+  const { session, me, accessError, signOut } = useAuth()
   // La pantalla abierta se recuerda entre recargas (p. ej. al cambiar de idioma): no se vuelve al Dashboard.
   const [page, setPageState] = useState<Page>(() => loadSession<Page>('page', NAV_IDS, 'dashboard'))
   const setPage = (next: Page) => {
@@ -291,7 +292,13 @@ export default function App() {
     )
   }
 
-  const nav = NAV.filter((n) => can(n.permission))
+  // Menú según la matriz de permisos del rol (sin matriz: los permisos clásicos de cada opción).
+  const access = makeNavAccess(me)
+  const tiktokMenu = TIKTOK_MENU.filter((m) => access.visible(tiktokNavCode(m.id), 'profit.view'))
+  const catalog = buildNavCatalog(NAV, TIKTOK_MENU)
+  const nav = NAV.filter((n) =>
+    n.id === 'tiktok' ? tiktokMenu.length > 0 : access.visible(navCode(n.id), n.permission),
+  )
   if (nav.length === 0) {
     return (
       <Centered>
@@ -308,6 +315,8 @@ export default function App() {
     )
   }
   const current = nav.some((n) => n.id === page) ? page : nav[0].id
+  // Pestaña de TikTok efectiva: si la guardada ya no está permitida, la primera que sí lo esté.
+  const activeTikTokTab = tiktokMenu.some((m) => m.id === tiktokTab) ? tiktokTab : (tiktokMenu[0]?.id ?? tiktokTab)
   // Las pantallas pueden mandar al usuario a otra (p. ej. Calidad de datos -> Costos); solo si tiene permiso.
   const navigate = (id: string) => {
     if (!nav.some((n) => n.id === id)) return
@@ -348,16 +357,16 @@ export default function App() {
               </button>
               {n.id === 'tiktok' && tiktokOpen && (
                 <div className="mt-0.5 mb-1 ml-3 space-y-0.5 border-l border-slate-600 pl-2" role="group" aria-label={t('Secciones de TikTok')}>
-                  {TIKTOK_MENU.map((item, j) => (
+                  {tiktokMenu.map((item, j) => (
                     <div key={item.id}>
-                      {(j === 0 || TIKTOK_MENU[j - 1].group !== item.group) && (
+                      {(j === 0 || tiktokMenu[j - 1].group !== item.group) && (
                         <div className="mt-2 mb-0.5 px-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">{t(item.group)}</div>
                       )}
                       <button
                         onClick={() => openTikTok(item.id)}
-                        aria-current={current === 'tiktok' && tiktokTab === item.id ? 'page' : undefined}
+                        aria-current={current === 'tiktok' && activeTikTokTab === item.id ? 'page' : undefined}
                         className={`block w-full rounded px-2 py-1 text-left text-[13px] transition-colors ${
-                          current === 'tiktok' && tiktokTab === item.id ? 'bg-slate-600 text-white' : 'text-slate-300 hover:bg-slate-700/60'
+                          current === 'tiktok' && activeTikTokTab === item.id ? 'bg-slate-600 text-white' : 'text-slate-300 hover:bg-slate-700/60'
                         }`}
                       >
                         {t(item.label)}
@@ -408,7 +417,7 @@ export default function App() {
         <ErrorBoundary key={`${current}:${tiktokTab}`}>
         {current === 'walmart' && <WalmartHub />}
         {/* TikTok: sus secciones están en la lista desplegable del menú lateral; todo se ve filtrado a TikTok Shop. */}
-        {current === 'tiktok' && <TikTokHub tab={tiktokTab} onTab={openTikTok} />}
+        {current === 'tiktok' && <TikTokHub tab={activeTikTokTab} onTab={openTikTok} />}
         <main className={current === 'walmart' || current === 'tiktok' ? 'hidden' : 'flex-1 p-6'}>
           {current === 'dashboard' && <Dashboard />}
           {current === 'alerts' && <Alerts />}
@@ -421,7 +430,7 @@ export default function App() {
           {current === 'tiktokReport' && <TikTokMonthlyReport />}
           {current === 'tiktokAds' && <TikTokAdsHub />}
           {current === 'visual' && <VisualAnalysis />}
-          {current === 'users' && <Users />}
+          {current === 'users' && <Users catalog={catalog} />}
           {current === 'security' && <SecurityHub />}
           {current === 'pnl' && <Pnl />}
           {current === 'pareto' && <Pareto />}

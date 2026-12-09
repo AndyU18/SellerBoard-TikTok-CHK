@@ -28,6 +28,7 @@ from app.notifications_api import router as notifications_router
 from app.notify import digest_loop
 from app.order_profit_api import router as order_profit_router
 from app.redo_api import router as redo_router
+from app.roles_admin_api import router as roles_admin_router
 from app.sample_policy_api import router as sample_policy_router
 from app.settlement_aging_api import router as settlement_aging_router
 from app.settlement_api import router as settlement_router
@@ -108,5 +109,6 @@ app.include_router(export_router)
 app.include_router(tiktok_report_router)
 app.include_router(tiktok_ads_router)
 app.include_router(insights_router)
+app.include_router(roles_admin_router)
 app.include_router(users_admin_router)
 app.include_router(users_router)

@@ -33,6 +33,49 @@ const json = (body: unknown): RequestInit => ({
 /** El backend responde 403 «No tienes permiso para esto (...)»; la pantalla lo distingue de otros errores. */
 export const isForbidden = (message: string | null): boolean => message !== null && /No tienes permiso/i.test(message)
 
+export interface MatrixRole {
+  code: string
+  name: string
+  description: string | null
+  is_system: boolean
+  editable: boolean
+  permissions: string[]
+}
+export interface ActionPermission {
+  code: string
+  category: string
+  description: string
+}
+export interface RolesMatrix {
+  roles: MatrixRole[]
+  actions: ActionPermission[]
+}
+export interface Invite {
+  id: number
+  email: string
+  role: string
+  role_name: string
+}
+
+export const accessApi = {
+  matrix: () => authFetch('/api/roles/matrix').then((r) => parse<RolesMatrix>(r)),
+  createRole: (code: string, name: string, description: string) =>
+    authFetch('/api/roles', { method: 'POST', ...json({ code, name, description: description || null }) }).then((r) =>
+      parse<{ code: string; name: string }>(r),
+    ),
+  setPermissions: (role: string, permissions: string[]) =>
+    authFetch(`/api/roles/${role}/permissions`, { method: 'PUT', ...json({ permissions }) }).then((r) =>
+      parse<{ code: string; permissions: string[] }>(r),
+    ),
+  deleteRole: (role: string) => authFetch(`/api/roles/${role}`, { method: 'DELETE' }).then((r) => parse<{ code: string }>(r)),
+  invites: () => authFetch('/api/users/invites').then((r) => parse<Invite[]>(r)),
+  invite: (email: string, role: string) =>
+    authFetch('/api/users/invites', { method: 'POST', ...json({ email, role }) }).then((r) =>
+      parse<{ email: string; role: string; applied: boolean }>(r),
+    ),
+  deleteInvite: (id: number) => authFetch(`/api/users/invites/${id}`, { method: 'DELETE' }).then((r) => parse<{ id: number }>(r)),
+}
+
 export const usersApi = {
   overview: () => authFetch('/api/users/overview').then((r) => parse<UsersOverview>(r)),
   /** Un usuario con un solo rol (o ninguno: queda pendiente). */

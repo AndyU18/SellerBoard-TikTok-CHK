@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { isForbidden, usersApi, type RoleInfo, type UserRow, type UserStatus } from '@/lib/users'
+import type { CatalogGroup } from '@/lib/navAccess'
+import { InviteCard, PermissionMatrix } from '@/pages/UsersAccess'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -35,7 +37,7 @@ function describe(change: Change, roles: RoleInfo[]): string {
     : t('¿Quitar el rol a {{who}}? Quedará pendiente y sin acceso a los datos.', { who: who(change.user) })
 }
 
-export function Users() {
+export function Users({ catalog }: { catalog: CatalogGroup[] }) {
   const [version, setVersion] = useState(0)
   const data = useAsync(() => usersApi.overview(), [version])
   const [change, setChange] = useState<Change | null>(null)
@@ -206,6 +208,15 @@ export function Users() {
           </Table>
         </CardContent>
       </Card>
+
+      <InviteCard
+        roles={d?.roles ?? []}
+        canManage={canManage}
+        canManageOwner={d?.me.can_manage_owner ?? false}
+        onApplied={() => setVersion((v) => v + 1)}
+      />
+
+      <PermissionMatrix catalog={catalog} canEdit={d?.me.can_manage_owner ?? false} />
 
       <Card>
         <CardHeader>

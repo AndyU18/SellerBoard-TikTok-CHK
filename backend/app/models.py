@@ -743,6 +743,8 @@ class Role(Base):
     id: Mapped[int] = mapped_column(BigId, primary_key=True)
     code: Mapped[str] = mapped_column(String, unique=True)
     name: Mapped[str] = mapped_column(String)
+    description: Mapped[str | None] = mapped_column(String)
+    is_system: Mapped[bool] = mapped_column(default=False)  # los 4 roles de fábrica; no se borran
 
 
 class Permission(Base):
@@ -751,6 +753,20 @@ class Permission(Base):
 
     id: Mapped[int] = mapped_column(BigId, primary_key=True)
     code: Mapped[str] = mapped_column(String, unique=True)
+    category: Mapped[str] = mapped_column(String, default="")
+    description: Mapped[str] = mapped_column(String, default="")
+
+
+class UserInvite(Base):
+    """Correo pre-aprobado con un rol: al registrarse (o si ya existe) recibe ese rol sin quedar pendiente."""
+
+    __tablename__ = "user_invite"
+    __table_args__ = ({"schema": "app"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    email: Mapped[str] = mapped_column(String, unique=True)  # siempre en minúsculas
+    role_id: Mapped[int] = mapped_column(ForeignKey("app.role.id"))
+    invited_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
 
 
 class RolePermission(Base):
