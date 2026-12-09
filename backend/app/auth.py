@@ -18,7 +18,7 @@ from functools import lru_cache
 from typing import Annotated, Any
 
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -98,8 +98,20 @@ async def load_permissions(
 
 
 async def current_user(
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_session)],
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> CurrentUser:
+    cached = getattr(request.state, "chk_user", None)
+    if cached is not None:  # lo resolvió antes el guard de pantallas: no se vuelve a cargar
+        return cached
+    user = await _resolve_user(session, creds)
+    request.state.chk_user = user
+    return user
+
+
+async def _resolve_user(
+    session: AsyncSession, creds: HTTPAuthorizationCredentials | None
 ) -> CurrentUser:
     if not settings.auth_required:
         return DEV_USER

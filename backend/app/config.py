@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     auto_sync_check_seconds: int = 600  # cada cuánto el programador revisa qué toca
     auto_sync_start_delay_seconds: int = 90  # espera tras arrancar el backend
 
+    # Bloqueo de la API por pantalla (permisos nav.*): "off" no hace nada, "log" solo registra lo que
+    # bloquearía, "on" responde 403. Solo afecta a usuarios con matriz de permisos.
+    nav_enforce: str = Field(default="log", validation_alias=AliasChoices("CHK_NAV_ENFORCE"))
+
     # Resumen diario/semanal. TODO apagado por defecto: nada sale de la aplicación hasta que
     # CHK_DIGEST_ENABLED=true y se configure al menos un canal (correo, Slack o webhook).
     digest_enabled: bool = False

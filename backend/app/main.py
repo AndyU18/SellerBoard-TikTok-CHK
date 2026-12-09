@@ -2,7 +2,7 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.action_api import router as action_router
@@ -24,6 +24,7 @@ from app.db import SessionLocal, init_db
 from app.export_api import router as export_router
 from app.insights_api import router as insights_router
 from app.min_price_api import router as min_price_router
+from app.nav_access import nav_guard
 from app.notifications_api import router as notifications_router
 from app.notify import digest_loop
 from app.order_profit_api import router as order_profit_router
@@ -68,7 +69,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
                 await task
 
 
-app = FastAPI(title="CHK Profit", lifespan=lifespan)
+app = FastAPI(title="CHK Profit", lifespan=lifespan, dependencies=[Depends(nav_guard)])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
