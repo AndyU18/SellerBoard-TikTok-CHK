@@ -34,6 +34,7 @@ TRANSLATED_MODULES = (
     "tiktok_report_export.py",
     "tiktok_ads_api.py",
     "alerts.py",
+    "planner_alerts.py",
     "tiktok_monthly_report.py",
     "digest.py",
     "notify.py",

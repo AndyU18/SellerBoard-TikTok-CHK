@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.cost_review import GROUPS, cost_review
 from app.gold import load_gold_frame
 from app.lang import DEFAULT_LANG, Lang, tr
+from app.planner_alerts import planner_alerts
 from app.platform_text import platform_error, publication_reasons, publication_status
 from app.profit import summarize
 from app.reports import (
@@ -435,6 +436,7 @@ async def build_alerts(
         await _inventory_alerts(session, today, lang),
         await _performance_alerts(session, lang),
         await _operations_alerts(session, today, lang),
+        await planner_alerts(session, today, lang),
     ):
         alerts.extend(part)
     alerts.sort(key=lambda a: (SEVERITY_ORDER[a["severity"]], a["category"], a["id"]))

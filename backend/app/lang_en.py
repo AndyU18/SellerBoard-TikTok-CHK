@@ -434,10 +434,10 @@ _TIKTOK_REPORT: dict[str, str] = {
     "Costo real de las muestras": "Real cost of samples",
     "Muestras por SKU": "Samples per SKU",
     "Detalle por muestra": "Detail per sample",
-    "Prensa 8\" (TOR-003, 1 unidad): etiqueta Redo y entrega por región": (
-        "8\" Press (TOR-003, 1 unit): Redo label and delivery by region"
+    'Prensa 8" (TOR-003, 1 unidad): etiqueta Redo y entrega por región': (
+        '8" Press (TOR-003, 1 unit): Redo label and delivery by region'
     ),
-    "Prensa 8\" por región × carrier": "8\" Press by region × carrier",
+    'Prensa 8" por región × carrier': '8" Press by region × carrier',
     "Órdenes no canceladas por carrier y tipo": "Non-cancelled orders by carrier and type",
     "Órdenes no canceladas por familia y carrier": "Non-cancelled orders by family and carrier",
     "Clientes por región": "Customers by region",
@@ -751,6 +751,39 @@ _DIGEST: dict[str, str] = {
     "Sincronización": "Sync",
 }
 
+_PLANNER_ALERTS: dict[str, str] = {
+    "{count} productos se quedarán sin stock antes de que llegue lo que viene en camino": (
+        "{count} products will run out of stock before what is on the way arrives"
+    ),
+    "Se agotan antes de su próxima llegada: {skus}. Adelanta el embarque o reparte la bodega entre los canales en el Planificador.": (
+        "They run out before their next arrival: {skus}. Move the shipment up or split the warehouse stock across channels in the Planner."
+    ),
+    "{sku} ({days} d sin stock)": "{sku} ({days} d out of stock)",
+    "{count} productos se agotarán y no tienen nada en camino": "{count} products will run out and have nothing on the way",
+    "Venden y su stock no alcanza para el tiempo de entrega: {skus}. Haz el pedido desde el Planificador.": (
+        "They sell and their stock will not last the lead time: {skus}. Place the order from the Planner."
+    ),
+    "{sku} (~{days} d de stock)": "{sku} (~{days} d of stock)",
+    "Hay que pedir {units} unidades de {count} productos": "{units} units of {count} products need to be ordered",
+    "Cuestan unos {cost} a costo. Los más urgentes: {skus}.": "They cost about {cost} at cost. Most urgent: {skus}.",
+    "{count} productos con exceso de inventario": "{count} products with excess inventory",
+    "Hay {value} inmovilizados por encima de lo que se necesita: {skus}. Considera bajar el precio o liquidar.": (
+        "{value} is tied up above what is needed: {skus}. Consider lowering the price or clearing it out."
+    ),
+    "Los datos de {what} tienen {days} días": "The data for {what} is {days} days old",
+    "la bodega": "the warehouse",
+    "las órdenes en producción": "the production orders",
+    "los embarques en tránsito": "the shipments in transit",
+    "El plan puede estar desfasado. Vuelve a cargar el Excel del tracker en el Planificador.": (
+        "The plan may be out of date. Upload the tracker Excel again in the Planner."
+    ),
+    "{count} líneas de órdenes o embarques parecen repetidas": "{count} order or shipment lines look duplicated",
+    "Revisa si se cuentan doble: {items}.": "Check whether they are counted twice: {items}.",
+    "{count} llegadas atrasadas": "{count} overdue arrivals",
+    "Debían llegar y siguen pendientes: {items}.": "They were due and are still pending: {items}.",
+    "{sku} ({reference}, hace {days} d)": "{sku} ({reference}, {days} d ago)",
+}
+
 EN: dict[str, str] = {
     **_CSV,
     **_CATALOG,
@@ -763,4 +796,5 @@ EN: dict[str, str] = {
     **_MONTHLY_DYNAMIC,
     **_DIGEST,
     **_COST_REVIEW,
+    **_PLANNER_ALERTS,
 }
