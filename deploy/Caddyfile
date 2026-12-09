@@ -1,0 +1,14 @@
+# Caddy: puerta de entrada pública. SITE_ADDRESS viene de docker-compose.prod.yml.
+#   - Un dominio (chk.duckdns.org): HTTPS automático con certificado gratuito (Let's Encrypt).
+#   - ":80": solo HTTP por la IP (para probar antes de tener dominio).
+{$SITE_ADDRESS::80} {
+	encode gzip
+	# El frontend (nginx) sirve la aplicación y reenvía /api al backend.
+	reverse_proxy frontend:80 {
+		# Las sincronizaciones pueden tardar varios minutos.
+		transport http {
+			response_header_timeout 600s
+			read_timeout 600s
+		}
+	}
+}

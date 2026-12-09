@@ -15,7 +15,13 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
 RUN npm run build
 
 FROM nginx:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Plantilla de nginx: la imagen oficial la procesa al arrancar (envsubst) y genera /etc/nginx/conf.d/default.conf.
+# Valores por defecto = docker compose. Railway inyecta su propio PORT y se redefinen BACKEND_URL y NGINX_RESOLVER
+# (ver docs/DESPLIEGUE_RAILWAY.md).
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
+ENV PORT=80 \
+    BACKEND_URL=http://backend:8000 \
+    NGINX_RESOLVER=127.0.0.11
 EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://127.0.0.1:${PORT}/ >/dev/null || exit 1

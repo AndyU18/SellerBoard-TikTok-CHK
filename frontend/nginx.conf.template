@@ -1,5 +1,7 @@
+# Plantilla: la imagen de nginx sustituye ${PORT}, ${BACKEND_URL} y ${NGINX_RESOLVER} al arrancar (valores por defecto
+# en el Dockerfile, que equivalen al docker compose de siempre). En Railway se redefinen con variables del servicio.
 server {
-    listen 80;
+    listen ${PORT};
     server_name _;
     root /usr/share/nginx/html;
     index index.html;
@@ -13,8 +15,12 @@ server {
     gzip_types text/css application/javascript application/json image/svg+xml;
 
     # La API vive en el contenedor "backend". Las sincronizaciones tardan: tiempos largos y archivos de hasta 25 MB.
+    # Con una variable en proxy_pass, nginx resuelve el nombre en cada petición (con "resolver"): no falla al arrancar si
+    # el backend aún no existe o está dormido, y sigue funcionando si su IP cambia.
     location /api/ {
-        proxy_pass http://backend:8000;
+        resolver ${NGINX_RESOLVER} valid=10s ipv6=on;
+        set $backend_upstream ${BACKEND_URL};
+        proxy_pass $backend_upstream;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
