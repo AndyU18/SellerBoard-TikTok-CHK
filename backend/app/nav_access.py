@@ -21,6 +21,21 @@ from app.db import get_session
 from app.nav_access_map import NAV_MAP
 
 log = logging.getLogger("chk.nav_access")
+
+# Rutas que a propósito no dependen de una pantalla (solo de su permiso de acción). Toda ruta nueva debe
+# aparecer en NAV_MAP (regenerar con scripts/nav_access_inventory.py) o añadirse aquí con su motivo;
+# lo exige tests/test_nav_access.py.
+NAV_EXEMPT: dict[str, str] = {
+    "/api/health": "salud: pública",
+    "/api/accounts": "selector de cuentas: no es de una pantalla",
+    "/api/users": "administración de usuarios: protegida por users.view/manage",
+    "/api/gold/refresh": "mantenimiento: protegida por su permiso de acción",
+    "/api/gold/status": "mantenimiento: protegida por su permiso de acción",
+    "/api/costs/review": "aún sin pantalla que la llame: protegida por su permiso de acción",
+    "/api/costs/apply-receipts": "aún sin pantalla que la llame: protegida por su permiso de acción",
+    "/api/export/pnl.pdf": "descarga por enlace: protegida por su permiso de acción",
+    "/api/export/summary.pdf": "descarga por enlace: protegida por su permiso de acción",
+}
 _PARAM = re.compile(r"\{[^}]*\}")
 
 
@@ -53,7 +68,9 @@ async def nav_guard(
     if not path:
         return
     needed = NAV_MAP.get(normalize(path))
-    if needed is None:  # OAuth, webhooks, salud, administración...: no se resuelve usuario aquí
+    if (
+        needed is None
+    ):  # OAuth, webhooks, salud, administración...: no se resuelve usuario aquí
         return
     try:
         user = await current_user(request, session, creds)
