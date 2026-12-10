@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 
 import { Callout, ErrorAlert, Hint, Kpi, NumberField, PILL, Pill, Segmented, days1 } from '@/components/analytics/ui'
+import { SeasonClose } from '@/components/analytics/SeasonClose'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -53,7 +54,7 @@ const SUPPLY_LABEL: Record<string, string> = {
   channel: t('un canal'),
 }
 
-type Tab = 'plan' | 'control' | 'upload'
+type Tab = 'plan' | 'season' | 'control' | 'upload'
 type Filter = 'all' | 'gap' | PlannerStatus
 
 /** Redacta un hallazgo del control en el idioma de la interfaz (el backend solo manda el código y los datos). */
@@ -165,11 +166,14 @@ export function Planner() {
         value={tab}
         options={[
           { value: 'plan', label: t('Plan por SKU') },
+          { value: 'season', label: t('Cierre de temporada') },
           { value: 'control', label: t('Control'), count: control.data?.summary.total },
           { value: 'upload', label: t('Cargar Excel') },
         ]}
         onChange={setTab}
       />
+
+      {tab === 'season' && <SeasonClose />}
 
       {tab === 'plan' && (
         <>

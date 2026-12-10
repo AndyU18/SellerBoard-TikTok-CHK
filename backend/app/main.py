@@ -34,6 +34,7 @@ from app.purchases_cashflow_api import router as purchases_cashflow_router
 from app.redo_api import router as redo_router
 from app.roles_admin_api import router as roles_admin_router
 from app.sample_policy_api import router as sample_policy_router
+from app.season_close_api import router as season_close_router
 from app.settlement_aging_api import router as settlement_aging_router
 from app.settlement_api import router as settlement_router
 from app.simulator_api import router as simulator_router
@@ -100,6 +101,7 @@ app.include_router(sample_policy_router)
 app.include_router(min_price_router)
 app.include_router(price_advice_router)
 app.include_router(purchases_cashflow_router)
+app.include_router(season_close_router)
 app.include_router(order_profit_router)
 app.include_router(settlement_router)
 app.include_router(creator_profit_router)

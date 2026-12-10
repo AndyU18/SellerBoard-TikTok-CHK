@@ -83,6 +83,45 @@ export interface ControlResponse {
   issues: ControlIssue[]
 }
 
+export type SeasonStatus = 'liquidate_now' | 'leftover' | 'markdown_soon' | 'no_sales' | 'on_track' | 'sells_out' | 'sold_out'
+
+export interface SeasonRow {
+  sku: string
+  product_name: string | null
+  status: SeasonStatus
+  units_sold: number
+  revenue: number
+  stock: number
+  inbound_in_time: number
+  inbound_late: number
+  daily_units: number
+  unit_cost: number
+  has_cost: boolean
+  sell_through: number | null
+  projected_sales: number
+  leftover_units: number
+  coverage: number | null
+  capital_stuck: number
+  stock_value: number
+  markdown_from: string | null
+}
+
+export interface SeasonResponse {
+  window: { start: string; end: string; days_left: number; closed: boolean }
+  params: { markdown_days: number; match: string[] }
+  summary: {
+    skus: number
+    units_sold: number
+    revenue: number
+    sell_through: number | null
+    leftover_units: number
+    capital_stuck: number
+    stock_value: number
+    without_cost: number
+  } & Record<SeasonStatus, number>
+  rows: SeasonRow[]
+}
+
 export interface PlannerImportResult {
   warehouse?: number
   production?: number
@@ -114,6 +153,13 @@ export const planner = {
       recent_weight: p.recentWeight,
     }),
   control: () => get<ControlResponse>('/api/planner/control'),
+  season: (o: { markdownDays: number; match: string; start?: string; end?: string }) =>
+    get<SeasonResponse>('/api/planner/season', {
+      markdown_days: o.markdownDays,
+      ...(o.match.trim() ? { match: o.match.trim() } : {}),
+      ...(o.start ? { start: o.start } : {}),
+      ...(o.end ? { end: o.end } : {}),
+    }),
   importFile: (file: File) => {
     const body = new FormData()
     body.append('file', file)
