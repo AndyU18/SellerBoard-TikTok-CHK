@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { ChannelBadge } from '@/components/ChannelBadge'
 import { CashProjection } from '@/components/analytics/CashProjection'
+import { PurchasesCash } from '@/components/analytics/PurchasesCash'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorAlert } from '@/components/analytics/ui'
 import { ChartCard, EmptyChart } from '@/components/charts/kit'
@@ -97,6 +98,8 @@ export function Cashflow() {
       </div>
 
       <CashProjection payoutDate={nextPayout} />
+
+      <PurchasesCash />
 
       <ChartCard
         title={t('Entradas y salidas por semana')}

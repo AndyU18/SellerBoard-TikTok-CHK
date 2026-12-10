@@ -20,6 +20,7 @@ import components from '@/i18n/en-components'
 import alerts from '@/i18n/en-alerts'
 import planner from '@/i18n/en-planner'
 import priceAdvice from '@/i18n/en-price-advice'
+import purchases from '@/i18n/en-purchases'
 import gaps from '@/i18n/en-gaps'
 import backend from '@/i18n/en-backend'
 import lib from '@/i18n/en-lib'
@@ -39,6 +40,7 @@ const en: Record<string, string> = {
   ...alerts,
   ...planner,
   ...priceAdvice,
+  ...purchases,
   ...lib,
   ...gaps,
   ...backend,

@@ -13,6 +13,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/assistant/weekly-report": ('nav.assistant',),
     "/api/cashflow": ('*',),
     "/api/cashflow/projection": ('nav.cashflow',),
+    "/api/cashflow/purchases": ('nav.cashflow',),
     "/api/chartdata/creative-weekly": ('nav.cashflow', 'nav.creatives', 'nav.funnel', 'nav.live', 'nav.logistics', 'nav.returns', 'nav.tiktok.creatives', 'nav.tiktok.live', 'nav.tiktok.performance', 'nav.tiktok.returns', 'nav.walmart',),
     "/api/chartdata/funnel-delivery": ('nav.cashflow', 'nav.creatives', 'nav.funnel', 'nav.live', 'nav.logistics', 'nav.returns', 'nav.tiktok.creatives', 'nav.tiktok.live', 'nav.tiktok.performance', 'nav.tiktok.returns', 'nav.walmart',),
     "/api/chartdata/live-sessions": ('nav.cashflow', 'nav.creatives', 'nav.funnel', 'nav.live', 'nav.logistics', 'nav.returns', 'nav.tiktok.creatives', 'nav.tiktok.live', 'nav.tiktok.performance', 'nav.tiktok.returns', 'nav.walmart',),
