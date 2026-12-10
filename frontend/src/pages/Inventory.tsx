@@ -4,6 +4,7 @@ import { ChannelOnlyNotice } from '@/components/ScopeBar'
 import { ErrorAlert } from '@/components/analytics/ui'
 import { ChartCard } from '@/components/charts/kit'
 import { DepletionChart } from '@/components/operacion/DepletionChart'
+import { SkuImageHover } from '@/components/operacion/SkuImageHover'
 import { AsyncBody, ColorDonut, HBars, SEMAFORO, type HBarItem } from '@/components/operacion/shared'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -254,7 +255,7 @@ export function Inventory() {
                     <div className="flex min-w-56 flex-col">
                       <span className="font-medium">{r.product_name ?? r.sku}</span>
                       <span className="text-muted-foreground text-xs">
-                        {r.sku} · {r.account}
+                        <SkuImageHover sku={r.sku} imageUrl={r.image_url} source={r.image_source} /> · {r.account}
                       </span>
                       {r.unpublished_reasons && <span className="text-xs text-amber-700">{r.unpublished_reasons}</span>}
                     </div>

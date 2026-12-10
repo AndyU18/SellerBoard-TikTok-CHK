@@ -37,6 +37,7 @@ from app.models import (
     TrafficDaily,
     VideoPerformance,
 )
+from app.product_images import image_index
 from app.profit import summarize
 
 DEEP_DISCOUNT = 0.30  # descuento total (vendedor + plataforma) desde el cual se marca "agresivo"
@@ -196,6 +197,11 @@ async def inventory_report(
             r["sku"],
         )
     )
+    images = await image_index(session, (r["sku"] for r in rows))
+    for r in rows:
+        image = images.get(r["sku"])
+        r["image_url"] = image["url"] if image else None
+        r["image_source"] = image["source"] if image else None
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in STOCK_ORDER}
     return {
         "days": days,

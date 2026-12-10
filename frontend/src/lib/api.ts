@@ -266,6 +266,9 @@ export interface InventoryResponse {
     daily_units: number
     days_of_cover: number | null
     status: StockStatus
+    /** Imagen de referencia del SKU y de dónde salió (hoy solo 'tiktok'); null si no hay. */
+    image_url: string | null
+    image_source: string | null
   }[]
 }
 

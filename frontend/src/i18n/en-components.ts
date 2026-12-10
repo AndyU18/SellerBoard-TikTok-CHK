@@ -1,6 +1,9 @@
 import { t } from '@/i18n'
 /** Inglés de los componentes compartidos: analytics, gráficas (kit), dashboard, barras de alcance, cabeceras, desempeño del vendedor y selectores de TikTok. */
 const components: Record<string, string> = {
+  // ---- Imagen de referencia al pasar el mouse sobre un SKU (operacion/SkuImageHover.tsx)
+  'Imagen de referencia de {{sku}}': 'Reference image of {{sku}}',
+  'Imagen de {{source}}': 'Image from {{source}}',
   // ---- Ads (común)
   Fatigado: 'Fatigued',
   Estable: 'Stable',
