@@ -492,6 +492,20 @@ class SupplyLine(Base):
     imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
+class DistributionPlan(Base):
+    """Plan de distribución: unidades de la bodega que el usuario fija para una tienda, por SKU maestro."""
+
+    __tablename__ = "distribution_plan"
+    __table_args__ = (UniqueConstraint("sku", "channel", "account"), {"schema": "ops"})
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    sku: Mapped[str] = mapped_column(String, index=True)
+    channel: Mapped[str] = mapped_column(String)
+    account: Mapped[str] = mapped_column(String)
+    qty: Mapped[int]
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
 class Goal(Base):
     """Meta mensual (ventas, utilidad o unidades), global o de un canal."""
 

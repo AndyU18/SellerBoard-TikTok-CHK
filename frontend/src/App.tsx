@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
+  Boxes,
   ClipboardList,
   Clock,
   Coins,
@@ -113,6 +114,7 @@ import { RedoBilling } from '@/pages/RedoBilling'
 import { RedoCharges } from '@/pages/RedoCharges'
 import { RedoCosts } from '@/pages/RedoCosts'
 import { RedoOverview } from '@/pages/RedoOverview'
+import { Distribution } from '@/pages/Distribution'
 import { Planner } from '@/pages/Planner'
 import { Reorder } from '@/pages/Reorder'
 import { Returns } from '@/pages/Returns'
@@ -167,6 +169,7 @@ type Page =
   | 'inventory'
   | 'reorder'
   | 'planner'
+  | 'distribution'
   | 'samples'
   | 'creatives'
   | 'funnel'
@@ -203,6 +206,7 @@ const NAV: NavItem[] = [
   { group: t('Operación'), id: 'inventory', label: t('Inventario'), icon: <Warehouse className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'reorder', label: t('Reposición'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'planner', label: t('Planificador de inventario'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
+  { group: t('Operación'), id: 'distribution', label: t('Distribución de inventario'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'logistics', label: t('Logística'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'returns', label: t('Devoluciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'dayparting', label: t('Horas pico'), icon: <Clock className={icon} />, permission: 'profit.view' },
@@ -465,6 +469,7 @@ export default function App() {
           {current === 'inventory' && <Inventory />}
           {current === 'reorder' && <Reorder />}
           {current === 'planner' && <Planner />}
+          {current === 'distribution' && <Distribution />}
           {current === 'samples' && <Samples />}
           {current === 'creatives' && <Creatives />}
           {current === 'funnel' && <Funnel />}

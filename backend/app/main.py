@@ -21,6 +21,7 @@ from app.cost_risk_api import router as cost_risk_router
 from app.creator_profit_api import router as creator_profit_router
 from app.credential_audit_api import router as security_router
 from app.db import SessionLocal, init_db
+from app.distribution_api import router as distribution_router
 from app.export_api import router as export_router
 from app.insights_api import router as insights_router
 from app.min_price_api import router as min_price_router
@@ -83,6 +84,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(analytics_router)
 app.include_router(planner_router)
+app.include_router(distribution_router)
 app.include_router(redo_router)
 app.include_router(ads_router)
 app.include_router(chartdata_dinero_router)
