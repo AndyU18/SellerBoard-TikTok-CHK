@@ -3,6 +3,7 @@
 Usa la categoría `inventory` (la que ya muestra la pantalla de Alertas) con ids `plan:*`. Solo se generan cuando hay una
 foto cargada (bodega, tránsito o producción): sin ella, «sin nada en camino» sería un hecho falso, no un hallazgo.
 La función que arma las alertas es pura (recibe el plan y el control ya calculados) para probarla con números a mano.
+La alerta de precio bajo el mínimo (`price:*`) no depende de la foto: sale del piso rentable con datos reales.
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.lang import DEFAULT_LANG, Lang, tr
 from app.planner import Params, build_report, load_planner_data
 from app.planner_control import run_control
+from app.price_advice import build_advice
+from app.pricing import price_floor_report
 
 LISTED = 6  # SKU que se nombran en una alerta
 CATEGORY = "inventory"
@@ -230,8 +233,39 @@ def planner_alerts_from(
     return out
 
 
+def price_alerts_from(advice: dict[str, Any], lang: Lang = DEFAULT_LANG) -> list[dict[str, Any]]:
+    """Productos que se cobran por debajo del piso con margen mínimo (la regla `raise_to_floor` de las recomendaciones)."""
+    below = [r for r in advice["rows"] if r["action"] == "raise_to_floor"]
+    if not below:
+        return []
+    below.sort(key=lambda r: (r["price_status"] != "loss", -r["units"], r["sku"]))
+    severity = "critical" if any(r["price_status"] == "loss" for r in below) else "warning"
+    items = [
+        tr(
+            lang,
+            "{sku} en {channel}: cobra {price}, piso {floor}",
+            sku=r["sku"],
+            channel=r["channel"],
+            price=_money(r["realized_price"] or 0),
+            floor=_money(r["target_price"] or 0),
+        )
+        for r in below
+    ]
+    return [
+        _alert(
+            "price:below_floor",
+            severity,
+            tr(lang, "{count} productos se cobran por debajo de su precio mínimo", count=len(below)),
+            tr(lang, "Revisa el precio en Precios → Recomendaciones: {items}.", items=_listed(lang, items)),
+        )
+    ]
+
+
 async def planner_alerts(
     session: AsyncSession, today: date, lang: Lang = DEFAULT_LANG
 ) -> list[dict[str, Any]]:
     data = await load_planner_data(session, today)
-    return planner_alerts_from(build_report(data, Params()), run_control(data), lang)
+    report = build_report(data, Params())
+    prices = await price_floor_report(session, today=today)
+    advice = build_advice(prices, report)
+    return planner_alerts_from(report, run_control(data), lang) + price_alerts_from(advice, lang)

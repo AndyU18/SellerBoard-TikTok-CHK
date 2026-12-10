@@ -1,7 +1,7 @@
 """Planificador de inventario: cálculo puro, lectura del Excel del tracker y el flujo completo por la API."""
 
 import io
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import httpx
@@ -188,7 +188,7 @@ async def env():
 
 
 async def _seed(maker):
-    today = date.today()
+    today = datetime.now(UTC).date()
     async with maker() as s:
         amz = Account(channel_code="amazon", name="amazon_1")
         tt = Account(channel_code="tiktok_shop", name="tiktok_1")

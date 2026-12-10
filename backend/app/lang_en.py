@@ -782,6 +782,9 @@ _PLANNER_ALERTS: dict[str, str] = {
     "{count} llegadas atrasadas": "{count} overdue arrivals",
     "Debían llegar y siguen pendientes: {items}.": "They were due and are still pending: {items}.",
     "{sku} ({reference}, hace {days} d)": "{sku} ({reference}, {days} d ago)",
+    "{sku} en {channel}: cobra {price}, piso {floor}": "{sku} on {channel}: charging {price}, floor {floor}",
+    "{count} productos se cobran por debajo de su precio mínimo": "{count} products are priced below their minimum price",
+    "Revisa el precio en Precios → Recomendaciones: {items}.": "Review the price in Pricing → Recommendations: {items}.",
 }
 
 EN: dict[str, str] = {

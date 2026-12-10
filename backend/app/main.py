@@ -29,6 +29,7 @@ from app.notifications_api import router as notifications_router
 from app.notify import digest_loop
 from app.order_profit_api import router as order_profit_router
 from app.planner_api import router as planner_router
+from app.price_advice_api import router as price_advice_router
 from app.redo_api import router as redo_router
 from app.roles_admin_api import router as roles_admin_router
 from app.sample_policy_api import router as sample_policy_router
@@ -96,6 +97,7 @@ app.include_router(cost_risk_router)
 app.include_router(settlement_aging_router)  # antes que settlement_router: "/aging" no debe caer en "/{id}/waterfall"
 app.include_router(sample_policy_router)
 app.include_router(min_price_router)
+app.include_router(price_advice_router)
 app.include_router(order_profit_router)
 app.include_router(settlement_router)
 app.include_router(creator_profit_router)

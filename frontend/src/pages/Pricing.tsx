@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import { ChannelBadge } from '@/components/ChannelBadge'
+import { PriceAdvicePanel } from '@/components/analytics/PriceAdvicePanel'
 import { Callout, ErrorAlert, Hint, Kpi, NumberField, PILL, Pill, Segmented, pct1 } from '@/components/analytics/ui'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -28,7 +29,7 @@ const STATUS: Record<FloorStatus, { label: string; pill: string }> = {
 
 export function Pricing() {
   const scope = useScope()
-  const [tab, setTab] = useState<'floor' | 'parity'>('floor')
+  const [tab, setTab] = useState<'floor' | 'parity' | 'advice'>('floor')
   const days = rangeDays(scope.range)
   const [selected, setSelected] = useState<string | null>(null)
   const [margin, setMargin] = useState(0.15)
@@ -108,7 +109,7 @@ export function Pricing() {
           <p className="text-muted-foreground text-xs">{t('Período del filtro de arriba: últimos {{days}} días.', { days })}</p>
         </div>
         <div className="flex flex-wrap items-end gap-4">
-          {tab === 'floor' && (
+          {(tab === 'floor' || tab === 'advice') && (
             <NumberField
               label={t('Margen meta')}
               value={Math.round(margin * 100)}
@@ -127,9 +128,12 @@ export function Pricing() {
         options={[
           { value: 'floor', label: t('Piso rentable por producto') },
           { value: 'parity', label: t('Paridad entre canales') },
+          { value: 'advice', label: t('Recomendaciones') },
         ]}
         onChange={setTab}
       />
+
+      {tab === 'advice' && <PriceAdvicePanel days={days} margin={margin} />}
 
       {tab === 'floor' && (
         <>

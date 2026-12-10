@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, datetime
 
 import pytest
 from test_planner import _seed, _workbook, env  # noqa: F401  (fixture `env` y datos de ejemplo compartidos)
 
 from app.alerts import build_alerts
-from app.planner_alerts import planner_alerts_from
+from app.planner_alerts import planner_alerts_from, price_alerts_from
 
 
 def _row(sku: str, **kw) -> dict:
@@ -136,7 +136,7 @@ async def test_alerts_flow_into_build_alerts_after_importing_the_tracker(env):  
     async with maker() as s:
         assert not [
             a
-            for a in (await build_alerts(s, date.today()))["alerts"]
+            for a in (await build_alerts(s, datetime.now(UTC).date()))["alerts"]
             if a["id"].startswith("plan:")
         ]
 
@@ -148,12 +148,12 @@ async def test_alerts_flow_into_build_alerts_after_importing_the_tracker(env):  
     async with maker() as s:
         es = [
             a
-            for a in (await build_alerts(s, date.today()))["alerts"]
+            for a in (await build_alerts(s, datetime.now(UTC).date()))["alerts"]
             if a["id"].startswith("plan:")
         ]
         en = [
             a
-            for a in (await build_alerts(s, date.today(), "en"))["alerts"]
+            for a in (await build_alerts(s, datetime.now(UTC).date(), "en"))["alerts"]
             if a["id"].startswith("plan:")
         ]
     assert "plan:duplicates" in {
@@ -162,3 +162,16 @@ async def test_alerts_flow_into_build_alerts_after_importing_the_tracker(env):  
     assert [a["id"] for a in es] == [a["id"] for a in en]
     dup_en = next(a for a in en if a["id"] == "plan:duplicates")
     assert "look duplicated" in dup_en["title"]
+
+
+def test_price_below_floor_alert_in_both_languages():
+    row = {"action": "raise_to_floor", "price_status": "loss", "sku": "TOR-003", "channel": "amazon", "units": 30, "realized_price": 9.0, "target_price": 14.29}
+    other = {"action": "raise", "price_status": "ok", "sku": "X", "channel": "walmart", "units": 5, "realized_price": 20.0, "target_price": 12.0}
+    advice = {"rows": [row, other]}
+    (es,) = price_alerts_from(advice)
+    assert es["id"] == "price:below_floor" and es["severity"] == "critical"
+    assert es["title"].startswith("1 productos") and "TOR-003 en amazon: cobra $9.00, piso $14.29" in es["detail"]
+    (en,) = price_alerts_from(advice, "en")
+    assert "priced below their minimum price" in en["title"] and "charging $9.00, floor $14.29" in en["detail"]
+    assert price_alerts_from({"rows": [other]}) == []
+    assert price_alerts_from({"rows": [{**row, "price_status": "below_target"}]})[0]["severity"] == "warning"
