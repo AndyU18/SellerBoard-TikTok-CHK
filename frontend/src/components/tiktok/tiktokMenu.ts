@@ -41,6 +41,7 @@ export type TikTokTab =
   | 'creatorInsights'
   | 'creatorOrders'
   | 'creatorShowcase'
+  | 'creatorPlan'
   | 'csOverview'
   | 'csConversations'
   | 'csResponseTimes'
@@ -98,6 +99,7 @@ export const TIKTOK_MENU: TikTokMenuItem[] = [
   { id: 'organicConnection', label: t('Conexión'), group: t('TikTok orgánico') },
 
   { id: 'creatorOpportunities', label: t('Oportunidades de productos'), group: t('TikTok Creator') },
+  { id: 'creatorPlan', label: t('Plan de afiliados'), group: t('TikTok Creator') },
   { id: 'creatorInsights', label: t('Panorama de afiliados'), group: t('TikTok Creator') },
   { id: 'creatorOrders', label: t('Pedidos de afiliado'), group: t('TikTok Creator') },
   { id: 'creatorShowcase', label: t('Vitrina'), group: t('TikTok Creator') },

@@ -25,6 +25,7 @@ const CATEGORY: Record<string, string> = {
   returns: t('Devoluciones'),
   logistics: t('Logística'),
   cashflow: t('Flujo de caja'),
+  affiliate: t('Afiliados'),
 }
 
 const RUN_STATUS: Record<string, { label: string; badge: string }> = {

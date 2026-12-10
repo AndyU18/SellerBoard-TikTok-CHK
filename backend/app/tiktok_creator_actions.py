@@ -13,27 +13,23 @@ impacto sería el de TODO el mercado, no el nuestro.
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import tiktok_creator_analytics as analytics
 from app.action_center import ActionItem, action_provider
+from app.affiliate_plan import (
+    ACHIEVABLE_SHARE,
+    MIN_MONTHLY_UNITS,
+    estimated_monthly_commission,
+)
 
 TARGET = "tiktok"
 KIND = "tiktok_creator_opportunities"
 TOP_PRODUCTS = 5
 MIN_SCORE = 2.0  # por debajo de esto (sin afinidad, sin ventas, comisión mínima) no vale la pena
-ACHIEVABLE_SHARE = 0.02
-MIN_MONTHLY_UNITS = 1.0
 MIN_IMPACT_USD = 1.0
-
-
-def estimated_monthly_commission(product: dict[str, Any]) -> float:
-    """Comisión mensual estimada de un producto (ver el docstring del módulo)."""
-    per_unit = product["commission_per_unit"] or 0.0
-    demand = max(analytics.monthly_units(product["units_sold"]), MIN_MONTHLY_UNITS)
-    return per_unit * demand * ACHIEVABLE_SHARE
+# La estimación de comisión (y sus constantes) viven en `affiliate_plan`, que la comparte con el Plan de afiliados.
 
 
 @action_provider(KIND, "Productos nuevos para afiliados (TikTok Creator)")

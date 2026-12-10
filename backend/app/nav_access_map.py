@@ -156,6 +156,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/tiktok-creator/opportunities": ('nav.tiktok.creatorInsights', 'nav.tiktok.creatorOpportunities',),
     "/api/tiktok-creator/opportunities/summary": ('nav.tiktok.creatorInsights', 'nav.tiktok.creatorOpportunities',),
     "/api/tiktok-creator/orders": ('nav.tiktok.creatorInsights', 'nav.tiktok.creatorOpportunities', 'nav.tiktok.creatorOrders', 'nav.tiktok.creatorProfile', 'nav.tiktok.creatorShowcase',),
+    "/api/tiktok-creator/plan": ('nav.tiktok.creatorInsights', 'nav.tiktok.creatorOpportunities', 'nav.tiktok.creatorPlan',),
     "/api/tiktok-creator/profile": ('nav.tiktok.creatorInsights', 'nav.tiktok.creatorOpportunities', 'nav.tiktok.creatorOrders', 'nav.tiktok.creatorProfile', 'nav.tiktok.creatorShowcase',),
     "/api/tiktok-creator/showcase": ('nav.tiktok.creatorInsights', 'nav.tiktok.creatorOpportunities', 'nav.tiktok.creatorOrders', 'nav.tiktok.creatorProfile', 'nav.tiktok.creatorShowcase',),
     "/api/tiktok-creator/status": ('nav.tiktok.creatorInsights', 'nav.tiktok.creatorOpportunities', 'nav.tiktok.creatorOrders', 'nav.tiktok.creatorProfile', 'nav.tiktok.creatorShowcase',),

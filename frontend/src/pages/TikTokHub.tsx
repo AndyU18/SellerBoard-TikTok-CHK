@@ -21,6 +21,7 @@ import { TikTokCoupons } from '@/pages/tiktok/TikTokCoupons'
 import { TikTokCreatorInsights } from '@/pages/tiktok/TikTokCreatorInsights'
 import { TikTokCreatorOpportunities } from '@/pages/tiktok/TikTokCreatorOpportunities'
 import { TikTokCreatorOrders } from '@/pages/tiktok/TikTokCreatorOrders'
+import { TikTokCreatorPlan } from '@/pages/tiktok/TikTokCreatorPlan'
 import { TikTokCreatorProfile } from '@/pages/tiktok/TikTokCreatorProfile'
 import { TikTokCreatorShowcase } from '@/pages/tiktok/TikTokCreatorShowcase'
 import { TikTokCsBacklog } from '@/pages/tiktok/TikTokCsBacklog'
@@ -93,6 +94,7 @@ const SCREENS: Record<TikTokTab, Screen> = {
   creatorInsights: TikTokCreatorInsights,
   creatorOrders: TikTokCreatorOrders,
   creatorShowcase: TikTokCreatorShowcase,
+  creatorPlan: TikTokCreatorPlan,
   csOverview: TikTokCsOverview,
   csConversations: TikTokCsConversations,
   csResponseTimes: TikTokCsResponseTimes,

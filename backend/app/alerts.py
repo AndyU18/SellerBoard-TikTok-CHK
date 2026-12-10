@@ -12,6 +12,7 @@ from typing import Any
 import polars as pl
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.affiliate_alerts import affiliate_alerts
 from app.cost_review import GROUPS, cost_review
 from app.gold import load_gold_frame
 from app.lang import DEFAULT_LANG, Lang, tr
@@ -26,6 +27,7 @@ from app.reports import (
     seller_performance_report,
 )
 from app.sync_jobs import sync_status
+from app.token_alerts import token_alerts
 
 LOSS_MIN_UNITS = 3  # una pérdida con menos unidades vendidas es ruido
 LOSS_CRITICAL = -50.0  # pérdida acumulada desde la que es crítica
@@ -437,6 +439,8 @@ async def build_alerts(
         await _performance_alerts(session, lang),
         await _operations_alerts(session, today, lang),
         await planner_alerts(session, today, lang),
+        token_alerts(lang=lang),
+        await affiliate_alerts(session, lang),
     ):
         alerts.extend(part)
     alerts.sort(key=lambda a: (SEVERITY_ORDER[a["severity"]], a["category"], a["id"]))

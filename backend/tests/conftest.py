@@ -10,6 +10,12 @@ def _auth_off_by_default(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_token_files(monkeypatch):
+    """Las alertas no deben leer los archivos de tokens reales de este equipo (su vencimiento cambia con el tiempo)."""
+    monkeypatch.setattr("app.token_alerts.default_sources", list)
+
+
+@pytest.fixture(autouse=True)
 def _organic_env_isolated(monkeypatch):
     """Las pruebas no deben leer las claves reales de TikTok orgánico del .env (ni su entorno de producción)."""
     monkeypatch.setenv("TIKTOK_ORGANIC_ENV", "sandbox")

@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import affiliate_plan
 from app import tiktok_creator_analytics as analytics
 from app.auth import require
 from app.db import get_session
@@ -59,6 +60,22 @@ async def opportunities(
 async def opportunities_summary(session: SessionDep) -> dict:
     """Categorías, comisión promedio, productos nuevos, cambios de precio/comisión y los 10 mejores."""
     return await analytics.summary(session)
+
+
+@router.get("/plan", dependencies=VIEW)
+async def plan(
+    session: SessionDep,
+    action: affiliate_plan.Action = "promote",
+    share: Annotated[float, Query(gt=0, le=0.25, description="Fracción de la demanda mensual que la cuenta puede capturar")] = affiliate_plan.ACHIEVABLE_SHARE,
+    min_score: Annotated[float, Query(ge=0, le=100, description="Puntaje mínimo para recomendar promocionar")] = affiliate_plan.PROMOTE_SCORE,
+    min_commission: Annotated[float, Query(ge=0, le=1000, description="Comisión mínima por unidad (USD)")] = affiliate_plan.MIN_COMMISSION_USD,
+    min_units: Annotated[int, Query(ge=0, description="Unidades vendidas mínimas para dar la demanda por probada")] = affiliate_plan.MIN_PROVEN_UNITS,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = affiliate_plan.DEFAULT_LIMIT,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict:
+    """Plan de afiliados: qué promocionar (comisión x ventas), qué vigilar o descartar y qué revisar en la vitrina."""
+    params = affiliate_plan.PlanParams(share=share, min_score=min_score, min_commission=min_commission, min_units=min_units)
+    return await affiliate_plan.build_plan(session, params, action=action, limit=limit, offset=offset)
 
 
 @router.get("/orders", dependencies=VIEW)

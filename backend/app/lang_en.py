@@ -787,6 +787,30 @@ _PLANNER_ALERTS: dict[str, str] = {
     "Revisa el precio en Precios → Recomendaciones: {items}.": "Review the price in Pricing → Recommendations: {items}.",
 }
 
+_TOKEN_ALERTS: dict[str, str] = {
+    "TikTok Shop (vendedor)": "TikTok Shop (seller)",
+    "TikTok Creator": "TikTok Creator",
+    "TikTok orgánico": "TikTok organic",
+    "Hay que reautorizar {platform}: su token de renovación venció": "{platform} must be re-authorized: its refresh token has expired",
+    "Mientras no se reautorice, la sincronización de {platform} no puede renovarse y sus datos dejan de actualizarse. Autoriza la cuenta de nuevo: el token anterior no se puede recuperar.": (
+        "Until it is re-authorized, the {platform} sync cannot renew itself and its data stops updating. Authorize the account again: the old token cannot be recovered."
+    ),
+    "El token de renovación de {platform} vence en {days} d": "The {platform} refresh token expires in {days} d",
+    "Vence el {date}. Vuelve a autorizar la cuenta antes de esa fecha para que la sincronización no se interrumpa.": (
+        "It expires on {date}. Re-authorize the account before then so the sync is not interrupted."
+    ),
+}
+
+_AFFILIATE_ALERTS: dict[str, str] = {
+    "sin inventario": "out of stock",
+    "rechazado por TikTok": "rejected by TikTok",
+    "oculto": "hidden",
+    "comisión −{pct} %": "commission −{pct} %",
+    "{title} ({issues})": "{title} ({issues})",
+    "{count} productos de tu vitrina de afiliado necesitan revisión": "{count} products in your affiliate showcase need review",
+    "Revísalos en TikTok → Plan de afiliados: {items}.": "Review them in TikTok → Affiliate plan: {items}.",
+}
+
 EN: dict[str, str] = {
     **_CSV,
     **_CATALOG,
@@ -800,4 +824,6 @@ EN: dict[str, str] = {
     **_DIGEST,
     **_COST_REVIEW,
     **_PLANNER_ALERTS,
+    **_TOKEN_ALERTS,
+    **_AFFILIATE_ALERTS,
 }
