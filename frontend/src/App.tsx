@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
-  Boxes,
   ClipboardList,
   Clock,
   Coins,
