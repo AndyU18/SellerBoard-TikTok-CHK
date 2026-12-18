@@ -28,6 +28,7 @@ import orderReconciliation from '@/i18n/en-order-reconciliation'
 import productFunnel from '@/i18n/en-product-funnel'
 import promoEffect from '@/i18n/en-promo-effect'
 import stateDemand from '@/i18n/en-state-demand'
+import carrierDelivery from '@/i18n/en-carrier-delivery'
 import gaps from '@/i18n/en-gaps'
 import backend from '@/i18n/en-backend'
 import lib from '@/i18n/en-lib'
@@ -55,6 +56,7 @@ const en: Record<string, string> = {
   ...productFunnel,
   ...promoEffect,
   ...stateDemand,
+  ...carrierDelivery,
   ...lib,
   ...gaps,
   ...backend,

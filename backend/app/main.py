@@ -11,6 +11,7 @@ from app.analytics_api import router as analytics_router
 from app.api import router
 from app.assistant_api import router as assistant_router
 from app.cancellations_api import router as cancellations_router
+from app.carrier_delivery_api import router as carrier_delivery_router
 from app.chartdata_dinero import router as chartdata_dinero_router
 from app.chartdata_operacion import router as chartdata_operacion_router
 from app.chartdata_pedidos import router as chartdata_pedidos_router
@@ -117,6 +118,7 @@ app.include_router(order_reconciliation_router)
 app.include_router(product_funnel_router)
 app.include_router(promo_effect_router)
 app.include_router(state_demand_router)
+app.include_router(carrier_delivery_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)
 app.include_router(settlement_router)

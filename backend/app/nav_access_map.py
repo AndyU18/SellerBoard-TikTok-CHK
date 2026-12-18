@@ -12,6 +12,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/assistant/status": ('nav.assistant',),
     "/api/assistant/weekly-report": ('nav.assistant',),
     "/api/cancellations": ('nav.cancellations',),
+    "/api/carrier-delivery": ('nav.carrierDelivery',),
     "/api/cashflow": ('*',),
     "/api/cashflow/projection": ('nav.cashflow',),
     "/api/cashflow/purchases": ('nav.cashflow',),

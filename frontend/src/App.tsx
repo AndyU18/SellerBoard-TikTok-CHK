@@ -112,6 +112,7 @@ import { OrderReconciliation } from '@/pages/OrderReconciliation'
 import { ProductFunnel } from '@/pages/ProductFunnel'
 import { PromoEffect } from '@/pages/PromoEffect'
 import { StateDemand } from '@/pages/StateDemand'
+import { CarrierDelivery } from '@/pages/CarrierDelivery'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
 import { RedoCorrections } from '@/pages/RedoCorrections'
@@ -154,6 +155,7 @@ type Page =
   | 'productFunnel'
   | 'promoEffect'
   | 'stateDemand'
+  | 'carrierDelivery'
   | 'ads'
   | 'walmart'
   | 'tiktok'
@@ -226,6 +228,7 @@ const NAV: NavItem[] = [
   { group: t('Operación'), id: 'distribution', label: t('Distribución de inventario'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'seasonForecast', label: t('Pronóstico de temporada'), icon: <TrendingUp className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'logistics', label: t('Logística'), icon: <Truck className={icon} />, permission: 'profit.view' },
+  { group: t('Operación'), id: 'carrierDelivery', label: t('Entrega por transportista'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'returns', label: t('Devoluciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'dayparting', label: t('Horas pico'), icon: <Clock className={icon} />, permission: 'profit.view' },
   { group: t('Dinero'), id: 'cashflow', label: t('Flujo de caja'), icon: <Banknote className={icon} />, permission: 'profit.view' },
@@ -468,6 +471,7 @@ export default function App() {
           {current === 'promotions' && <Promotions />}
           {current === 'promoEffect' && <PromoEffect />}
           {current === 'stateDemand' && <StateDemand />}
+          {current === 'carrierDelivery' && <CarrierDelivery />}
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}
           {current === 'reconciliation' && <Reconciliation />}
