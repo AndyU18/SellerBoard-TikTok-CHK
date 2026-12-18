@@ -108,6 +108,7 @@ import { OrderProfit } from '@/pages/OrderProfit'
 import { SkuProfit } from '@/pages/SkuProfit'
 import { SeasonForecast } from '@/pages/SeasonForecast'
 import { Cancellations } from '@/pages/Cancellations'
+import { OrderReconciliation } from '@/pages/OrderReconciliation'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
 import { RedoCorrections } from '@/pages/RedoCorrections'
@@ -146,6 +147,7 @@ type Page =
   | 'dayparting'
   | 'cashflow'
   | 'reconciliation'
+  | 'orderReconciliation'
   | 'ads'
   | 'walmart'
   | 'tiktok'
@@ -222,6 +224,7 @@ const NAV: NavItem[] = [
   { group: t('Dinero'), id: 'settlementAging', label: t('Dinero atorado'), icon: <Hourglass className={icon} />, permission: 'profit.view' },
   { group: t('Dinero'), id: 'settlements', label: t('Desglose de liquidación'), icon: <Layers className={icon} />, permission: 'profit.view' },
   { group: t('Dinero'), id: 'reconciliation', label: t('Conciliación'), icon: <Scale className={icon} />, permission: 'profit.view' },
+  { group: t('Dinero'), id: 'orderReconciliation', label: t('Conciliación por orden'), icon: <ListChecks className={icon} />, permission: 'profit.view' },
   { group: t('Redo (etiquetas)'), id: 'redo', label: t('Resumen de Redo'), icon: <PackageCheck className={icon} />, permission: 'profit.view' },
   { group: t('Redo (etiquetas)'), id: 'redoCosts', label: t('Costo por orden'), icon: <Calculator className={icon} />, permission: 'profit.view' },
   { group: t('Redo (etiquetas)'), id: 'redoCorrections', label: t('Correcciones por SKU'), icon: <Ruler className={icon} />, permission: 'profit.view' },
@@ -457,6 +460,7 @@ export default function App() {
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}
           {current === 'reconciliation' && <Reconciliation />}
+          {current === 'orderReconciliation' && <OrderReconciliation />}
           {current === 'ads' && <Ads />}
           {current === 'actionCenter' && <ActionCenter onNavigate={navigate} />}
           {current === 'costRisk' && <CostRisk onNavigate={navigate} />}
