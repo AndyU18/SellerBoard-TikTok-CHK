@@ -129,6 +129,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/skus/aliases/{}": ('nav.quality', 'nav.skus',),
     "/api/skus/duplicates": ('nav.quality', 'nav.skus',),
     "/api/skus/merge": ('nav.quality', 'nav.skus',),
+    "/api/state-demand": ('nav.stateDemand',),
     "/api/sync/redo": ('nav.import',),
     "/api/sync/status": ('nav.alerts',),
     "/api/sync/tiktok-ads": ('nav.ads',),

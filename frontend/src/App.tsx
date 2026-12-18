@@ -111,6 +111,7 @@ import { Cancellations } from '@/pages/Cancellations'
 import { OrderReconciliation } from '@/pages/OrderReconciliation'
 import { ProductFunnel } from '@/pages/ProductFunnel'
 import { PromoEffect } from '@/pages/PromoEffect'
+import { StateDemand } from '@/pages/StateDemand'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
 import { RedoCorrections } from '@/pages/RedoCorrections'
@@ -152,6 +153,7 @@ type Page =
   | 'orderReconciliation'
   | 'productFunnel'
   | 'promoEffect'
+  | 'stateDemand'
   | 'ads'
   | 'walmart'
   | 'tiktok'
@@ -217,6 +219,7 @@ const NAV: NavItem[] = [
   { group: t('Rentabilidad'), id: 'ads', label: t('Publicidad (TikTok Ads)'), icon: <Megaphone className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'promotions', label: t('Promociones'), icon: <Tag className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'promoEffect', label: t('Efecto de promociones'), icon: <Tag className={icon} />, permission: 'profit.view' },
+  { group: t('Rentabilidad'), id: 'stateDemand', label: t('Mapa por estado'), icon: <Layers className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'inventory', label: t('Inventario'), icon: <Warehouse className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'reorder', label: t('Reposición'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'planner', label: t('Planificador de inventario'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
@@ -464,6 +467,7 @@ export default function App() {
           {current === 'tariffs' && <Tariffs />}
           {current === 'promotions' && <Promotions />}
           {current === 'promoEffect' && <PromoEffect />}
+          {current === 'stateDemand' && <StateDemand />}
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}
           {current === 'reconciliation' && <Reconciliation />}

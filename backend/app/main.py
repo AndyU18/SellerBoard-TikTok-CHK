@@ -46,6 +46,7 @@ from app.settlement_api import router as settlement_router
 from app.simulator_api import router as simulator_router
 from app.sku_api import router as sku_router
 from app.sku_profit_api import router as sku_profit_router
+from app.state_demand_api import router as state_demand_router
 from app.sync_jobs import auto_sync_loop
 from app.tiktok_ads_api import router as tiktok_ads_router
 from app.tiktok_creator_api import router as tiktok_creator_router
@@ -115,6 +116,7 @@ app.include_router(cancellations_router)
 app.include_router(order_reconciliation_router)
 app.include_router(product_funnel_router)
 app.include_router(promo_effect_router)
+app.include_router(state_demand_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)
 app.include_router(settlement_router)
