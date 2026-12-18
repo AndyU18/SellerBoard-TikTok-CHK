@@ -87,6 +87,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/profit/explain": ('nav.assistant',),
     "/api/profit/pareto": ('nav.pareto',),
     "/api/profit/timeseries": ('nav.dashboard', 'nav.pnl', 'nav.tiktok.orders', 'nav.tiktok.overview', 'nav.versus', 'nav.walmart',),
+    "/api/promo-effect": ('nav.promoEffect',),
     "/api/promotions": ('nav.promotions',),
     "/api/promotions/effect": ('nav.promotions',),
     "/api/reconciliation": ('nav.reconciliation', 'nav.tiktok.reconciliation',),
