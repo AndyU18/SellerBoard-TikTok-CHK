@@ -23,6 +23,7 @@ import priceAdvice from '@/i18n/en-price-advice'
 import purchases from '@/i18n/en-purchases'
 import affiliatePlan from '@/i18n/en-affiliate-plan'
 import distribution from '@/i18n/en-distribution'
+import productInsights from '@/i18n/en-product-insights'
 import gaps from '@/i18n/en-gaps'
 import backend from '@/i18n/en-backend'
 import lib from '@/i18n/en-lib'
@@ -45,6 +46,7 @@ const en: Record<string, string> = {
   ...purchases,
   ...affiliatePlan,
   ...distribution,
+  ...productInsights,
   ...lib,
   ...gaps,
   ...backend,

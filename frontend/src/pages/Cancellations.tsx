@@ -1,0 +1,199 @@
+import { ErrorAlert, Hint, pct1 } from '@/components/analytics/ui'
+import { ComboChart } from '@/components/charts/ComboChart'
+import { Donut } from '@/components/charts/Donut'
+import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
+import { useScopeDescription } from '@/components/PageHeader'
+import { Card, CardContent } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cancellations, type CancelCause } from '@/lib/cancellations'
+import { count, money } from '@/lib/format'
+import { useScope } from '@/lib/scope'
+import { useAsync } from '@/lib/useAsync'
+import { t } from '@/i18n'
+
+const CAUSE_COLOR: Record<CancelCause, string> = {
+  stock: COLOR.bad,
+  fulfillment: COLOR.amber,
+  payment: COLOR.blue,
+  buyer: COLOR.neutral,
+  other: '#cbd5e1',
+}
+
+const causeLabel = (c: CancelCause) =>
+  ({
+    stock: t('Sin inventario'),
+    fulfillment: t('No se pudo surtir o enviar'),
+    payment: t('Pago'),
+    buyer: t('El comprador cambió de opinión'),
+    other: t('Otros'),
+  })[c]
+
+function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: string; tone?: 'good' | 'bad' | 'plain'; hint?: string }) {
+  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  return (
+    <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
+      <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
+      <div className={`mt-1 text-xl font-bold tabular-nums ${color}`}>{value}</div>
+      {hint && <div className="text-muted-foreground mt-0.5 text-[11px]">{hint}</div>}
+    </div>
+  )
+}
+
+export function Cancellations() {
+  const description = useScopeDescription()
+  const { range, account } = useScope()
+  const start = range.start ?? ''
+  const end = range.end ?? ''
+
+  const report = useAsync(() => cancellations.report({ start, end, account }), [start, end, account])
+  const d = report.data
+  const sm = d?.summary
+  const none = t('No hay cancelaciones en este periodo.')
+
+  const monthData = (d?.by_month ?? []).map((m) => ({
+    label: m.month,
+    stock: m.stock,
+    fulfillment: m.fulfillment,
+    payment: m.payment,
+    buyer: m.buyer,
+    other: m.other,
+    rate: m.rate == null ? null : m.rate * 100,
+  }))
+  const slices = (d?.by_cause ?? []).map((c) => ({ id: c.cause, label: causeLabel(c.cause), value: c.amount }))
+  const restock = (d?.by_sku ?? []).filter((s) => s.restock)
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{t('Cancelaciones')}</h1>
+      <Hint>
+        {t('Cancelaciones completadas de TikTok Shop con el motivo que da la plataforma. "Evitable" suma las que dependen de nosotros: sin inventario y órdenes que no se pudieron surtir o enviar a tiempo. La tasa es sobre las órdenes del mes (sin muestras).')}
+      </Hint>
+      <ErrorAlert message={report.error} />
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Kpi title={t('Tasa de cancelación')} value={sm ? pct1(sm.rate) : '—'} hint={sm ? t('{{a}} de {{b}} órdenes', { a: count(sm.cancelled), b: count(sm.orders) }) : undefined} />
+        <Kpi title={t('Ventas perdidas')} value={sm ? money(sm.amount) : '—'} tone={sm && sm.amount > 0 ? 'bad' : 'plain'} hint={t('valor de los productos cancelados')} />
+        <Kpi title={t('Evitable')} value={sm ? money(sm.avoidable_amount) : '—'} tone={sm && sm.avoidable_amount > 0 ? 'bad' : 'plain'} hint={sm ? t('{{pct}} de lo perdido', { pct: pct1(sm.avoidable_share) }) : undefined} />
+        <Kpi title={t('Por falta de inventario')} value={sm ? money(sm.stock_amount) : '—'} tone={sm && sm.stock_amount > 0 ? 'bad' : 'plain'} hint={restock.length ? t('{{count}} SKU siguen sin existencias', { count: restock.length }) : undefined} />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title={t('Cancelaciones por mes — {{description}}', { description })}
+          subtitle={t('Órdenes canceladas por causa (barras) y tasa sobre las órdenes del mes (línea).')}
+          filename="cancelaciones-por-mes"
+          csv={(d?.by_month ?? []).map((m) => ({ Mes: m.month, Órdenes: m.orders, Canceladas: m.cancelled, Tasa: m.rate, Evitables: m.avoidable }))}
+        >
+          {monthData.length === 0 ? (
+            <EmptyChart>{report.loading ? t('Cargando…') : none}</EmptyChart>
+          ) : (
+            <ComboChart
+              data={monthData}
+              xKey="label"
+              height={260}
+              leftFormat={(v) => String(v)}
+              rightFormat={(v) => `${v.toFixed(0)}%`}
+              series={[
+                ...(['stock', 'fulfillment', 'payment', 'buyer', 'other'] as CancelCause[]).map((c) => ({
+                  key: c,
+                  label: causeLabel(c),
+                  type: 'bar' as const,
+                  color: CAUSE_COLOR[c],
+                  stack: 'a',
+                  format: count,
+                })),
+                { key: 'rate', label: t('Tasa'), type: 'line' as const, axis: 'right' as const, color: '#0f172a', format: (v: number) => `${v.toFixed(1)}%` },
+              ]}
+            />
+          )}
+        </ChartCard>
+        <ChartCard
+          title={t('Ventas perdidas por causa — {{description}}', { description })}
+          subtitle={t('Valor de lo cancelado según el motivo de la plataforma.')}
+          filename="cancelaciones-por-causa"
+          csv={(d?.by_cause ?? []).map((c) => ({ Causa: causeLabel(c.cause), Órdenes: c.orders, Monto: c.amount }))}
+        >
+          {slices.length === 0 ? <EmptyChart>{report.loading ? t('Cargando…') : none}</EmptyChart> : <Donut slices={slices} format={money} centerLabel={t('perdido')} />}
+        </ChartCard>
+      </div>
+
+      <Card>
+        <CardContent className="overflow-x-auto pt-4">
+          <h2 className="mb-2 text-sm font-semibold">{t('Motivos')}</h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Motivo de la plataforma')}</TableHead>
+                <TableHead>{t('Causa')}</TableHead>
+                <TableHead>{t('Lo inició')}</TableHead>
+                <TableHead className="text-right">{t('Órdenes')}</TableHead>
+                <TableHead className="text-right">{t('Ventas perdidas')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(d?.by_reason ?? []).length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground py-10 text-center">
+                    {report.loading ? t('Cargando…') : none}
+                  </TableCell>
+                </TableRow>
+              )}
+              {(d?.by_reason ?? []).map((r) => (
+                <TableRow key={`${r.cause}:${r.reason}:${r.by}`}>
+                  <TableCell>{r.reason || '—'}</TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="size-2 rounded-full" style={{ background: CAUSE_COLOR[r.cause] }} />
+                      {causeLabel(r.cause)}
+                      {r.avoidable && <span className="rounded-full bg-red-100 px-1.5 text-[10px] font-medium text-red-800">{t('Evitable')}</span>}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{r.by ?? '—'}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(r.orders)}</TableCell>
+                  <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.amount)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="overflow-x-auto pt-4">
+          <h2 className="mb-2 text-sm font-semibold">{t('Productos más afectados')}</h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>SKU</TableHead>
+                <TableHead className="text-right">{t('Canceladas')}</TableHead>
+                <TableHead className="text-right">{t('Tasa')}</TableHead>
+                <TableHead className="text-right">{t('Sin inventario')}</TableHead>
+                <TableHead className="text-right">{t('No se pudo surtir o enviar')}</TableHead>
+                <TableHead className="text-right">{t('Ventas perdidas')}</TableHead>
+                <TableHead className="text-right">{t('Existencias hoy')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(d?.by_sku ?? []).slice(0, 50).map((s) => (
+                <TableRow key={s.sku}>
+                  <TableCell className="font-mono text-xs">{s.sku}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(s.units)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{pct1(s.rate)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(s.stock_units)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(s.fulfillment_units)}</TableCell>
+                  <TableCell className="text-right whitespace-nowrap tabular-nums">{money(s.amount)}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {s.stock_now == null ? '—' : count(s.stock_now)}
+                    {s.restock && <span className="ml-1.5 rounded-full bg-red-100 px-1.5 text-[10px] font-medium text-red-800">{t('Reponer')}</span>}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Hint>{t('Las existencias de hoy salen del inventario publicado en TikTok Shop (el mismo que usa Distribución de inventario). "Reponer" marca los SKU que ya se cancelaron por falta de inventario y hoy siguen en cero. La fecha es la de la orden.')}</Hint>
+    </div>
+  )
+}

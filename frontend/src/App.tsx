@@ -105,6 +105,8 @@ import { TikTokAdsHub } from '@/pages/TikTokAdsHub'
 import { VisualAnalysis } from '@/pages/VisualAnalysis'
 import { WalmartHub } from '@/pages/WalmartHub'
 import { OrderProfit } from '@/pages/OrderProfit'
+import { SkuProfit } from '@/pages/SkuProfit'
+import { Cancellations } from '@/pages/Cancellations'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
 import { RedoCorrections } from '@/pages/RedoCorrections'
@@ -155,6 +157,8 @@ type Page =
   | 'sampleStrategy'
   | 'minPrice'
   | 'orderProfit'
+  | 'skuProfit'
+  | 'cancellations'
   | 'simulator'
   | 'settlements'
   | 'creatorProfit'
@@ -197,6 +201,8 @@ const NAV: NavItem[] = [
   { group: t('Rentabilidad'), id: 'pricing', label: t('Precios'), icon: <DollarSign className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'tariffs', label: t('Aranceles'), icon: <Ship className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'orderProfit', label: t('Utilidad por orden'), icon: <ReceiptText className={icon} />, permission: 'profit.view' },
+  { group: t('Rentabilidad'), id: 'skuProfit', label: t('Utilidad por producto'), icon: <PackageCheck className={icon} />, permission: 'profit.view' },
+  { group: t('Rentabilidad'), id: 'cancellations', label: t('Cancelaciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'minPrice', label: t('Precio mínimo real'), icon: <BadgeDollarSign className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'costRisk', label: t('Utilidad en riesgo'), icon: <CircleAlert className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'simulator', label: t('Simulador ¿y si…?'), icon: <SlidersHorizontal className={icon} />, permission: 'profit.view' },
@@ -455,6 +461,8 @@ export default function App() {
           {current === 'sampleStrategy' && <SampleStrategy onNavigate={navigate} />}
           {current === 'minPrice' && <MinPrice onNavigate={navigate} />}
           {current === 'orderProfit' && <OrderProfit />}
+          {current === 'skuProfit' && <SkuProfit />}
+          {current === 'cancellations' && <Cancellations />}
           {current === 'simulator' && <Simulator />}
           {current === 'settlements' && <SettlementBreakdown />}
           {current === 'creatorProfit' && <CreatorProfit />}
