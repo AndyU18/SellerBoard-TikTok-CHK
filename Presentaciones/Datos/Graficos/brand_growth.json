@@ -1,0 +1,1239 @@
+{
+ "README": [
+  {
+   "sheet": "P01 KPIs",
+   "feeds_slide": "2"
+  },
+  {
+   "sheet": "P02 Yearly by channel",
+   "feeds_slide": "3"
+  },
+  {
+   "sheet": "P03 Monthly trend",
+   "feeds_slide": "4-5"
+  },
+  {
+   "sheet": "P04 Q4 by channel",
+   "feeds_slide": "6"
+  },
+  {
+   "sheet": "P05 Seasonality",
+   "feeds_slide": "6"
+  },
+  {
+   "sheet": "P06 Growth by category",
+   "feeds_slide": "7"
+  },
+  {
+   "sheet": "P07 Growth by theme",
+   "feeds_slide": "8"
+  },
+  {
+   "sheet": "P08 SKU movers",
+   "feeds_slide": "9"
+  },
+  {
+   "sheet": "P09 Top sellers",
+   "feeds_slide": "10-11"
+  },
+  {
+   "sheet": "P10 Unit economics",
+   "feeds_slide": "12"
+  },
+  {
+   "sheet": "P11 TikTok 2026",
+   "feeds_slide": "13"
+  },
+  {
+   "sheet": "P12 Channel mix",
+   "feeds_slide": "14"
+  },
+  {
+   "sheet": "P13 Pending",
+   "feeds_slide": "15"
+  }
+ ],
+ "P01 KPIs": [
+  {
+   "metric": "Amazon product sales",
+   "2024": 69018.07,
+   "2025": 86095.06,
+   "change_pct": 0.2474278113
+  },
+  {
+   "metric": "Amazon units",
+   "2024": 1312.0,
+   "2025": 2106.0,
+   "change_pct": 0.6051829268
+  },
+  {
+   "metric": "Amazon net after fees",
+   "2024": 50934.88,
+   "2025": 63897.8,
+   "change_pct": 0.2544998634
+  },
+  {
+   "metric": "Brand sales, all channels (excl. TikTok)",
+   "2024": 69018.0,
+   "2025": 97202.0,
+   "change_pct": 0.4083572401
+  }
+ ],
+ "P02 Yearly by channel": [
+  {
+   "year": 2024,
+   "Amazon": 69018.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 69018.0
+  },
+  {
+   "year": 2025,
+   "Amazon": 86095.0,
+   "Walmart (NetSuite)": 2804.0,
+   "Wix.com (NetSuite)": 8302.0,
+   "TikTok Shop": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 97202.0
+  },
+  {
+   "year": 2026,
+   "Amazon": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 113133.0,
+   "Walmart (system)": 13954.0,
+   "Total": 127086.0
+  }
+ ],
+ "P03 Monthly trend": [
+  {
+   "month": "2024-01",
+   "Amazon": 7257.33,
+   "Amazon units": 180.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 7257.33,
+   "year": 2024
+  },
+  {
+   "month": "2024-02",
+   "Amazon": 409.94,
+   "Amazon units": 6.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 409.94,
+   "year": 2024
+  },
+  {
+   "month": "2024-03",
+   "Amazon": 39.99,
+   "Amazon units": 1.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 39.99,
+   "year": 2024
+  },
+  {
+   "month": "2024-04",
+   "Amazon": 59.98,
+   "Amazon units": 2.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 59.98,
+   "year": 2024
+  },
+  {
+   "month": "2024-05",
+   "Amazon": 109.96,
+   "Amazon units": 4.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 109.96,
+   "year": 2024
+  },
+  {
+   "month": "2024-06",
+   "Amazon": 39.99,
+   "Amazon units": 1.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 39.99,
+   "year": 2024
+  },
+  {
+   "month": "2024-07",
+   "Amazon": 229.96,
+   "Amazon units": 4.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 229.96,
+   "year": 2024
+  },
+  {
+   "month": "2024-08",
+   "Amazon": 159.96,
+   "Amazon units": 4.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 159.96,
+   "year": 2024
+  },
+  {
+   "month": "2024-09",
+   "Amazon": 419.94,
+   "Amazon units": 6.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 419.94,
+   "year": 2024
+  },
+  {
+   "month": "2024-10",
+   "Amazon": 1969.68,
+   "Amazon units": 32.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 1969.68,
+   "year": 2024
+  },
+  {
+   "month": "2024-11",
+   "Amazon": 22281.12,
+   "Amazon units": 388.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 22281.12,
+   "year": 2024
+  },
+  {
+   "month": "2024-12",
+   "Amazon": 36040.22,
+   "Amazon units": 684.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 36040.22,
+   "year": 2024
+  },
+  {
+   "month": "2025-01",
+   "Amazon": 6523.62,
+   "Amazon units": 142.0,
+   "Walmart (NetSuite)": 39.98,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 6563.6,
+   "year": 2025
+  },
+  {
+   "month": "2025-02",
+   "Amazon": 712.85,
+   "Amazon units": 15.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 712.85,
+   "year": 2025
+  },
+  {
+   "month": "2025-03",
+   "Amazon": 289.94,
+   "Amazon units": 6.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 289.94,
+   "year": 2025
+  },
+  {
+   "month": "2025-04",
+   "Amazon": 225.95,
+   "Amazon units": 6.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 225.95,
+   "year": 2025
+  },
+  {
+   "month": "2025-05",
+   "Amazon": 112.97,
+   "Amazon units": 3.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 112.97,
+   "year": 2025
+  },
+  {
+   "month": "2025-06",
+   "Amazon": 171.95,
+   "Amazon units": 5.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 171.95,
+   "year": 2025
+  },
+  {
+   "month": "2025-07",
+   "Amazon": 208.95,
+   "Amazon units": 5.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 208.95,
+   "year": 2025
+  },
+  {
+   "month": "2025-08",
+   "Amazon": 173.95,
+   "Amazon units": 5.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 173.95,
+   "year": 2025
+  },
+  {
+   "month": "2025-09",
+   "Amazon": 583.83,
+   "Amazon units": 18.0,
+   "Walmart (NetSuite)": 99.99,
+   "Wix.com (NetSuite)": 3508.83,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 4192.65,
+   "year": 2025
+  },
+  {
+   "month": "2025-10",
+   "Amazon": 8172.24,
+   "Amazon units": 179.0,
+   "Walmart (NetSuite)": 439.94,
+   "Wix.com (NetSuite)": 569.81,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 9181.99,
+   "year": 2025
+  },
+  {
+   "month": "2025-11",
+   "Amazon": 37886.45,
+   "Amazon units": 758.0,
+   "Walmart (NetSuite)": 1734.74,
+   "Wix.com (NetSuite)": 3023.84,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 42645.03,
+   "year": 2025
+  },
+  {
+   "month": "2025-12",
+   "Amazon": 31032.36,
+   "Amazon units": 964.0,
+   "Walmart (NetSuite)": 489.85,
+   "Wix.com (NetSuite)": 1199.52,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 32721.73,
+   "year": 2025
+  },
+  {
+   "month": "2026-01",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-02",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-03",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-04",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-05",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-06",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-07",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-08",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-09",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "TikTok units": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 0.0,
+   "year": 2026
+  },
+  {
+   "month": "2026-10",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 20537.63,
+   "TikTok units": 377.0,
+   "Walmart (system)": 729.89,
+   "Total": 21267.52,
+   "year": 2026
+  },
+  {
+   "month": "2026-11",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 78307.57,
+   "TikTok units": 1860.0,
+   "Walmart (system)": 8020.42,
+   "Total": 86327.99,
+   "year": 2026
+  },
+  {
+   "month": "2026-12",
+   "Amazon": 0.0,
+   "Amazon units": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 14287.36,
+   "TikTok units": 504.0,
+   "Walmart (system)": 5203.29,
+   "Total": 19490.65,
+   "year": 2026
+  }
+ ],
+ "P04 Q4 by channel": [
+  {
+   "year": 2024,
+   "Amazon": 60291.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 60291.0
+  },
+  {
+   "year": 2025,
+   "Amazon": 77091.0,
+   "Walmart (NetSuite)": 2665.0,
+   "Wix.com (NetSuite)": 4793.0,
+   "TikTok Shop": 0.0,
+   "Walmart (system)": 0.0,
+   "Total": 84549.0
+  },
+  {
+   "year": 2026,
+   "Amazon": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 113133.0,
+   "Walmart (system)": 13954.0,
+   "Total": 127086.0
+  }
+ ],
+ "P05 Seasonality": [
+  {
+   "year": 2024,
+   "q4_share_amazon": 0.8735541287,
+   "nov_dec_share_amazon": 0.8450155155
+  },
+  {
+   "year": 2025,
+   "q4_share_amazon": 0.8954178091,
+   "nov_dec_share_amazon": 0.8004966835
+  }
+ ],
+ "P06 Growth by category": [
+  {
+   "category": "Santa figurines",
+   "units_2024": 996,
+   "units_2025": 1746,
+   "sales_2024": 53201.1,
+   "sales_2025": 74184.65,
+   "sales_change": 20983.55,
+   "sales_change_pct": 0.39
+  },
+  {
+   "category": "Inflatables",
+   "units_2024": 138,
+   "units_2025": 63,
+   "sales_2024": 12628.64,
+   "sales_2025": 5559.38,
+   "sales_change": -7069.26,
+   "sales_change_pct": -0.56
+  },
+  {
+   "category": "Plush & music",
+   "units_2024": 0,
+   "units_2025": 178,
+   "sales_2024": 0.0,
+   "sales_2025": 4468.22,
+   "sales_change": 4468.22,
+   "sales_change_pct": null
+  },
+  {
+   "category": "Ornaments",
+   "units_2024": 178,
+   "units_2025": 119,
+   "sales_2024": 3188.33,
+   "sales_2025": 1882.81,
+   "sales_change": -1305.52,
+   "sales_change_pct": -0.41
+  }
+ ],
+ "P07 Growth by theme": [
+  {
+   "theme": "Cuban",
+   "units_2024": 610,
+   "units_2025": 533,
+   "sales_2024": 35374.07,
+   "sales_2025": 26928.72,
+   "sales_change": -8445.35,
+   "sales_change_pct": -0.24
+  },
+  {
+   "theme": "Puerto Rican",
+   "units_2024": 294,
+   "units_2025": 357,
+   "sales_2024": 14717.06,
+   "sales_2025": 17796.44,
+   "sales_change": 3079.38,
+   "sales_change_pct": 0.21
+  },
+  {
+   "theme": "Abuela",
+   "units_2024": 0,
+   "units_2025": 342,
+   "sales_2024": 0.0,
+   "sales_2025": 10756.58,
+   "sales_change": 10756.58,
+   "sales_change_pct": null
+  },
+  {
+   "theme": "Colombian",
+   "units_2024": 184,
+   "units_2025": 163,
+   "sales_2024": 9058.16,
+   "sales_2025": 7798.38,
+   "sales_change": -1259.78,
+   "sales_change_pct": -0.14
+  },
+  {
+   "theme": "Mexican",
+   "units_2024": 76,
+   "units_2025": 196,
+   "sales_2024": 3579.25,
+   "sales_2025": 7633.05,
+   "sales_change": 4053.8,
+   "sales_change_pct": 1.13
+  },
+  {
+   "theme": "Other",
+   "units_2024": 19,
+   "units_2025": 256,
+   "sales_2024": 758.81,
+   "sales_2025": 6763.45,
+   "sales_change": 6004.64,
+   "sales_change_pct": 7.91
+  },
+  {
+   "theme": "Argentinian",
+   "units_2024": 19,
+   "units_2025": 132,
+   "sales_2024": 898.81,
+   "sales_2025": 4288.7,
+   "sales_change": 3389.89,
+   "sales_change_pct": 3.77
+  },
+  {
+   "theme": "Dominican",
+   "units_2024": 45,
+   "units_2025": 108,
+   "sales_2024": 1977.55,
+   "sales_2025": 3409.92,
+   "sales_change": 1432.37,
+   "sales_change_pct": 0.72
+  },
+  {
+   "theme": "Venezuelan",
+   "units_2024": 65,
+   "units_2025": 19,
+   "sales_2024": 2654.36,
+   "sales_2025": 719.82,
+   "sales_change": -1934.54,
+   "sales_change_pct": -0.73
+  }
+ ],
+ "P08 SKU movers": [
+  {
+   "sku_base": "XMAS-7702",
+   "units_2024": 294,
+   "units_2025": 357,
+   "sales_2024": 14717.06,
+   "sales_2025": 17796.44,
+   "sales_change": 3079.38,
+   "sales_change_pct": 0.21,
+   "product": "Christmas Decor Puerto Rican Santa 18 Inch, Boricua Santa Claus Collec",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-7620",
+   "units_2024": 119,
+   "units_2025": 145,
+   "sales_2024": 11158.85,
+   "sales_2025": 11438.57,
+   "sales_change": 279.72,
+   "sales_change_pct": 0.03,
+   "product": "Cuban Santa Claus, 34 Inch Santa Cubano, Christmas Decor Santa Claus C",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-7625",
+   "units_2024": 0,
+   "units_2025": 342,
+   "sales_2024": 0.0,
+   "sales_2025": 10756.58,
+   "sales_change": 10756.58,
+   "sales_change_pct": null,
+   "product": "Christmas Decor Abuela Santa Claus, 18 Inch Abuela Santa, Santa Claus ",
+   "status": "New in 2025"
+  },
+  {
+   "sku_base": "XMAS-7624",
+   "units_2024": 184,
+   "units_2025": 163,
+   "sales_2024": 9058.16,
+   "sales_2025": 7798.38,
+   "sales_change": -1259.78,
+   "sales_change_pct": -0.14,
+   "product": "Christmas Decor Colombian Santa 18 Inch, Santa Colombiano Decoracion d",
+   "status": "Declining"
+  },
+  {
+   "sku_base": "XMAS-7623",
+   "units_2024": 76,
+   "units_2025": 196,
+   "sales_2024": 3579.25,
+   "sales_2025": 7633.05,
+   "sales_change": 4053.8,
+   "sales_change_pct": 1.13,
+   "product": "Christmas Decor Mariachi Santa 18 Inch, Mexican Santa Claus Collectibl",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-1307",
+   "units_2024": 138,
+   "units_2025": 63,
+   "sales_2024": 12628.64,
+   "sales_2025": 5559.38,
+   "sales_change": -7069.26,
+   "sales_change_pct": -0.56,
+   "product": "Inflatable Cuban Santa 6FT, Outdoor Santa Cubano Inflable Grande con C",
+   "status": "Declining"
+  },
+  {
+   "sku_base": "XMAS-8028",
+   "units_2024": 166,
+   "units_2025": 132,
+   "sales_2024": 7798.34,
+   "sales_2025": 5418.7,
+   "sales_change": -2379.64,
+   "sales_change_pct": -0.31,
+   "product": "Christmas Decor Cuban Santa Claus, 18 Inch Santa Cubano, Santa Claus C",
+   "status": "Declining"
+  },
+  {
+   "sku_base": "XMAS-8220",
+   "units_2024": 0,
+   "units_2025": 178,
+   "sales_2024": 0.0,
+   "sales_2025": 4468.22,
+   "sales_change": 4468.22,
+   "sales_change_pct": null,
+   "product": "Christmas Burrito Sabanero Singing & Dancing Plush Donkey, Peluche Mus",
+   "status": "New in 2025"
+  },
+  {
+   "sku_base": "XMAS-7908",
+   "units_2024": 19,
+   "units_2025": 132,
+   "sales_2024": 898.81,
+   "sales_2025": 4288.7,
+   "sales_change": 3389.89,
+   "sales_change_pct": 3.77,
+   "product": "Christmas Decor Argentinian Santa Claus Figurine 18 inch, Santa Argent",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-8006",
+   "units_2024": 45,
+   "units_2025": 108,
+   "sales_2024": 1977.55,
+   "sales_2025": 3409.92,
+   "sales_change": 1432.37,
+   "sales_change_pct": 0.72,
+   "product": "Christmas Decor Dominican Santa Claus Figurine 18 inch, Santa Claus Do",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-7906",
+   "units_2024": 0,
+   "units_2025": 79,
+   "sales_2024": 0.0,
+   "sales_2025": 2689.21,
+   "sales_change": 2689.21,
+   "sales_change_pct": null,
+   "product": "Christmas Decor Cuban Santa Claus, 18 Inch Santa Cubano, Santa Claus C",
+   "status": "New in 2025"
+  },
+  {
+   "sku_base": "XMAS-1322B",
+   "units_2024": 73,
+   "units_2025": 114,
+   "sales_2024": 1315.27,
+   "sales_2025": 1822.86,
+   "sales_change": 507.59,
+   "sales_change_pct": 0.39,
+   "product": "Cuban Theme Glass Ornament 3PC Set, Chirstmas Hanging Ornaments, Domin",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-8027",
+   "units_2024": 7,
+   "units_2025": 52,
+   "sales_2024": 269.93,
+   "sales_2025": 1589.48,
+   "sales_change": 1319.55,
+   "sales_change_pct": 4.89,
+   "product": "Christmas Decor Camouflage Santa Claus Figurine 18 inch, Christmas Dec",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-7703",
+   "units_2024": 65,
+   "units_2025": 19,
+   "sales_2024": 2654.36,
+   "sales_2025": 719.82,
+   "sales_change": -1934.54,
+   "sales_change_pct": -0.73,
+   "product": "Christmas Decor Venezuelan Santa 18 Inch, Santa Claus Venezolano Colle",
+   "status": "Declining"
+  },
+  {
+   "sku_base": "XMAS-7907",
+   "units_2024": 12,
+   "units_2025": 21,
+   "sales_2024": 488.88,
+   "sales_2025": 645.8,
+   "sales_change": 156.92,
+   "sales_change_pct": 0.32,
+   "product": "Christmas Decor Miami Soccer Player Santa Claus Figurine 18 inches, Fú",
+   "status": "Growing"
+  },
+  {
+   "sku_base": "XMAS-7928",
+   "units_2024": 0,
+   "units_2025": 4,
+   "sales_2024": 0.0,
+   "sales_2025": 47.96,
+   "sales_change": 47.96,
+   "sales_change_pct": null,
+   "product": "Nativity Ornaments Set of 2, Pesebre Glass Ornaments, Holy Family Glas",
+   "status": "New in 2025"
+  },
+  {
+   "sku_base": "XMAS-7927",
+   "units_2024": 0,
+   "units_2025": 1,
+   "sales_2024": 0.0,
+   "sales_2025": 11.99,
+   "sales_change": 11.99,
+   "sales_change_pct": null,
+   "product": "Nativity Ornaments Set of 2, Pesebre Glass Ornaments, Holy Family Glas",
+   "status": "New in 2025"
+  },
+  {
+   "sku_base": "XMAS-1322",
+   "units_2024": 105,
+   "units_2025": 0,
+   "sales_2024": 1873.06,
+   "sales_2025": 0.0,
+   "sales_change": -1873.06,
+   "sales_change_pct": -1.0,
+   "product": "Cuban Theme Glass Ornament 3PC Set, Chirstmas Hanging Ornaments, Domin",
+   "status": "None in 2025"
+  },
+  {
+   "sku_base": "XMAS-1184",
+   "units_2024": 9,
+   "units_2025": 0,
+   "sales_2024": 599.91,
+   "sales_2025": 0.0,
+   "sales_change": -599.91,
+   "sales_change_pct": -1.0,
+   "product": "Cuban Abuela Santa Claus 34\" Collectible Figurine with Coffee Maker Gr",
+   "status": "None in 2025"
+  }
+ ],
+ "P09 Top sellers 2024": [
+  {
+   "sku_base": "XMAS-7702",
+   "product": "Christmas Decor Puerto Rican Santa 18 Inch, Boricua Santa Claus Collec",
+   "units_2024": 294,
+   "sales_2024": 14717.06
+  },
+  {
+   "sku_base": "XMAS-1307",
+   "product": "Inflatable Cuban Santa 6FT, Outdoor Santa Cubano Inflable Grande con C",
+   "units_2024": 138,
+   "sales_2024": 12628.64
+  },
+  {
+   "sku_base": "XMAS-7620",
+   "product": "Cuban Santa Claus, 34 Inch Santa Cubano, Christmas Decor Santa Claus C",
+   "units_2024": 119,
+   "sales_2024": 11158.85
+  },
+  {
+   "sku_base": "XMAS-7624",
+   "product": "Christmas Decor Colombian Santa 18 Inch, Santa Colombiano Decoracion d",
+   "units_2024": 184,
+   "sales_2024": 9058.16
+  },
+  {
+   "sku_base": "XMAS-8028",
+   "product": "Christmas Decor Cuban Santa Claus, 18 Inch Santa Cubano, Santa Claus C",
+   "units_2024": 166,
+   "sales_2024": 7798.34
+  },
+  {
+   "sku_base": "XMAS-7623",
+   "product": "Christmas Decor Mariachi Santa 18 Inch, Mexican Santa Claus Collectibl",
+   "units_2024": 76,
+   "sales_2024": 3579.25
+  },
+  {
+   "sku_base": "XMAS-7703",
+   "product": "Christmas Decor Venezuelan Santa 18 Inch, Santa Claus Venezolano Colle",
+   "units_2024": 65,
+   "sales_2024": 2654.36
+  },
+  {
+   "sku_base": "XMAS-8006",
+   "product": "Christmas Decor Dominican Santa Claus Figurine 18 inch, Santa Claus Do",
+   "units_2024": 45,
+   "sales_2024": 1977.55
+  },
+  {
+   "sku_base": "XMAS-1322",
+   "product": "Cuban Theme Glass Ornament 3PC Set, Chirstmas Hanging Ornaments, Domin",
+   "units_2024": 105,
+   "sales_2024": 1873.06
+  },
+  {
+   "sku_base": "XMAS-1322B",
+   "product": "Cuban Theme Glass Ornament 3PC Set, Chirstmas Hanging Ornaments, Domin",
+   "units_2024": 73,
+   "sales_2024": 1315.27
+  }
+ ],
+ "P09 Top sellers 2025": [
+  {
+   "sku_base": "XMAS-7702",
+   "product": "Christmas Decor Puerto Rican Santa 18 Inch, Boricua Santa Claus Collec",
+   "units_2025": 357,
+   "sales_2025": 17796.44
+  },
+  {
+   "sku_base": "XMAS-7620",
+   "product": "Cuban Santa Claus, 34 Inch Santa Cubano, Christmas Decor Santa Claus C",
+   "units_2025": 145,
+   "sales_2025": 11438.57
+  },
+  {
+   "sku_base": "XMAS-7625",
+   "product": "Christmas Decor Abuela Santa Claus, 18 Inch Abuela Santa, Santa Claus ",
+   "units_2025": 342,
+   "sales_2025": 10756.58
+  },
+  {
+   "sku_base": "XMAS-7624",
+   "product": "Christmas Decor Colombian Santa 18 Inch, Santa Colombiano Decoracion d",
+   "units_2025": 163,
+   "sales_2025": 7798.38
+  },
+  {
+   "sku_base": "XMAS-7623",
+   "product": "Christmas Decor Mariachi Santa 18 Inch, Mexican Santa Claus Collectibl",
+   "units_2025": 196,
+   "sales_2025": 7633.05
+  },
+  {
+   "sku_base": "XMAS-1307",
+   "product": "Inflatable Cuban Santa 6FT, Outdoor Santa Cubano Inflable Grande con C",
+   "units_2025": 63,
+   "sales_2025": 5559.38
+  },
+  {
+   "sku_base": "XMAS-8028",
+   "product": "Christmas Decor Cuban Santa Claus, 18 Inch Santa Cubano, Santa Claus C",
+   "units_2025": 132,
+   "sales_2025": 5418.7
+  },
+  {
+   "sku_base": "XMAS-8220",
+   "product": "Christmas Burrito Sabanero Singing & Dancing Plush Donkey, Peluche Mus",
+   "units_2025": 178,
+   "sales_2025": 4468.22
+  },
+  {
+   "sku_base": "XMAS-7908",
+   "product": "Christmas Decor Argentinian Santa Claus Figurine 18 inch, Santa Argent",
+   "units_2025": 132,
+   "sales_2025": 4288.7
+  },
+  {
+   "sku_base": "XMAS-8006",
+   "product": "Christmas Decor Dominican Santa Claus Figurine 18 inch, Santa Claus Do",
+   "units_2025": 108,
+   "sales_2025": 3409.92
+  }
+ ],
+ "P09 Top sellers TikTok 26": [
+  {
+   "sku_n": "XMAS-8895",
+   "units": 437,
+   "gmv": 31163.74,
+   "product": "Puerto Rico Inflatable Santa Claus with LED Lights, Christmas Decor",
+   "category": "Inflatables"
+  },
+  {
+   "sku_n": "XMAS-7702",
+   "units": 608,
+   "gmv": 28813.63,
+   "product": "Puerto Rican Santa Claus Figurine 18 Inch, Santa Claus Puertorriqueño ",
+   "category": "Santa figurines"
+  },
+  {
+   "sku_n": "XMAS-8220",
+   "units": 947,
+   "gmv": 24949.43,
+   "product": "Christmas Burrito Sabanero Singing & Dancing Plush Donkey, Peluche Mus",
+   "category": "Plush & music"
+  },
+  {
+   "sku_n": "XMAS-9072",
+   "units": 131,
+   "gmv": 9426.01,
+   "product": "Puerto Rican Santa Claus Figurine 32 Inch, Boricua Santa",
+   "category": "Santa figurines"
+  },
+  {
+   "sku_n": "XMAS-7623",
+   "units": 157,
+   "gmv": 4721.12,
+   "product": "Mexican Santa Claus Figurine 18 Inch, Santa Claus Mexicano Collectible",
+   "category": "Santa figurines"
+  },
+  {
+   "sku_n": "XMAS-1307",
+   "units": 70,
+   "gmv": 4132.83,
+   "product": "Puerto Rico Inflatable Santa Claus with LED Lights, Christmas Decor",
+   "category": "Inflatables"
+  },
+  {
+   "sku_n": "XMAS-7625",
+   "units": 130,
+   "gmv": 3554.05,
+   "product": "Puerto Rican Santa Claus Figurine 18 Inch, Santa Claus Puertorriqueño ",
+   "category": "Santa figurines"
+  },
+  {
+   "sku_n": "XMAS-7624",
+   "units": 59,
+   "gmv": 1537.56,
+   "product": "Colombian Santa Claus Figurine 18 Inch",
+   "category": "Santa figurines"
+  },
+  {
+   "sku_n": "XMAS-8226",
+   "units": 61,
+   "gmv": 1459.87,
+   "product": "9\" Puerto Rican Christmas Nutcracker with Coquito & Coquí",
+   "category": "Nutcrackers"
+  },
+  {
+   "sku_n": "XMAS-7906",
+   "units": 34,
+   "gmv": 976.72,
+   "product": "Puerto Rican Santa Claus Figurine 18 Inch, Santa Claus Puertorriqueño ",
+   "category": "Santa figurines"
+  }
+ ],
+ "P10 Unit economics": [
+  {
+   "year": 2024,
+   "sales": 69018.07,
+   "units": 1312,
+   "avg_price_per_unit": 52.6052362805,
+   "refunds_pct": 0.0788219665,
+   "selling_fees_pct": 0.1415743732,
+   "fba_fees_pct": 0.0602100291,
+   "net_after_fees_pct": 0.737993398,
+   "cogs_est_pct": 0.2200093496,
+   "contribution_est_pct": 0.5179840484,
+   "contribution_est": 35750.2593107869
+  },
+  {
+   "year": 2025,
+   "sales": 86095.06,
+   "units": 2106,
+   "avg_price_per_unit": 40.8808452042,
+   "refunds_pct": 0.0592243039,
+   "selling_fees_pct": 0.1454629336,
+   "fba_fees_pct": 0.0815741345,
+   "net_after_fees_pct": 0.7421773096,
+   "cogs_est_pct": 0.2398874028,
+   "contribution_est_pct": 0.5022899068,
+   "contribution_est": 43244.6796667322
+  }
+ ],
+ "P11 TikTok 2026": [
+  {
+   "month": "2026-10",
+   "window": "2026-10-01 a 2026-10-31",
+   "orders": 342,
+   "units": 377,
+   "GMV": 20537.63,
+   "cancelled_GMV": 4087.35,
+   "net_GMV": 16450.28,
+   "avg_price_paid_per_unit": 54.4765,
+   "discount_pct_of_list": 0.37
+  },
+  {
+   "month": "2026-11",
+   "window": "2026-11-01 a 2026-11-30",
+   "orders": 1635,
+   "units": 1860,
+   "GMV": 78307.57,
+   "cancelled_GMV": 9177.35,
+   "net_GMV": 69130.22,
+   "avg_price_paid_per_unit": 42.1008,
+   "discount_pct_of_list": 0.3754
+  },
+  {
+   "month": "2026-12",
+   "window": "2026-12-01 a 2026-12-17",
+   "orders": 459,
+   "units": 504,
+   "GMV": 14287.36,
+   "cancelled_GMV": 950.65,
+   "net_GMV": 13336.71,
+   "avg_price_paid_per_unit": 28.3479,
+   "discount_pct_of_list": 0.452
+  }
+ ],
+ "P12 Channel mix": [
+  {
+   "year": 2024,
+   "Amazon": 1.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.0,
+   "Walmart (system)": 0.0
+  },
+  {
+   "year": 2025,
+   "Amazon": 0.8857,
+   "Walmart (NetSuite)": 0.0289,
+   "Wix.com (NetSuite)": 0.0854,
+   "TikTok Shop": 0.0,
+   "Walmart (system)": 0.0
+  },
+  {
+   "year": 2026,
+   "Amazon": 0.0,
+   "Walmart (NetSuite)": 0.0,
+   "Wix.com (NetSuite)": 0.0,
+   "TikTok Shop": 0.8902,
+   "Walmart (system)": 0.1098
+  }
+ ],
+ "P13 Pending": [
+  {
+   "topic": "Amazon 2026",
+   "detail": "No Amazon export for 2026 and no Amazon connection in the system. 2026 totals exclude Amazon.",
+   "owner / next step": "2026 Unified Transaction export"
+  },
+  {
+   "topic": "Amazon Ads / TikTok Ads",
+   "detail": "Ad spend is not included; the TikTok API does not return GMV Max spend.",
+   "owner / next step": "Ads Manager exports"
+  },
+  {
+   "topic": "Prior-year COGS",
+   "detail": "Estimated: units x current landed cost per SKU; SKUs without cost use the average COGS %.",
+   "owner / next step": "Confirm with Finance"
+  },
+  {
+   "topic": "Brand definition",
+   "detail": "Tinsel and Elves = all XMAS SKUs. Nativo, Havana Games and Cook Prep Eat are excluded.",
+   "owner / next step": "Confirm no brand SKU outside XMAS"
+  },
+  {
+   "topic": "Channel definitions",
+   "detail": "Amazon = product sales; TikTok = GMV (after discounts, incl. cancelled); Walmart/Wix 2025 = NetSuite invoices.",
+   "owner / next step": "Stated on slides"
+  },
+  {
+   "topic": "Dec 2026",
+   "detail": "December 2026 is partial: TikTok to Dec 17, Walmart to last sync.",
+   "owner / next step": "Refresh before sending"
+  }
+ ],
+ "yoy": {
+  "amazon_sales": 0.24742820713437075,
+  "total_2024_2025": 0.40835724014025326
+ }
+}
