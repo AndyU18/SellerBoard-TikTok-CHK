@@ -33,6 +33,7 @@ from app.order_profit_api import router as order_profit_router
 from app.order_reconciliation_api import router as order_reconciliation_router
 from app.planner_api import router as planner_router
 from app.price_advice_api import router as price_advice_router
+from app.product_funnel_api import router as product_funnel_router
 from app.purchases_cashflow_api import router as purchases_cashflow_router
 from app.redo_api import router as redo_router
 from app.roles_admin_api import router as roles_admin_router
@@ -111,6 +112,7 @@ app.include_router(season_close_router)
 app.include_router(order_profit_router)
 app.include_router(cancellations_router)
 app.include_router(order_reconciliation_router)
+app.include_router(product_funnel_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)
 app.include_router(settlement_router)

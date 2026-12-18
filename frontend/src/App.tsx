@@ -109,6 +109,7 @@ import { SkuProfit } from '@/pages/SkuProfit'
 import { SeasonForecast } from '@/pages/SeasonForecast'
 import { Cancellations } from '@/pages/Cancellations'
 import { OrderReconciliation } from '@/pages/OrderReconciliation'
+import { ProductFunnel } from '@/pages/ProductFunnel'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
 import { RedoCorrections } from '@/pages/RedoCorrections'
@@ -148,6 +149,7 @@ type Page =
   | 'cashflow'
   | 'reconciliation'
   | 'orderReconciliation'
+  | 'productFunnel'
   | 'ads'
   | 'walmart'
   | 'tiktok'
@@ -235,6 +237,7 @@ const NAV: NavItem[] = [
   { group: t('Creadores y tráfico'), id: 'samples', label: t('Muestras'), icon: <Gift className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'creatives', label: t('Creativos'), icon: <Video className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'funnel', label: t('Embudo'), icon: <Filter className={icon} />, permission: 'profit.view' },
+  { group: t('Creadores y tráfico'), id: 'productFunnel', label: t('Embudo por producto'), icon: <Filter className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'live', label: t('LIVE'), icon: <Radio className={icon} />, permission: 'profit.view' },
   { group: t('Reportes'), id: 'tiktokReport', label: t('Reporte mensual TikTok'), icon: <FileSpreadsheet className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'products', label: t('Productos'), icon: <Package className={icon} />, permission: 'catalog.view' },
@@ -488,6 +491,7 @@ export default function App() {
           {current === 'samples' && <Samples />}
           {current === 'creatives' && <Creatives />}
           {current === 'funnel' && <Funnel />}
+          {current === 'productFunnel' && <ProductFunnel />}
           {current === 'live' && <Live />}
           {current === 'products' && <Products />}
           {current === 'costs' && <Costs />}

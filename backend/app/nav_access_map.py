@@ -79,6 +79,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/pricing/floor": ('nav.pricing',),
     "/api/pricing/min-price": ('nav.minPrice',),
     "/api/pricing/parity": ('nav.pricing',),
+    "/api/product-funnel": ('nav.productFunnel',),
     "/api/products": ('nav.costs', 'nav.products', 'nav.skus',),
     "/api/products/{}/cogs": ('nav.costs', 'nav.products',),
     "/api/products/{}/cogs-history": ('nav.costs',),

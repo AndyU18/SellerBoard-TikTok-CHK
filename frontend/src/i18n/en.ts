@@ -25,6 +25,7 @@ import affiliatePlan from '@/i18n/en-affiliate-plan'
 import distribution from '@/i18n/en-distribution'
 import productInsights from '@/i18n/en-product-insights'
 import orderReconciliation from '@/i18n/en-order-reconciliation'
+import productFunnel from '@/i18n/en-product-funnel'
 import gaps from '@/i18n/en-gaps'
 import backend from '@/i18n/en-backend'
 import lib from '@/i18n/en-lib'
@@ -49,6 +50,7 @@ const en: Record<string, string> = {
   ...distribution,
   ...productInsights,
   ...orderReconciliation,
+  ...productFunnel,
   ...lib,
   ...gaps,
   ...backend,
