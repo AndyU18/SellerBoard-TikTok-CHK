@@ -37,6 +37,7 @@ from app.redo_api import router as redo_router
 from app.roles_admin_api import router as roles_admin_router
 from app.sample_policy_api import router as sample_policy_router
 from app.season_close_api import router as season_close_router
+from app.season_forecast_api import router as season_forecast_router
 from app.settlement_aging_api import router as settlement_aging_router
 from app.settlement_api import router as settlement_router
 from app.simulator_api import router as simulator_router
@@ -109,6 +110,7 @@ app.include_router(season_close_router)
 app.include_router(order_profit_router)
 app.include_router(cancellations_router)
 app.include_router(sku_profit_router)
+app.include_router(season_forecast_router)
 app.include_router(settlement_router)
 app.include_router(creator_profit_router)
 app.include_router(simulator_router)

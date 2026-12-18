@@ -106,6 +106,7 @@ import { VisualAnalysis } from '@/pages/VisualAnalysis'
 import { WalmartHub } from '@/pages/WalmartHub'
 import { OrderProfit } from '@/pages/OrderProfit'
 import { SkuProfit } from '@/pages/SkuProfit'
+import { SeasonForecast } from '@/pages/SeasonForecast'
 import { Cancellations } from '@/pages/Cancellations'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
@@ -173,6 +174,7 @@ type Page =
   | 'reorder'
   | 'planner'
   | 'distribution'
+  | 'seasonForecast'
   | 'samples'
   | 'creatives'
   | 'funnel'
@@ -212,6 +214,7 @@ const NAV: NavItem[] = [
   { group: t('Operación'), id: 'reorder', label: t('Reposición'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'planner', label: t('Planificador de inventario'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'distribution', label: t('Distribución de inventario'), icon: <Boxes className={icon} />, permission: 'profit.view' },
+  { group: t('Operación'), id: 'seasonForecast', label: t('Pronóstico de temporada'), icon: <TrendingUp className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'logistics', label: t('Logística'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'returns', label: t('Devoluciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'dayparting', label: t('Horas pico'), icon: <Clock className={icon} />, permission: 'profit.view' },
@@ -462,6 +465,7 @@ export default function App() {
           {current === 'minPrice' && <MinPrice onNavigate={navigate} />}
           {current === 'orderProfit' && <OrderProfit />}
           {current === 'skuProfit' && <SkuProfit />}
+          {current === 'seasonForecast' && <SeasonForecast />}
           {current === 'cancellations' && <Cancellations />}
           {current === 'simulator' && <Simulator />}
           {current === 'settlements' && <SettlementBreakdown />}

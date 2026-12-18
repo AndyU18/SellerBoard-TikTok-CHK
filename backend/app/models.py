@@ -506,6 +506,24 @@ class DistributionPlan(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
+class SalesHistory(Base):
+    """Ventas históricas por año, mes, canal y SKU de temporadas sin datos en el sistema (Amazon y NetSuite 2024-2025).
+
+    Alimenta el pronóstico de temporada; las ventas actuales salen de order_line. Ver ..._sales_history.sql."""
+
+    __tablename__ = "sales_history"
+    __table_args__ = (UniqueConstraint("year", "month", "channel", "sku"), {"schema": "ops"})
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    year: Mapped[int]
+    month: Mapped[int]
+    channel: Mapped[str] = mapped_column(String)
+    sku: Mapped[str] = mapped_column(String, index=True)
+    units: Mapped[int]
+    sales: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    source: Mapped[str | None] = mapped_column(String)
+
+
 class Goal(Base):
     """Meta mensual (ventas, utilidad o unidades), global o de un canal."""
 

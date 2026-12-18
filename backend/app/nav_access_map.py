@@ -108,6 +108,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/roles/{}/permissions": ('nav.users',),
     "/api/samples": ('nav.samples', 'nav.tiktok.samples',),
     "/api/samples/policy": ('nav.sampleStrategy', 'nav.tiktok.sampleStrategy',),
+    "/api/season-forecast": ('nav.seasonForecast',),
     "/api/security/credentials": ('nav.security',),
     "/api/security/overview": ('nav.security',),
     "/api/security/rotation": ('nav.security',),
