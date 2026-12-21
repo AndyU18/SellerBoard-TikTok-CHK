@@ -344,6 +344,130 @@ export interface BacktestResponse {
   today: string
 }
 
+// --- Laboratorio: punto óptimo, casos extremos y variables por canal ---
+export type Objective = 'mean' | 'p10'
+
+export interface OptimizeBody extends SimulateBody {
+  objective?: Objective
+  max_p_loss?: number
+  min_p_deadline?: number
+}
+
+export interface LotCell {
+  units: number
+  profit_mean: number
+  profit_p10: number
+  p_loss: number
+  p_sold_deadline: number
+  leftover_mean: number
+  lost_mean: number
+  capital: number
+  sellout_p50: string | null
+}
+
+export interface OptPoint extends LotCell {
+  price_factor: number
+  ads_factor: number
+  price: number
+  ads_budget: number
+  feasible: boolean
+}
+
+export interface PriceCurveRow {
+  factor: number
+  price: number
+  demand: number
+  margin: number
+  profit: number
+  elasticity: number | null
+}
+
+export interface AdsCurveRow {
+  factor: number
+  budget: number
+  demand: number
+  margin: number
+  profit: number
+  elasticity: number | null
+  marginal_return: number | null
+  extra_units_per_dollar: number | null
+}
+
+export interface OptimizeResponse {
+  objective: Objective
+  constraints: { max_p_loss: number; min_p_deadline: number }
+  n_sims: number
+  scope: string
+  channel: string | null
+  units: number
+  best: OptPoint & { by_channel: { channel: string; price: number; ads_budget: number }[] }
+  current: OptPoint
+  gain_mean: number
+  gain_p10: number
+  lot_at_edge: boolean
+  price_at_edge: boolean
+  ads_at_edge: boolean
+  any_feasible: boolean
+  top: OptPoint[]
+  grid: OptPoint[]
+  refined: OptPoint[]
+  curves: { price: PriceCurveRow[]; ads: AdsCurveRow[]; best_price_factor: number; best_ads_factor: number }
+}
+
+export type StressParam =
+  | 'level'
+  | 'elasticity'
+  | 'ads_beta'
+  | 'organic_share'
+  | 'sigma'
+  | 'dispersion'
+  | 'price'
+  | 'ads'
+  | 'refunds'
+  | 'cost'
+  | 'corr'
+
+export interface StressCase {
+  id: number
+  kind: 'baseline' | 'single' | 'collapse' | 'boom' | 'mixed'
+  param: StressParam | null
+  side: 'low' | 'high' | null
+  values: Record<StressParam, number>
+  severity: Record<StressParam, number>
+  demand: number
+  metrics: LotCell
+}
+
+export interface StressResponse {
+  n_cases: number
+  n_sims: number
+  units: number
+  scope: string
+  channel: string | null
+  ranges: Partial<Record<StressParam, [number, number]>>
+  neutral: Partial<Record<StressParam, number>>
+  cases: StressCase[]
+  summary: {
+    profit: { worst: number; p5: number; p25: number; p50: number; p75: number; p95: number; best: number }
+    share_losing: number
+    share_sold_by_deadline: number
+    worst_case: number
+    best_case: number
+  }
+  drivers: { param: StressParam; corr: number }[]
+  by_size: { units: number; profit_mean: number; profit_p10: number; profit_worst: number; share_losing: number; p_sold_deadline: number; current: boolean }[]
+  robust: { max_mean_units: number; max_p10_units: number; min_losing_units: number }
+}
+
+export type VariableUnit = 'units' | 'usd' | 'pct' | 'per_day' | 'ratio' | 'count' | 'year' | 'date' | 'flag' | 'text'
+
+export interface VariablesResponse {
+  scope: string
+  columns: string[]
+  variables: { key: string; group: 'demand' | 'economics' | 'response' | 'ads' | 'history'; unit: VariableUnit; values: Record<string, string | number | boolean | null> }[]
+  today: string
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -353,6 +477,11 @@ export const inventorySimulator = {
       parse<DefaultsResponse>(r),
     ),
   backtest: () => authFetch(`${BASE}/backtest`).then((r) => parse<BacktestResponse>(r)),
+  variables: (sku: string) => authFetch(`${BASE}/variables?sku=${encodeURIComponent(sku)}`).then((r) => parse<VariablesResponse>(r)),
+  optimize: (body: OptimizeBody) =>
+    authFetch(`${BASE}/optimize`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<OptimizeResponse>(r)),
+  stress: (body: SimulateBody & { cases?: number }) =>
+    authFetch(`${BASE}/stress`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<StressResponse>(r)),
   run: (body: SimulateBody) =>
     authFetch(`${BASE}/run`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) =>
       parse<SimulationResponse>(r),

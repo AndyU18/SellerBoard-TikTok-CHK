@@ -554,3 +554,26 @@ async def report_for(
     report["channel"] = channel
     report["channels"] = channel_list(rows)
     return report
+
+
+async def prepare_run(
+    session: AsyncSession,
+    *,
+    sku: str,
+    channel: str | None,
+    params: dict[str, Any],
+    channel_inputs: dict[str, dict[str, Any]] | None = None,
+    channel_corr: float = 0.5,
+    growth_damping: float = DEFAULT_GROWTH_DAMPING,
+    today: date | None = None,
+) -> tuple[dict[str, Any], SimParams | None]:
+    """Calibración y parámetros listos para simular en la vista elegida (los usan el optimizador y las pruebas de
+    estrés). Si algo falla devuelve ({"error": código}, None)."""
+    today = today or datetime.now(UTC).date()
+    rows, ads = await load_history(session)
+    cal = _calibrate(rows, ads, sku, channel, today, growth_damping)
+    if "error" in cal:
+        return cal, None
+    if channel == ALL:
+        return cal, params_to_multi(cal, params, channel_inputs or {}, channel_corr)
+    return cal, params_to_sim(cal, params)

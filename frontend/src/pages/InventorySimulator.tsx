@@ -16,6 +16,7 @@ import {
   inventorySimulator,
   MIX,
   type ChannelInput,
+  type OptimizeResponse,
   type CheckpointKey,
   type SimulateBody,
   type SimulationResponse,
@@ -24,6 +25,7 @@ import {
 } from '@/lib/inventorySimulator'
 import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
+import { SimulatorLab } from '@/components/inventory/SimulatorLab'
 import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { dl, t } from '@/i18n'
 
@@ -190,7 +192,7 @@ export function InventorySimulator() {
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
   const [channel, setChannel] = useState<string>(ALL_CHANNELS) // suma de canales, un canal o la mezcla de siempre
-  const [view, setView] = useState<'simulate' | 'backtest'>('simulate')
+  const [view, setView] = useState<'simulate' | 'backtest' | 'lab'>('simulate')
   const [backtestOpened, setBacktestOpened] = useState(false) // la prueba tarda unos segundos: solo se corre al abrirla
 
   const defs = useAsync(() => inventorySimulator.defaults(sku ?? ALL, channel === MIX ? undefined : channel), [sku, channel])
@@ -282,7 +284,7 @@ export function InventorySimulator() {
     }
   }
 
-  const openView = (v: 'simulate' | 'backtest') => {
+  const openView = (v: 'simulate' | 'backtest' | 'lab') => {
     setView(v)
     if (v === 'backtest') setBacktestOpened(true)
   }
@@ -294,6 +296,23 @@ export function InventorySimulator() {
       ...f,
       ...(v.sigma != null ? { sigma: toPct(v.sigma) } : {}),
       ...(v.damping != null && cal ? { growth: toPct(observed * v.damping) } : {}),
+    }))
+    setSim((s) => ({ ...s, data: null, error: null }))
+    setView('simulate')
+  }
+
+  // el punto óptimo (lote, precio y anuncios) pasa al formulario; en la suma de canales, a cada canal
+  const applyOptimum = (best: OptimizeResponse['best']) => {
+    setForm((f) => ({
+      ...f,
+      units: String(best.units),
+      ...(summing ? {} : { price: best.price.toFixed(2), ads: String(Math.round(best.ads_budget)) }),
+      chan: Object.fromEntries(
+        Object.entries(f.chan).map(([c, v]) => {
+          const o = best.by_channel.find((x) => x.channel === c)
+          return [c, o ? { ...v, price: o.price.toFixed(2), ads: String(Math.round(o.ads_budget)) } : v]
+        }),
+      ),
     }))
     setSim((s) => ({ ...s, data: null, error: null }))
     setView('simulate')
@@ -332,6 +351,13 @@ export function InventorySimulator() {
         <Button role="tab" aria-selected={view === 'backtest'} size="sm" variant={view === 'backtest' ? 'default' : 'outline'} onClick={() => openView('backtest')}>
           {t('Confiabilidad del modelo')}
         </Button>
+        <Button role="tab" aria-selected={view === 'lab'} size="sm" variant={view === 'lab' ? 'default' : 'outline'} onClick={() => openView('lab')}>
+          {t('Laboratorio')}
+        </Button>
+      </div>
+
+      <div hidden={view !== 'lab'}>
+        <SimulatorLab body={body} sku={sku ?? ALL} onApply={applyOptimum} />
       </div>
 
       {backtestOpened && (

@@ -780,3 +780,125 @@ async def test_export_has_a_channel_sheet_in_both_languages(maker_channels):
     wb_en = load_workbook(io.BytesIO(en.content))
     assert "Por canal" in wb_es.sheetnames and "By channel" in wb_en.sheetnames
     assert wb_en["By channel"].max_row >= 5
+
+
+# ----------------------------------------------------------------------------------------------- laboratorio
+import app.inventory_simulator_lab as lab
+
+
+def test_cases_cover_baseline_extremes_storms_and_are_reproducible():
+    cal = calibrated()
+    p = params(cal)
+    a, b = lab.build_cases(p, 100, 7), lab.build_cases(p, 100, 7)
+    assert len(a) == 100 and [c["values"] for c in a] == [c["values"] for c in b]
+    kinds = [c["kind"] for c in a]
+    assert kinds[0] == "baseline" and {"single", "collapse", "boom", "mixed"} <= set(
+        kinds
+    )
+    assert "corr" not in a[0]["values"]  # solo existe en la suma de canales
+    lows = {c["param"] for c in a if c["kind"] == "single" and c["side"] == "low"}
+    assert lows == set(lab.STRESS_RANGES) - {"corr"}
+    for c in a:
+        for k, v in c["values"].items():
+            lo, hi = lab.STRESS_RANGES[k]
+            assert (
+                min(lo, a[0]["values"][k]) - 1e-9
+                <= v
+                <= max(hi, a[0]["values"][k]) + 1e-9
+            )
+    assert len(lab.build_cases(p, 20, 7)) == 20
+
+
+def test_response_curves_show_negative_price_elasticity_and_diminishing_ads():
+    cal = calibrated()
+    p = params(cal, ads_budget=5000.0)
+    curves = lab.response_curves(cal, p, 5000.0)
+    demands = [r["demand"] for r in curves["price"]]
+    assert demands == sorted(demands, reverse=True)  # más precio, menos demanda
+    assert all(
+        r["elasticity"] < 0 for r in curves["price"] if r["elasticity"] is not None
+    )
+    ads = curves["ads"]
+    assert ads[0]["budget"] == 0 and [r["demand"] for r in ads] == sorted(
+        r["demand"] for r in ads
+    )
+    returns = [r["marginal_return"] for r in ads if r["marginal_return"] is not None]
+    assert returns[0] > returns[-1]  # rendimientos decrecientes
+
+
+def test_optimizer_beats_or_matches_the_current_plan_and_respects_constraints():
+    cal = calibrated()
+    p = params(cal, units=300, n_sims=200)
+    out = lab.optimize(cal, p)
+    assert out["gain_mean"] >= -1e-6 and out["best"]["feasible"]
+    assert len(out["grid"]) == len(lab.OPT_PRICE_STEPS) * len(lab.OPT_ADS_STEPS)
+    assert {"price_at_edge", "ads_at_edge", "lot_at_edge", "curves"} <= set(out)
+    tight = lab.optimize(cal, p, min_p_deadline=1.01)  # imposible
+    assert tight["any_feasible"] is False and tight["best"]["feasible"] is False
+    safe = lab.optimize(cal, p, objective="p10")
+    assert safe["best"]["profit_p10"] >= out["best"]["profit_p10"] - 1e-6
+
+
+def test_stress_summarises_drivers_and_a_robust_lot():
+    cal = calibrated()
+    p = params(cal, units=300, n_sims=200)
+    out = lab.stress(cal, p, 40)
+    assert (
+        out["n_cases"] == 40
+        and out["summary"]["profit"]["worst"] <= out["summary"]["profit"]["best"]
+    )
+    corrs = [abs(d["corr"]) for d in out["drivers"]]
+    assert corrs and corrs == sorted(corrs, reverse=True)
+    assert abs(out["drivers"][0]["corr"]) <= 1
+    assert out["robust"]["max_p10_units"] in {x["units"] for x in out["by_size"]}
+    assert sum(1 for x in out["by_size"] if x["current"]) == 1
+    assert out == lab.stress(cal, p, 40)  # determinista
+
+
+@pytest.mark.asyncio
+async def test_lab_endpoints_by_channel_and_in_sum(maker_channels):
+    base = {**RUN, "n_sims": 200}
+    async with _client(maker_channels) as c:
+        opt = await c.post(
+            "/api/inventory-simulator/optimize", json={**base, "channel": "ALL"}
+        )
+        opt1 = await c.post(
+            "/api/inventory-simulator/optimize",
+            json={**base, "channel": "amazon", "objective": "p10"},
+        )
+        st = await c.post(
+            "/api/inventory-simulator/stress",
+            json={**base, "channel": "ALL", "cases": 30},
+        )
+        bad = await c.post("/api/inventory-simulator/stress", json={**base, "cases": 5})
+        bad_obj = await c.post(
+            "/api/inventory-simulator/optimize", json={**base, "objective": "x"}
+        )
+        nope = await c.post(
+            "/api/inventory-simulator/optimize", json={**base, "channel": "nope"}
+        )
+        var = await c.get(
+            "/api/inventory-simulator/variables", params={"sku": "XMAS-1"}
+        )
+        var404 = await c.get(
+            "/api/inventory-simulator/variables", params={"sku": "NOPE"}
+        )
+    assert opt.status_code == opt1.status_code == st.status_code == 200
+    assert {x["channel"] for x in opt.json()["best"]["by_channel"]} == {
+        "amazon",
+        "tiktok_shop",
+    }
+    assert (
+        opt1.json()["channel"] == "amazon" and opt1.json()["best"]["by_channel"] == []
+    )
+    assert "corr" in st.json()["ranges"] and st.json()["n_cases"] == 30
+    assert (
+        bad.status_code == bad_obj.status_code == 422
+        and nope.status_code == var404.status_code == 404
+    )
+    body = var.json()
+    assert body["columns"] == ["ALL", "amazon", "tiktok_shop"]
+    margin = next(v for v in body["variables"] if v["key"] == "unit_margin")["values"]
+    assert margin["tiktok_shop"] != margin["amazon"]
+    shapes = next(v for v in body["variables"] if v["key"] == "shape_source")["values"]
+    assert shapes["amazon"] == "own" and shapes["tiktok_shop"] == "brand"

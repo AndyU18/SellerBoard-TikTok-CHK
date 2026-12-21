@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import date
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
@@ -20,6 +20,12 @@ from app.inventory_simulator import (
 from app.inventory_simulator_backtest import BACKTEST_SIMS, backtest_report
 from app.inventory_simulator_channels import defaults_for, report_for
 from app.inventory_simulator_export import simulation_xlsx
+from app.inventory_simulator_lab import (
+    STRESS_CASES,
+    optimize_for,
+    stress_for,
+    variables_for,
+)
 from app.lang import LangDep, tr
 
 router = APIRouter(prefix="/api/inventory-simulator")
@@ -84,6 +90,10 @@ class SimulateIn(BaseModel):
                 "channel",
                 "channels",
                 "channel_corr",
+                "objective",
+                "max_p_loss",
+                "min_p_deadline",
+                "cases",
             }
         )
         data["price_plan"] = [
@@ -93,6 +103,26 @@ class SimulateIn(BaseModel):
 
     def channel_inputs(self) -> dict[str, dict[str, Any]]:
         return {c: v.model_dump() for c, v in self.channels.items()}
+
+
+class OptimizeIn(SimulateIn):
+    """Optimización de precio x anuncios x lote. `units` es el lote de referencia (la rejilla va de 0.25x a 2.5x)."""
+
+    objective: Literal["mean", "p10"] = (
+        "mean"  # utilidad promedio o la del escenario malo (10 %)
+    )
+    max_p_loss: float = Field(
+        default=1.0, ge=0, le=1
+    )  # tope de probabilidad de pérdida
+    min_p_deadline: float = Field(
+        default=0.0, ge=0, le=1
+    )  # mínimo de probabilidad de agotarse a tiempo
+
+
+class StressIn(SimulateIn):
+    """Casos extremos: el lote y el plan de `units`, `price`, etc. se prueban contra `cases` escenarios adversos."""
+
+    cases: int = Field(default=STRESS_CASES, ge=20, le=200)
 
 
 def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
@@ -196,3 +226,52 @@ async def export(body: SimulateIn, session: SessionDep, lang: LangDep) -> Respon
         media_type=XLSX,
         headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
+
+
+def _run_args(
+    body: SimulateIn,
+) -> dict[str, Any]:
+    return {
+        "sku": body.sku,
+        "channel": body.channel,
+        "params": body.sim_params(),
+        "channel_inputs": body.channel_inputs(),
+        "channel_corr": body.channel_corr,
+        "growth_damping": body.growth_damping,
+    }
+
+
+@router.get("/variables", dependencies=VIEW)
+async def variables(
+    session: SessionDep,
+    lang: LangDep,
+    sku: Annotated[str, Query(min_length=1, max_length=64)] = ALL,
+    growth_damping: Annotated[float, Query(ge=0, le=1)] = DEFAULT_GROWTH_DAMPING,
+) -> dict[str, Any]:
+    """Todas las variables calibradas de la marca y de cada canal por separado."""
+    return _check(
+        await variables_for(session, sku=sku, growth_damping=growth_damping), lang
+    )
+
+
+@router.post("/optimize", dependencies=VIEW)
+async def optimize(
+    body: OptimizeIn, session: SessionDep, lang: LangDep
+) -> dict[str, Any]:
+    """Punto óptimo de precio, anuncios y lote, con las curvas de elasticidad al precio y a los anuncios."""
+    return _check(
+        await optimize_for(
+            session,
+            objective=body.objective,
+            max_p_loss=body.max_p_loss,
+            min_p_deadline=body.min_p_deadline,
+            **_run_args(body),
+        ),
+        lang,
+    )
+
+
+@router.post("/stress", dependencies=VIEW)
+async def stress(body: StressIn, session: SessionDep, lang: LangDep) -> dict[str, Any]:
+    """Prueba de estrés: `cases` escenarios extremos (demanda, elasticidad, anuncios, costos, ruido) contra el lote."""
+    return _check(await stress_for(session, cases=body.cases, **_run_args(body)), lang)
