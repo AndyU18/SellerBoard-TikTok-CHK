@@ -39,7 +39,7 @@ import math
 import random
 from bisect import bisect_left
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -74,6 +74,9 @@ MIN_SCOPE_UNITS = (
 MIN_SEASON_SHARE = 0.30  # tope a la corrección de una temporada incompleta (evita dividir por casi cero)
 DEFAULT_SIMS = 2000
 SWEEP_SIMS = 600
+MULTI_SWEEP_SIMS = (
+    300  # la suma de canales simula cada canal: los barridos usan menos trayectorias
+)
 ALL = "ALL"
 GROWTH_SCENARIOS = ("none", "damped", "observed")
 PRICE_STEPS = (0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3)
@@ -351,9 +354,14 @@ def build_calibration(
     sku: str = ALL,
     today: date,
     growth_damping: float = DEFAULT_GROWTH_DAMPING,
+    shape_rows: list[HistoryRow] | None = None,
 ) -> dict[str, Any]:
-    """Todo lo que el simulador aprende del historial para un SKU (o la marca entera con `ALL`)."""
-    family = build_shape(rows)
+    """Todo lo que el simulador aprende del historial para un SKU (o la marca entera con `ALL`).
+
+    `shape_rows` (opcional) es el historial del que se toma la FORMA de la temporada cuando `rows` es solo un canal
+    con poca historia (p. ej. TikTok desde octubre): el nivel, crecimiento y economía salen de `rows`; la forma, de
+    `shape_rows` (la marca completa)."""
+    family = build_shape(shape_rows if shape_rows is not None else rows)
     if not family["shape"]:
         return {"error": "no_history"}
     base_year = family["base_year"]
@@ -361,7 +369,7 @@ def build_calibration(
     scope_observed = _window_total(_season_units(scope_rows, base_year))
 
     # el nivel del SKU se completa con la cola de la forma de la marca si la temporada aún no cierra
-    if sku == ALL:
+    if sku == ALL and shape_rows is None:
         base_units = family["base_total"]
     elif family["partial"]:
         cutoff_k = (family["cutoff"] - thanksgiving(base_year)).days
@@ -441,6 +449,19 @@ class SimParams:
     )  # (desde, precio)
     n_sims: int = DEFAULT_SIMS
     seed: int = 7
+    # --- varios canales (ver inventory_simulator_channels.py): un SimParams completo por canal y factores globales ---
+    by_channel: dict[str, SimParams] = field(default_factory=dict)
+    price_factor: float = (
+        1.0  # multiplica el precio de todos los canales (barrido de precio)
+    )
+    ads_factor: float = (
+        1.0  # multiplica el presupuesto de todos los canales (barrido de anuncios)
+    )
+    growth_scenario: str | None = (
+        None  # none | damped | observed: el crecimiento de cada canal según su propia historia
+    )
+    channel_corr: float = 0.5  # parte del choque de temporada que comparten los canales (0 = independientes)
+    detail: bool = True  # False en los barridos: no hace falta el desglose por canal
 
 
 def season_year_for(start: date) -> int:
@@ -479,7 +500,7 @@ def expected_daily(
     else:
         base, off = cal["base_units"], cal["off_rate"]
     base, off = base * (1 + p.growth), off * (1 + p.growth)
-    prices = [price_on(p, d) for d in days]
+    prices = [price_on(p, d) * p.price_factor for d in days]
     pmult = [
         (max(pr, 0.01) / price_ref) ** p.price_elasticity if price_ref > 0 else 1.0
         for pr in prices
@@ -491,7 +512,7 @@ def expected_daily(
     rho_ref, total = cal["ads"]["rho_ref"], sum(raw)
     mult = 1.0
     if rho_ref > 0 and total > 0:
-        rho = p.ads_budget / total
+        rho = p.ads_budget * p.ads_factor / total
         mult = p.organic_share + (
             (1 - p.organic_share) * (rho / rho_ref) ** p.ads_beta if rho > 0 else 0.0
         )
@@ -529,11 +550,14 @@ def evaluate(
     p: SimParams,
     units: int,
     deadline: date,
+    net: float | None = None,
 ) -> dict[str, Any]:
-    """Resultados del lote `units` sobre las trayectorias ya simuladas."""
+    """Resultados del lote `units` sobre las trayectorias ya simuladas. `net` (opcional) reemplaza el factor
+    (1 - devoluciones) x (1 - comisiones) cuando `vals`/`prices` ya vienen netos (varios canales con tasas distintas)."""
     sold_out: list[int] = []
     sold, left, lost, revenue, ads_spent, profit, margin = [], [], [], [], [], [], []
-    net = (1 - p.refund_rate) * (1 - p.fee_rate)
+    if net is None:
+        net = (1 - p.refund_rate) * (1 - p.fee_rate)
     for cum, val in zip(cums, vals, strict=True):
         i = bisect_left(cum, units)  # primer índice con demanda acumulada >= lote
         if cum[-1] >= units and i >= 1:
@@ -658,6 +682,9 @@ def _run(cal: dict[str, Any], p: SimParams, price_ref: float) -> dict[str, Any]:
         "cums": cums,
         "vals": vals,
         "share": _share(mu),
+        "demand_no_ads": sum(
+            expected_daily(cal, replace(p, ads_budget=0.0), days, price_ref)[0]
+        ),
     }
 
 
@@ -673,19 +700,25 @@ def _curve(run: dict[str, Any], units: int, t: date) -> list[dict[str, Any]]:
                 "sold_p50": quantile(sold, 0.50),
                 "sold_p90": quantile(sold, 0.90),
                 "demand": run["mu"][i],
-                "price": run["prices"][i],
+                "price": run.get("display_prices", run["prices"])[i],
                 "event": events.get((d - t).days),
             }
         )
     return out
 
 
-def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
-    """Simulación completa: resultado, curva de inventario, riesgo por tamaño de lote y barridos de precio/anuncios."""
+def run_simulation(
+    cal: dict[str, Any], p: SimParams, runner: Any = _run
+) -> dict[str, Any]:
+    """Simulación completa: resultado, curva de inventario, riesgo por tamaño de lote y barridos de precio/anuncios.
+
+    `runner(cal, p, price_ref)` produce las trayectorias: `_run` para un solo flujo de demanda y, para la suma de
+    canales, el de inventory_simulator_channels.py (devuelve además `net`, `display_prices` y `extra`)."""
     price_ref = cal["price_ref"]
     t = thanksgiving(season_year_for(p.start))
     deadline = p.deadline or date(season_year_for(p.start), 12, 31)
-    run = _run(cal, p, price_ref)
+    multi = bool(p.by_channel)
+    run = runner(cal, p, price_ref)
     days = run["days"]
     main = evaluate(
         run["cums"],
@@ -696,6 +729,7 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
         p,
         p.units,
         deadline,
+        run.get("net"),
     )
 
     # riesgo por tamaño de lote: mismas trayectorias, otro N
@@ -705,7 +739,15 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
     risk = []
     for n in sizes:
         ev = evaluate(
-            run["cums"], run["vals"], run["share"], run["prices"], days, p, n, deadline
+            run["cums"],
+            run["vals"],
+            run["share"],
+            run["prices"],
+            days,
+            p,
+            n,
+            deadline,
+            run.get("net"),
         )
         risk.append(
             {
@@ -727,8 +769,15 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
     safest = max(safe, key=lambda r: r["units"]) if safe else None
 
     def sweep(**changes: Any) -> dict[str, Any]:
-        q = SimParams(**{**p.__dict__, **changes, "n_sims": min(p.n_sims, SWEEP_SIMS)})
-        r = _run(cal, q, price_ref)
+        q = SimParams(
+            **{
+                **p.__dict__,
+                **changes,
+                "n_sims": min(p.n_sims, MULTI_SWEEP_SIMS if multi else SWEEP_SIMS),
+                "detail": False,
+            }
+        )
+        r = runner(cal, q, price_ref)
         ev = evaluate(
             r["cums"],
             r["vals"],
@@ -738,6 +787,7 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
             q,
             q.units,
             deadline,
+            r.get("net"),
         )
         return {
             "p_sold_deadline": ev["p_sold_deadline"],
@@ -753,7 +803,9 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
             "factor": f,
             "price": round(p.price * f, 2),
             **sweep(
-                price=p.price * f, price_plan=[(d, v * f) for d, v in p.price_plan]
+                price=p.price * f,
+                price_plan=[(d, v * f) for d, v in p.price_plan],
+                **({"price_factor": f} if multi else {}),
             ),
         }
         for f in PRICE_STEPS
@@ -765,17 +817,20 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
         {
             "factor": f,
             "budget": round(ads_base * f, 2),
-            **sweep(ads_budget=ads_base * f),
+            **sweep(ads_budget=ads_base * f, **({"ads_factor": f} if multi else {})),
         }
         for f in ADS_STEPS
     ]
     growth_values = (0.0, cal["growth"]["applied"], max(cal["growth"]["observed"], 0.0))
     growth_sweep = [
-        {"scenario": name, "growth": g, **sweep(growth=g)}
+        {
+            "scenario": name,
+            "growth": g,
+            **sweep(growth=g, **({"growth_scenario": name} if multi else {})),
+        }
         for name, g in zip(GROWTH_SCENARIOS, growth_values, strict=True)
     ]
-    no_ads = SimParams(**{**p.__dict__, "ads_budget": 0.0})
-    return {
+    report = {
         "params": {
             "units": p.units,
             "start": p.start.isoformat(),
@@ -803,9 +858,7 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
         "result": _summary(main, days, deadline),
         "checkpoints": checkpoints(main, days, t, season_year_for(p.start)),
         "expected_demand": sum(run["mu"]),
-        "expected_demand_without_ads": sum(
-            expected_daily(cal, no_ads, days, price_ref)[0]
-        ),
+        "expected_demand_without_ads": run["demand_no_ads"],
         "curve": _curve(run, p.units, t),
         "events": _events(cal, t),
         "risk_by_units": risk,
@@ -818,6 +871,8 @@ def run_simulation(cal: dict[str, Any], p: SimParams) -> dict[str, Any]:
         "ads_sweep": ads_sweep,
         "growth_sweep": growth_sweep,
     }
+    report.update(run.get("extra", {}))  # desglose por canal (suma de canales)
+    return report
 
 
 def warnings_for(cal: dict[str, Any], p: SimParams) -> list[dict[str, Any]]:

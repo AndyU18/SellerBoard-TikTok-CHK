@@ -16,10 +16,9 @@ from app.inventory_simulator import (
     ALL,
     DEFAULT_GROWTH_DAMPING,
     DEFAULT_SIGMA,
-    simulation_report,
-    simulator_defaults,
 )
 from app.inventory_simulator_backtest import BACKTEST_SIMS, backtest_report
+from app.inventory_simulator_channels import defaults_for, report_for
 from app.inventory_simulator_export import simulation_xlsx
 from app.lang import LangDep, tr
 
@@ -38,10 +37,24 @@ class PricePoint(BaseModel):
     price: float = Field(gt=0, le=100_000)
 
 
+class ChannelInput(BaseModel):
+    """Lo que el usuario fija de un canal en la vista de suma de canales; lo omitido sale calibrado de ese canal."""
+
+    price: float | None = Field(default=None, gt=0, le=100_000)
+    ads_budget: float | None = Field(default=None, ge=0, le=100_000_000)
+    fee_rate: float | None = Field(default=None, ge=0, lt=0.95)
+    refund_rate: float | None = Field(default=None, ge=0, le=0.5)
+    growth: float | None = Field(default=None, ge=-0.9, le=5.0)
+
+
 class SimulateIn(BaseModel):
     """Lo que el usuario fija; todo lo omitido se toma calibrado del historial."""
 
     sku: str = Field(default=ALL, min_length=1, max_length=64)
+    # vista: omitido = mezcla de canales (la de siempre); un canal (amazon, tiktok_shop, walmart); "ALL" = suma de canales
+    channel: str | None = Field(default=None, min_length=1, max_length=32)
+    channels: dict[str, ChannelInput] = Field(default_factory=dict, max_length=8)
+    channel_corr: float = Field(default=0.5, ge=0, le=1)
     units: int = Field(ge=1, le=1_000_000)
     start: date | None = None
     deadline: date | None = None
@@ -63,11 +76,23 @@ class SimulateIn(BaseModel):
     seed: int = Field(default=7, ge=0, le=2**31 - 1)
 
     def sim_params(self) -> dict[str, Any]:
-        data = self.model_dump(exclude={"sku", "growth_damping", "price_plan"})
+        data = self.model_dump(
+            exclude={
+                "sku",
+                "growth_damping",
+                "price_plan",
+                "channel",
+                "channels",
+                "channel_corr",
+            }
+        )
         data["price_plan"] = [
             {"from": x.from_, "price": x.price} for x in self.price_plan
         ]
         return data
+
+    def channel_inputs(self) -> dict[str, dict[str, Any]]:
+        return {c: v.model_dump() for c, v in self.channels.items()}
 
 
 def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
@@ -75,6 +100,12 @@ def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
         raise HTTPException(
             404, tr(lang, "Ese SKU no tiene historial de ventas diarias.")
         )
+    if report.get("error") == "unknown_channel":
+        raise HTTPException(
+            404, tr(lang, "Ese canal no tiene historial de ventas diarias.")
+        )
+    if report.get("error") == "no_sales_in_channel":
+        raise HTTPException(404, tr(lang, "Ese producto no tiene ventas en ese canal."))
     if report.get("error") == "no_holdout":
         raise HTTPException(
             409,
@@ -99,11 +130,15 @@ async def defaults(
     session: SessionDep,
     lang: LangDep,
     sku: Annotated[str, Query(min_length=1, max_length=64)] = ALL,
+    channel: Annotated[str | None, Query(max_length=32)] = None,
     growth_damping: Annotated[float, Query(ge=0, le=1)] = DEFAULT_GROWTH_DAMPING,
 ) -> dict[str, Any]:
-    """Calibración del historial para un SKU (o la marca) y los valores iniciales del formulario."""
+    """Calibración del historial para un SKU (o la marca), por canal o sumando canales, y los valores iniciales."""
     return _check(
-        await simulator_defaults(session, sku=sku, growth_damping=growth_damping), lang
+        await defaults_for(
+            session, sku=sku, channel=channel, growth_damping=growth_damping
+        ),
+        lang,
     )
 
 
@@ -127,10 +162,13 @@ async def backtest(
 @router.post("/run", dependencies=VIEW)
 async def run(body: SimulateIn, session: SessionDep, lang: LangDep) -> dict[str, Any]:
     """Simula el lote y devuelve probabilidades, curva de inventario, riesgo por tamaño de lote y sensibilidades."""
-    report = await simulation_report(
+    report = await report_for(
         session,
         sku=body.sku,
+        channel=body.channel,
         params=body.sim_params(),
+        channel_inputs=body.channel_inputs(),
+        channel_corr=body.channel_corr,
         growth_damping=body.growth_damping,
     )
     return _check(report, lang)
@@ -140,10 +178,13 @@ async def run(body: SimulateIn, session: SessionDep, lang: LangDep) -> dict[str,
 async def export(body: SimulateIn, session: SessionDep, lang: LangDep) -> Response:
     """La misma simulación en Excel (una hoja por tema)."""
     report = _check(
-        await simulation_report(
+        await report_for(
             session,
             sku=body.sku,
+            channel=body.channel,
             params=body.sim_params(),
+            channel_inputs=body.channel_inputs(),
+            channel_corr=body.channel_corr,
             growth_damping=body.growth_damping,
         ),
         lang,

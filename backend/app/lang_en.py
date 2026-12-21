@@ -932,6 +932,20 @@ _SIMULATOR: dict[str, str] = {
     "Vendidas acumuladas (rápido, 90 %)": "Cumulative sold (fast case, 90 %)",
     "Vendidas acumuladas (típico, 50 %)": "Cumulative sold (typical, 50 %)",
     "¿Cuántas unidades traer? Riesgo por tamaño de lote": "How many units to bring? Risk by lot size",
+    "Ese canal no tiene historial de ventas diarias.": "That channel has no daily sales history.",
+    "Ese producto no tiene ventas en ese canal.": "That product has no sales in that channel.",
+    "{channel} tiene poca historia: su forma de temporada sale de toda la marca.": "{channel} has little history: its season shape comes from the whole brand.",
+    "Todos los canales (suma)": "All channels (sum)",
+    "Mezcla de canales": "Channel mix",
+    "Demanda y supuestos por canal": "Demand and assumptions by channel",
+    "Forma de temporada": "Season shape",
+    "Demanda esperada": "Expected demand",
+    "Parte del total": "Share of total",
+    "Demanda lenta (10 %)": "Slow demand (10 %)",
+    "Demanda típica (50 %)": "Typical demand (50 %)",
+    "Demanda rápida (90 %)": "Fast demand (90 %)",
+    "Propia": "Own",
+    "De toda la marca": "From the whole brand",
 }
 
 EN: dict[str, str] = {

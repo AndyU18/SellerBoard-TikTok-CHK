@@ -42,6 +42,41 @@ export interface Calibration {
   ads: AdsCalibration
   elasticity: { value: number; source: string }
   shape_peaks: { offset: number; share: number }[]
+  /** Solo en la suma de canales: la calibración de cada canal. */
+  by_channel?: Record<string, { base_units: number; shape_source: ShapeSource; price_ref: number }>
+}
+
+/** "own" = la forma de temporada sale del propio canal; "brand" = prestada de toda la marca (poca historia). */
+export type ShapeSource = 'own' | 'brand'
+
+/** Vistas: suma de canales, un canal o la mezcla de siempre (sin separar). */
+export const ALL_CHANNELS = 'ALL'
+export const MIX = 'MIX'
+
+export interface ChannelInfo {
+  channel: string
+  season_units: number
+  share: number
+  shape_source: ShapeSource
+}
+
+export interface ChannelDefaults {
+  units: number
+  price: number
+  ads_budget: number
+  fee_rate: number
+  refund_rate: number
+  growth: number
+  shape_source: ShapeSource
+}
+
+/** Lo que el usuario fija de un canal en la suma; lo omitido se calibra con el propio canal. */
+export interface ChannelInput {
+  price?: number
+  ads_budget?: number
+  fee_rate?: number
+  refund_rate?: number
+  growth?: number
 }
 
 export interface SimulatorDefaults {
@@ -65,6 +100,9 @@ export interface DefaultsResponse {
   defaults: SimulatorDefaults
   skus: SimulatorSku[]
   today: string
+  channels: ChannelInfo[]
+  channel: string | null
+  channel_defaults?: Record<string, ChannelDefaults>
 }
 
 export interface PricePoint {
@@ -75,6 +113,10 @@ export interface PricePoint {
 /** Lo que el usuario fija; lo omitido se calibra con el historial. */
 export interface SimulateBody {
   sku: string
+  /** Omitido = mezcla de siempre; "ALL" = suma de canales; o un canal. */
+  channel?: string
+  channels?: Record<string, ChannelInput>
+  channel_corr?: number
   units: number
   start?: string
   deadline?: string
@@ -164,9 +206,31 @@ export type SimWarning =
   | { code: 'ads_prior'; beta: number }
   | { code: 'elasticity_prior'; value: number }
   | { code: 'growth_high'; observed: number }
+  | { code: 'channel_shape_borrowed'; channel: string }
+
+export interface ChannelResult {
+  channel: string
+  shape_source: ShapeSource
+  base_units: number
+  expected_demand: number
+  share: number
+  demand_p10: number
+  demand_p50: number
+  demand_p90: number
+  price: number
+  ads_budget: number
+  fee_rate: number
+  refund_rate: number
+  growth: number
+}
 
 export interface SimulationResponse {
   scope: string
+  channel: string | null
+  channels: ChannelInfo[]
+  /** Solo en la suma de canales. */
+  by_channel?: ChannelResult[]
+  curve_by_channel?: { date: string; values: Record<string, number> }[]
   params: {
     units: number
     start: string
@@ -284,8 +348,10 @@ const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
 export const inventorySimulator = {
-  defaults: (sku: string) =>
-    authFetch(`${BASE}/defaults?sku=${encodeURIComponent(sku)}`).then((r) => parse<DefaultsResponse>(r)),
+  defaults: (sku: string, channel?: string) =>
+    authFetch(`${BASE}/defaults?sku=${encodeURIComponent(sku)}${channel ? `&channel=${encodeURIComponent(channel)}` : ''}`).then((r) =>
+      parse<DefaultsResponse>(r),
+    ),
   backtest: () => authFetch(`${BASE}/backtest`).then((r) => parse<BacktestResponse>(r)),
   run: (body: SimulateBody) =>
     authFetch(`${BASE}/run`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) =>

@@ -11,8 +11,11 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { count, money } from '@/lib/format'
 import {
+  ALL_CHANNELS,
   downloadSimulation,
   inventorySimulator,
+  MIX,
+  type ChannelInput,
   type CheckpointKey,
   type SimulateBody,
   type SimulationResponse,
@@ -21,9 +24,11 @@ import {
 } from '@/lib/inventorySimulator'
 import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
+import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { dl, t } from '@/i18n'
 
 type PlanRow = { from: string; price: string }
+type ChannelForm = { price: string; ads: string; fee: string; refund: string; growth: string }
 type Form = {
   units: string
   start: string
@@ -39,7 +44,9 @@ type Form = {
   sigma: string
   recovery: string
   seasonDemand: string
+  corr: string
   plan: PlanRow[]
+  chan: Record<string, ChannelForm>
 }
 
 const EMPTY: Form = {
@@ -57,7 +64,9 @@ const EMPTY: Form = {
   sigma: '',
   recovery: '',
   seasonDemand: '',
+  corr: '50',
   plan: [],
+  chan: {},
 }
 
 const ALL = 'ALL'
@@ -114,6 +123,8 @@ function warningText(w: SimWarning): string {
       return t('La respuesta a anuncios no es estable en las campañas: se usa un valor típico ({{beta}}).', { beta: w.beta.toFixed(2) })
     case 'elasticity_prior':
       return t('La elasticidad de precio ({{value}}) es la medida en TikTok y es frágil: revisa el barrido de precios.', { value: w.value.toFixed(2) })
+    case 'channel_shape_borrowed':
+      return t('{{channel}} tiene poca historia: su forma de temporada sale de toda la marca.', { channel: channelLabel(w.channel) })
     case 'growth_high':
       return t('El crecimiento observado ({{observed}}) es muy alto: no se repite, por eso se frena.', { observed: pct0(w.observed) })
   }
@@ -178,10 +189,12 @@ export function InventorySimulator() {
   const [sim, setSim] = useState<{ data: SimulationResponse | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null })
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [channel, setChannel] = useState<string>(ALL_CHANNELS) // suma de canales, un canal o la mezcla de siempre
   const [view, setView] = useState<'simulate' | 'backtest'>('simulate')
   const [backtestOpened, setBacktestOpened] = useState(false) // la prueba tarda unos segundos: solo se corre al abrirla
 
-  const defs = useAsync(() => inventorySimulator.defaults(sku ?? ALL), [sku])
+  const defs = useAsync(() => inventorySimulator.defaults(sku ?? ALL, channel === MIX ? undefined : channel), [sku, channel])
+  const channels = defs.data?.channels ?? []
   const skus = defs.data?.skus ?? []
 
   // al abrir: el producto que más vendió la última temporada; al cambiar de producto el formulario se recalibra
@@ -190,8 +203,14 @@ export function InventorySimulator() {
   }, [sku, skus])
   useEffect(() => {
     const d = defs.data
-    if (!d || sku === null || d.calibration.scope !== sku) return
+    if (!d || sku === null || d.calibration.scope !== sku || (d.channel ?? MIX) !== channel) return
     const x = d.defaults
+    const chan = Object.fromEntries(
+      Object.entries(d.channel_defaults ?? {}).map(([c, v]) => [
+        c,
+        { price: String(v.price), ads: String(v.ads_budget), fee: toPct(v.fee_rate, 1), refund: toPct(v.refund_rate, 1), growth: toPct(v.growth) },
+      ]),
+    )
     setForm((f) => ({
       ...EMPTY,
       units: String(x.units),
@@ -207,11 +226,17 @@ export function InventorySimulator() {
       sigma: toPct(x.sigma),
       recovery: toPct(x.leftover_recovery),
       plan: f.plan,
+      corr: f.corr,
+      chan,
     }))
     setSim({ data: null, loading: false, error: null })
-  }, [defs.data, sku])
+  }, [defs.data, sku, channel])
 
   const set = (k: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const setChan = (c: string, k: keyof ChannelForm) => (e: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, chan: { ...f.chan, [c]: { ...f.chan[c], [k]: e.target.value } } }))
+  const summing = channel === ALL_CHANNELS
 
   const body = useMemo((): SimulateBody | null => {
     const units = num(form.units)
@@ -220,17 +245,24 @@ export function InventorySimulator() {
       const price = num(p.price)
       return p.from && price ? [{ from: p.from, price }] : []
     })
+    const channels: Record<string, ChannelInput> = {}
+    if (channel === ALL_CHANNELS) {
+      for (const [c, v] of Object.entries(form.chan)) {
+        channels[c] = { price: num(v.price), ads_budget: num(v.ads), fee_rate: fromPct(v.fee), refund_rate: fromPct(v.refund), growth: fromPct(v.growth) }
+      }
+    }
     return {
       sku,
+      channel: channel === MIX ? undefined : channel,
+      ...(channel === ALL_CHANNELS ? { channels, channel_corr: fromPct(form.corr) } : {}),
       units: Math.round(units),
       start: form.start || undefined,
       deadline: form.deadline || undefined,
-      price: num(form.price),
-      ads_budget: num(form.ads),
+      // en la suma de canales precio, anuncios, comisiones, devoluciones y crecimiento se capturan por canal
+      ...(channel === ALL_CHANNELS
+        ? {}
+        : { price: num(form.price), ads_budget: num(form.ads), fee_rate: fromPct(form.fee), refund_rate: fromPct(form.refund), growth: fromPct(form.growth) }),
       unit_cost: num(form.cost),
-      fee_rate: fromPct(form.fee),
-      refund_rate: fromPct(form.refund),
-      growth: fromPct(form.growth),
       price_elasticity: num(form.elasticity),
       organic_share: fromPct(form.organic),
       sigma: fromPct(form.sigma),
@@ -238,7 +270,7 @@ export function InventorySimulator() {
       season_demand: num(form.seasonDemand),
       price_plan: plan,
     }
-  }, [form, sku])
+  }, [form, sku, channel])
 
   const run = async () => {
     if (!body) return
@@ -322,6 +354,17 @@ export function InventorySimulator() {
                 <option value={ALL}>{t('Toda la marca')}</option>
               </select>
             </Field>
+            <Field label={t('Canal')} hint={t('Todos los canales suma los canales simulados por separado; también puedes ver uno solo.')}>
+              <select className="bg-background w-full rounded-md border px-2 py-1.5 text-sm" value={channel} onChange={(e) => setChannel(e.target.value)}>
+                <option value={ALL_CHANNELS}>{t('Todos los canales (suma)')}</option>
+                {channels.map((c) => (
+                  <option key={c.channel} value={c.channel}>
+                    {channelLabel(c.channel)}
+                  </option>
+                ))}
+                <option value={MIX}>{t('Mezcla de canales')}</option>
+              </select>
+            </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('Unidades a traer')}>
                 <Input inputMode="numeric" value={form.units} onChange={set('units')} />
@@ -329,12 +372,16 @@ export function InventorySimulator() {
               <Field label={t('Inicio de venta')}>
                 <Input type="date" value={form.start} onChange={set('start')} />
               </Field>
-              <Field label={t('Precio por unidad ($)')} hint={cal ? t('Referencia {{price}}', { price: money(cal.price_ref) }) : undefined}>
-                <Input inputMode="decimal" value={form.price} onChange={set('price')} />
-              </Field>
-              <Field label={t('Presupuesto de anuncios ($)')}>
-                <Input inputMode="decimal" value={form.ads} onChange={set('ads')} />
-              </Field>
+              {!summing && (
+                <>
+                  <Field label={t('Precio por unidad ($)')} hint={cal ? t('Referencia {{price}}', { price: money(cal.price_ref) }) : undefined}>
+                    <Input inputMode="decimal" value={form.price} onChange={set('price')} />
+                  </Field>
+                  <Field label={t('Presupuesto de anuncios ($)')}>
+                    <Input inputMode="decimal" value={form.ads} onChange={set('ads')} />
+                  </Field>
+                </>
+              )}
               <Field label={t('Costo por unidad ($)')}>
                 <Input inputMode="decimal" value={form.cost} onChange={set('cost')} />
               </Field>
@@ -342,6 +389,34 @@ export function InventorySimulator() {
                 <Input type="date" value={form.deadline} onChange={set('deadline')} />
               </Field>
             </div>
+
+            {summing && Object.keys(form.chan).length > 0 && (
+              <div className="space-y-2">
+                <span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{t('Supuestos por canal')}</span>
+                {Object.entries(form.chan).map(([c, v]) => (
+                  <div key={c} className="space-y-1 rounded-md border p-2">
+                    <div className="text-sm font-medium">{channelLabel(c)}</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Field label={t('Precio ($)')}>
+                        <Input inputMode="decimal" value={v.price} onChange={setChan(c, 'price')} />
+                      </Field>
+                      <Field label={t('Anuncios ($)')}>
+                        <Input inputMode="decimal" value={v.ads} onChange={setChan(c, 'ads')} />
+                      </Field>
+                      <Field label={t('Comisiones (%)')}>
+                        <Input inputMode="decimal" value={v.fee} onChange={setChan(c, 'fee')} />
+                      </Field>
+                      <Field label={t('Devoluciones (%)')}>
+                        <Input inputMode="decimal" value={v.refund} onChange={setChan(c, 'refund')} />
+                      </Field>
+                      <Field label={t('Crecimiento (%)')}>
+                        <Input inputMode="decimal" value={v.growth} onChange={setChan(c, 'growth')} />
+                      </Field>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -366,21 +441,32 @@ export function InventorySimulator() {
             <details className="rounded-md border p-3">
               <summary className="cursor-pointer text-sm font-medium">{t('Supuestos (opcional)')}</summary>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <Field
-                  label={t('Crecimiento (%)')}
-                  hint={cal?.growth.pair ? t('Observado {{a}}→{{b}}: {{g}}; se frena a la mitad', { a: cal.growth.pair[0], b: cal.growth.pair[1], g: pct0(cal.growth.observed) }) : undefined}
-                >
-                  <Input inputMode="decimal" value={form.growth} onChange={set('growth')} />
-                </Field>
+                {!summing && (
+                  <Field
+                    label={t('Crecimiento (%)')}
+                    hint={cal?.growth.pair ? t('Observado {{a}}→{{b}}: {{g}}; se frena a la mitad', { a: cal.growth.pair[0], b: cal.growth.pair[1], g: pct0(cal.growth.observed) }) : undefined}
+                  >
+                    <Input inputMode="decimal" value={form.growth} onChange={set('growth')} />
+                  </Field>
+                )}
                 <Field label={t('Elasticidad de precio')} hint={t('Negativa: más precio, menos unidades')}>
                   <Input inputMode="decimal" value={form.elasticity} onChange={set('elasticity')} />
                 </Field>
-                <Field label={t('Comisiones (% de la venta)')}>
-                  <Input inputMode="decimal" value={form.fee} onChange={set('fee')} />
-                </Field>
-                <Field label={t('Devoluciones (% de la venta)')}>
-                  <Input inputMode="decimal" value={form.refund} onChange={set('refund')} />
-                </Field>
+                {!summing && (
+                  <>
+                    <Field label={t('Comisiones (% de la venta)')}>
+                      <Input inputMode="decimal" value={form.fee} onChange={set('fee')} />
+                    </Field>
+                    <Field label={t('Devoluciones (% de la venta)')}>
+                      <Input inputMode="decimal" value={form.refund} onChange={set('refund')} />
+                    </Field>
+                  </>
+                )}
+                {summing && (
+                  <Field label={t('Correlación entre canales (%)')} hint={t('Qué tanto se mueven juntos: 0 = independientes, 100 = suben y bajan a la vez')}>
+                    <Input inputMode="decimal" value={form.corr} onChange={set('corr')} />
+                  </Field>
+                )}
                 <Field label={t('Demanda sin anuncios (%)')} hint={t('Parte de las ventas que no depende de anuncios')}>
                   <Input inputMode="decimal" value={form.organic} onChange={set('organic')} />
                 </Field>
@@ -461,6 +547,8 @@ export function InventorySimulator() {
                   {t('Descargar Excel')}
                 </Button>
               </div>
+
+              <ChannelBreakdown data={d} />
 
               <ChartCard
                 title={t('Unidades vendidas acumuladas')}

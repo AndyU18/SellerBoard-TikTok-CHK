@@ -191,6 +191,26 @@ const inventorySimulator: Record<string, string> = {
   'Con solo {{n}} temporadas probadas es una guía, no una garantía; un cambio de régimen (canales o productos nuevos, más anuncios) no se corrige con estos ajustes.':
     'With only {{n}} seasons tested this is a guide, not a guarantee; a change of regime (new channels or products, more ads) is not fixed by these adjustments.',
   'Usar en el simulador': 'Use in the simulator',
+  "Cada canal se calibra y se simula aparte; el inventario es un solo lote que se vende con la demanda de todos juntos.": "Each channel is calibrated and simulated separately; the inventory is a single lot sold against the combined demand of all channels.",
+  "Demanda esperada": "Expected demand",
+  "Parte del total": "Share of total",
+  "Rango (10 % – 90 %)": "Range (10 % – 90 %)",
+  "Forma de temporada": "Season shape",
+  "Propia": "Own",
+  "De toda la marca": "From the whole brand",
+  "Demanda acumulada por canal": "Cumulative demand by channel",
+  "Caso típico (50 %) de lo que pediría cada canal si hubiera inventario de sobra.": "Typical case (50 %) of what each channel would ask for if there were plenty of stock.",
+  "{{channel}} tiene poca historia: su forma de temporada sale de toda la marca.": "{{channel}} has little history: its season shape comes from the whole brand.",
+  "Todos los canales suma los canales simulados por separado; también puedes ver uno solo.": "All channels adds up channels simulated separately; you can also view a single one.",
+  "Todos los canales (suma)": "All channels (sum)",
+  "Mezcla de canales": "Channel mix",
+  "Supuestos por canal": "Assumptions by channel",
+  "Precio ($)": "Price ($)",
+  "Anuncios ($)": "Ads ($)",
+  "Comisiones (%)": "Fees (%)",
+  "Devoluciones (%)": "Returns (%)",
+  "Correlación entre canales (%)": "Correlation between channels (%)",
+  "Qué tanto se mueven juntos: 0 = independientes, 100 = suben y bajan a la vez": "How much they move together: 0 = independent, 100 = rise and fall together",
 }
 
 export default inventorySimulator

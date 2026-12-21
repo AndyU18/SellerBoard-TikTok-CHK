@@ -620,3 +620,163 @@ async def test_backtest_endpoint_without_history_explains_in_both_languages():
         )
     assert es.status_code == en.status_code == 409
     assert es.json()["detail"] != en.json()["detail"]
+
+
+# ----------------------------------------------------------------------------------------------- separar canales
+@pytest_asyncio.fixture
+async def maker_channels():
+    """Amazon con tres temporadas y TikTok solo con la de 2026 (forma prestada de la marca)."""
+    engine = make_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(create_dev_schema)
+    m = async_sessionmaker(engine, expire_on_commit=False)
+    rows = history() + season_rows(
+        2026, 3, channel="tiktok_shop", price=50.0, last=date(2026, 12, 17)
+    )
+    async with m() as s:
+        for r in rows:
+            s.add(
+                SalesHistoryDaily(
+                    day=r.day,
+                    channel=r.channel,
+                    sku=r.sku,
+                    units=r.units,
+                    sales=r.sales,
+                    refunds=r.refunds,
+                    fees=r.fees,
+                    cogs=r.cogs,
+                )
+            )
+        await s.commit()
+    return m
+
+
+RUN = {"sku": "XMAS-1", "units": 400, "start": "2027-09-01", "n_sims": 300}
+
+
+@pytest.mark.asyncio
+async def test_channel_views_defaults(maker_channels):
+    async with _client(maker_channels) as c:
+        urls = "/api/inventory-simulator/defaults"
+        allc = (await c.get(urls, params={"sku": "XMAS-1", "channel": "ALL"})).json()
+        amz = (await c.get(urls, params={"sku": "XMAS-1", "channel": "amazon"})).json()
+        tt = (
+            await c.get(urls, params={"sku": "XMAS-1", "channel": "tiktok_shop"})
+        ).json()
+        pooled = (await c.get(urls, params={"sku": "XMAS-1"})).json()
+    assert {x["channel"] for x in allc["channels"]} >= {"amazon", "tiktok_shop"}
+    assert set(allc["calibration"]["by_channel"]) == {"amazon", "tiktok_shop"}
+    assert "channel_defaults" in allc
+    assert amz["calibration"]["base_units"] != tt["calibration"]["base_units"]
+    assert "by_channel" not in pooled["calibration"]
+
+
+@pytest.mark.asyncio
+async def test_sum_of_channels_adds_up_and_is_deterministic(maker_channels):
+    async with _client(maker_channels) as c:
+        a = (
+            await c.post("/api/inventory-simulator/run", json={**RUN, "channel": "ALL"})
+        ).json()
+        b = (
+            await c.post("/api/inventory-simulator/run", json={**RUN, "channel": "ALL"})
+        ).json()
+    parts = {x["channel"]: x for x in a["by_channel"]}
+    assert set(parts) == {"amazon", "tiktok_shop"}
+    assert sum(x["expected_demand"] for x in parts.values()) == pytest.approx(
+        a["expected_demand"], rel=1e-6
+    )
+    assert sum(x["share"] for x in parts.values()) == pytest.approx(1.0)
+    assert parts["tiktok_shop"]["shape_source"] == "brand"
+    assert parts["amazon"]["shape_source"] == "own"
+    assert any(w["code"] == "channel_shape_borrowed" for w in a["warnings"])
+    assert a["curve_by_channel"] and a["result"] == b["result"]
+
+
+@pytest.mark.asyncio
+async def test_single_channel_uses_only_its_rows(maker_channels):
+    async with _client(maker_channels) as c:
+        amz = (
+            await c.post(
+                "/api/inventory-simulator/run", json={**RUN, "channel": "amazon"}
+            )
+        ).json()
+        allc = (
+            await c.post("/api/inventory-simulator/run", json={**RUN, "channel": "ALL"})
+        ).json()
+    assert amz["channel"] == "amazon" and "by_channel" not in amz
+    assert amz["expected_demand"] < allc["expected_demand"]
+
+
+@pytest.mark.asyncio
+async def test_channel_inputs_and_correlation_change_the_result(maker_channels):
+    async with _client(maker_channels) as c:
+        base = (
+            await c.post("/api/inventory-simulator/run", json={**RUN, "channel": "ALL"})
+        ).json()
+        pricier = (
+            await c.post(
+                "/api/inventory-simulator/run",
+                json={
+                    **RUN,
+                    "channel": "ALL",
+                    "channels": {"tiktok_shop": {"price": 90}},
+                },
+            )
+        ).json()
+        lo = (
+            await c.post(
+                "/api/inventory-simulator/run",
+                json={**RUN, "channel": "ALL", "channel_corr": 0.0},
+            )
+        ).json()
+        hi = (
+            await c.post(
+                "/api/inventory-simulator/run",
+                json={**RUN, "channel": "ALL", "channel_corr": 1.0},
+            )
+        ).json()
+    tt = lambda r: next(x for x in r["by_channel"] if x["channel"] == "tiktok_shop")
+    assert tt(pricier)["price"] == 90 and tt(base)["price"] != 90
+    assert tt(pricier)["expected_demand"] < tt(base)["expected_demand"]
+    spread = lambda r: (
+        r["result"]["units_sold"]["p90"] - r["result"]["units_sold"]["p10"]
+    )
+    assert spread(hi) >= spread(lo)
+    for r in (base, pricier):
+        assert r["price_sweep"] and r["ads_sweep"] and r["growth_sweep"]
+
+
+@pytest.mark.asyncio
+async def test_channel_errors_and_legacy_path(maker_channels):
+    async with _client(maker_channels) as c:
+        bad = await c.post(
+            "/api/inventory-simulator/run", json={**RUN, "channel": "nope"}
+        )
+        none = await c.post(
+            "/api/inventory-simulator/run", json={**RUN, "channel": "walmart"}
+        )
+        legacy = await c.post("/api/inventory-simulator/run", json=RUN)
+        bad_en = await c.post(
+            "/api/inventory-simulator/run",
+            json={**RUN, "channel": "nope"},
+            headers={"Accept-Language": "en"},
+        )
+    assert bad.status_code == none.status_code == 404
+    assert bad.json()["detail"] != bad_en.json()["detail"]
+    assert legacy.status_code == 200 and "by_channel" not in legacy.json()
+
+
+@pytest.mark.asyncio
+async def test_export_has_a_channel_sheet_in_both_languages(maker_channels):
+    payload = {**RUN, "channel": "ALL"}
+    async with _client(maker_channels) as c:
+        es = await c.post("/api/inventory-simulator/export", json=payload)
+        en = await c.post(
+            "/api/inventory-simulator/export",
+            json=payload,
+            headers={"Accept-Language": "en"},
+        )
+    wb_es = load_workbook(io.BytesIO(es.content))
+    wb_en = load_workbook(io.BytesIO(en.content))
+    assert "Por canal" in wb_es.sheetnames and "By channel" in wb_en.sheetnames
+    assert wb_en["By channel"].max_row >= 5

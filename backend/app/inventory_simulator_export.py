@@ -55,7 +55,14 @@ WARNING_TEXT = {
     "ads_prior": "La respuesta a anuncios no es estable en las campañas: se usa un valor típico ({beta}).",
     "elasticity_prior": "La elasticidad de precio ({value}) es la medida en TikTok, frágil: revisa el barrido de precios.",
     "growth_high": "El crecimiento observado ({observed}) es muy alto: no se repite, por eso se frena.",
+    "channel_shape_borrowed": "{channel} tiene poca historia: su forma de temporada sale de toda la marca.",
 }
+CHANNEL_NAMES = {"amazon": "Amazon", "tiktok_shop": "TikTok Shop", "walmart": "Walmart"}
+
+
+def channel_name(code: str) -> str:
+    return CHANNEL_NAMES.get(code, code)
+
 
 Row = tuple[str, Any, str | None, bool]  # etiqueta, valor, formato, resaltada
 
@@ -122,6 +129,8 @@ def _pairs(ws: Any, start: int, rows: list[Row]) -> int:
 
 def _warning(w: dict[str, Any], lang: Lang) -> str:
     values = {k: v for k, v in w.items() if k != "code"}
+    if "channel" in values:
+        values["channel"] = channel_name(values["channel"])
     for k in ("share", "observed"):
         if k in values:
             values[k] = f"{values[k] * 100:.0f} %"
@@ -129,6 +138,13 @@ def _warning(w: dict[str, Any], lang: Lang) -> str:
         if k in values:
             values[k] = f"{values[k]:.2f}"
     return tr(lang, WARNING_TEXT[w["code"]], **values)
+
+
+def _channel_scope(report: dict[str, Any], lang: Lang) -> str:
+    channel = report.get("channel")
+    if channel == "ALL":
+        return tr(lang, "Todos los canales (suma)")
+    return channel_name(channel) if channel else tr(lang, "Mezcla de canales")
 
 
 def simulation_xlsx(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> bytes:
@@ -144,6 +160,7 @@ def simulation_xlsx(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> bytes:
     scope = tr(lang, "Toda la marca") if report["scope"] == "ALL" else report["scope"]
     rows: list[Row] = [
         (tr(lang, "Producto (SKU)"), scope, None, False),
+        (tr(lang, "Canal"), _channel_scope(report, lang), None, False),
         (tr(lang, "Unidades del lote"), p["units"], INT, False),
         (tr(lang, "Inicio de venta"), p["start"], None, False),
         (tr(lang, "Fin del horizonte"), p["horizon_end"], None, False),
@@ -222,6 +239,52 @@ def simulation_xlsx(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> bytes:
     for i, w in enumerate(report["warnings"]):
         ws.cell(row=end + 2 + i, column=1, value=_warning(w, lang)).fill = WARN_FILL
     _widths(ws, [60, 22])
+
+    # ------------------------------------------------------------------ por canal
+    if report.get("by_channel"):
+        ws = wb.create_sheet(tr(lang, "Por canal"))
+        _title(ws, tr(lang, "Demanda y supuestos por canal"), 11)
+        _header(
+            ws,
+            3,
+            [
+                tr(lang, "Canal"),
+                tr(lang, "Forma de temporada"),
+                tr(lang, "Demanda esperada"),
+                tr(lang, "Parte del total"),
+                tr(lang, "Demanda lenta (10 %)"),
+                tr(lang, "Demanda típica (50 %)"),
+                tr(lang, "Demanda rápida (90 %)"),
+                tr(lang, "Precio por unidad"),
+                tr(lang, "Presupuesto de anuncios"),
+                tr(lang, "Comisiones (% de la venta)"),
+                tr(lang, "Crecimiento aplicado"),
+            ],
+        )
+        _table(
+            ws,
+            4,
+            [
+                [
+                    channel_name(x["channel"]),
+                    tr(lang, "Propia")
+                    if x["shape_source"] == "own"
+                    else tr(lang, "De toda la marca"),
+                    round(x["expected_demand"]),
+                    x["share"],
+                    x["demand_p10"],
+                    x["demand_p50"],
+                    x["demand_p90"],
+                    x["price"],
+                    x["ads_budget"],
+                    x["fee_rate"],
+                    x["growth"],
+                ]
+                for x in report["by_channel"]
+            ],
+            {3: INT, 4: PCT, 5: INT, 6: INT, 7: INT, 8: USD, 9: USD, 10: PCT, 11: PCT},
+        )
+        _widths(ws, [16, 18, 14, 12, 14, 14, 14, 14, 16, 14, 14])
 
     # ------------------------------------------------------------------ probabilidades
     ws = wb.create_sheet(tr(lang, "Probabilidades"))
