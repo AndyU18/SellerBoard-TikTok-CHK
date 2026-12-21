@@ -195,12 +195,98 @@ export interface SimulationResponse {
   warnings: SimWarning[]
 }
 
+// --- Backtest: el modelo pronostica a ciegas las temporadas pasadas y se compara con lo vendido ---
+export interface BacktestQuantiles {
+  mean: number
+  p10: number
+  p25: number
+  p50: number
+  p75: number
+  p90: number
+}
+
+export interface BacktestScope {
+  scope: string
+  base_units: number
+  predicted: BacktestQuantiles
+  realized: number
+  ratio: number | null
+  in_band: boolean
+  in_band_50: boolean
+  pit: number
+}
+
+export interface BacktestSummary {
+  n: number
+  sigma_used: number
+  coverage_80?: number
+  coverage_50?: number
+  coverage_80_suggested?: number
+  bias?: number
+  wape?: number
+}
+
+export type BacktestFinding =
+  | { code: 'few_skus'; n: number }
+  | { code: 'overconfident' | 'underconfident' | 'calibrated'; coverage: number }
+  | { code: 'underpredicts' | 'overpredicts'; bias: number }
+  | { code: 'growth_underestimated'; applied: number; implied: number }
+  | { code: 'new_channels' | 'new_products' | 'low_coverage_of_units'; share: number }
+
+export interface DampingRow {
+  damping: number
+  applied_growth: number
+  wape: number
+  bias: number
+  brand_error: number | null
+}
+
+export interface NewChannel {
+  channel: string
+  units: number
+  first_day: string
+  days: number
+  units_per_day: number
+  vs_model: number | null
+  share_of_total: number
+}
+
+export interface BacktestYear {
+  year: number
+  train_year: number
+  cutoff: string
+  cutoff_offset: number
+  channels: string[]
+  brand: BacktestScope
+  skus: BacktestScope[]
+  summary: BacktestSummary
+  sigma: { total: number | null; centered: number | null; robust: number | null; suggested: number | null }
+  growth: { testable: boolean; pair: number[] | null; observed: number; applied: number; implied: number }
+  damping_sweep: DampingRow[]
+  best_damping: number | null
+  new_channels: NewChannel[]
+  new_products_units: number
+  coverage_of_units: number
+  findings: BacktestFinding[]
+}
+
+export interface BacktestResponse {
+  sigma: number
+  damping: number
+  n_sims: number
+  holdouts: BacktestYear[]
+  headline_year: number
+  recommended: { sigma: number | null; damping: number | null }
+  today: string
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
 export const inventorySimulator = {
   defaults: (sku: string) =>
     authFetch(`${BASE}/defaults?sku=${encodeURIComponent(sku)}`).then((r) => parse<DefaultsResponse>(r)),
+  backtest: () => authFetch(`${BASE}/backtest`).then((r) => parse<BacktestResponse>(r)),
   run: (body: SimulateBody) =>
     authFetch(`${BASE}/run`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) =>
       parse<SimulationResponse>(r),

@@ -20,6 +20,7 @@ import {
   type SweepRow,
 } from '@/lib/inventorySimulator'
 import { useAsync } from '@/lib/useAsync'
+import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
 import { dl, t } from '@/i18n'
 
 type PlanRow = { from: string; price: string }
@@ -177,6 +178,8 @@ export function InventorySimulator() {
   const [sim, setSim] = useState<{ data: SimulationResponse | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null })
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [view, setView] = useState<'simulate' | 'backtest'>('simulate')
+  const [backtestOpened, setBacktestOpened] = useState(false) // la prueba tarda unos segundos: solo se corre al abrirla
 
   const defs = useAsync(() => inventorySimulator.defaults(sku ?? ALL), [sku])
   const skus = defs.data?.skus ?? []
@@ -247,6 +250,23 @@ export function InventorySimulator() {
     }
   }
 
+  const openView = (v: 'simulate' | 'backtest') => {
+    setView(v)
+    if (v === 'backtest') setBacktestOpened(true)
+  }
+
+  // la prueba a ciegas sugiere incertidumbre y freno al crecimiento: se pasan al formulario
+  const applyBacktest = (v: { sigma: number | null; damping: number | null }) => {
+    const observed = Math.max(cal?.growth.observed ?? 0, 0)
+    setForm((f) => ({
+      ...f,
+      ...(v.sigma != null ? { sigma: toPct(v.sigma) } : {}),
+      ...(v.damping != null && cal ? { growth: toPct(observed * v.damping) } : {}),
+    }))
+    setSim((s) => ({ ...s, data: null, error: null }))
+    setView('simulate')
+  }
+
   const exportXlsx = async () => {
     if (!body) return
     setExporting(true)
@@ -273,6 +293,22 @@ export function InventorySimulator() {
         {t('Pon cuántas unidades traerías, cuándo empiezas a venderlas, el precio y el presupuesto de anuncios: el simulador corre miles de temporadas posibles con el historial diario de Amazon, TikTok y Walmart (incluye Black Friday, Cyber Monday y los picos de diciembre) y te dice con qué probabilidad se agota, cuándo y con qué utilidad. Es un pronóstico: da probabilidades, no una fecha segura. Lo que no captures se calibra solo con el historial.')}
       </Hint>
 
+      <div className="flex gap-2" role="tablist">
+        <Button role="tab" aria-selected={view === 'simulate'} size="sm" variant={view === 'simulate' ? 'default' : 'outline'} onClick={() => openView('simulate')}>
+          {t('Simular')}
+        </Button>
+        <Button role="tab" aria-selected={view === 'backtest'} size="sm" variant={view === 'backtest' ? 'default' : 'outline'} onClick={() => openView('backtest')}>
+          {t('Confiabilidad del modelo')}
+        </Button>
+      </div>
+
+      {backtestOpened && (
+        <div hidden={view !== 'backtest'}>
+          <SimulatorBacktest onApply={applyBacktest} />
+        </div>
+      )}
+
+      <div hidden={view !== 'simulate'}>
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <Card className="h-fit">
           <CardContent className="space-y-4 pt-6">
@@ -587,6 +623,7 @@ export function InventorySimulator() {
             </>
           )}
         </div>
+      </div>
       </div>
     </div>
   )

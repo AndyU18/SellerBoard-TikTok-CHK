@@ -122,6 +122,75 @@ const inventorySimulator: Record<string, string> = {
     'Reference price {{price}}, fees {{fee}} and refunds {{refund}} of sales, taken from the actual settlements.',
   '{{n}} simulaciones. Con otra semilla el resultado cambia un poco: los porcentajes tienen un margen de error de pocos puntos.':
     '{{n}} simulations. With another seed the result changes slightly: the percentages have a margin of error of a few points.',
+
+  // --- Confiabilidad del modelo (components/inventory/SimulatorBacktest.tsx) ---
+  'Confiabilidad del modelo': 'Model reliability',
+  'Probando el modelo con las temporadas pasadas…': 'Testing the model on past seasons…',
+  'Para cada temporada pasada, el modelo se calibra solo con lo que se sabía antes de que empezara, pronostica por producto y se compara con lo que de verdad se vendió. Así se ve cuánto creerle a las probabilidades del simulador. No se pueden probar anuncios ni precio: no hay anuncios antes de 2026 ni precios históricos por producto.':
+    'For each past season, the model is calibrated only with what was known before it started, forecasts each product and is compared with what actually sold. This shows how much to trust the simulator’s probabilities. Ads and price cannot be tested: there are no ads before 2026 and no historical prices per product.',
+  'Temporada {{year}}': 'Season {{year}}',
+  'Entrenado con {{train}} y evaluado en {{year}} hasta el {{cutoff}} (solo {{channels}}, los canales que ya vendían).':
+    'Trained on {{train}} and tested on {{year}} up to {{cutoff}} (only {{channels}}, the channels that already sold).',
+  'Solo {{n}} productos con historial suficiente: las cifras son orientativas.':
+    'Only {{n}} products have enough history: the figures are indicative.',
+  'El rango de 10 % a 90 % contuvo lo real solo en {{coverage}} de los productos (debería ser 80 %): el simulador está demasiado seguro de sí mismo.':
+    'The 10%–90% range contained the actual value for only {{coverage}} of the products (it should be 80%): the simulator is overconfident.',
+  'El rango de 10 % a 90 % contuvo lo real en {{coverage}} de los productos (debería ser 80 %): el rango sobra.':
+    'The 10%–90% range contained the actual value for {{coverage}} of the products (it should be 80%): the range is wider than needed.',
+  'El rango de 10 % a 90 % contuvo lo real en {{coverage}} de los productos (esperado 80 %): la incertidumbre está bien calibrada.':
+    'The 10%–90% range contained the actual value for {{coverage}} of the products (expected 80%): the uncertainty is well calibrated.',
+  'El modelo se quedó corto: lo real fue {{bias}} mayor que lo esperado (mediana por producto).':
+    'The model fell short: actual sales were {{bias}} higher than expected (median per product).',
+  'El modelo se pasó: lo real fue {{bias}} menor que lo esperado (mediana por producto).':
+    'The model overshot: actual sales were {{bias}} lower than expected (median per product).',
+  'El crecimiento aplicado ({{applied}}) fue mucho menor que el que se dio ({{implied}}).':
+    'The growth applied ({{applied}}) was much lower than the growth that happened ({{implied}}).',
+  'Los canales nuevos aportaron {{share}} de las unidades y no se pueden pronosticar con historial propio.':
+    'New channels contributed {{share}} of the units and cannot be forecast from their own history.',
+  'Productos sin historial previo vendieron {{share}} de lo real: el modelo no puede anticiparlos (usa la demanda manual).':
+    'Products with no prior history sold {{share}} of the actual units: the model cannot anticipate them (use the manual demand).',
+  'Los productos evaluados cubren solo {{share}} de las unidades.': 'The products tested cover only {{share}} of the units.',
+  'Rango que acertó': 'Range hit rate',
+  'Esperado: 80 % de los productos': 'Expected: 80% of products',
+  Sesgo: 'Bias',
+  'Real frente a esperado (mediana por producto)': 'Actual vs expected (median per product)',
+  'Error de volumen': 'Volume error',
+  'Diferencia absoluta entre lo esperado y lo real, sobre las unidades reales':
+    'Absolute difference between expected and actual, over the actual units',
+  '{{real}} u. reales': '{{real}} actual units',
+  'Esperado {{mean}} (rango {{lo}}–{{hi}})': 'Expected {{mean}} (range {{lo}}–{{hi}})',
+  'Producto por producto': 'Product by product',
+  'La franja azul es el rango esperado (10 % a 90 %), la raya es el caso típico y el punto es lo que de verdad se vendió: verde si cayó dentro, rojo si no.':
+    'The blue band is the expected range (10% to 90%), the line is the typical case and the dot is what actually sold: green if it fell inside, red if not.',
+  Entrenamiento: 'Training',
+  'Rango 10–90 %': 'Range 10–90%',
+  'Real / esperado': 'Actual / expected',
+  '¿Cuánto frenar el crecimiento?': 'How much should growth be dampened?',
+  'Entre {{a}} y {{b}} las unidades crecieron {{o}}; en {{year}} el crecimiento que habría acertado fue {{i}}. Cada fila aplica una parte del crecimiento observado.':
+    'Between {{a}} and {{b}} units grew {{o}}; in {{year}} the growth that would have been right was {{i}}. Each row applies a share of the observed growth.',
+  'Con una sola temporada de entrenamiento no hay crecimiento que probar.':
+    'With a single training season there is no growth to test.',
+  Freno: 'Dampening',
+  'Crecimiento aplicado': 'Growth applied',
+  'Error por producto': 'Error per product',
+  'Error en la marca': 'Brand-level error',
+  Mejor: 'Best',
+  'Canales nuevos (sin historial propio)': 'New channels (no history of their own)',
+  'No hay con qué pronosticarlos: se comparan con lo que el modelo esperaba de los canales que ya existían.':
+    'There is nothing to forecast them with: they are compared with what the model expected from the channels that already existed.',
+  'Por día': 'Per day',
+  'Frente a lo esperado': 'Vs expected',
+  'Peso en el total': 'Share of total',
+  'Qué sugiere la prueba': 'What the test suggests',
+  'No hay productos suficientes para estimar la incertidumbre.': 'There are not enough products to estimate the uncertainty.',
+  'Incertidumbre del nivel de la temporada: {{sigma}} (el simulador usa {{used}} por defecto).':
+    'Season-level uncertainty: {{sigma}} (the simulator uses {{used}} by default).',
+  'No se pudo probar el freno al crecimiento.': 'The growth dampening could not be tested.',
+  'Freno al crecimiento: {{d}} del observado (el simulador usa {{used}}).':
+    'Growth dampening: {{d}} of the observed growth (the simulator uses {{used}}).',
+  'Con solo {{n}} temporadas probadas es una guía, no una garantía; un cambio de régimen (canales o productos nuevos, más anuncios) no se corrige con estos ajustes.':
+    'With only {{n}} seasons tested this is a guide, not a guarantee; a change of regime (new channels or products, more ads) is not fixed by these adjustments.',
+  'Usar en el simulador': 'Use in the simulator',
 }
 
 export default inventorySimulator

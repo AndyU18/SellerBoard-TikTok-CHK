@@ -65,6 +65,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/insights/views": ('*',),
     "/api/insights/views/{}": ('*',),
     "/api/inventory": ('nav.inventory', 'nav.products', 'nav.tiktok.inventory', 'nav.walmart',),
+    "/api/inventory-simulator/backtest": ('nav.inventorySim',),
     "/api/inventory-simulator/defaults": ('nav.inventorySim',),
     "/api/inventory-simulator/export": ('nav.inventorySim',),
     "/api/inventory-simulator/run": ('nav.inventorySim',),

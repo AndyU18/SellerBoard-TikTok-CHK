@@ -15,9 +15,11 @@ from app.db import get_session
 from app.inventory_simulator import (
     ALL,
     DEFAULT_GROWTH_DAMPING,
+    DEFAULT_SIGMA,
     simulation_report,
     simulator_defaults,
 )
+from app.inventory_simulator_backtest import BACKTEST_SIMS, backtest_report
 from app.inventory_simulator_export import simulation_xlsx
 from app.lang import LangDep, tr
 
@@ -73,6 +75,14 @@ def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
         raise HTTPException(
             404, tr(lang, "Ese SKU no tiene historial de ventas diarias.")
         )
+    if report.get("error") == "no_holdout":
+        raise HTTPException(
+            409,
+            tr(
+                lang,
+                "Aún no hay una temporada completa de entrenamiento y otra posterior para probar el modelo.",
+            ),
+        )
     if report.get("error"):
         raise HTTPException(
             409,
@@ -94,6 +104,23 @@ async def defaults(
     """Calibración del historial para un SKU (o la marca) y los valores iniciales del formulario."""
     return _check(
         await simulator_defaults(session, sku=sku, growth_damping=growth_damping), lang
+    )
+
+
+@router.get("/backtest", dependencies=VIEW)
+async def backtest(
+    session: SessionDep,
+    lang: LangDep,
+    sigma: Annotated[float, Query(ge=0, le=1.5)] = DEFAULT_SIGMA,
+    growth_damping: Annotated[float, Query(ge=0, le=1)] = DEFAULT_GROWTH_DAMPING,
+    n_sims: Annotated[int, Query(ge=300, le=5000)] = BACKTEST_SIMS,
+) -> dict[str, Any]:
+    """Pronóstico a ciegas de las temporadas pasadas contra lo vendido: cobertura, sesgo, crecimiento y canales nuevos."""
+    return _check(
+        await backtest_report(
+            session, sigma=sigma, damping=growth_damping, n_sims=n_sims
+        ),
+        lang,
     )
 
 

@@ -820,6 +820,9 @@ _SIMULATOR: dict[str, str] = {
     "Agotamiento típico (50 % de los casos)": "Typical sell-out (50 % of cases)",
     "Avisos": "Warnings",
     "Año base de la temporada": "Base season year",
+    "Aún no hay una temporada completa de entrenamiento y otra posterior para probar el modelo.": (
+        "There is not yet a full training season plus a later one to test the model."
+    ),
     "Aún no hay historial de ventas diarias: aplica la migración del simulador.": (
         "There is no daily sales history yet: apply the simulator migration."
     ),

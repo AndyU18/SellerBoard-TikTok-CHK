@@ -12,6 +12,7 @@ from openpyxl import load_workbook
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 import app.inventory_simulator as sim
+import app.inventory_simulator_backtest as bt
 from app.db import create_dev_schema, get_session, make_engine
 from app.inventory_simulator import (
     AdsRow,
@@ -484,3 +485,138 @@ async def test_simulation_report_without_history_says_so():
             s, sku="ALL", params={"units": 10}, today=datetime.now(UTC).date()
         )
     assert out == {"error": "no_history"}
+
+
+# ----------------------------------------------------------------------------------------------- backtest
+def multi_history(scales, last=date(2026, 12, 17), n_skus=10):
+    """Misma historia sintética para varios SKU; `scales` = escala de 2024, 2025 y 2026."""
+    rows = []
+    for i in range(n_skus):
+        sku = f"S{i}"
+        rows += season_rows(2024, scales[0], sku=sku)
+        rows += season_rows(2025, scales[1], sku=sku)
+        rows += season_rows(2026, scales[2], sku=sku, last=last)
+    return rows
+
+
+def test_share_to_covers_the_whole_window_and_is_monotonic():
+    cal = calibrated()
+    full, sq = bt.share_to(cal["shape"], sim.WINDOW_AFTER)
+    part, _ = bt.share_to(cal["shape"], 4)
+    assert full == pytest.approx(1.0) and 0 < part < full
+    assert 0 < sq <= 1.0
+    assert bt.share_to({}, 5) == (0.0, 1.0)
+
+
+def test_pit_marks_where_the_real_value_falls():
+    draws = [float(x) for x in range(100)]
+    assert bt.pit(draws, -1) == 0.0 and bt.pit(draws, 1000) == 1.0
+    assert bt.pit(draws, 50) == pytest.approx(0.505, abs=0.01)
+    assert bt.pit([], 3) == 0.5
+
+
+def test_sampled_totals_center_on_the_mean_and_widen_with_sigma():
+    import random
+
+    narrow = bt.sample_totals(500, 0.05, 400, 2000, random.Random(1))
+    wide = bt.sample_totals(500, 0.60, 400, 2000, random.Random(1))
+    assert sum(narrow) / len(narrow) == pytest.approx(500, rel=0.05)
+    assert bt.quantile(wide, 0.9) - bt.quantile(wide, 0.1) > 3 * (
+        bt.quantile(narrow, 0.9) - bt.quantile(narrow, 0.1)
+    )
+
+
+def test_backtest_recovers_a_growth_that_repeats():
+    # 2 -> 4 -> 8: el crecimiento de 2025 (+100 %) se repite en 2026; sin freno el modelo acierta
+    res = bt.backtest_year(multi_history((2, 4, 8)), 2026, damping=1.0, n_sims=600)
+    assert res["growth"]["observed"] == pytest.approx(1.0, abs=0.05)
+    assert res["growth"]["implied"] == pytest.approx(1.0, abs=0.15)
+    assert res["brand"]["ratio"] == pytest.approx(1.0, abs=0.15)
+    assert res["best_damping"] == 1.0
+    assert [s["damping"] for s in res["damping_sweep"]] == list(bt.DAMPING_STEPS)
+    assert res["summary"]["n"] == 10 and res["summary"]["coverage_80"] >= 0.8
+    # datos sin ruido: lo real cae siempre dentro del rango, así que el rango sobra (nunca "se queda corto")
+    codes = {f["code"] for f in res["findings"]}
+    assert "underconfident" in codes and not codes & {"overconfident", "underpredicts"}
+
+
+def test_backtest_flags_overconfidence_and_underprediction():
+    res = bt.backtest_year(multi_history((2, 4, 20)), 2026, damping=0.5, n_sims=600)
+    codes = {f["code"] for f in res["findings"]}
+    assert {"overconfident", "underpredicts", "growth_underestimated"} <= codes
+    assert res["summary"]["bias"] > 1.0 and res["summary"]["coverage_80"] < 0.3
+    assert res["cutoff"] == "2026-12-17" and res["cutoff_offset"] == 21
+
+
+def test_backtest_keeps_new_channels_out_of_the_like_for_like_comparison():
+    rows = multi_history((2, 4, 8)) + season_rows(
+        2026, 5, sku="S0", channel="tiktok_shop", last=date(2026, 12, 17)
+    )
+    res = bt.backtest_year(rows, 2026, damping=1.0, n_sims=300)
+    assert res["channels"] == ["amazon"]
+    (tk,) = res["new_channels"]
+    assert tk["channel"] == "tiktok_shop" and tk["units"] > 0 and tk["vs_model"] > 0
+    assert 0 < tk["share_of_total"] < 0.5
+    with_tk = bt.backtest_year(multi_history((2, 4, 8)), 2026, damping=1.0, n_sims=300)
+    assert res["brand"]["realized"] == with_tk["brand"]["realized"]
+
+
+def test_backtest_counts_units_from_products_unseen_in_training():
+    rows = multi_history((2, 4, 8)) + season_rows(
+        2026, 30, sku="NEW", last=date(2026, 12, 17)
+    )
+    res = bt.backtest_year(rows, 2026, damping=1.0, n_sims=300)
+    assert res["new_products_units"] > 0
+    assert "new_products" in {f["code"] for f in res["findings"]}
+    assert "NEW" not in {s["scope"] for s in res["skus"]}
+
+
+def test_backtest_cannot_test_growth_without_two_training_years():
+    res = bt.backtest_year(multi_history((2, 4, 8)), 2025, damping=0.5, n_sims=300)
+    assert res["growth"]["testable"] is False and res["damping_sweep"] == []
+    assert res["best_damping"] is None and res["cutoff_offset"] == sim.WINDOW_AFTER
+
+
+def test_backtest_errors_when_it_cannot_run():
+    assert bt.backtest([]) == {"error": "no_history"}
+    assert bt.backtest_year([], 2026) == {"error": "no_history"}
+    early = multi_history((2, 4, 8), last=date(2026, 10, 1))
+    assert bt.backtest_year(early, 2026) == {"error": "season_not_started"}
+    assert bt.backtest(season_rows(2025, 4)) == {"error": "no_holdout"}
+
+
+def test_backtest_is_deterministic_and_recommends_something():
+    rows = multi_history((2, 4, 8), n_skus=9)
+    a = bt.backtest(rows, n_sims=300)
+    b = bt.backtest(rows, n_sims=300)
+    assert a == b and a["headline_year"] == 2026
+    assert [h["year"] for h in a["holdouts"]] == [2025, 2026]
+    rec = a["recommended"]
+    assert bt.SIGMA_RANGE[0] <= rec["sigma"] <= bt.SIGMA_RANGE[1]
+    assert rec["damping"] in bt.DAMPING_STEPS
+
+
+@pytest.mark.asyncio
+async def test_backtest_endpoint(maker):
+    async with _client(maker) as c:
+        ok = await c.get("/api/inventory-simulator/backtest", params={"n_sims": 300})
+        bad = await c.get("/api/inventory-simulator/backtest", params={"n_sims": 5})
+    body = ok.json()
+    assert ok.status_code == 200 and body["headline_year"] == 2026
+    assert bad.status_code == 422
+    assert {"holdouts", "recommended", "today"} <= set(body)
+
+
+@pytest.mark.asyncio
+async def test_backtest_endpoint_without_history_explains_in_both_languages():
+    engine = make_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(create_dev_schema)
+    empty = async_sessionmaker(engine, expire_on_commit=False)
+    async with _client(empty) as c:
+        es = await c.get("/api/inventory-simulator/backtest")
+        en = await c.get(
+            "/api/inventory-simulator/backtest", headers={"Accept-Language": "en"}
+        )
+    assert es.status_code == en.status_code == 409
+    assert es.json()["detail"] != en.json()["detail"]
