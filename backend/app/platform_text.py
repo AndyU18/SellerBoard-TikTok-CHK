@@ -93,6 +93,26 @@ _ERROR_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
     for pattern, template in (
         (r"falta el permiso (?P<scope>.+)", "missing permission {scope}"),
         (
+            r"Amazon (?P<status>\S+): no se pudo obtener el token \(revisa las variables AMZ_\*\)",
+            "Amazon {status}: could not get the token (check the AMZ_* variables)",
+        ),
+        (
+            r"Amazon (?P<status>\S+): Amazon no pudo generar el reporte de órdenes",
+            "Amazon {status}: Amazon could not generate the orders report",
+        ),
+        (
+            r"Amazon (?P<status>\S+): el reporte de órdenes de Amazon tardó más de 10 minutos",
+            "Amazon {status}: the Amazon orders report took more than 10 minutes",
+        ),
+        (
+            r"Amazon (?P<status>\S+): no se pudo descargar el reporte",
+            "Amazon {status}: the report could not be downloaded",
+        ),
+        (
+            r"Amazon (?P<status>\S+): Amazon sigue sin responder tras 4 intentos",
+            "Amazon {status}: Amazon still does not respond after 4 attempts",
+        ),
+        (
             r"TikTok Creator no respondió tras (?P<n>\d+) intentos: (?P<kind>.+)",
             "TikTok Creator did not respond after {n} attempts: {kind}",
         ),

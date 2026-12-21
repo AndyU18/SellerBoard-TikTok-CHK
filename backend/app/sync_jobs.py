@@ -19,6 +19,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import settings
+from app.connectors.amazon_sp import AmazonClient, AmazonSettings
 from app.connectors.redo import RedoClient, RedoSettings, sync_redo
 from app.connectors.tiktok_ads import (
     TikTokAdsClient,
@@ -42,6 +43,7 @@ from app.connectors.tiktok_shop_sync import sync_tiktok_shop
 from app.connectors.walmart import WalmartClient, WalmartSettings, sync_walmart
 from app.connectors.walmart_insights import sync_walmart_insights
 from app.gold import refresh_daily_profit
+from app.inventory_simulator_amazon_sync import refresh_amazon_history
 from app.inventory_simulator_history_sync import refresh_sim_history
 from app.lang import DEFAULT_LANG, Lang
 from app.models import SyncRun
@@ -54,7 +56,7 @@ from app.tiktok_service_ops import sync_service
 log = logging.getLogger("chk.sync")
 
 # Orden: primero las órdenes, después las etiquetas de Redo, que se unen a ellas.
-SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market", "sim_history")
+SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market", "sim_history", "amazon_sales")
 LABELS = {
     "tiktok_shop": "TikTok Shop",
     "tiktok_ads": "TikTok Ads (publicidad)",
@@ -67,6 +69,7 @@ LABELS = {
     "tiktok_service": "TikTok Shop (servicio al cliente)",
     "tiktok_creator_market": "TikTok Shop (mercado de creadores y colaboraciones)",
     "sim_history": "Historial del simulador de inventario (ventas diarias)",
+    "amazon_sales": "Amazon (ventas diarias para el simulador de inventario)",
 }
 STALE_RUNNING = timedelta(minutes=30)  # una ejecución "en curso" más vieja que esto se considera caída
 
@@ -221,6 +224,15 @@ async def run_sim_history(session: AsyncSession, days: int) -> dict[str, Any]:
     return out
 
 
+async def run_amazon_sales(session: AsyncSession, days: int) -> dict[str, Any]:
+    """Ventas diarias de Amazon (SP-API, reporte de órdenes) al historial del simulador, solo después del último día sembrado."""
+    out = await refresh_amazon_history(
+        session, AmazonClient(), today=datetime.now(UTC).date(), days=days, seed_end=settings.sim_history_seed_end
+    )
+    await session.commit()
+    return out
+
+
 RUNNERS: dict[str, Runner] = {
     "tiktok_shop": run_tiktok,
     "tiktok_ads": run_tiktok_ads,
@@ -233,6 +245,7 @@ RUNNERS: dict[str, Runner] = {
     "tiktok_service": run_tiktok_service,
     "tiktok_creator_market": run_tiktok_creator_market,
     "sim_history": run_sim_history,
+    "amazon_sales": run_amazon_sales,
 }
 SETTINGS: dict[str, Callable[[], Any]] = {
     "tiktok_shop": TikTokShopSettings,
@@ -244,6 +257,7 @@ SETTINGS: dict[str, Callable[[], Any]] = {
     "tiktok_organic": ConnectedTikTokOrganicSettings,  # exige archivo de tokens: sin autorización se omite
     "tiktok_service": TikTokShopSettings,
     "tiktok_creator_market": TikTokShopSettings,
+    "amazon_sales": AmazonSettings,  # sin AMZ_CLIENT_ID/CLIENT_SECRET/REFRESH_TOKEN la fuente no cuenta como configurada
     "tiktok_creator": TikTokCreatorSettings,  # idem: sin tokens_creator.json la fuente no cuenta como configurada
 }
 
@@ -355,7 +369,7 @@ async def is_due(
 STARTUP_MIN_GAP = timedelta(minutes=10)
 
 # Máximo de días que cada fuente deja leer hacia atrás (los límites de sus endpoints manuales).
-CATCH_UP_CAP = {"tiktok_shop": 365, "tiktok_ads": 180, "walmart": 180, "sim_history": 365}
+CATCH_UP_CAP = {"tiktok_shop": 365, "tiktok_ads": 180, "walmart": 180, "sim_history": 365, "amazon_sales": 90}
 
 
 async def catch_up_days(session: AsyncSession, source: str, now: datetime | None = None) -> int:

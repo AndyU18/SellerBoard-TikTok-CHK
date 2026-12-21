@@ -1297,7 +1297,7 @@ def test_compare_marks_the_best_only_where_the_direction_is_clear():
 
 # ---------- historial automático ----------
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app import sync_jobs
 from app.inventory_simulator_history_sync import refresh_sim_history
@@ -1415,3 +1415,162 @@ async def test_history_source_is_off_by_default_and_logs_its_run(maker, monkeypa
             await s.scalars(select(SyncRun).where(SyncRun.job_type == "sim_history"))
         ).one()
         assert run.status == "success"
+
+
+# ---------- Amazon (SP-API) al historial ----------
+
+import gzip
+
+from app.connectors.amazon_sp import (
+    AmazonClient,
+    AmazonSettings,
+    parse_orders,
+    windows,
+)
+from app.inventory_simulator_amazon_sync import refresh_amazon_history
+from app.platform_text import platform_error
+
+NOW = datetime(2026, 12, 21, 18, 0, tzinfo=UTC)
+HEADER = "amazon-order-id\tpurchase-date\torder-status\titem-status\tsku\tquantity\titem-price\titem-promotion-discount"
+REPORT = "\n".join(
+    [
+        HEADER,
+        "A1\t2026-12-18T10:00:00+00:00\tShipped\tShipped\tXMAS-1\t2\t40.00\t4.00",
+        "A2\t2026-12-18T20:00:00+00:00\tShipped\tShipped\tXMAS-1\t1\t20.00\t0",
+        "A3\t2026-12-18T21:00:00+00:00\tCancelled\tCancelled\tXMAS-1\t5\t99.00\t0",
+        "A4\t2026-12-19T03:00:00Z\tShipped\tShipped\tXMAS-1\t1\t20.00\t0",  # 19:00 del 18 en el Pacífico
+        "A5\t2026-12-19T20:00:00Z\tPending\tUnshipped\tXMAS-NEW\t3\t90.00\t0",
+        "A6\t2026-12-21T20:00:00Z\tShipped\tShipped\tXMAS-1\t7\t70.00\t0",  # hoy: no entra
+        "A7\t2026-12-19T21:00:00Z\tShipped\tShipped\t\t1\t10.00\t0",  # sin SKU
+    ]
+)
+
+
+class FakeAmazon:
+    """Cliente falso: entrega el reporte en el primer tramo y vacío en los demás."""
+
+    def __init__(self, text: str = REPORT) -> None:
+        self.text, self.calls = text, []
+
+    def fetch_orders(self, start, end):
+        self.calls.append((start, end))
+        return self.text if len(self.calls) == 1 else ""
+
+
+def test_amazon_parse_sums_by_pacific_day_and_skips_cancelled():
+    got = {(line.day, line.sku): (line.units, line.sales) for line in parse_orders(REPORT)}
+    assert got[(date(2026, 12, 18), "XMAS-1")] == (4, 76.0)  # 40-4 + 20 + 20, sin la cancelada
+    assert got[(date(2026, 12, 19), "XMAS-NEW")] == (3, 90.0)
+    assert got[(date(2026, 12, 21), "XMAS-1")] == (7, 70.0)
+    assert all(sku for _, sku in got)  # la fila sin SKU se ignora
+
+
+def test_amazon_windows_do_not_overlap_cap_30_days_and_stay_in_the_past():
+    got = windows(date(2026, 10, 1), date(2026, 12, 20), NOW)
+    assert all(b - a <= timedelta(days=30) for a, b in got)
+    assert all(got[i][1] == got[i + 1][0] for i in range(len(got) - 1))  # contiguos: nada se cuenta dos veces
+    assert got[-1][1] <= NOW - timedelta(minutes=5)
+    assert windows(date(2026, 12, 25), date(2026, 12, 25), NOW) == []
+
+
+async def _amazon_seed(maker):
+    async with maker() as s:
+        await s.execute(delete(SalesHistoryDaily))  # el fixture trae un historial genérico: aquí se parte de cero
+        s.add_all(
+            [
+                SalesHistoryDaily(day=date(2026, 12, 10), channel="amazon", sku="XMAS-1", units=10, sales=400, fees=100, refunds=20, cogs=80),
+                SalesHistoryDaily(day=date(2026, 12, 10), channel="amazon", sku="XMAS-OTHER", units=10, sales=100, fees=10, refunds=0, cogs=50),
+                SalesHistoryDaily(day=date(2026, 12, 19), channel="amazon", sku="STALE", units=1, sales=1),  # se reescribe
+                SalesHistoryDaily(day=date(2026, 12, 18), channel="walmart", sku="XMAS-1", units=2, sales=80),  # no es de Amazon
+            ]
+        )
+        await s.commit()
+
+
+@pytest.mark.asyncio
+async def test_amazon_refresh_writes_real_units_and_estimates_the_rest(maker):
+    await _amazon_seed(maker)
+    client = FakeAmazon()
+    async with maker() as s:
+        out = await refresh_amazon_history(s, client, today=date(2026, 12, 21), days=14, seed_end=SEED_END, now=NOW)
+        await s.commit()
+        assert out["stats"] == {"rows": 2, "units": 7, "from": "2026-12-18", "to": "2026-12-20"}
+        assert any("XMAS-NEW" in p for p in out["problems"])  # SKU sin historia sembrada
+        rows = {
+            (r.day, r.sku): r
+            for r in (await s.scalars(select(SalesHistoryDaily).where(SalesHistoryDaily.channel == "amazon", SalesHistoryDaily.day > SEED_END))).all()
+        }
+        assert set(rows) == {(date(2026, 12, 18), "XMAS-1"), (date(2026, 12, 19), "XMAS-NEW")}  # hoy y la fila STALE no están
+        a = rows[(date(2026, 12, 18), "XMAS-1")]  # tasas del SKU: comisión 25 %, reembolso 5 %, costo $8
+        assert (a.units, float(a.sales), float(a.fees), float(a.refunds), float(a.cogs)) == (4, 76.0, 19.0, 3.8, 32.0)
+        b = rows[(date(2026, 12, 19), "XMAS-NEW")]  # promedio del canal: 22 %, 4 %, $6.50
+        assert (float(b.fees), float(b.refunds), float(b.cogs)) == (19.8, 3.6, 19.5)
+        walmart = (await s.scalars(select(SalesHistoryDaily).where(SalesHistoryDaily.channel == "walmart"))).one()
+        assert walmart.units == 2  # otros canales intactos
+        assert (await s.scalars(select(SalesHistoryDaily).where(SalesHistoryDaily.day == date(2026, 12, 10), SalesHistoryDaily.sku == "XMAS-1"))).one().units == 10
+        again = await refresh_amazon_history(s, FakeAmazon(), today=date(2026, 12, 21), days=14, seed_end=SEED_END, now=NOW)
+        await s.commit()
+        assert again["stats"]["rows"] == 2
+        assert len((await s.scalars(select(SalesHistoryDaily).where(SalesHistoryDaily.channel == "amazon", SalesHistoryDaily.day > SEED_END))).all()) == 2
+
+
+@pytest.mark.asyncio
+async def test_amazon_failure_deletes_nothing(maker):
+    await _amazon_seed(maker)
+
+    class Boom(FakeAmazon):
+        def fetch_orders(self, start, end):
+            raise RuntimeError("Amazon 503")
+
+    async with maker() as s:
+        with pytest.raises(RuntimeError):
+            await refresh_amazon_history(s, Boom(), today=date(2026, 12, 21), days=14, seed_end=SEED_END, now=NOW)
+        assert (await s.scalars(select(SalesHistoryDaily).where(SalesHistoryDaily.sku == "STALE"))).one()
+
+
+@pytest.mark.asyncio
+async def test_gold_history_refresh_leaves_amazon_rows_alone(maker):
+    await _gold(maker)
+    async with maker() as s:
+        s.add(SalesHistoryDaily(day=date(2026, 12, 18), channel="amazon", sku="XMAS-1", units=4, sales=76))
+        await s.commit()
+        await refresh_sim_history(s, today=date(2026, 12, 21), days=14, seed_end=SEED_END)
+        await s.commit()
+        channels = {r.channel for r in (await s.scalars(select(SalesHistoryDaily).where(SalesHistoryDaily.day == date(2026, 12, 18)))).all()}
+        assert channels == {"amazon", "tiktok_shop"}
+
+
+def test_amazon_client_runs_the_report_flow_and_downloads_without_the_token():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, request.url.host, request.url.path, request.headers.get("x-amz-access-token")))
+        path = request.url.path
+        if path == "/auth/o2/token":
+            return httpx.Response(200, json={"access_token": "tok", "expires_in": 3600})
+        if request.method == "POST" and path == "/reports/2021-06-30/reports":
+            return httpx.Response(202, json={"reportId": "R1"})
+        if path == "/reports/2021-06-30/reports/R1":
+            return httpx.Response(200, json={"processingStatus": "DONE", "reportDocumentId": "D1"})
+        if path == "/reports/2021-06-30/documents/D1":
+            return httpx.Response(200, json={"url": "https://files.example/doc", "compressionAlgorithm": "GZIP"})
+        return httpx.Response(200, content=gzip.compress(REPORT.encode()))
+
+    client = AmazonClient(AmazonSettings(client_id="a", client_secret="b", refresh_token="c"), httpx.Client(transport=httpx.MockTransport(handler)))
+    text = client.fetch_orders(NOW - timedelta(days=3), NOW)
+    assert text.startswith("amazon-order-id") and len(parse_orders(text)) == 3
+    download = [s for s in seen if s[1] == "files.example"]
+    assert download and download[0][3] is None  # la URL firmada se baja sin el token de acceso
+
+
+def test_amazon_source_needs_credentials_and_errors_translate(monkeypatch):
+    assert "amazon_sales" in sync_jobs.SOURCES and "amazon_sales" in sync_jobs.RUNNERS and "amazon_sales" in sync_jobs.LABELS
+    for key in ("AMZ_CLIENT_ID", "AMZ_CLIENT_SECRET", "AMZ_REFRESH_TOKEN"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setitem(sync_jobs.SETTINGS, "amazon_sales", lambda: AmazonSettings(_env_file=None))
+    assert not sync_jobs.is_configured("amazon_sales")
+    for key in ("AMZ_CLIENT_ID", "AMZ_CLIENT_SECRET", "AMZ_REFRESH_TOKEN"):
+        monkeypatch.setenv(key, "x")
+    assert sync_jobs.is_configured("amazon_sales")
+    assert platform_error("en", "Amazon 400: no se pudo obtener el token (revisa las variables AMZ_*)") == "Amazon 400: could not get the token (check the AMZ_* variables)"
+    assert platform_error("es", "Amazon 400: x") == "Amazon 400: x"

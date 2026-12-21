@@ -24,6 +24,7 @@ from typing import Any
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.inventory_simulator_amazon_sync import AMAZON_CHANNEL
 from app.models import GoldDailyProfit, Product, SalesHistoryDaily
 
 CHUNK = 500
@@ -71,9 +72,12 @@ async def refresh_sim_history(
             await session.execute(q)
         ).all()
     ]
+    # Amazon no sale de la capa oro: lo escribe `inventory_simulator_amazon_sync`, y aquí no se le toca.
     await session.execute(
         delete(SalesHistoryDaily).where(
-            SalesHistoryDaily.day > start, SalesHistoryDaily.day < end
+            SalesHistoryDaily.day > start,
+            SalesHistoryDaily.day < end,
+            SalesHistoryDaily.channel != AMAZON_CHANNEL,
         )
     )
     for i in range(0, len(rows), CHUNK):
