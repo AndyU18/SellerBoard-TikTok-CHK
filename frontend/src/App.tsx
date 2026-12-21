@@ -113,6 +113,8 @@ import { ProductFunnel } from '@/pages/ProductFunnel'
 import { PromoEffect } from '@/pages/PromoEffect'
 import { StateDemand } from '@/pages/StateDemand'
 import { CarrierDelivery } from '@/pages/CarrierDelivery'
+import { PriceElasticity } from '@/pages/PriceElasticity'
+import { CreatorReturn } from '@/pages/CreatorReturn'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
 import { RedoCorrections } from '@/pages/RedoCorrections'
@@ -156,6 +158,8 @@ type Page =
   | 'promoEffect'
   | 'stateDemand'
   | 'carrierDelivery'
+  | 'priceElasticity'
+  | 'creatorReturn'
   | 'ads'
   | 'walmart'
   | 'tiktok'
@@ -222,6 +226,7 @@ const NAV: NavItem[] = [
   { group: t('Rentabilidad'), id: 'promotions', label: t('Promociones'), icon: <Tag className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'promoEffect', label: t('Efecto de promociones'), icon: <Tag className={icon} />, permission: 'profit.view' },
   { group: t('Rentabilidad'), id: 'stateDemand', label: t('Mapa por estado'), icon: <Layers className={icon} />, permission: 'profit.view' },
+  { group: t('Rentabilidad'), id: 'priceElasticity', label: t('Elasticidad de precio'), icon: <TrendingUp className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'inventory', label: t('Inventario'), icon: <Warehouse className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'reorder', label: t('Reposición'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'planner', label: t('Planificador de inventario'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
@@ -243,6 +248,7 @@ const NAV: NavItem[] = [
   { group: t('Redo (etiquetas)'), id: 'redoCharges', label: t('Libro de cargos'), icon: <ListOrdered className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'sampleStrategy', label: t('Política de muestras'), icon: <Target className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'creatorProfit', label: t('Rentabilidad por creador'), icon: <Trophy className={icon} />, permission: 'profit.view' },
+  { group: t('Creadores y tráfico'), id: 'creatorReturn', label: t('Retorno por creador'), icon: <Trophy className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'samples', label: t('Muestras'), icon: <Gift className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'creatives', label: t('Creativos'), icon: <Video className={icon} />, permission: 'profit.view' },
   { group: t('Creadores y tráfico'), id: 'funnel', label: t('Embudo'), icon: <Filter className={icon} />, permission: 'profit.view' },
@@ -472,6 +478,8 @@ export default function App() {
           {current === 'promoEffect' && <PromoEffect />}
           {current === 'stateDemand' && <StateDemand />}
           {current === 'carrierDelivery' && <CarrierDelivery />}
+          {current === 'priceElasticity' && <PriceElasticity />}
+          {current === 'creatorReturn' && <CreatorReturn />}
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}
           {current === 'reconciliation' && <Reconciliation />}

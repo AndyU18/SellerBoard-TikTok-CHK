@@ -21,6 +21,7 @@ from app.chartdata_resumen import router as chartdata_resumen_router
 from app.config import settings
 from app.cost_risk_api import router as cost_risk_router
 from app.creator_profit_api import router as creator_profit_router
+from app.creator_return_api import router as creator_return_router
 from app.credential_audit_api import router as security_router
 from app.db import SessionLocal, init_db
 from app.distribution_api import router as distribution_router
@@ -34,6 +35,7 @@ from app.order_profit_api import router as order_profit_router
 from app.order_reconciliation_api import router as order_reconciliation_router
 from app.planner_api import router as planner_router
 from app.price_advice_api import router as price_advice_router
+from app.price_elasticity_api import router as price_elasticity_router
 from app.product_funnel_api import router as product_funnel_router
 from app.promo_effect_api import router as promo_effect_router
 from app.purchases_cashflow_api import router as purchases_cashflow_router
@@ -119,6 +121,8 @@ app.include_router(product_funnel_router)
 app.include_router(promo_effect_router)
 app.include_router(state_demand_router)
 app.include_router(carrier_delivery_router)
+app.include_router(price_elasticity_router)
+app.include_router(creator_return_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)
 app.include_router(settlement_router)

@@ -1,0 +1,48 @@
+// Inglés de "Elasticidad de precio" (pages/PriceElasticity.tsx). La clave es el texto en español.
+const priceElasticity: Record<string, string> = {
+  'Elasticidad de precio': 'Price elasticity',
+  'Comisión supuesta': 'Assumed fee',
+  'Cuánto cambian las unidades por cada punto de descuento del vendedor, comparando cada SKU semana a semana contra el resto del catálogo (así se separa la temporada) y controlando el subsidio de la plataforma. Un SKU se mide con {{weeks}} semanas, {{units}} unidades y variación real del descuento; el efecto es fiable con |t| de {{t}} o más. Es observacional: sirve para ordenar pruebas de precio, no como prueba.':
+    'How much units change for each point of seller discount, comparing each SKU week by week against the rest of the catalog (which separates seasonality) and controlling for the platform subsidy. A SKU is measured with {{weeks}} weeks, {{units}} units and real discount variation; the effect is reliable at |t| of {{t}} or more. It is observational: use it to prioritize price tests, not as proof.',
+  Responde: 'Responds',
+  'Sin señal': 'No signal',
+  'Inversa (confusión)': 'Inverse (confounded)',
+  'Conviene descontar': 'Discount pays off',
+  'No compensa': 'Does not pay off',
+  'Falta costo': 'Cost missing',
+  'Pocas semanas': 'Too few weeks',
+  'Pocas unidades': 'Too few units',
+  'Descuento sin variación': 'Discount does not vary',
+  'No estimable': 'Not estimable',
+  '{{lo}}+ pts': '{{lo}}+ pts',
+  '{{lo}}–{{hi}} pts': '{{lo}}–{{hi}} pts',
+  'Unidades por punto de descuento': 'Units per discount point',
+  'Efecto global fiable': 'Reliable overall effect',
+  'Sin señal clara en el conjunto': 'No clear signal overall',
+  'Elasticidad implícita': 'Implied elasticity',
+  't {{t}} · R² {{r2}} · {{n}} semanas-SKU': 't {{t}} · R² {{r2}} · {{n}} SKU-weeks',
+  'SKU medidos': 'SKUs measured',
+  '{{n}} responden al descuento': '{{n}} respond to discounts',
+  'Descuento que compensa': 'Discounts that pay off',
+  '{{n}} no compensan con la comisión supuesta': "{{n}} don't pay off at the assumed fee",
+  'Unidades relativas por nivel de descuento': 'Relative units by discount level',
+  '1.00 = el promedio de cada SKU. Los tramos con pocas semanas se atenúan: son ruido más que curva.':
+    '1.00 = each SKU’s own average. Bands with few weeks are dimmed: they are noise rather than a curve.',
+  '{{n}} semanas': '{{n}} weeks',
+  'Por SKU': 'By SKU',
+  SKU: 'SKU',
+  Semanas: 'Weeks',
+  Unidades: 'Units',
+  'Descuento medio': 'Average discount',
+  'Unidades por punto': 'Units per point',
+  Elasticidad: 'Elasticity',
+  'Equilibrio por punto': 'Break-even per point',
+  Efecto: 'Effect',
+  Decisión: 'Decision',
+  'Costo {{cost}}': 'Cost {{cost}}',
+  'No hay ventas en este periodo.': 'No sales in this period.',
+  '"Equilibrio por punto" es la subida de unidades que cada punto de descuento necesita para no restar utilidad (con el costo del producto y la comisión supuesta). "Inversa" significa que las ventas bajaron cuando subió el descuento: casi siempre es una campaña, un lanzamiento o el stock, no el precio. Semanas sin ventas no se pueden medir porque no tienen precio.':
+    '"Break-even per point" is the unit increase each discount point needs so it does not reduce profit (using the product cost and the assumed fee). "Inverse" means sales fell when the discount rose: it is almost always a campaign, a launch or stock, not price. Weeks without sales cannot be measured because they have no price.',
+}
+
+export default priceElasticity
