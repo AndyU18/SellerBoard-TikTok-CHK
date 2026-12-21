@@ -59,15 +59,28 @@ MIN_OWN_SHAPE_YEARS = (
 SHARED_KEYS = (
     "start",
     "deadline",
-    "price_elasticity",
     "organic_share",
     "sigma",
     "leftover_recovery",
     "n_sims",
     "seed",
     "dispersion",
+    # costos de llegada a bodega: el lote es uno solo, así que son de conjunto
+    "freight_per_unit",
+    "duty_rate",
+    "lot_fixed_cost",
+    "storage_per_unit_month",
 )
-CHANNEL_KEYS = ("price", "ads_budget", "fee_rate", "refund_rate", "growth")
+CHANNEL_KEYS = (
+    "price",
+    "ads_budget",
+    "fee_rate",
+    "refund_rate",
+    "growth",
+    "price_elasticity",
+)
+# lo que el usuario fija para todos los canales a la vez; si no, cada canal usa lo medido con su propio historial
+EXPLICIT_KEYS = ("price_elasticity", "ads_beta", "ads_curvature")
 CURVE_SAMPLE = (
     300  # simulaciones con curva diaria por canal (alcanzan para una mediana estable)
 )
@@ -202,6 +215,8 @@ def channel_defaults(mcal: dict[str, Any]) -> dict[str, dict[str, Any]]:
             "fee_rate": d["fee_rate"],
             "refund_rate": d["refund_rate"],
             "growth": d["growth"],
+            "price_elasticity": d["price_elasticity"],
+            "elasticity_source": cal["elasticity"]["source"],
             "shape_source": cal["shape_source"],
         }
     return out
@@ -228,6 +243,7 @@ def params_to_multi(
     }
     total = sum(expected.values()) or 1.0
     shared = {k: getattr(top, k) for k in SHARED_KEYS}
+    explicit = {k: raw[k] for k in EXPLICIT_KEYS if raw.get(k) is not None}
     plan_raw = raw.get("price_plan") or []
 
     by_channel: dict[str, SimParams] = {}
@@ -237,7 +253,7 @@ def params_to_multi(
             for k, v in (channel_inputs.get(c) or {}).items()
             if k in CHANNEL_KEYS and v is not None
         }
-        pc_raw: dict[str, Any] = {**shared, **given}
+        pc_raw: dict[str, Any] = {**shared, **explicit, **given}
         if (
             raw.get("season_demand") is not None
         ):  # producto nuevo: la demanda manual se reparte por peso del canal
@@ -268,6 +284,9 @@ def params_to_multi(
         sum(by_channel[c].refund_rate * expected[c] for c in by_channel) / total
     )
     top.growth = sum(by_channel[c].growth * expected[c] for c in by_channel) / total
+    top.price_elasticity = (
+        sum(by_channel[c].price_elasticity * expected[c] for c in by_channel) / total
+    )
     top.price_plan = []
     top.by_channel = by_channel
     top.channel_corr = min(max(channel_corr, 0.0), 1.0)

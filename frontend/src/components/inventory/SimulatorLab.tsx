@@ -2,7 +2,7 @@
 // todas las variables por canal. Importado por pages/InventorySimulator. API: /api/inventory-simulator/{optimize,stress,variables}.
 import { useState, type ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Loader2, Play } from 'lucide-react'
+import { Download, Loader2, Play } from 'lucide-react'
 import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { axisMoney, ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
@@ -13,6 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, money } from '@/lib/format'
 import {
   ALL_CHANNELS,
+  downloadOptimization,
+  downloadStress,
   inventorySimulator,
   type Objective,
   type OptimizeResponse,
@@ -90,6 +92,9 @@ const VAR_LABEL: Record<string, () => string> = {
   own_economics: () => t('Economía con datos propios'),
   elasticity: () => t('Elasticidad de precio'),
   elasticity_source: () => t('Origen de la elasticidad'),
+  elasticity_raw: () => t('Elasticidad medida (sin mezclar)'),
+  elasticity_weeks: () => t('Semanas usadas para medir la elasticidad'),
+  ads_curvature: () => t('Saturación de anuncios (curvatura)'),
   ads_rho_ref: () => t('Anuncios de referencia ($ por unidad)'),
   ads_beta: () => t('Respuesta de las ventas a anuncios (beta)'),
   ads_beta_source: () => t('Origen de la beta'),
@@ -116,6 +121,8 @@ const TEXT_VALUE: Record<string, () => string> = {
   tiktok: () => t('Medida en TikTok'),
   campaigns: () => t('Campañas'),
   prior: () => t('Valor típico'),
+  typical: () => t('Valor típico'),
+  blend: () => t('Mezcla de lo medido y lo típico'),
   own: () => t('Propia'),
   brand: () => t('De toda la marca'),
 }
@@ -162,6 +169,32 @@ function RunButton({ loading, disabled, onClick, children }: { loading: boolean;
   )
 }
 
+/** Descarga el resultado en Excel; el error de la descarga se muestra debajo del botón. */
+function ExcelButton({ disabled, onDownload }: { disabled: boolean; onDownload: () => Promise<unknown> }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const go = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await onDownload()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="space-y-1">
+      <Button variant="outline" disabled={disabled || busy} onClick={go}>
+        {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Download className="mr-2 size-4" />}
+        {t('Descargar Excel')}
+      </Button>
+      <ErrorAlert message={error} />
+    </div>
+  )
+}
+
 // ------------------------------------------------------------------------------------------ óptimo
 function Optimizer({ body, onApply }: { body: SimulateBody | null; onApply: (best: OptimizeResponse['best']) => void }) {
   const [objective, setObjective] = useState<Objective>('mean')
@@ -169,12 +202,14 @@ function Optimizer({ body, onApply }: { body: SimulateBody | null; onApply: (bes
   const [minDeadline, setMinDeadline] = useState('')
   const [run, setRun] = useState<Run<OptimizeResponse>>(IDLE)
 
+  const pctOrUndef = (s: string) => (s.trim() === '' || !Number.isFinite(Number(s)) ? undefined : Math.min(Math.max(Number(s) / 100, 0), 1))
+  const optBody = (b: SimulateBody) => ({ ...b, objective, max_p_loss: pctOrUndef(maxLoss), min_p_deadline: pctOrUndef(minDeadline) })
+
   const go = async () => {
     if (!body) return
     setRun({ data: null, loading: true, error: null })
-    const pctOrUndef = (s: string) => (s.trim() === '' || !Number.isFinite(Number(s)) ? undefined : Math.min(Math.max(Number(s) / 100, 0), 1))
     try {
-      const data = await inventorySimulator.optimize({ ...body, objective, max_p_loss: pctOrUndef(maxLoss), min_p_deadline: pctOrUndef(minDeadline) })
+      const data = await inventorySimulator.optimize(optBody(body))
       setRun({ data, loading: false, error: null })
     } catch (e) {
       setRun({ data: null, loading: false, error: e instanceof Error ? e.message : String(e) })
@@ -252,9 +287,12 @@ function Optimizer({ body, onApply }: { body: SimulateBody | null; onApply: (bes
             <span className="text-muted-foreground text-xs">
               {t('Probabilidad de pérdida {{a}} · se agota a tiempo {{b}} · {{n}} simulaciones por punto', { a: pct0(d.best.p_loss), b: pct0(d.best.p_sold_deadline), n: count(d.n_sims) })}
             </span>
-            <Button variant="outline" size="sm" onClick={() => onApply(d.best)}>
-              {t('Usar en el simulador')}
-            </Button>
+            <div className="flex flex-wrap items-start gap-2">
+              <Button variant="outline" onClick={() => onApply(d.best)}>
+                {t('Usar en el simulador')}
+              </Button>
+              <ExcelButton disabled={!body} onDownload={() => downloadOptimization(optBody(body as SimulateBody))} />
+            </div>
           </div>
 
           <Card>
@@ -414,13 +452,13 @@ function StressTest({ body }: { body: SimulateBody | null }) {
   const [cases, setCases] = useState('100')
   const [run, setRun] = useState<Run<StressResponse>>(IDLE)
   const [showAll, setShowAll] = useState(false)
+  const casesN = Math.min(Math.max(Math.round(Number(cases)) || 100, 20), 200)
 
   const go = async () => {
     if (!body) return
     setRun({ data: null, loading: true, error: null })
-    const n = Math.min(Math.max(Math.round(Number(cases)) || 100, 20), 200)
     try {
-      setRun({ data: await inventorySimulator.stress({ ...body, cases: n }), loading: false, error: null })
+      setRun({ data: await inventorySimulator.stress({ ...body, cases: casesN }), loading: false, error: null })
     } catch (e) {
       setRun({ data: null, loading: false, error: e instanceof Error ? e.message : String(e) })
     }
@@ -446,6 +484,7 @@ function StressTest({ body }: { body: SimulateBody | null }) {
             <RunButton loading={run.loading} disabled={!body} onClick={go}>
               {t('Correr casos extremos')}
             </RunButton>
+            {d && <ExcelButton disabled={!body} onDownload={() => downloadStress({ ...(body as SimulateBody), cases: casesN })} />}
           </div>
           <ErrorAlert message={run.error} />
         </CardContent>

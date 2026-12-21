@@ -46,6 +46,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.inventory_simulator_elasticity import fit_elasticity
 from app.models import AdsCampaignHistory, SalesHistoryDaily
 from app.price_elasticity import ols
 
@@ -63,11 +64,15 @@ DEFAULT_PRICE_ELASTICITY = (
     -1.7
 )  # medida en TikTok (price_elasticity.py): -1.68, t = 2.0 (frágil)
 DEFAULT_ORGANIC_SHARE = 0.4
-DEFAULT_SIGMA = 0.35
+DEFAULT_SIGMA = 0.60  # el backtest de 2026 cubrió 23 % del rango 10-90 % con 0.35: la incertidumbre real es mayor
 DEFAULT_DISPERSION = 8.0  # forma de la Gamma del ruido diario (más alta = menos ruido)
 ADS_BETA_PRIOR = 0.45
 ADS_BETA_RANGE = (0.10, 0.90)
 ADS_MIN_CAMPAIGNS = 15
+ADS_CURVATURE_PRIOR = (
+    -0.05
+)  # saturación típica: cada duplicación de gasto rinde un poco menos que la anterior
+ADS_U_CAP = 2.0  # ln(gasto / gasto de referencia) donde la respuesta deja de crecer (~7x la referencia)
 MIN_SCOPE_UNITS = (
     30  # unidades de la temporada base para usar la economía propia del SKU
 )
@@ -299,6 +304,39 @@ def _economics(rows: list[HistoryRow], year: int) -> dict[str, Any]:
     }
 
 
+def _curvature_bounds(beta: float) -> tuple[float, float]:
+    """La respuesta ln m = beta u + gamma u^2 debe seguir subiendo con el gasto hasta `ADS_U_CAP`."""
+    return -beta / (2 * ADS_U_CAP), 0.0
+
+
+def _fit_curvature(
+    xs: list[list[float]], ys: list[float], beta: float
+) -> tuple[float, float | None, str]:
+    """Saturación de anuncios: término cuadrático de ln(unidades) contra ln(gasto) de las campañas.
+
+    Solo se acepta si es significativo (t <= -2) y entra en los límites; si no, la saturación típica."""
+    lo, hi = _curvature_bounds(beta)
+    prior = min(max(ADS_CURVATURE_PRIOR, lo), hi)
+    if len(ys) < ADS_MIN_CAMPAIGNS:
+        return prior, None, "prior"
+    mean = sum(x[0] for x in xs) / len(xs)
+    fit = ols([[x[0] - mean, (x[0] - mean) ** 2] for x in xs], ys)
+    if not fit:
+        return prior, None, "prior"
+    g, t_stat = fit["beta"][1], fit["t"][1]
+    if t_stat is not None and t_stat <= -2.0:
+        return min(max(g, lo), hi), t_stat, "campaigns"
+    return prior, t_stat, "prior"
+
+
+def ads_response(rho: float, rho_ref: float, beta: float, curvature: float) -> float:
+    """Multiplicador de la parte de la demanda que depende de anuncios (1 en la intensidad de referencia)."""
+    if rho <= 0 or rho_ref <= 0:
+        return 0.0
+    u = min(math.log(rho / rho_ref), ADS_U_CAP)
+    return math.exp(beta * u + curvature * u * u)
+
+
 def fit_ads(
     ads: list[AdsRow], scope_units: float, total_units: float, sku: str
 ) -> dict[str, Any]:
@@ -331,9 +369,13 @@ def fit_ads(
             and ADS_BETA_RANGE[0] <= b <= ADS_BETA_RANGE[1]
         ):
             beta, source = b, "campaigns"
+    gamma, gamma_t, gamma_source = _fit_curvature(xs, ys, beta)
     amazon_spend = sum(a.spend for a in amazon)
     amazon_units = sum(a.units for a in amazon)
     return {
+        "curvature": gamma,
+        "curvature_t": gamma_t,
+        "curvature_source": gamma_source,
         "rho_ref": rho_ref,
         "beta": beta,
         "beta_raw": fit["beta"][0] if fit else None,
@@ -396,6 +438,15 @@ def build_calibration(
     )
 
     shape = family["shape"]
+    # elasticidad propia del alcance; si no alcanza la información, la del conjunto y, al final, la típica
+    elasticity = {
+        **fit_elasticity(scope_rows, shape, thanksgiving, DEFAULT_PRICE_ELASTICITY),
+        "level": "scope",
+    }
+    if elasticity["source"] == "typical" and sku != ALL:
+        wider = fit_elasticity(rows, shape, thanksgiving, DEFAULT_PRICE_ELASTICITY)
+        if wider["source"] != "typical":
+            elasticity = {**wider, "level": "family"}
     peaks = sorted(shape.items(), key=lambda kv: -kv[1])[:3]
     return {
         "scope": sku,
@@ -416,7 +467,7 @@ def build_calibration(
         "own_economics": own,
         "off_rate": off_rate,
         "ads": fit_ads(ads, econ["units"], fam_econ["units"], sku),
-        "elasticity": {"value": DEFAULT_PRICE_ELASTICITY, "source": "tiktok"},
+        "elasticity": elasticity,
         "shape": {str(k): v for k, v in shape.items()},
         "shape_peaks": [{"offset": k, "share": v} for k, v in peaks],
         "thanksgiving_base": t.isoformat(),
@@ -440,6 +491,14 @@ class SimParams:
     sigma: float = DEFAULT_SIGMA
     dispersion: float = DEFAULT_DISPERSION
     leftover_recovery: float = 0.0
+    ads_curvature: float = 0.0  # saturación de anuncios (<= 0): la elasticidad al gasto baja al subir el gasto
+    # costos de llegada a bodega por lote: se suman al costo por unidad (ver `landed_unit_cost`)
+    freight_per_unit: float = 0.0
+    duty_rate: float = 0.0  # arancel como fracción del costo por unidad
+    lot_fixed_cost: float = (
+        0.0  # costo fijo del lote (agente aduanal, inspección, recibo)
+    )
+    storage_per_unit_month: float = 0.0  # almacenaje por unidad en bodega al mes
     season_demand: float | None = (
         None  # unidades de temporada a precio y anuncios de referencia (producto nuevo)
     )
@@ -462,6 +521,11 @@ class SimParams:
     )
     channel_corr: float = 0.5  # parte del choque de temporada que comparten los canales (0 = independientes)
     detail: bool = True  # False en los barridos: no hace falta el desglose por canal
+
+
+def landed_unit_cost(p: SimParams) -> float:
+    """Costo por unidad puesto en bodega: costo + arancel sobre el costo + flete."""
+    return p.unit_cost * (1 + p.duty_rate) + p.freight_per_unit
 
 
 def season_year_for(start: date) -> int:
@@ -513,8 +577,8 @@ def expected_daily(
     mult = 1.0
     if rho_ref > 0 and total > 0:
         rho = p.ads_budget * p.ads_factor / total
-        mult = p.organic_share + (
-            (1 - p.organic_share) * (rho / rho_ref) ** p.ads_beta if rho > 0 else 0.0
+        mult = p.organic_share + (1 - p.organic_share) * ads_response(
+            rho, rho_ref, p.ads_beta, p.ads_curvature
         )
     return [x * mult for x in raw], prices
 
@@ -558,6 +622,7 @@ def evaluate(
     sold, left, lost, revenue, ads_spent, profit, margin = [], [], [], [], [], [], []
     if net is None:
         net = (1 - p.refund_rate) * (1 - p.fee_rate)
+    unit = landed_unit_cost(p)
     for cum, val in zip(cums, vals, strict=True):
         i = bisect_left(cum, units)  # primer índice con demanda acumulada >= lote
         if cum[-1] >= units and i >= 1:
@@ -572,19 +637,25 @@ def evaluate(
             )
             sold_out.append(i - 1)
             n_sold, n_left, n_lost = units, 0.0, cum[-1] - units
+            days_held = i
         else:
             gross, spent_share = val[-1], 1.0
             n_sold, n_left, n_lost = cum[-1], units - cum[-1], 0.0
+            days_held = len(cum) - 1
         spend = p.ads_budget * spent_share
         rev = gross * net
-        recovered = n_left * p.unit_cost * p.leftover_recovery
+        recovered = n_left * unit * p.leftover_recovery
+        # almacenaje: inventario promedio en bodega (el lote baja de forma lineal hasta lo que queda) x meses
+        storage = p.storage_per_unit_month * (units + n_left) / 2 * days_held / 30
         sold.append(n_sold)
         left.append(n_left)
         lost.append(n_lost)
         revenue.append(rev)
         ads_spent.append(spend)
-        profit.append(rev - units * p.unit_cost - spend + recovered)
-        margin.append(rev - n_sold * p.unit_cost - spend)
+        profit.append(
+            rev - units * unit - p.lot_fixed_cost - storage - spend + recovered
+        )
+        margin.append(rev - n_sold * unit - spend)
     n = len(cums)
     dl_idx = (deadline - days[0]).days
     return {
@@ -601,7 +672,7 @@ def evaluate(
         "margin": stats(margin),
         "profit": stats(profit),
         "p_loss": sum(1 for x in profit if x < 0) / n,
-        "capital": units * p.unit_cost,
+        "capital": units * unit + p.lot_fixed_cost,
     }
 
 
@@ -840,6 +911,12 @@ def run_simulation(
             "price": p.price,
             "ads_budget": p.ads_budget,
             "unit_cost": p.unit_cost,
+            "freight_per_unit": p.freight_per_unit,
+            "duty_rate": p.duty_rate,
+            "lot_fixed_cost": p.lot_fixed_cost,
+            "storage_per_unit_month": p.storage_per_unit_month,
+            "landed_unit_cost": landed_unit_cost(p),
+            "ads_curvature": p.ads_curvature,
             "fee_rate": p.fee_rate,
             "refund_rate": p.refund_rate,
             "growth": p.growth,
@@ -894,7 +971,8 @@ def warnings_for(cal: dict[str, Any], p: SimParams) -> list[dict[str, Any]]:
         out.append({"code": "no_ads_history"})
     elif cal["ads"]["beta_source"] == "prior":
         out.append({"code": "ads_prior", "beta": cal["ads"]["beta"]})
-    out.append({"code": "elasticity_prior", "value": p.price_elasticity})
+    if cal["elasticity"]["source"] == "typical":
+        out.append({"code": "elasticity_prior", "value": p.price_elasticity})
     if cal["growth"]["observed"] > 1.0:
         out.append({"code": "growth_high", "observed": cal["growth"]["observed"]})
     return out
@@ -971,6 +1049,7 @@ def default_params(cal: dict[str, Any]) -> dict[str, Any]:
         "growth": cal["growth"]["applied"],
         "price_elasticity": cal["elasticity"]["value"],
         "ads_beta": cal["ads"]["beta"],
+        "ads_curvature": cal["ads"]["curvature"],
         "organic_share": DEFAULT_ORGANIC_SHARE,
         "sigma": DEFAULT_SIGMA,
         "leftover_recovery": 0.0,

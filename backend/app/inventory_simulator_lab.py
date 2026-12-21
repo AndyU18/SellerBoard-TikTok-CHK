@@ -35,6 +35,7 @@ from app.inventory_simulator import (
     evaluate,
     expected_daily,
     horizon_days,
+    landed_unit_cost,
     load_history,
     quantile,
     season_year_for,
@@ -131,7 +132,8 @@ def expected_economics(cal: dict[str, Any], p: SimParams) -> tuple[float, float,
         net = (1 - q.refund_rate) * (1 - q.fee_rate)
         demand += sum(mu)
         margin += sum(
-            m * (pr * net - q.unit_cost) for m, pr in zip(mu, prices, strict=True)
+            m * (pr * net - landed_unit_cost(q))
+            for m, pr in zip(mu, prices, strict=True)
         )
         spend += q.ads_budget * (q.ads_factor if p.by_channel else 1.0)
     return demand, margin, spend
@@ -432,6 +434,7 @@ def apply_case(p: SimParams, v: dict[str, float], ads_base: float) -> SimParams:
             organic_share=v["organic_share"],
             refund_rate=min(q.refund_rate * v["refunds"], 0.5),
             unit_cost=q.unit_cost * v["cost"],
+            freight_per_unit=q.freight_per_unit * v["cost"],
         )
 
     top = shift(p)
@@ -566,9 +569,12 @@ VARIABLES: tuple[tuple[str, str, str], ...] = (
     ("own_economics", "economics", "flag"),
     ("elasticity", "response", "ratio"),
     ("elasticity_source", "response", "text"),
+    ("elasticity_raw", "response", "ratio"),
+    ("elasticity_weeks", "response", "count"),
     ("ads_rho_ref", "ads", "usd"),
     ("ads_beta", "ads", "ratio"),
     ("ads_beta_source", "ads", "text"),
+    ("ads_curvature", "ads", "ratio"),
     ("ads_campaigns", "ads", "count"),
     ("ads_spend_total", "ads", "usd"),
     ("ads_roas", "ads", "ratio"),
@@ -602,9 +608,12 @@ def _variable_values(cal: dict[str, Any]) -> dict[str, Any]:
         "own_economics": cal["own_economics"],
         "elasticity": cal["elasticity"]["value"],
         "elasticity_source": cal["elasticity"]["source"],
+        "elasticity_raw": cal["elasticity"].get("raw"),
+        "elasticity_weeks": cal["elasticity"].get("weeks", 0),
         "ads_rho_ref": ads["rho_ref"],
         "ads_beta": ads["beta"],
         "ads_beta_source": ads["beta_source"],
+        "ads_curvature": ads["curvature"],
         "ads_campaigns": ads["campaigns"],
         "ads_spend_total": ads["spend_total"],
         "ads_roas": ads["roas"],

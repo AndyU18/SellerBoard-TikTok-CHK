@@ -21,6 +21,7 @@ import {
   type SimulateBody,
   type SimulationResponse,
   type SimWarning,
+  type ElasticitySource,
   type SweepRow,
 } from '@/lib/inventorySimulator'
 import { useAsync } from '@/lib/useAsync'
@@ -30,7 +31,7 @@ import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBr
 import { dl, t } from '@/i18n'
 
 type PlanRow = { from: string; price: string }
-type ChannelForm = { price: string; ads: string; fee: string; refund: string; growth: string }
+type ChannelForm = { price: string; ads: string; fee: string; refund: string; growth: string; elasticity: string }
 type Form = {
   units: string
   start: string
@@ -42,6 +43,10 @@ type Form = {
   refund: string
   growth: string
   elasticity: string
+  freight: string
+  duty: string
+  lotFixed: string
+  storage: string
   organic: string
   sigma: string
   recovery: string
@@ -62,6 +67,10 @@ const EMPTY: Form = {
   refund: '',
   growth: '',
   elasticity: '',
+  freight: '',
+  duty: '',
+  lotFixed: '',
+  storage: '',
   organic: '',
   sigma: '',
   recovery: '',
@@ -130,6 +139,15 @@ function warningText(w: SimWarning): string {
     case 'growth_high':
       return t('El crecimiento observado ({{observed}}) es muy alto: no se repite, por eso se frena.', { observed: pct0(w.observed) })
   }
+}
+
+/** Dónde sale la elasticidad que trae el formulario: del dato, mezclada o la típica. */
+function elasticityHint(e: { value: number; source: ElasticitySource } | undefined): string {
+  const base = t('Negativa: más precio, menos unidades')
+  if (!e) return base
+  if (e.source === 'own') return `${base} · ${t('Medida con tus ventas')}`
+  if (e.source === 'blend') return `${base} · ${t('Mezcla de tus ventas y el valor típico')}`
+  return `${base} · ${t('Valor típico: tus ventas no mostraron cambios de precio suficientes')}`
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -210,7 +228,7 @@ export function InventorySimulator() {
     const chan = Object.fromEntries(
       Object.entries(d.channel_defaults ?? {}).map(([c, v]) => [
         c,
-        { price: String(v.price), ads: String(v.ads_budget), fee: toPct(v.fee_rate, 1), refund: toPct(v.refund_rate, 1), growth: toPct(v.growth) },
+        { price: String(v.price), ads: String(v.ads_budget), fee: toPct(v.fee_rate, 1), refund: toPct(v.refund_rate, 1), growth: toPct(v.growth), elasticity: String(v.price_elasticity) },
       ]),
     )
     setForm((f) => ({
@@ -250,7 +268,7 @@ export function InventorySimulator() {
     const channels: Record<string, ChannelInput> = {}
     if (channel === ALL_CHANNELS) {
       for (const [c, v] of Object.entries(form.chan)) {
-        channels[c] = { price: num(v.price), ads_budget: num(v.ads), fee_rate: fromPct(v.fee), refund_rate: fromPct(v.refund), growth: fromPct(v.growth) }
+        channels[c] = { price: num(v.price), ads_budget: num(v.ads), fee_rate: fromPct(v.fee), refund_rate: fromPct(v.refund), growth: fromPct(v.growth), price_elasticity: num(v.elasticity) }
       }
     }
     return {
@@ -265,7 +283,12 @@ export function InventorySimulator() {
         ? {}
         : { price: num(form.price), ads_budget: num(form.ads), fee_rate: fromPct(form.fee), refund_rate: fromPct(form.refund), growth: fromPct(form.growth) }),
       unit_cost: num(form.cost),
-      price_elasticity: num(form.elasticity),
+      // en la suma de canales cada uno usa su propia elasticidad (o la que se fije abajo, por canal)
+      ...(channel === ALL_CHANNELS ? {} : { price_elasticity: num(form.elasticity) }),
+      freight_per_unit: num(form.freight),
+      duty_rate: fromPct(form.duty),
+      lot_fixed_cost: num(form.lotFixed),
+      storage_per_unit_month: num(form.storage),
       organic_share: fromPct(form.organic),
       sigma: fromPct(form.sigma),
       leftover_recovery: fromPct(form.recovery),
@@ -438,6 +461,9 @@ export function InventorySimulator() {
                       <Field label={t('Crecimiento (%)')}>
                         <Input inputMode="decimal" value={v.growth} onChange={setChan(c, 'growth')} />
                       </Field>
+                      <Field label={t('Elasticidad de precio')} hint={elasticityHint(defs.data?.channel_defaults?.[c] && { value: defs.data.channel_defaults[c].price_elasticity, source: defs.data.channel_defaults[c].elasticity_source })}>
+                        <Input inputMode="decimal" value={v.elasticity} onChange={setChan(c, 'elasticity')} />
+                      </Field>
                     </div>
                   </div>
                 ))}
@@ -465,6 +491,25 @@ export function InventorySimulator() {
             </div>
 
             <details className="rounded-md border p-3">
+              <summary className="cursor-pointer text-sm font-medium">{t('Costos puestos en bodega (opcional)')}</summary>
+              <p className="text-muted-foreground mt-2 text-[11px]">{t('Lo que cuesta que el lote llegue a la bodega, además del costo por unidad. Vacío = 0.')}</p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Field label={t('Flete por unidad ($)')}>
+                  <Input inputMode="decimal" value={form.freight} onChange={set('freight')} />
+                </Field>
+                <Field label={t('Arancel (% del costo)')}>
+                  <Input inputMode="decimal" value={form.duty} onChange={set('duty')} />
+                </Field>
+                <Field label={t('Costo fijo del lote ($)')} hint={t('Despacho, inspección, trámites: se paga una vez por lote')}>
+                  <Input inputMode="decimal" value={form.lotFixed} onChange={set('lotFixed')} />
+                </Field>
+                <Field label={t('Almacenaje por unidad al mes ($)')} hint={t('Se cobra mientras haya inventario')}>
+                  <Input inputMode="decimal" value={form.storage} onChange={set('storage')} />
+                </Field>
+              </div>
+            </details>
+
+            <details className="rounded-md border p-3">
               <summary className="cursor-pointer text-sm font-medium">{t('Supuestos (opcional)')}</summary>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {!summing && (
@@ -475,9 +520,11 @@ export function InventorySimulator() {
                     <Input inputMode="decimal" value={form.growth} onChange={set('growth')} />
                   </Field>
                 )}
-                <Field label={t('Elasticidad de precio')} hint={t('Negativa: más precio, menos unidades')}>
-                  <Input inputMode="decimal" value={form.elasticity} onChange={set('elasticity')} />
-                </Field>
+                {!summing && (
+                  <Field label={t('Elasticidad de precio')} hint={elasticityHint(cal?.elasticity)}>
+                    <Input inputMode="decimal" value={form.elasticity} onChange={set('elasticity')} />
+                  </Field>
+                )}
                 {!summing && (
                   <>
                     <Field label={t('Comisiones (% de la venta)')}>

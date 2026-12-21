@@ -902,3 +902,147 @@ async def test_lab_endpoints_by_channel_and_in_sum(maker_channels):
     assert margin["tiktok_shop"] != margin["amazon"]
     shapes = next(v for v in body["variables"] if v["key"] == "shape_source")["values"]
     assert shapes["amazon"] == "own" and shapes["tiktok_shop"] == "brand"
+
+
+# ---------- elasticidad propia, saturación de anuncios y costos puestos en bodega ----------
+
+import app.inventory_simulator_channels as ch
+import app.inventory_simulator_lab_export as lab_export
+from app.inventory_simulator_elasticity import fit_elasticity
+
+
+def elastic_rows(elasticity, years=(2024, 2025), vary=True, base=300.0):
+    """Ventas diarias con un precio que cambia cada semana y unidades = base * precio^elasticidad."""
+    out = []
+    for year in years:
+        t = thanksgiving(year)
+        for k in range(-60, 41):
+            d = t + timedelta(days=k)
+            week = (k + 60) // 7
+            price = 40.0 * (1 + (0.15 * ((week % 4) - 1.5) / 1.5 if vary else 0.0))
+            n = round(base * (price / 40.0) ** elasticity)
+            out.append(
+                HistoryRow(d, "amazon", "XMAS-1", n, n * price, 0.0, 0.0, n * 8.0)
+            )
+    return out
+
+
+UNIFORM = {str(k): 1 / 101 for k in range(-60, 41)}
+
+
+def test_elasticity_is_recovered_from_price_changes():
+    fit = fit_elasticity(elastic_rows(-2.5), UNIFORM, thanksgiving, -1.5)
+    assert fit["source"] in {"own", "blend"} and fit["weeks"] >= 8
+    assert fit["raw"] == pytest.approx(-2.5, abs=0.4)
+    assert fit["value"] < -1.5  # se movió de la típica hacia el dato
+    assert -4.0 <= fit["value"] <= -0.5
+
+
+def test_elasticity_falls_back_to_the_typical_one_without_price_variation():
+    fit = fit_elasticity(elastic_rows(-2.5, vary=False), UNIFORM, thanksgiving, -1.5)
+    assert fit["source"] == "typical" and fit["value"] == -1.5 and fit["raw"] is None
+    short = fit_elasticity(
+        elastic_rows(-2.5, years=(2025,))[:20], UNIFORM, thanksgiving, -1.5
+    )
+    assert short["source"] == "typical" and short["value"] == -1.5
+
+
+def test_calibration_reports_the_elasticity_source():
+    cal = calibrated()
+    assert cal["elasticity"]["source"] == "typical"  # el precio de la serie no cambia
+    assert cal["elasticity"]["value"] == sim.DEFAULT_PRICE_ELASTICITY
+    own = build_calibration(
+        elastic_rows(-2.5) + season_rows(2026, 10, last=date(2026, 12, 17)),
+        ads_rows(30),
+        sku="XMAS-1",
+        today=TODAY,
+    )
+    assert own["elasticity"]["source"] in {"own", "blend"}
+
+
+def test_ads_response_is_increasing_concave_and_capped():
+    xs = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
+    ys = [sim.ads_response(x, 1.0, 0.5, -0.1) for x in xs]
+    assert ys == sorted(ys) and sim.ads_response(1.0, 1.0, 0.5, -0.1) == 1.0
+    plain = [sim.ads_response(x, 1.0, 0.5, 0.0) for x in xs]
+    assert all(a <= b + 1e-12 for a, b in zip(ys[3:], plain[3:], strict=True))
+    assert sim.ads_response(1e6, 1.0, 0.5, -0.1) == sim.ads_response(
+        1e9, 1.0, 0.5, -0.1
+    )  # tope de la intensidad
+
+
+def test_default_uncertainty_is_wider_than_before():
+    assert sim.DEFAULT_SIGMA == pytest.approx(0.60)
+
+
+def test_landed_costs_enter_profit_and_capital_and_zero_changes_nothing():
+    days = [date(2027, 9, 1) + timedelta(days=i) for i in range(3)]
+    args = {
+        "units": 25,
+        "start": days[0],
+        "price": 10.0,
+        "unit_cost": 2.0,
+        "fee_rate": 0.1,
+        "refund_rate": 0.0,
+    }
+    cums = [[0.0, 10.0, 20.0, 30.0]]
+    vals = [[0.0, 100.0, 200.0, 300.0]]
+    share = [0.0, 1 / 3, 2 / 3, 1.0]
+
+    def run(**kw):
+        return evaluate(
+            cums, vals, share, [10.0] * 3, days, SimParams(**args, **kw), 25, days[-1]
+        )
+
+    base = run()
+    landed = run(freight_per_unit=1.0, duty_rate=0.5, lot_fixed_cost=40.0)
+    assert (
+        sim.landed_unit_cost(SimParams(**args, freight_per_unit=1.0, duty_rate=0.5))
+        == 4.0
+    )
+    assert base["profit"]["mean"] - landed["profit"]["mean"] == pytest.approx(
+        25 * (4.0 - 2.0) + 40.0
+    )
+    assert run(storage_per_unit_month=0.0)["profit"]["mean"] == base["profit"]["mean"]
+    assert run(storage_per_unit_month=3.0)["profit"]["mean"] < base["profit"]["mean"]
+
+
+@pytest.mark.asyncio
+async def test_sum_view_uses_each_channels_own_elasticity(maker_channels):
+    async with maker_channels() as s:
+        _cal, p = await ch.prepare_run(
+            s,
+            sku="XMAS-1",
+            channel="ALL",
+            params={"units": 400, "start": "2027-09-01", "n_sims": 200},
+            channel_inputs={"tiktok_shop": {"price_elasticity": -3.0}},
+            channel_corr=0.5,
+            growth_damping=0.5,
+            today=TODAY,
+        )
+    assert p is not None
+    by = p.by_channel
+    assert by["tiktok_shop"].price_elasticity == -3.0
+    assert by["amazon"].price_elasticity != -3.0
+
+
+@pytest.mark.asyncio
+async def test_lab_export_endpoints_return_workbooks_in_both_languages(maker):
+    body = {"sku": "XMAS-1", "units": 300, "start": "2027-09-01", "n_sims": 200}
+    async with _client(maker) as c:
+        for lang, want in (("es", "Resumen"), ("en", "Summary")):
+            for path, extra in (("optimize", {}), ("stress", {"cases": 20})):
+                r = await c.post(
+                    f"/api/inventory-simulator/{path}/export",
+                    json={**body, **extra},
+                    headers={"Accept-Language": lang},
+                )
+                assert r.status_code == 200, r.text
+                assert "spreadsheetml" in r.headers["content-type"]
+                wb = load_workbook(io.BytesIO(r.content))
+                assert want in wb.sheetnames
+        bad = await c.post(
+            "/api/inventory-simulator/stress/export", json={**body, "cases": 5}
+        )
+        assert bad.status_code == 422
+    assert {"PARAM_LABELS", "KIND_LABELS", "OBJECTIVE_LABELS"} <= set(dir(lab_export))

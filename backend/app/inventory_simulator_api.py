@@ -26,6 +26,7 @@ from app.inventory_simulator_lab import (
     stress_for,
     variables_for,
 )
+from app.inventory_simulator_lab_export import optimization_xlsx, stress_xlsx
 from app.lang import LangDep, tr
 
 router = APIRouter(prefix="/api/inventory-simulator")
@@ -51,6 +52,7 @@ class ChannelInput(BaseModel):
     fee_rate: float | None = Field(default=None, ge=0, lt=0.95)
     refund_rate: float | None = Field(default=None, ge=0, le=0.5)
     growth: float | None = Field(default=None, ge=-0.9, le=5.0)
+    price_elasticity: float | None = Field(default=None, ge=-6, le=-0.1)
 
 
 class SimulateIn(BaseModel):
@@ -73,6 +75,11 @@ class SimulateIn(BaseModel):
     growth_damping: float = Field(default=DEFAULT_GROWTH_DAMPING, ge=0, le=1)
     price_elasticity: float | None = Field(default=None, ge=-6, le=-0.1)
     ads_beta: float | None = Field(default=None, ge=0.05, le=1.0)
+    ads_curvature: float | None = Field(default=None, ge=-0.5, le=0.0)
+    freight_per_unit: float | None = Field(default=None, ge=0, le=10_000)
+    duty_rate: float | None = Field(default=None, ge=0, le=2)
+    lot_fixed_cost: float | None = Field(default=None, ge=0, le=100_000_000)
+    storage_per_unit_month: float | None = Field(default=None, ge=0, le=10_000)
     organic_share: float | None = Field(default=None, ge=0, le=1)
     sigma: float | None = Field(default=None, ge=0, le=1.5)
     leftover_recovery: float | None = Field(default=None, ge=0, le=1)
@@ -275,3 +282,40 @@ async def optimize(
 async def stress(body: StressIn, session: SessionDep, lang: LangDep) -> dict[str, Any]:
     """Prueba de estrés: `cases` escenarios extremos (demanda, elasticidad, anuncios, costos, ruido) contra el lote."""
     return _check(await stress_for(session, cases=body.cases, **_run_args(body)), lang)
+
+
+def _xlsx(content: bytes, name: str) -> Response:
+    return Response(
+        content,
+        media_type=XLSX,
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+@router.post("/optimize/export", dependencies=VIEW)
+async def optimize_export(
+    body: OptimizeIn, session: SessionDep, lang: LangDep
+) -> Response:
+    """El punto óptimo y sus elasticidades en Excel."""
+    report = _check(
+        await optimize_for(
+            session,
+            objective=body.objective,
+            max_p_loss=body.max_p_loss,
+            min_p_deadline=body.min_p_deadline,
+            **_run_args(body),
+        ),
+        lang,
+    )
+    content = await asyncio.to_thread(optimization_xlsx, report, lang)
+    return _xlsx(content, f"optimo_{body.sku}.xlsx")
+
+
+@router.post("/stress/export", dependencies=VIEW)
+async def stress_export(body: StressIn, session: SessionDep, lang: LangDep) -> Response:
+    """Los casos extremos en Excel."""
+    report = _check(
+        await stress_for(session, cases=body.cases, **_run_args(body)), lang
+    )
+    content = await asyncio.to_thread(stress_xlsx, report, lang)
+    return _xlsx(content, f"estres_{body.sku}.xlsx")

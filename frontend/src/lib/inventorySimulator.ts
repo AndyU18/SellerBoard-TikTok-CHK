@@ -40,11 +40,24 @@ export interface Calibration {
   own_economics: boolean
   off_rate: number
   ads: AdsCalibration
-  elasticity: { value: number; source: string }
+  elasticity: {
+    value: number
+    source: ElasticitySource
+    /** Lo medido sin mezclar con la elasticidad típica; null si no hubo variación de precio. */
+    raw?: number | null
+    se?: number | null
+    weeks?: number
+    weight?: number
+    /** "scope" = del propio producto/canal; "family" = prestada de toda la marca. */
+    level?: 'scope' | 'family'
+  }
   shape_peaks: { offset: number; share: number }[]
   /** Solo en la suma de canales: la calibración de cada canal. */
   by_channel?: Record<string, { base_units: number; shape_source: ShapeSource; price_ref: number }>
 }
+
+/** "own" = la elasticidad sale del dato; "blend" = mezcla con la típica; "typical" = no hubo información suficiente. */
+export type ElasticitySource = 'own' | 'blend' | 'typical'
 
 /** "own" = la forma de temporada sale del propio canal; "brand" = prestada de toda la marca (poca historia). */
 export type ShapeSource = 'own' | 'brand'
@@ -67,6 +80,8 @@ export interface ChannelDefaults {
   fee_rate: number
   refund_rate: number
   growth: number
+  price_elasticity: number
+  elasticity_source: ElasticitySource
   shape_source: ShapeSource
 }
 
@@ -77,6 +92,7 @@ export interface ChannelInput {
   fee_rate?: number
   refund_rate?: number
   growth?: number
+  price_elasticity?: number
 }
 
 export interface SimulatorDefaults {
@@ -90,6 +106,7 @@ export interface SimulatorDefaults {
   growth: number
   price_elasticity: number
   ads_beta: number
+  ads_curvature?: number
   organic_share: number
   sigma: number
   leftover_recovery: number
@@ -128,6 +145,12 @@ export interface SimulateBody {
   growth?: number
   price_elasticity?: number
   ads_beta?: number
+  ads_curvature?: number
+  /** Costos puestos en bodega: lo omitido es 0. */
+  freight_per_unit?: number
+  duty_rate?: number
+  lot_fixed_cost?: number
+  storage_per_unit_month?: number
   organic_share?: number
   sigma?: number
   leftover_recovery?: number
@@ -242,6 +265,12 @@ export interface SimulationResponse {
     unit_cost: number
     growth: number
     price_elasticity: number
+    ads_curvature?: number
+    freight_per_unit?: number
+    duty_rate?: number
+    lot_fixed_cost?: number
+    storage_per_unit_month?: number
+    landed_unit_cost?: number
     n_sims: number
   }
   result: SimResult
@@ -488,12 +517,12 @@ export const inventorySimulator = {
     ),
 }
 
-/** Descarga la simulación en Excel. Devuelve el nombre del archivo guardado. */
-export async function downloadSimulation(body: SimulateBody): Promise<string> {
-  const res = await authFetch(`${BASE}/export`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) })
+/** Descarga un reporte en Excel (`path` cuelga de la API del simulador). Devuelve el nombre del archivo guardado. */
+export async function downloadReport(path: string, body: object, fallbackName = 'simulacion.xlsx'): Promise<string> {
+  const res = await authFetch(`${BASE}${path}`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) })
   if (!res.ok) await parse<never>(res) // lanza ApiError con el detalle del backend
   const match = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')
-  const filename = match?.[1] ?? 'simulacion.xlsx'
+  const filename = match?.[1] ?? fallbackName
   const url = URL.createObjectURL(await res.blob())
   try {
     const a = document.createElement('a')
@@ -507,3 +536,10 @@ export async function downloadSimulation(body: SimulateBody): Promise<string> {
   }
   return filename
 }
+
+/** Descarga la simulación en Excel. */
+export const downloadSimulation = (body: SimulateBody) => downloadReport('/export', body)
+/** Descarga el punto óptimo en Excel. */
+export const downloadOptimization = (body: OptimizeBody) => downloadReport('/optimize/export', body, 'optimo.xlsx')
+/** Descarga la prueba de estrés en Excel. */
+export const downloadStress = (body: SimulateBody & { cases?: number }) => downloadReport('/stress/export', body, 'estres.xlsx')

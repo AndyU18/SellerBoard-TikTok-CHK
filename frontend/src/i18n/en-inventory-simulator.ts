@@ -315,6 +315,21 @@ const inventorySimulator: Record<string, string> = {
   "Variables por canal": "Variables by channel",
   "Usa el plan que armaste en Simular (producto, canal, lote, precios y anuncios) como punto de partida. Cada prueba tarda unos segundos.": "Uses the plan you built in Simulate (product, channel, lot, prices and ads) as the starting point. Each test takes a few seconds.",
   "Laboratorio": "Lab",
+  "Mezcla de lo medido y lo típico": "Blend of measured and typical",
+  "Elasticidad medida (sin mezclar)": "Measured elasticity (unblended)",
+  "Semanas usadas para medir la elasticidad": "Weeks used to measure elasticity",
+  "Saturación de anuncios (curvatura)": "Ads saturation (curvature)",
+  "Medida con tus ventas": "Measured from your sales",
+  "Mezcla de tus ventas y el valor típico": "Blend of your sales and the typical value",
+  "Valor típico: tus ventas no mostraron cambios de precio suficientes": "Typical value: your sales did not show enough price changes",
+  "Costos puestos en bodega (opcional)": "Landed costs (optional)",
+  "Lo que cuesta que el lote llegue a la bodega, además del costo por unidad. Vacío = 0.": "What it costs to get the lot to the warehouse, on top of the unit cost. Empty = 0.",
+  "Flete por unidad ($)": "Freight per unit ($)",
+  "Arancel (% del costo)": "Duty (% of cost)",
+  "Costo fijo del lote ($)": "Fixed cost per lot ($)",
+  "Despacho, inspección, trámites: se paga una vez por lote": "Customs, inspection, paperwork: paid once per lot",
+  "Almacenaje por unidad al mes ($)": "Storage per unit per month ($)",
+  "Se cobra mientras haya inventario": "Charged while there is inventory",
 }
 
 export default inventorySimulator
