@@ -1,0 +1,593 @@
+// Simulador de inventario: cuántas unidades traer, en cuánto se agotan y con qué utilidad.
+// Importado por App.tsx. API: /api/inventory-simulator/{defaults,run,export} (ver lib/inventorySimulator.ts).
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Download, Loader2, Play, Plus, X } from 'lucide-react'
+import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
+import { FanChart } from '@/components/charts/FanChart'
+import { ChartCard } from '@/components/charts/kit'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { count, money } from '@/lib/format'
+import {
+  downloadSimulation,
+  inventorySimulator,
+  type CheckpointKey,
+  type SimulateBody,
+  type SimulationResponse,
+  type SimWarning,
+  type SweepRow,
+} from '@/lib/inventorySimulator'
+import { useAsync } from '@/lib/useAsync'
+import { dl, t } from '@/i18n'
+
+type PlanRow = { from: string; price: string }
+type Form = {
+  units: string
+  start: string
+  deadline: string
+  price: string
+  ads: string
+  cost: string
+  fee: string
+  refund: string
+  growth: string
+  elasticity: string
+  organic: string
+  sigma: string
+  recovery: string
+  seasonDemand: string
+  plan: PlanRow[]
+}
+
+const EMPTY: Form = {
+  units: '1000',
+  start: '',
+  deadline: '',
+  price: '',
+  ads: '',
+  cost: '',
+  fee: '',
+  refund: '',
+  growth: '',
+  elasticity: '',
+  organic: '',
+  sigma: '',
+  recovery: '',
+  seasonDemand: '',
+  plan: [],
+}
+
+const ALL = 'ALL'
+const pct0 = (v: number | null | undefined) => (v == null ? '—' : `${(v * 100).toFixed(0)} %`)
+const pct1 = (v: number | null | undefined) => (v == null ? '—' : `${(v * 100).toFixed(1)} %`)
+const num = (s: string): number | undefined => {
+  const v = s.trim() === '' ? NaN : Number(s)
+  return Number.isFinite(v) ? v : undefined
+}
+const fromPct = (s: string) => {
+  const v = num(s)
+  return v == null ? undefined : v / 100
+}
+const toPct = (v: number, digits = 0) => (v * 100).toFixed(digits)
+const day = (iso: string | null | undefined) =>
+  iso ? new Date(`${iso}T00:00:00`).toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric', year: 'numeric' }) : t('No se agota')
+const shortDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric' })
+
+const checkpointLabel = (k: CheckpointKey) =>
+  ({
+    oct_end: t('Fin de octubre'),
+    black_friday: t('Black Friday'),
+    cyber_monday: t('Cyber Monday'),
+    nov_end: t('Fin de noviembre'),
+    dec_15: t('15 de diciembre'),
+    dec_24: t('24 de diciembre'),
+    dec_31: t('31 de diciembre'),
+    horizon_end: t('Fin del horizonte'),
+  })[k]
+
+const eventLabel = (k: 'thanksgiving' | 'black_friday' | 'cyber_monday' | 'peak') =>
+  ({ thanksgiving: t('Thanksgiving'), black_friday: t('Black Friday'), cyber_monday: t('Cyber Monday'), peak: t('Pico histórico') })[k]
+
+const scenarioLabel = (k: 'none' | 'damped' | 'observed') =>
+  ({ none: t('Sin crecimiento'), damped: t('Crecimiento frenado'), observed: t('Crecimiento observado completo') })[k]
+
+function warningText(w: SimWarning): string {
+  switch (w.code) {
+    case 'partial_season':
+      return t('La temporada de {{cutoff}} aún no cierra: se completó con la forma de los años completos.', { cutoff: day(w.cutoff) })
+    case 'few_years':
+      return t('Solo hay {{years}} años de historia: el nivel y el crecimiento son lo más incierto.', { years: w.years })
+    case 'thin_history':
+      return t('El producto vendió solo {{units}} unidades la última temporada: usa la demanda manual de temporada.', { units: w.units })
+    case 'family_economics':
+      return t('Poco historial propio: precio, comisiones y costo salen de toda la marca.')
+    case 'no_cost':
+      return t('Sin costo por unidad: la utilidad está sobrestimada. Captúralo.')
+    case 'cost_partial':
+      return t('El {{share}} de las ventas base no tiene costo cargado: el costo por unidad puede estar subestimado.', { share: pct0(w.share) })
+    case 'no_ads_history':
+      return t('Sin historial de anuncios del producto: el presupuesto no cambia la demanda.')
+    case 'ads_prior':
+      return t('La respuesta a anuncios no es estable en las campañas: se usa un valor típico ({{beta}}).', { beta: w.beta.toFixed(2) })
+    case 'elasticity_prior':
+      return t('La elasticidad de precio ({{value}}) es la medida en TikTok y es frágil: revisa el barrido de precios.', { value: w.value.toFixed(2) })
+    case 'growth_high':
+      return t('El crecimiento observado ({{observed}}) es muy alto: no se repite, por eso se frena.', { observed: pct0(w.observed) })
+  }
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block space-y-1">
+      <span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{label}</span>
+      {children}
+      {hint && <span className="text-muted-foreground block text-[11px] leading-tight">{hint}</span>}
+    </label>
+  )
+}
+
+function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?: string; tone?: 'good' | 'warn' | 'bad' }) {
+  const color = tone === 'good' ? 'text-emerald-600' : tone === 'warn' ? 'text-amber-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  return (
+    <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
+      <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
+      <div className={`mt-1 text-xl font-bold tabular-nums ${color}`}>{value}</div>
+      {hint && <div className="text-muted-foreground mt-0.5 text-[11px]">{hint}</div>}
+    </div>
+  )
+}
+
+const probTone = (p: number): 'good' | 'warn' | 'bad' => (p >= 0.8 ? 'good' : p >= 0.5 ? 'warn' : 'bad')
+
+function SweepTable({ title, first, rows }: { title: string; first: string; rows: { key: string; label: string; base: boolean; data: SweepRow }[] }) {
+  return (
+    <div>
+      <h3 className="mb-1 text-sm font-semibold">{title}</h3>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{first}</TableHead>
+            <TableHead className="text-right">{t('Prob. de agotarse a tiempo')}</TableHead>
+            <TableHead className="text-right">{t('Fecha típica')}</TableHead>
+            <TableHead className="text-right">{t('Utilidad promedio')}</TableHead>
+            <TableHead className="text-right">{t('Escenario malo (10 %)')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r) => (
+            <TableRow key={r.key} className={r.base ? 'bg-blue-50 font-medium dark:bg-slate-800' : ''}>
+              <TableCell>{r.label}</TableCell>
+              <TableCell className="text-right tabular-nums">{pct0(r.data.p_sold_deadline)}</TableCell>
+              <TableCell className="text-right">{day(r.data.sellout_p50)}</TableCell>
+              <TableCell className="text-right tabular-nums">{money(r.data.profit_mean)}</TableCell>
+              <TableCell className="text-right tabular-nums">{money(r.data.profit_p10)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+export function InventorySimulator() {
+  const [sku, setSku] = useState<string | null>(null)
+  const [form, setForm] = useState<Form>(EMPTY)
+  const [sim, setSim] = useState<{ data: SimulationResponse | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null })
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
+
+  const defs = useAsync(() => inventorySimulator.defaults(sku ?? ALL), [sku])
+  const skus = defs.data?.skus ?? []
+
+  // al abrir: el producto que más vendió la última temporada; al cambiar de producto el formulario se recalibra
+  useEffect(() => {
+    if (sku === null && skus.length) setSku(skus[0].sku)
+  }, [sku, skus])
+  useEffect(() => {
+    const d = defs.data
+    if (!d || sku === null || d.calibration.scope !== sku) return
+    const x = d.defaults
+    setForm((f) => ({
+      ...EMPTY,
+      units: String(x.units),
+      start: x.start,
+      price: String(x.price),
+      ads: String(x.ads_budget),
+      cost: String(x.unit_cost),
+      fee: toPct(x.fee_rate, 1),
+      refund: toPct(x.refund_rate, 1),
+      growth: toPct(x.growth),
+      elasticity: String(x.price_elasticity),
+      organic: toPct(x.organic_share),
+      sigma: toPct(x.sigma),
+      recovery: toPct(x.leftover_recovery),
+      plan: f.plan,
+    }))
+    setSim({ data: null, loading: false, error: null })
+  }, [defs.data, sku])
+
+  const set = (k: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const body = useMemo((): SimulateBody | null => {
+    const units = num(form.units)
+    if (sku === null || units == null || units < 1) return null
+    const plan = form.plan.flatMap((p) => {
+      const price = num(p.price)
+      return p.from && price ? [{ from: p.from, price }] : []
+    })
+    return {
+      sku,
+      units: Math.round(units),
+      start: form.start || undefined,
+      deadline: form.deadline || undefined,
+      price: num(form.price),
+      ads_budget: num(form.ads),
+      unit_cost: num(form.cost),
+      fee_rate: fromPct(form.fee),
+      refund_rate: fromPct(form.refund),
+      growth: fromPct(form.growth),
+      price_elasticity: num(form.elasticity),
+      organic_share: fromPct(form.organic),
+      sigma: fromPct(form.sigma),
+      leftover_recovery: fromPct(form.recovery),
+      season_demand: num(form.seasonDemand),
+      price_plan: plan,
+    }
+  }, [form, sku])
+
+  const run = async () => {
+    if (!body) return
+    setSim((s) => ({ ...s, loading: true, error: null }))
+    try {
+      setSim({ data: await inventorySimulator.run(body), loading: false, error: null })
+    } catch (e) {
+      setSim({ data: null, loading: false, error: e instanceof Error ? e.message : String(e) })
+    }
+  }
+
+  const exportXlsx = async () => {
+    if (!body) return
+    setExporting(true)
+    setExportError(null)
+    try {
+      await downloadSimulation(body)
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const d = sim.data
+  const r = d?.result
+  const cal = defs.data?.calibration
+  const curve = useMemo(() => (d ? d.curve.map((c) => ({ date: c.date, p10: c.sold_p10, p50: c.sold_p50, p90: c.sold_p90 })) : []), [d])
+  const marks = useMemo(() => (d ? d.events.map((e) => ({ date: e.date, label: eventLabel(e.key) })) : []), [d])
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{t('Simulador de inventario')}</h1>
+      <Hint>
+        {t('Pon cuántas unidades traerías, cuándo empiezas a venderlas, el precio y el presupuesto de anuncios: el simulador corre miles de temporadas posibles con el historial diario de Amazon, TikTok y Walmart (incluye Black Friday, Cyber Monday y los picos de diciembre) y te dice con qué probabilidad se agota, cuándo y con qué utilidad. Es un pronóstico: da probabilidades, no una fecha segura. Lo que no captures se calibra solo con el historial.')}
+      </Hint>
+
+      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+        <Card className="h-fit">
+          <CardContent className="space-y-4 pt-6">
+            <Field label={t('Producto')}>
+              <select className="bg-background w-full rounded-md border px-2 py-1.5 text-sm" value={sku ?? ''} onChange={(e) => setSku(e.target.value)}>
+                {skus.map((s) => (
+                  <option key={s.sku} value={s.sku}>
+                    {t('{{sku}} · {{units}} u. la última temporada', { sku: s.sku, units: count(s.season_units) })}
+                  </option>
+                ))}
+                <option value={ALL}>{t('Toda la marca')}</option>
+              </select>
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t('Unidades a traer')}>
+                <Input inputMode="numeric" value={form.units} onChange={set('units')} />
+              </Field>
+              <Field label={t('Inicio de venta')}>
+                <Input type="date" value={form.start} onChange={set('start')} />
+              </Field>
+              <Field label={t('Precio por unidad ($)')} hint={cal ? t('Referencia {{price}}', { price: money(cal.price_ref) }) : undefined}>
+                <Input inputMode="decimal" value={form.price} onChange={set('price')} />
+              </Field>
+              <Field label={t('Presupuesto de anuncios ($)')}>
+                <Input inputMode="decimal" value={form.ads} onChange={set('ads')} />
+              </Field>
+              <Field label={t('Costo por unidad ($)')}>
+                <Input inputMode="decimal" value={form.cost} onChange={set('cost')} />
+              </Field>
+              <Field label={t('Fecha límite para agotar')} hint={t('Vacío = 31 de diciembre')}>
+                <Input type="date" value={form.deadline} onChange={set('deadline')} />
+              </Field>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{t('Precios por temporada')}</span>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setForm((f) => ({ ...f, plan: [...f.plan, { from: '', price: '' }].slice(0, 6) }))}>
+                  <Plus className="mr-1 size-3.5" />
+                  {t('Agregar')}
+                </Button>
+              </div>
+              {form.plan.length === 0 && <p className="text-muted-foreground text-[11px]">{t('Opcional: cambia el precio desde una fecha (por ejemplo, el Black Friday) y mira cómo cambia el resultado.')}</p>}
+              {form.plan.map((p, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Input type="date" value={p.from} onChange={(e) => setForm((f) => ({ ...f, plan: f.plan.map((x, j) => (j === i ? { ...x, from: e.target.value } : x)) }))} />
+                  <Input className="w-24" inputMode="decimal" placeholder="$" value={p.price} onChange={(e) => setForm((f) => ({ ...f, plan: f.plan.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)) }))} />
+                  <Button type="button" variant="ghost" size="icon" aria-label={t('Quitar')} onClick={() => setForm((f) => ({ ...f, plan: f.plan.filter((_, j) => j !== i) }))}>
+                    <X className="size-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            <details className="rounded-md border p-3">
+              <summary className="cursor-pointer text-sm font-medium">{t('Supuestos (opcional)')}</summary>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Field
+                  label={t('Crecimiento (%)')}
+                  hint={cal?.growth.pair ? t('Observado {{a}}→{{b}}: {{g}}; se frena a la mitad', { a: cal.growth.pair[0], b: cal.growth.pair[1], g: pct0(cal.growth.observed) }) : undefined}
+                >
+                  <Input inputMode="decimal" value={form.growth} onChange={set('growth')} />
+                </Field>
+                <Field label={t('Elasticidad de precio')} hint={t('Negativa: más precio, menos unidades')}>
+                  <Input inputMode="decimal" value={form.elasticity} onChange={set('elasticity')} />
+                </Field>
+                <Field label={t('Comisiones (% de la venta)')}>
+                  <Input inputMode="decimal" value={form.fee} onChange={set('fee')} />
+                </Field>
+                <Field label={t('Devoluciones (% de la venta)')}>
+                  <Input inputMode="decimal" value={form.refund} onChange={set('refund')} />
+                </Field>
+                <Field label={t('Demanda sin anuncios (%)')} hint={t('Parte de las ventas que no depende de anuncios')}>
+                  <Input inputMode="decimal" value={form.organic} onChange={set('organic')} />
+                </Field>
+                <Field label={t('Incertidumbre (%)')} hint={t('Qué tanto puede variar el nivel de la temporada')}>
+                  <Input inputMode="decimal" value={form.sigma} onChange={set('sigma')} />
+                </Field>
+                <Field label={t('Valor del sobrante (% del costo)')} hint={t('0 = el sobrante no se recupera')}>
+                  <Input inputMode="decimal" value={form.recovery} onChange={set('recovery')} />
+                </Field>
+                <Field label={t('Demanda manual de temporada (u.)')} hint={t('Para un producto nuevo sin historial')}>
+                  <Input inputMode="numeric" value={form.seasonDemand} onChange={set('seasonDemand')} />
+                </Field>
+              </div>
+            </details>
+
+            <Button className="w-full" disabled={!body || sim.loading || defs.loading} onClick={run}>
+              {sim.loading ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Play className="mr-2 size-4" />}
+              {sim.loading ? t('Simulando…') : t('Simular')}
+            </Button>
+            <ErrorAlert message={defs.error} />
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6">
+          <ErrorAlert message={sim.error} />
+          {!d && !sim.loading && !sim.error && (
+            <Card>
+              <CardContent className="text-muted-foreground py-12 text-center text-sm">{t('Ajusta los datos y pulsa Simular.')}</CardContent>
+            </Card>
+          )}
+          {sim.loading && (
+            <Card>
+              <CardContent className="text-muted-foreground flex items-center justify-center gap-2 py-12 text-sm">
+                <Loader2 className="size-4 animate-spin" />
+                {t('Corriendo miles de temporadas posibles…')}
+              </CardContent>
+            </Card>
+          )}
+
+          {d && r && (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <Kpi title={t('Prob. de agotarse antes del {{date}}', { date: day(r.deadline) })} value={pct0(r.p_sold_deadline)} tone={probTone(r.p_sold_deadline)} hint={t('Se agota en el horizonte: {{p}}', { p: pct0(r.p_sold_out) })} />
+                <Kpi
+                  title={t('Agotamiento típico')}
+                  value={day(r.sellout.p50)}
+                  hint={t('Rápido (10 %) {{a}} · lento (90 %) {{b}}', { a: day(r.sellout.p10), b: day(r.sellout.p90) })}
+                />
+                <Kpi
+                  title={t('Utilidad esperada')}
+                  value={money(r.profit.mean)}
+                  tone={r.profit.mean < 0 ? 'bad' : undefined}
+                  hint={t('Escenario malo {{a}} · bueno {{b}}', { a: money(r.profit.p10), b: money(r.profit.p90) })}
+                />
+                <Kpi title={t('Sobrante esperado')} value={t('{{n}} u.', { n: count(Math.round(r.leftover.mean)) })} hint={t('Capital invertido en el lote: {{c}}', { c: money(r.capital) })} />
+                <Kpi title={t('Prob. de pérdida')} value={pct0(r.p_loss)} tone={r.p_loss > 0.2 ? 'bad' : r.p_loss > 0.05 ? 'warn' : 'good'} hint={t('Utilidad = ingreso neto − lote completo − anuncios')} />
+                <Kpi
+                  title={t('Demanda esperada de la temporada')}
+                  value={t('{{n}} u.', { n: count(Math.round(d.expected_demand)) })}
+                  hint={t('Sin anuncios: {{n}} u. · demanda perdida por faltante: {{lost}} u.', { n: count(Math.round(d.expected_demand_without_ads)), lost: count(Math.round(r.lost_demand.mean)) })}
+                />
+              </div>
+
+              {d.warnings.length > 0 && (
+                <Callout tone="warning">
+                  <ul className="list-disc space-y-1 pl-4">
+                    {d.warnings.map((w, i) => (
+                      <li key={i}>{warningText(w)}</li>
+                    ))}
+                  </ul>
+                </Callout>
+              )}
+
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <ErrorAlert message={exportError} />
+                <Button variant="outline" size="sm" disabled={exporting || !body} onClick={exportXlsx}>
+                  {exporting ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Download className="mr-2 size-4" />}
+                  {t('Descargar Excel')}
+                </Button>
+              </div>
+
+              <ChartCard
+                title={t('Unidades vendidas acumuladas')}
+                subtitle={t('La línea es el caso típico y la zona sombreada va del caso lento (10 %) al rápido (90 %). Cuando toca la línea roja del lote, el inventario se agotó.')}
+                csv={d.curve.map((c) => ({ date: c.date, lento_10: c.sold_p10, tipico_50: c.sold_p50, rapido_90: c.sold_p90, demanda_dia: c.demand, precio: c.price }))}
+                filename="simulacion-inventario"
+              >
+                <FanChart data={curve} limit={d.params.units} limitLabel={t('Lote: {{n}} u.', { n: count(d.params.units) })} marks={marks} xFormat={shortDay} />
+              </ChartCard>
+
+              <Card>
+                <CardContent className="space-y-3 pt-6">
+                  <h2 className="text-lg font-semibold">{t('Probabilidad de ya estar agotado')}</h2>
+                  <div className="space-y-2">
+                    {d.checkpoints.map((c) => (
+                      <div key={c.key} className="grid grid-cols-[150px_1fr_52px] items-center gap-3 text-sm">
+                        <span>
+                          {checkpointLabel(c.key)} <span className="text-muted-foreground text-xs">{shortDay(c.date)}</span>
+                        </span>
+                        <div className="h-3 overflow-hidden rounded bg-slate-100 dark:bg-slate-800">
+                          <div className={`h-full ${c.p >= 0.8 ? 'bg-emerald-500' : c.p >= 0.5 ? 'bg-amber-500' : 'bg-blue-500'}`} style={{ width: `${Math.round(c.p * 100)}%` }} />
+                        </div>
+                        <span className="text-right tabular-nums">{pct0(c.p)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="space-y-3 pt-6">
+                  <div>
+                    <h2 className="text-lg font-semibold">{t('¿Cuántas unidades traer?')}</h2>
+                    <p className="text-muted-foreground text-xs">
+                      {t('Mismo precio y anuncios, distinto tamaño de lote. Comprar de más cuesta: todo el lote se paga y lo que no se vende queda como capital atrapado.')}
+                    </p>
+                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t('Unidades')}</TableHead>
+                        <TableHead className="text-right">{t('Prob. de agotarse a tiempo')}</TableHead>
+                        <TableHead className="text-right">{t('Fecha típica')}</TableHead>
+                        <TableHead className="text-right">{t('Sobrante prom.')}</TableHead>
+                        <TableHead className="text-right">{t('Utilidad promedio')}</TableHead>
+                        <TableHead className="text-right">{t('Escenario malo (10 %)')}</TableHead>
+                        <TableHead className="text-right">{t('Prob. de pérdida')}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {d.risk_by_units.map((x) => (
+                        <TableRow key={x.units} className={x.current ? 'bg-blue-50 font-medium dark:bg-slate-800' : ''}>
+                          <TableCell>
+                            {count(x.units)}
+                            {x.current && <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">{t('Tu lote')}</span>}
+                            {x.units === d.best.max_profit_units && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">{t('Máx. utilidad')}</span>}
+                            {x.units === d.best.safe_units && (
+                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">{t('Seguro (≥ {{p}})', { p: pct0(d.best.safe_probability) })}</span>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">{pct0(x.p_sold_deadline)}</TableCell>
+                          <TableCell className="text-right">{day(x.sellout_p50)}</TableCell>
+                          <TableCell className="text-right tabular-nums">{count(Math.round(x.leftover_mean))}</TableCell>
+                          <TableCell className={`text-right tabular-nums ${x.profit_mean < 0 ? 'text-red-600' : ''}`}>{money(x.profit_mean)}</TableCell>
+                          <TableCell className={`text-right tabular-nums ${x.profit_p10 < 0 ? 'text-red-600' : ''}`}>{money(x.profit_p10)}</TableCell>
+                          <TableCell className="text-right tabular-nums">{pct0(x.p_loss)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="space-y-5 pt-6">
+                  <div>
+                    <h2 className="text-lg font-semibold">{t('¿Y si cambio el precio, los anuncios o el crecimiento?')}</h2>
+                    <p className="text-muted-foreground text-xs">{t('Cada fila repite la simulación con ese único cambio; la fila resaltada es la actual.')}</p>
+                  </div>
+                  <SweepTable
+                    title={t('Precio')}
+                    first={t('Precio por unidad')}
+                    rows={d.price_sweep.map((x) => ({
+                      key: String(x.factor),
+                      label: `${money(x.price)} (${x.factor === 1 ? t('actual') : `${x.factor > 1 ? '+' : ''}${Math.round((x.factor - 1) * 100)} %`})`,
+                      base: x.factor === 1,
+                      data: x,
+                    }))}
+                  />
+                  <SweepTable
+                    title={t('Presupuesto de anuncios')}
+                    first={t('Presupuesto')}
+                    rows={d.ads_sweep.map((x) => ({
+                      key: String(x.factor),
+                      label: `${money(x.budget)} (${x.factor === 1 ? t('actual') : `${Math.round(x.factor * 100)} %`})`,
+                      base: x.factor === 1,
+                      data: x,
+                    }))}
+                  />
+                  <SweepTable
+                    title={t('Crecimiento')}
+                    first={t('Escenario')}
+                    rows={d.growth_sweep.map((x) => ({
+                      key: x.scenario,
+                      label: `${scenarioLabel(x.scenario)} (${pct0(x.growth)})`,
+                      base: Math.abs(x.growth - d.params.growth) < 1e-9,
+                      data: x,
+                    }))}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="space-y-2 pt-6 text-sm">
+                  <h2 className="text-lg font-semibold">{t('Con qué se calibró')}</h2>
+                  <ul className="text-muted-foreground list-disc space-y-1 pl-5">
+                    <li>
+                      {t('Temporada base {{year}}: {{units}} unidades estimadas para este producto (datos hasta {{cutoff}}).', {
+                        year: d.calibration.base_year,
+                        units: count(Math.round(d.calibration.base_units)),
+                        cutoff: day(d.calibration.cutoff),
+                      })}
+                    </li>
+                    {d.calibration.growth.pair && (
+                      <li>
+                        {t('Crecimiento observado de {{a}} a {{b}}: {{g}}. Se aplica {{applied}} (frenado), porque el salto reciente incluye canales nuevos que no se repiten.', {
+                          a: d.calibration.growth.pair[0],
+                          b: d.calibration.growth.pair[1],
+                          g: pct0(d.calibration.growth.observed),
+                          applied: pct0(d.params.growth),
+                        })}
+                      </li>
+                    )}
+                    <li>
+                      {t('Forma de la temporada: días relativos al Thanksgiving, mezclando años con más peso al reciente; los picos históricos más altos son {{peaks}}.', {
+                        peaks: d.events
+                          .filter((e) => e.key !== 'thanksgiving')
+                          .map((e) => `${eventLabel(e.key)} (${shortDay(e.date)})`)
+                          .join(', '),
+                      })}
+                    </li>
+                    <li>
+                      {t('Anuncios: {{rho}} por unidad en la temporada base; respuesta de las ventas al gasto (beta) {{beta}}, {{source}}.', {
+                        rho: money(d.calibration.ads.rho_ref),
+                        beta: d.calibration.ads.beta.toFixed(2),
+                        source: d.calibration.ads.beta_source === 'campaigns' ? t('medida en {{n}} campañas de Amazon', { n: d.calibration.ads.campaigns }) : t('valor típico'),
+                      })}
+                    </li>
+                    <li>
+                      {t('Precio de referencia {{price}}, comisiones {{fee}} y devoluciones {{refund}} de la venta, tomados de las liquidaciones reales.', {
+                        price: money(d.calibration.price_ref),
+                        fee: pct1(d.calibration.fee_rate),
+                        refund: pct1(d.calibration.refund_rate),
+                      })}
+                    </li>
+                    <li>{t('{{n}} simulaciones. Con otra semilla el resultado cambia un poco: los porcentajes tienen un margen de error de pocos puntos.', { n: count(d.params.n_sims) })}</li>
+                  </ul>
+                </CardContent>
+              </Card>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

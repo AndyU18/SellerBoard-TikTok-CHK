@@ -1,0 +1,486 @@
+"""Simulador de inventario: forma de la temporada, crecimiento, anuncios, probabilidades de agotamiento y Excel (sintético)."""
+
+import io
+import math
+from datetime import UTC, date, datetime, timedelta
+
+import httpx
+import pytest
+import pytest_asyncio
+from fastapi import FastAPI
+from openpyxl import load_workbook
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+import app.inventory_simulator as sim
+from app.db import create_dev_schema, get_session, make_engine
+from app.inventory_simulator import (
+    AdsRow,
+    HistoryRow,
+    SimParams,
+    build_calibration,
+    build_shape,
+    evaluate,
+    fit_ads,
+    observed_growth,
+    price_on,
+    run_simulation,
+    thanksgiving,
+)
+from app.inventory_simulator_api import router
+from app.models import AdsCampaignHistory, SalesHistoryDaily
+
+TODAY = date(2026, 12, 21)
+
+
+def season_rows(
+    year, scale, sku="XMAS-1", channel="amazon", last=None, price=40.0, cost=8.0
+):
+    """Una temporada sintética: ritmo base, el doble en la semana previa y un pico de 6x el Cyber Monday."""
+    t = thanksgiving(year)
+    out = []
+    for k in range(-60, 41):
+        d = t + timedelta(days=k)
+        if last and d > last:
+            break
+        units = scale * (1 + (1.0 if -7 <= k <= 0 else 0.0) + (5.0 if k == 4 else 0.0))
+        n = round(units)
+        out.append(
+            HistoryRow(d, channel, sku, n, n * price, 0.0, n * price * 0.2, n * cost)
+        )
+    return out
+
+
+def history(last=date(2026, 12, 17)):
+    return (
+        season_rows(2024, 2) + season_rows(2025, 4) + season_rows(2026, 10, last=last)
+    )
+
+
+def test_thanksgiving_is_the_fourth_thursday():
+    assert thanksgiving(2026) == date(2026, 11, 26)
+    assert thanksgiving(2025) == date(2025, 11, 27)
+    assert thanksgiving(2024) == date(2024, 11, 28)
+    assert all(thanksgiving(y).weekday() == 3 for y in range(2020, 2031))
+
+
+def test_shape_sums_to_one_and_peaks_on_cyber_monday():
+    shape = build_shape(history())["shape"]
+    assert math.isclose(sum(shape.values()), 1.0, abs_tol=1e-9)
+    assert max(shape, key=shape.get) == 4  # Thanksgiving + 4 = Cyber Monday
+    assert shape[4] > 2 * shape[-30]
+
+
+def test_open_season_is_completed_with_the_tail_of_complete_years():
+    out = build_shape(history())
+    assert out["partial"] and out["base_year"] == 2026
+    assert out["base_total"] > sum(r.units for r in history() if r.day.year == 2026)
+    assert not build_shape(history(last=date(2027, 1, 31)))["partial"]
+
+
+def test_observed_growth_uses_the_last_two_complete_years():
+    g = observed_growth(history())
+    assert g["pair"] == [2024, 2025]
+    assert g["observed"] == pytest.approx(1.0, abs=0.02)  # 2 -> 4 de escala: el doble
+    assert observed_growth([])["pair"] is None
+
+
+def test_growth_ignores_channels_missing_in_one_of_the_years():
+    rows = history() + season_rows(2025, 50, channel="tiktok_shop")
+    assert observed_growth(rows)["observed"] == pytest.approx(1.0, abs=0.02)
+
+
+def ads_rows(n, beta=0.5):
+    out = []
+    for i in range(n):
+        spend_day, days = 1.0 + i * 0.7, 20
+        units = 3.0 * spend_day**beta * days
+        start = date(2026, 11, 1)
+        out.append(
+            AdsRow(
+                start,
+                start + timedelta(days=days - 1),
+                "amazon",
+                "XMAS-1",
+                100,
+                10,
+                spend_day * days,
+                round(units),
+                99.0,
+            )
+        )
+    return out
+
+
+def test_ads_beta_is_recovered_from_campaigns():
+    out = fit_ads(ads_rows(30, beta=0.5), 100, 100, "XMAS-1")
+    assert out["beta_source"] == "campaigns"
+    assert out["beta"] == pytest.approx(0.5, abs=0.05)
+    assert out["rho_ref"] > 0
+
+
+def test_ads_beta_falls_back_to_a_prior_with_few_campaigns():
+    out = fit_ads(ads_rows(5), 100, 100, "XMAS-1")
+    assert out["beta_source"] == "prior" and out["beta"] == sim.ADS_BETA_PRIOR
+
+
+def test_ads_intensity_uses_own_campaigns_then_the_brand():
+    ads = [
+        AdsRow(
+            date(2026, 11, 1), date(2026, 11, 30), "amazon", "A", 0, 0, 100.0, 10, 0.0
+        ),
+        AdsRow(
+            date(2026, 11, 1), date(2026, 11, 30), "amazon", "B", 0, 0, 300.0, 10, 0.0
+        ),
+    ]
+    assert fit_ads(ads, 50, 200, "A")["rho_ref"] == pytest.approx(2.0)  # 100 / 50
+    assert fit_ads(ads, 50, 200, "C")["rho_ref"] == pytest.approx(
+        400 * 0.25 / 50
+    )  # parte de la marca
+
+
+def calibrated(**kw):
+    return build_calibration(history(), ads_rows(30), sku="XMAS-1", today=TODAY, **kw)
+
+
+def test_calibration_reads_price_cost_and_fees():
+    cal = calibrated()
+    assert cal["price_ref"] == pytest.approx(40.0)
+    assert cal["unit_cost"] == pytest.approx(8.0)
+    assert cal["fee_rate"] == pytest.approx(0.2)
+    assert cal["target_year"] == 2027 and cal["partial"]
+    assert cal["growth"]["applied"] == pytest.approx(cal["growth"]["observed"] * 0.5)
+
+
+def test_calibration_without_history_reports_the_error():
+    assert build_calibration([], [], today=TODAY) == {"error": "no_history"}
+
+
+def params(cal, **kw):
+    base = {
+        "units": 400,
+        "start": date(2027, 9, 1),
+        "price": cal["price_ref"],
+        "unit_cost": cal["unit_cost"],
+        "fee_rate": cal["fee_rate"],
+        "growth": 0.0,
+        "n_sims": 300,
+    }
+    return SimParams(**{**base, **kw})
+
+
+def total_demand(cal, p):
+    return sum(sim.expected_daily(cal, p, sim.horizon_days(p), cal["price_ref"])[0])
+
+
+def test_price_plan_applies_from_its_date():
+    p = SimParams(
+        units=1,
+        start=date(2027, 9, 1),
+        price=40.0,
+        price_plan=[(date(2027, 11, 20), 30.0), (date(2027, 12, 1), 35.0)],
+    )
+    assert price_on(p, date(2027, 11, 19)) == 40.0
+    assert price_on(p, date(2027, 11, 25)) == 30.0
+    assert price_on(p, date(2027, 12, 5)) == 35.0
+
+
+def test_higher_price_lowers_expected_demand_and_more_ads_raise_it():
+    cal = calibrated()
+    ref = total_demand(cal, params(cal))
+    assert total_demand(
+        cal, params(cal, price=cal["price_ref"] * 1.2)
+    ) == pytest.approx(ref * 1.2**-1.7, rel=1e-6)
+    none = total_demand(cal, params(cal, ads_budget=0))
+    low = total_demand(cal, params(cal, ads_budget=100))
+    high = total_demand(cal, params(cal, ads_budget=5000))
+    assert none < low < high
+
+
+def test_growth_scales_the_expected_demand():
+    cal = calibrated()
+    flat = total_demand(cal, params(cal))
+    assert total_demand(cal, params(cal, growth=0.3)) == pytest.approx(
+        flat * 1.3, rel=1e-6
+    )
+
+
+def test_manual_season_demand_overrides_the_history():
+    cal = calibrated()
+    # sin anuncios solo queda la parte orgánica (40 %) de la demanda manual
+    assert total_demand(
+        cal, params(cal, season_demand=5000, ads_budget=0)
+    ) == pytest.approx(5000 * 0.4, rel=0.02)
+
+
+def test_same_seed_same_result_and_a_different_seed_differs():
+    cal = calibrated()
+    a = run_simulation(cal, params(cal, seed=1))["result"]["profit"]["mean"]
+    b = run_simulation(cal, params(cal, seed=1))["result"]["profit"]["mean"]
+    c = run_simulation(cal, params(cal, seed=2))["result"]["profit"]["mean"]
+    assert a == b and a != c
+
+
+def test_bigger_lots_sell_out_later_and_less_often():
+    cal = calibrated()
+    rep = run_simulation(cal, params(cal, units=300))
+    risk = rep["risk_by_units"]
+    probs = [r["p_sold_deadline"] for r in risk]
+    assert probs == sorted(
+        probs, reverse=True
+    )  # mismas trayectorias: nunca sube con un lote mayor
+    assert probs[0] > probs[-1]
+    leftovers = [r["leftover_mean"] for r in risk]
+    assert leftovers == sorted(leftovers)
+    assert any(r["current"] and r["units"] == 300 for r in risk)
+    assert rep["best"]["max_profit_units"] in {r["units"] for r in risk}
+
+
+def test_result_shapes_and_quantile_order():
+    cal = calibrated()
+    rep = run_simulation(cal, params(cal, units=250))
+    r = rep["result"]
+    assert 0 <= r["p_sold_deadline"] <= r["p_sold_out"] <= 1
+    s = r["sellout"]
+    if s["p10"] and s["p50"]:
+        assert s["p10"] <= s["p50"]
+    assert r["profit"]["p10"] <= r["profit"]["p50"] <= r["profit"]["p90"]
+    curve = rep["curve"]
+    assert (
+        curve[0]["date"] == "2027-09-01"
+        and curve[-1]["date"] == rep["params"]["horizon_end"]
+    )
+    assert all(c["sold_p10"] <= c["sold_p50"] <= c["sold_p90"] <= 250 for c in curve)
+    assert [c["sold_p50"] for c in curve] == sorted(c["sold_p50"] for c in curve)
+    assert {"thanksgiving", "black_friday", "cyber_monday"} <= {
+        e["key"] for e in rep["events"]
+    }
+    assert [x["factor"] for x in rep["price_sweep"]] == list(sim.PRICE_STEPS)
+    assert [x["scenario"] for x in rep["growth_sweep"]] == list(sim.GROWTH_SCENARIOS)
+    assert rep["checkpoints"][-1]["key"] == "horizon_end"
+    cps = [c["p"] for c in rep["checkpoints"]]
+    assert cps == sorted(cps)
+
+
+def test_evaluate_profit_accounting_on_a_hand_made_path():
+    days = [date(2027, 9, 1) + timedelta(days=i) for i in range(3)]
+    p = SimParams(
+        units=25,
+        start=days[0],
+        price=10.0,
+        ads_budget=100.0,
+        unit_cost=2.0,
+        fee_rate=0.1,
+        refund_rate=0.0,
+    )
+    cums = [
+        [0.0, 10.0, 20.0, 30.0]
+    ]  # 10 por día: el lote de 25 se agota a mitad del día 3
+    vals = [[0.0, 100.0, 200.0, 300.0]]
+    share = [0.0, 1 / 3, 2 / 3, 1.0]
+    ev = evaluate(cums, vals, share, [10.0] * 3, days, p, 25, days[-1])
+    spend = 100.0 * (2 / 3 + (1 / 3) * 0.5)  # los anuncios paran al agotarse
+    assert ev["ads_spent"]["mean"] == pytest.approx(spend)
+    assert ev["profit"]["mean"] == pytest.approx(250.0 * 0.9 - 25 * 2.0 - spend)
+    assert (
+        ev["leftover"]["mean"] == 0
+        and ev["p_sold_out"] == 1.0
+        and ev["lost_demand"]["mean"] == 5.0
+    )
+    ev15 = evaluate(
+        cums, vals, share, [10.0] * 3, days, p, 15, days[-1]
+    )  # se agota a mitad del día 2
+    assert ev15["ads_spent"]["mean"] == pytest.approx(100.0 * (1 / 3 + (1 / 3) * 0.5))
+
+
+def test_unsold_units_cost_money_unless_recovered():
+    days = [date(2027, 9, 1) + timedelta(days=i) for i in range(2)]
+    cums, vals, share = [[0.0, 5.0, 10.0]], [[0.0, 50.0, 100.0]], [0.0, 0.5, 1.0]
+    base = SimParams(units=40, start=days[0], price=10.0, unit_cost=4.0)
+    lost = evaluate(cums, vals, share, [10.0] * 2, days, base, 40, days[-1])
+    kept = evaluate(
+        cums,
+        vals,
+        share,
+        [10.0] * 2,
+        days,
+        SimParams(**{**base.__dict__, "leftover_recovery": 1.0}),
+        40,
+        days[-1],
+    )
+    assert lost["p_sold_out"] == 0 and lost["leftover"]["mean"] == 30
+    assert lost["profit"]["mean"] == pytest.approx(100.0 - 160.0)
+    assert kept["profit"]["mean"] == pytest.approx(100.0 - 160.0 + 30 * 4.0)
+    assert lost["p_loss"] == 1.0
+
+
+def test_warnings_flag_the_weak_assumptions():
+    cal = calibrated()
+    codes = {w["code"] for w in sim.warnings_for(cal, params(cal))}
+    assert {"partial_season", "elasticity_prior"} <= codes
+    assert "no_cost" in {
+        w["code"] for w in sim.warnings_for(cal, params(cal, unit_cost=0.0))
+    }
+    two_years = build_calibration(
+        season_rows(2024, 2) + season_rows(2025, 4), [], sku="XMAS-1", today=TODAY
+    )
+    assert "few_years" in {
+        w["code"] for w in sim.warnings_for(two_years, params(two_years))
+    }
+
+
+# ----------------------------------------------------------------------------------------------- base de datos y API
+@pytest_asyncio.fixture
+async def maker():
+    engine = make_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(create_dev_schema)
+    m = async_sessionmaker(engine, expire_on_commit=False)
+    async with m() as s:
+        for r in history():
+            s.add(
+                SalesHistoryDaily(
+                    day=r.day,
+                    channel=r.channel,
+                    sku=r.sku,
+                    units=r.units,
+                    sales=r.sales,
+                    refunds=r.refunds,
+                    fees=r.fees,
+                    cogs=r.cogs,
+                )
+            )
+        for a in ads_rows(20):
+            s.add(
+                AdsCampaignHistory(
+                    period_start=a.start,
+                    period_end=a.end,
+                    channel=a.channel,
+                    campaign=f"c{a.spend}",
+                    sku=a.sku,
+                    impressions=a.impressions,
+                    clicks=a.clicks,
+                    spend=a.spend,
+                    orders=1,
+                    units=a.units,
+                    sales=a.sales,
+                )
+            )
+        await s.commit()
+    return m
+
+
+def _client(maker):
+    app = FastAPI()
+    app.include_router(router)
+
+    async def override():
+        async with maker() as s:
+            yield s
+
+    app.dependency_overrides[get_session] = override
+    return httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://t"
+    )
+
+
+@pytest.mark.asyncio
+async def test_loader_reads_the_tables(maker):
+    async with maker() as s:
+        rows, ads = await sim.load_history(s)
+    assert len(rows) == len(history()) and len(ads) == 20
+    assert isinstance(rows[0].day, date) and isinstance(rows[0].units, int)
+    assert sim.sku_list(rows)[0]["sku"] == "XMAS-1"
+
+
+@pytest.mark.asyncio
+async def test_defaults_endpoint_prefills_the_form(maker):
+    async with _client(maker) as c:
+        ok = await c.get("/api/inventory-simulator/defaults", params={"sku": "XMAS-1"})
+        missing = await c.get(
+            "/api/inventory-simulator/defaults", params={"sku": "NOPE"}
+        )
+    body = ok.json()
+    assert ok.status_code == 200
+    assert body["defaults"]["price"] == 40.0 and body["defaults"]["unit_cost"] == 8.0
+    assert (
+        body["calibration"]["scope"] == "XMAS-1" and body["skus"][0]["sku"] == "XMAS-1"
+    )
+    assert missing.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_run_endpoint_and_validation(maker):
+    async with _client(maker) as c:
+        ok = await c.post(
+            "/api/inventory-simulator/run",
+            json={
+                "sku": "XMAS-1",
+                "units": 300,
+                "start": "2027-09-01",
+                "n_sims": 200,
+                "price_plan": [{"from": "2027-11-20", "price": 30}],
+            },
+        )
+        bad_units = await c.post("/api/inventory-simulator/run", json={"units": 0})
+        bad_elasticity = await c.post(
+            "/api/inventory-simulator/run", json={"units": 10, "price_elasticity": 0.5}
+        )
+        unknown = await c.post(
+            "/api/inventory-simulator/run", json={"sku": "NOPE", "units": 10}
+        )
+    body = ok.json()
+    assert ok.status_code == 200
+    assert body["params"]["units"] == 300 and body["params"]["price_plan"] == [
+        {"from": "2027-11-20", "price": 30.0}
+    ]
+    assert (
+        body["result"]["p_sold_deadline"] >= 0
+        and body["calibration"]["base_year"] == 2026
+    )
+    assert body["warnings"] and "shape" in body
+    assert bad_units.status_code == 422 and bad_elasticity.status_code == 422
+    assert unknown.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_export_is_a_workbook_in_the_requested_language(maker):
+    payload = {"sku": "XMAS-1", "units": 300, "start": "2027-09-01", "n_sims": 200}
+    async with _client(maker) as c:
+        es = await c.post("/api/inventory-simulator/export", json=payload)
+        en = await c.post(
+            "/api/inventory-simulator/export",
+            json=payload,
+            headers={"Accept-Language": "en"},
+        )
+    assert es.status_code == 200 and es.content[:2] == b"PK"
+    assert "attachment" in es.headers["content-disposition"]
+    wb_es = load_workbook(io.BytesIO(es.content))
+    wb_en = load_workbook(io.BytesIO(en.content))
+    assert wb_es.sheetnames == [
+        "Resumen",
+        "Probabilidades",
+        "Curva diaria",
+        "Riesgo por lote",
+        "Sensibilidad",
+        "Supuestos",
+    ]
+    assert len(wb_en.sheetnames) == 6 and wb_en.sheetnames != wb_es.sheetnames
+    labels = {
+        row[0].value
+        for row in wb_en[wb_en.sheetnames[0]].iter_rows(min_row=3, max_col=1)
+    }
+    assert "Lot units" in labels and "Season profit (average)" in labels
+    assert wb_en[wb_en.sheetnames[3]].max_row >= 4 + 5
+
+
+@pytest.mark.asyncio
+async def test_simulation_report_without_history_says_so():
+    engine = make_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(create_dev_schema)
+    m = async_sessionmaker(engine, expire_on_commit=False)
+    async with m() as s:
+        out = await sim.simulation_report(
+            s, sku="ALL", params={"units": 10}, today=datetime.now(UTC).date()
+        )
+    assert out == {"error": "no_history"}

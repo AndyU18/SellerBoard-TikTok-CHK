@@ -1,0 +1,228 @@
+// Tipos y llamadas del "Simulador de inventario" (backend: app/inventory_simulator_api.py y app/inventory_simulator.py).
+// Importado por pages/InventorySimulator. Solo lectura: no guarda nada en la base.
+import { authFetch, parse } from '@/lib/api'
+
+export interface SimulatorSku {
+  sku: string
+  season_units: number
+  total_units: number
+}
+
+export interface AdsCalibration {
+  rho_ref: number
+  beta: number
+  beta_raw: number | null
+  beta_t: number | null
+  beta_r2: number | null
+  beta_source: 'campaigns' | 'prior'
+  campaigns: number
+  spend_total: number
+  roas: number | null
+  cost_per_unit: number | null
+}
+
+export interface Calibration {
+  scope: string
+  base_year: number
+  target_year: number
+  base_units: number
+  base_units_observed: number
+  partial: boolean
+  cutoff: string
+  history_years: Record<string, number>
+  year_weights: Record<string, number>
+  growth: { observed: number; pair: number[] | null; damping: number; applied: number }
+  price_ref: number
+  fee_rate: number
+  refund_rate: number
+  unit_cost: number
+  cogs_missing_share: number
+  own_economics: boolean
+  off_rate: number
+  ads: AdsCalibration
+  elasticity: { value: number; source: string }
+  shape_peaks: { offset: number; share: number }[]
+}
+
+export interface SimulatorDefaults {
+  start: string
+  units: number
+  price: number
+  unit_cost: number
+  fee_rate: number
+  refund_rate: number
+  ads_budget: number
+  growth: number
+  price_elasticity: number
+  ads_beta: number
+  organic_share: number
+  sigma: number
+  leftover_recovery: number
+}
+
+export interface DefaultsResponse {
+  calibration: Calibration
+  defaults: SimulatorDefaults
+  skus: SimulatorSku[]
+  today: string
+}
+
+export interface PricePoint {
+  from: string
+  price: number
+}
+
+/** Lo que el usuario fija; lo omitido se calibra con el historial. */
+export interface SimulateBody {
+  sku: string
+  units: number
+  start?: string
+  deadline?: string
+  price?: number
+  ads_budget?: number
+  unit_cost?: number
+  fee_rate?: number
+  refund_rate?: number
+  growth?: number
+  price_elasticity?: number
+  ads_beta?: number
+  organic_share?: number
+  sigma?: number
+  leftover_recovery?: number
+  season_demand?: number
+  price_plan?: PricePoint[]
+  n_sims?: number
+}
+
+export interface Quantiles {
+  mean: number
+  p10: number
+  p50: number
+  p90: number
+}
+
+export interface SimResult {
+  units: number
+  p_sold_out: number
+  p_sold_deadline: number
+  units_sold: Quantiles
+  leftover: Quantiles
+  lost_demand: Quantiles
+  revenue: Quantiles
+  ads_spent: Quantiles
+  margin: Quantiles
+  profit: Quantiles
+  p_loss: number
+  capital: number
+  sellout: { p10: string | null; p50: string | null; p90: string | null }
+  deadline: string
+}
+
+export type CheckpointKey = 'oct_end' | 'black_friday' | 'cyber_monday' | 'nov_end' | 'dec_15' | 'dec_24' | 'dec_31' | 'horizon_end'
+
+export interface CurvePoint {
+  date: string
+  sold_p10: number
+  sold_p50: number
+  sold_p90: number
+  demand: number
+  price: number
+  event: 'thanksgiving' | 'black_friday' | 'cyber_monday' | null
+}
+
+export interface RiskRow {
+  units: number
+  p_sold_deadline: number
+  p_sold_out: number
+  sellout_p50: string | null
+  leftover_mean: number
+  lost_mean: number
+  profit_mean: number
+  profit_p10: number
+  p_loss: number
+  capital: number
+  current: boolean
+}
+
+export interface SweepRow {
+  p_sold_deadline: number
+  sellout_p50: string | null
+  units_sold_mean: number
+  profit_mean: number
+  profit_p10: number
+  p_loss: number
+}
+
+export type SimWarning =
+  | { code: 'partial_season'; cutoff: string }
+  | { code: 'few_years'; years: number }
+  | { code: 'thin_history'; units: number }
+  | { code: 'family_economics' }
+  | { code: 'no_cost' }
+  | { code: 'cost_partial'; share: number }
+  | { code: 'no_ads_history' }
+  | { code: 'ads_prior'; beta: number }
+  | { code: 'elasticity_prior'; value: number }
+  | { code: 'growth_high'; observed: number }
+
+export interface SimulationResponse {
+  scope: string
+  params: {
+    units: number
+    start: string
+    season_year: number
+    horizon_end: string
+    deadline: string
+    price: number
+    ads_budget: number
+    unit_cost: number
+    growth: number
+    price_elasticity: number
+    n_sims: number
+  }
+  result: SimResult
+  checkpoints: { key: CheckpointKey; date: string; p: number }[]
+  expected_demand: number
+  expected_demand_without_ads: number
+  curve: CurvePoint[]
+  events: { date: string; key: 'thanksgiving' | 'black_friday' | 'cyber_monday' | 'peak' }[]
+  risk_by_units: RiskRow[]
+  best: { max_profit_units: number; safe_units: number | null; safe_probability: number }
+  price_sweep: (SweepRow & { factor: number; price: number })[]
+  ads_sweep: (SweepRow & { factor: number; budget: number })[]
+  growth_sweep: (SweepRow & { scenario: 'none' | 'damped' | 'observed'; growth: number })[]
+  calibration: Calibration
+  warnings: SimWarning[]
+}
+
+const BASE = '/api/inventory-simulator'
+const JSON_HEADERS = { 'Content-Type': 'application/json' }
+
+export const inventorySimulator = {
+  defaults: (sku: string) =>
+    authFetch(`${BASE}/defaults?sku=${encodeURIComponent(sku)}`).then((r) => parse<DefaultsResponse>(r)),
+  run: (body: SimulateBody) =>
+    authFetch(`${BASE}/run`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) =>
+      parse<SimulationResponse>(r),
+    ),
+}
+
+/** Descarga la simulación en Excel. Devuelve el nombre del archivo guardado. */
+export async function downloadSimulation(body: SimulateBody): Promise<string> {
+  const res = await authFetch(`${BASE}/export`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) })
+  if (!res.ok) await parse<never>(res) // lanza ApiError con el detalle del backend
+  const match = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')
+  const filename = match?.[1] ?? 'simulacion.xlsx'
+  const url = URL.createObjectURL(await res.blob())
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+  return filename
+}

@@ -524,6 +524,47 @@ class SalesHistory(Base):
     source: Mapped[str | None] = mapped_column(String)
 
 
+class SalesHistoryDaily(Base):
+    """Ventas diarias por canal y SKU (Tinsel and Elves, 2024 a dic-2026): forma de la temporada para el simulador.
+
+    `units` y `sales` son de las filas de venta; `refunds`, `fees` y `cogs` suman venta y reembolso (netos). Costos
+    positivos. Ver 20261221000100_sales_history_daily.sql."""
+
+    __tablename__ = "sales_history_daily"
+    __table_args__ = (UniqueConstraint("day", "channel", "sku"), {"schema": "ops"})
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    day: Mapped[date] = mapped_column(Date)
+    channel: Mapped[str] = mapped_column(String)
+    sku: Mapped[str] = mapped_column(String, index=True)
+    units: Mapped[int]
+    sales: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    refunds: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    fees: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    cogs: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+
+
+class AdsCampaignHistory(Base):
+    """Gasto en anuncios y lo que vendieron, por campaña y producto en el período del reporte (Amazon Ads 2026) y por
+    día de TikTok Ads (sin SKU: 'ALL'). Calibra la respuesta de las ventas al presupuesto del simulador."""
+
+    __tablename__ = "ads_campaign_history"
+    __table_args__ = (UniqueConstraint("period_start", "period_end", "channel", "campaign", "sku"), {"schema": "ops"})
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    period_start: Mapped[date] = mapped_column(Date)
+    period_end: Mapped[date] = mapped_column(Date)
+    channel: Mapped[str] = mapped_column(String)
+    campaign: Mapped[str] = mapped_column(String)
+    sku: Mapped[str] = mapped_column(String, index=True)
+    impressions: Mapped[int] = mapped_column(default=0)
+    clicks: Mapped[int] = mapped_column(default=0)
+    spend: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    orders: Mapped[int] = mapped_column(default=0)
+    units: Mapped[int] = mapped_column(default=0)
+    sales: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+
+
 class Goal(Base):
     """Meta mensual (ventas, utilidad o unidades), global o de un canal."""
 

@@ -811,8 +811,129 @@ _AFFILIATE_ALERTS: dict[str, str] = {
     "Revísalos en TikTok → Plan de afiliados: {items}.": "Review them in TikTok → Affiliate plan: {items}.",
 }
 
+_SIMULATOR: dict[str, str] = {
+    "15 de diciembre": "December 15",
+    "24 de diciembre": "December 24",
+    "31 de diciembre": "December 31",
+    "Agotamiento lento (90 % de los casos)": "Slow sell-out (90 % of cases)",
+    "Agotamiento rápido (10 % de los casos)": "Fast sell-out (10 % of cases)",
+    "Agotamiento típico (50 % de los casos)": "Typical sell-out (50 % of cases)",
+    "Avisos": "Warnings",
+    "Año base de la temporada": "Base season year",
+    "Aún no hay historial de ventas diarias: aplica la migración del simulador.": (
+        "There is no daily sales history yet: apply the simulator migration."
+    ),
+    "Black Friday": "Black Friday",
+    "Capital invertido": "Capital invested",
+    "Capital invertido en el lote": "Capital invested in the lot",
+    "Comisiones (% de la venta)": "Fees (% of sales)",
+    "Corte de datos": "Data cutoff",
+    "Costo por unidad": "Cost per unit",
+    "Crecimiento": "Growth",
+    "Crecimiento aplicado": "Growth applied",
+    "Crecimiento frenado (el de la simulación)": "Dampened growth (the one in this simulation)",
+    "Crecimiento observado completo": "Full observed growth",
+    "Crecimiento observado entre años completos": "Observed growth between complete years",
+    "Curva diaria": "Daily curve",
+    "Cyber Monday": "Cyber Monday",
+    "Demanda esperada de la temporada (con anuncios)": "Expected season demand (with ads)",
+    "Demanda esperada de la temporada (sin anuncios)": "Expected season demand (without ads)",
+    "Demanda esperada del día": "Expected demand of the day",
+    "Demanda perdida por faltante (promedio)": "Demand lost to stock-outs (average)",
+    "Demanda perdida promedio": "Average lost demand",
+    "Devoluciones (% de la venta)": "Returns (% of sales)",
+    "El crecimiento observado ({observed}) es muy alto: no se repite, por eso se frena.": (
+        "Observed growth ({observed}) is very high: it does not repeat, so it is dampened."
+    ),
+    "El producto vendió solo {units} unidades la última temporada: usa la demanda manual.": (
+        "The product sold only {units} units last season: use the manual demand."
+    ),
+    "Elasticidad de precio": "Price elasticity",
+    "Escenario de crecimiento": "Growth scenario",
+    "Ese SKU no tiene historial de ventas diarias.": "That SKU has no daily sales history.",
+    "Evento": "Event",
+    "Fecha": "Date",
+    "Fecha clave": "Key date",
+    "Fecha típica de agotamiento": "Typical sell-out date",
+    "Fin de noviembre": "End of November",
+    "Fin de octubre": "End of October",
+    "Fin del horizonte": "End of horizon",
+    "Frenado aplicado (fracción del crecimiento observado)": "Dampening applied (fraction of observed growth)",
+    "Gasto en anuncios (promedio)": "Ad spend (average)",
+    "Incertidumbre del nivel de la temporada (sigma)": "Uncertainty of the season level (sigma)",
+    "Ingreso neto (promedio)": "Net revenue (average)",
+    "Inicio de venta": "Sales start",
+    "Intensidad de anuncios de referencia ($ por unidad)": "Reference ad intensity ($ per unit)",
+    "La elasticidad de precio ({value}) es la medida en TikTok, frágil: revisa el barrido de precios.": (
+        "The price elasticity ({value}) is the one measured on TikTok and is fragile: check the price sweep."
+    ),
+    "La respuesta a anuncios no es estable en las campañas: se usa un valor típico ({beta}).": (
+        "The response to ads is not stable across campaigns: a typical value ({beta}) is used."
+    ),
+    "La temporada {cutoff} aún no cierra: se completó con la forma de los años completos.": (
+        "The season is still open (data until {cutoff}): it was completed with the shape of complete years."
+    ),
+    "No se agota": "Does not sell out",
+    "Parte de la demanda que no depende de anuncios": "Share of demand that does not depend on ads",
+    "Parte de las ventas base no tiene costo cargado: el costo por unidad puede estar subestimado.": (
+        "Part of the base sales has no cost loaded: the cost per unit may be underestimated."
+    ),
+    "Pico histórico": "Historical peak",
+    "Poco historial propio: precio, comisiones y costo salen de toda la marca.": (
+        "Little own history: price, fees and cost come from the whole brand."
+    ),
+    "Precio de referencia": "Reference price",
+    "Precio por unidad": "Price per unit",
+    "Presupuesto de anuncios": "Ad budget",
+    "Prob. de agotarse antes de la fecha límite": "Prob. of selling out before the deadline",
+    "Probabilidad": "Probability",
+    "Probabilidad de agotarse antes de {date}": "Probability of selling out before {date}",
+    "Probabilidad de agotarse en el horizonte": "Probability of selling out within the horizon",
+    "Probabilidad de pérdida": "Probability of a loss",
+    "Probabilidad de que el lote ya esté agotado": "Probability that the lot is already sold out",
+    "Probabilidades": "Probabilities",
+    "Producto (SKU)": "Product (SKU)",
+    "Qué pasa si cambio el precio, los anuncios o el crecimiento": "What if I change the price, ads or growth",
+    "Respuesta de las ventas a los anuncios (beta)": "Sales response to ads (beta)",
+    "Riesgo por lote": "Risk by lot",
+    "Sensibilidad": "Sensitivity",
+    "Simulaciones": "Simulations",
+    "Simulador de inventario": "Inventory simulator",
+    "Sin costo por unidad: la utilidad está sobrestimada. Captúralo.": (
+        "No cost per unit: profit is overstated. Enter it."
+    ),
+    "Sin crecimiento": "No growth",
+    "Sin historial de anuncios del producto: el presupuesto no cambia la demanda.": (
+        "No ad history for the product: the budget does not change demand."
+    ),
+    "Sobrante (promedio)": "Leftover (average)",
+    "Sobrante promedio": "Average leftover",
+    "Solo hay {years} años de historia: el nivel y el crecimiento son lo más incierto.": (
+        "There are only {years} years of history: the level and the growth are the most uncertain parts."
+    ),
+    "Supuestos": "Assumptions",
+    "Supuestos y calibración con el historial": "Assumptions and calibration from history",
+    "Thanksgiving": "Thanksgiving",
+    "Toda la marca": "Whole brand",
+    "Unidades de la temporada base (estimadas)": "Base season units (estimated)",
+    "Unidades del lote": "Lot units",
+    "Unidades observadas hasta el corte": "Units observed until the cutoff",
+    "Unidades vendidas (promedio)": "Units sold (average)",
+    "Unidades vendidas acumuladas por día": "Cumulative units sold per day",
+    "Utilidad de la temporada (promedio)": "Season profit (average)",
+    "Utilidad en el escenario bueno (90 %)": "Profit in the good case (90 %)",
+    "Utilidad en el escenario malo (10 %)": "Profit in the bad case (10 %)",
+    "Utilidad promedio": "Average profit",
+    "Valor recuperable del sobrante (% del costo)": "Recoverable value of leftovers (% of cost)",
+    "Vendidas acumuladas (escenario lento, 10 %)": "Cumulative sold (slow case, 10 %)",
+    "Vendidas acumuladas (rápido, 90 %)": "Cumulative sold (fast case, 90 %)",
+    "Vendidas acumuladas (típico, 50 %)": "Cumulative sold (typical, 50 %)",
+    "¿Cuántas unidades traer? Riesgo por tamaño de lote": "How many units to bring? Risk by lot size",
+}
+
 EN: dict[str, str] = {
     **_CSV,
+    **_SIMULATOR,
     **_CATALOG,
     **_PDF,
     **_EXPLAIN,

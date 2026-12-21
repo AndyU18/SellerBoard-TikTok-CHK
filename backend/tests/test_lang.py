@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import app
-from app import assistant, digest, explain, exports, pdf_reports
+from app import assistant, digest, explain, exports, inventory_simulator_export, pdf_reports
 from app.lang import DEFAULT_LANG, parse_lang, tr
 from app.lang_en import EN
 from app.platform_text import platform_error, publication_reasons, publication_status
@@ -40,6 +40,8 @@ TRANSLATED_MODULES = (
     "tiktok_monthly_report.py",
     "digest.py",
     "notify.py",
+    "inventory_simulator_api.py",
+    "inventory_simulator_export.py",
 )
 PLACEHOLDER = re.compile(r"{(\w+)}")
 
@@ -122,6 +124,9 @@ def _required_keys() -> set[str]:
     keys |= {"Entrega a tiempo", "Envío a tiempo", "Guía de rastreo válida", "Cancelaciones por tu culpa"}
     keys.add("La utilidad por producto de las demás pantallas no incluye gastos indirectos; este estado de resultados sí.")
     keys |= set(digest.LABELS.values()) | set(digest.SYNC_STATUS_TEXT.values()) | {"sin ejecuciones"}
+    sim = inventory_simulator_export
+    keys |= set(sim.CHECKPOINT_LABELS.values()) | set(sim.EVENT_LABELS.values()) | set(sim.SCENARIO_LABELS.values())
+    keys |= set(sim.WARNING_TEXT.values())
     return keys
 
 

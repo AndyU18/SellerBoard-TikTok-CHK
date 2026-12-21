@@ -31,6 +31,7 @@ import stateDemand from '@/i18n/en-state-demand'
 import carrierDelivery from '@/i18n/en-carrier-delivery'
 import priceElasticity from '@/i18n/en-price-elasticity'
 import creatorReturn from '@/i18n/en-creator-return'
+import inventorySimulator from '@/i18n/en-inventory-simulator'
 import gaps from '@/i18n/en-gaps'
 import backend from '@/i18n/en-backend'
 import lib from '@/i18n/en-lib'
@@ -61,6 +62,7 @@ const en: Record<string, string> = {
   ...carrierDelivery,
   ...priceElasticity,
   ...creatorReturn,
+  ...inventorySimulator,
   ...lib,
   ...gaps,
   ...backend,

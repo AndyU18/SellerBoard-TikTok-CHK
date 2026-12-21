@@ -114,6 +114,7 @@ import { PromoEffect } from '@/pages/PromoEffect'
 import { StateDemand } from '@/pages/StateDemand'
 import { CarrierDelivery } from '@/pages/CarrierDelivery'
 import { PriceElasticity } from '@/pages/PriceElasticity'
+import { InventorySimulator } from '@/pages/InventorySimulator'
 import { CreatorReturn } from '@/pages/CreatorReturn'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
@@ -159,6 +160,7 @@ type Page =
   | 'stateDemand'
   | 'carrierDelivery'
   | 'priceElasticity'
+  | 'inventorySim'
   | 'creatorReturn'
   | 'ads'
   | 'walmart'
@@ -232,6 +234,7 @@ const NAV: NavItem[] = [
   { group: t('Operación'), id: 'planner', label: t('Planificador de inventario'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'distribution', label: t('Distribución de inventario'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'seasonForecast', label: t('Pronóstico de temporada'), icon: <TrendingUp className={icon} />, permission: 'profit.view' },
+  { group: t('Operación'), id: 'inventorySim', label: t('Simulador de inventario'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'logistics', label: t('Logística'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'carrierDelivery', label: t('Entrega por transportista'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'returns', label: t('Devoluciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
@@ -479,6 +482,7 @@ export default function App() {
           {current === 'stateDemand' && <StateDemand />}
           {current === 'carrierDelivery' && <CarrierDelivery />}
           {current === 'priceElasticity' && <PriceElasticity />}
+          {current === 'inventorySim' && <InventorySimulator />}
           {current === 'creatorReturn' && <CreatorReturn />}
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}
