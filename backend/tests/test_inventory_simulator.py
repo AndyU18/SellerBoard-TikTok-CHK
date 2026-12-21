@@ -28,6 +28,7 @@ from app.inventory_simulator import (
     thanksgiving,
 )
 from app.inventory_simulator_api import router
+from app.inventory_simulator_scenarios_api import router as scenarios_router
 from app.models import AdsCampaignHistory, SalesHistoryDaily
 
 TODAY = date(2026, 12, 21)
@@ -373,6 +374,7 @@ async def maker():
 def _client(maker):
     app = FastAPI()
     app.include_router(router)
+    app.include_router(scenarios_router)
 
     async def override():
         async with maker() as s:
@@ -1046,3 +1048,370 @@ async def test_lab_export_endpoints_return_workbooks_in_both_languages(maker):
         )
         assert bad.status_code == 422
     assert {"PARAM_LABELS", "KIND_LABELS", "OBJECTIVE_LABELS"} <= set(dir(lab_export))
+
+
+# ---------- demanda perdida por quiebres ----------
+
+from app.inventory_simulator_lost import estimate_lost
+
+LOST_SHAPE = {k: 1 / 101 for k in range(-60, 41)}
+
+
+def _units(total=3000.0, gap=range(-20, -14)):
+    return {k: (0.0 if k in gap else total / 101) for k in range(-60, 41)}
+
+
+def test_stockout_run_is_inferred_and_its_units_estimated():
+    out = estimate_lost(_units(), LOST_SHAPE, 40, thanksgiving(2025))
+    assert out["days"] == 6 and len(out["runs"]) == 1
+    assert out["units"] == pytest.approx(6 * 3000 / 101, rel=0.05)
+    assert (
+        out["runs"][0]["start"]
+        == (thanksgiving(2025) + timedelta(days=-20)).isoformat()
+    )
+    assert 0 < out["share"] < 0.5
+
+
+def test_short_gaps_launches_and_retirements_are_not_stockouts():
+    assert (
+        estimate_lost(_units(gap=range(-20, -18)), LOST_SHAPE, 40, thanksgiving(2025))[
+            "units"
+        ]
+        == 0
+    )
+    launch = _units(gap=range(-60, -40))  # sin ventas antes: es un lanzamiento
+    assert estimate_lost(launch, LOST_SHAPE, 40, thanksgiving(2025))["units"] == 0
+    retired = _units(gap=range(10, 41))  # sin ventas después: se retiró
+    assert estimate_lost(retired, LOST_SHAPE, 40, thanksgiving(2025))["units"] == 0
+    assert estimate_lost({}, LOST_SHAPE, 40, thanksgiving(2025))["units"] == 0
+
+
+def test_open_season_ignores_days_after_the_cutoff():
+    units = _units(
+        gap=range(25, 41)
+    )  # el corte llega al día 20: lo posterior aún no ocurrió
+    assert estimate_lost(units, LOST_SHAPE, 20, thanksgiving(2025))["units"] == 0
+
+
+def test_calibration_adds_the_lost_units_to_the_base_demand():
+    rows = history()
+    base = build_calibration(rows, ads_rows(30), sku="XMAS-1", today=TODAY)
+    assert base["lost_demand"]["units"] == 0  # la serie sintética no tiene quiebres
+    t = thanksgiving(2026)
+    gapped = [
+        r
+        for r in rows
+        if not (t - timedelta(days=20) <= r.day <= t - timedelta(days=14))
+    ]
+    cal = build_calibration(gapped, ads_rows(30), sku="XMAS-1", today=TODAY)
+    assert cal["lost_demand"]["days"] >= 3 and cal["lost_demand"]["units"] > 0
+    assert cal["base_units"] > cal["base_units_observed"]
+    codes = {w["code"] for w in sim.warnings_for(cal, params(cal))}
+    assert ("lost_demand" in codes) == (cal["lost_demand"]["share"] >= 0.05)
+
+
+# ---------- del lote al pedido (planificador) ----------
+
+from app.inventory_simulator_order import order_plan
+from app.models import Product, SupplyLine, WarehouseStock
+
+
+def test_order_plan_subtracts_what_is_there_and_dates_the_order():
+    kw = {"start": date(2027, 9, 1), "lead_days": 60, "unit_cost": 5.0}
+    out = order_plan(
+        lot=1000, supply_total=400, daily=0.0, today=date(2027, 5, 1), **kw
+    )
+    assert out["net_to_order"] == 600 and out["order_cost"] == 3000.0
+    assert out["order_by"] == "2027-07-03" and not out["late"] and out["surplus"] == 0
+    # lo que se vende antes del inicio no llega a la temporada
+    sold = order_plan(
+        lot=1000, supply_total=400, daily=2.0, today=date(2027, 5, 1), **kw
+    )
+    assert sold["stock_at_start"] == 400 - 2.0 * 123 and sold["net_to_order"] == 846
+    # tarde: el plazo de entrega ya no alcanza
+    late = order_plan(lot=1000, supply_total=0, daily=0.0, today=date(2027, 8, 1), **kw)
+    assert late["late"] and late["days_late"] == 29
+    # de sobra: no se pide y se informa el excedente
+    extra = order_plan(
+        lot=300, supply_total=500, daily=0.0, today=date(2027, 5, 1), **kw
+    )
+    assert extra["net_to_order"] == 0 and extra["surplus"] == 200 and not extra["late"]
+
+
+@pytest.mark.asyncio
+async def test_order_plan_endpoint_reads_the_planner_stock(maker):
+    async with maker() as s:
+        s.add(Product(sku="XMAS-1", name="Guirnalda"))
+        s.add(WarehouseStock(sku="XMAS-1", on_hand=150, committed=0))
+        s.add(
+            SupplyLine(
+                kind="transit",
+                sku="XMAS-1",
+                qty=50,
+                reference="E1",
+                eta_warehouse=date(2027, 7, 1),
+            )
+        )
+        await s.commit()
+    body = {
+        "sku": "XMAS-1",
+        "units": 400,
+        "start": "2027-09-01",
+        "n_sims": 200,
+        "use_optimum": False,
+        "lead_time_days": 45,
+    }
+    async with _client(maker) as c:
+        ok = await c.post("/api/inventory-simulator/order-plan", json=body)
+        assert ok.status_code == 200, ok.text
+        d = ok.json()
+        assert d["found"] and d["lot"] == 400 and d["source"] == "plan"
+        assert d["planner"]["warehouse"] == 150 and d["planner"]["transit"] == 50
+        assert (
+            d["order"]["net_to_order"] == 400 - 200
+            and d["order"]["order_by"] == "2027-07-18"
+        )
+        opt = await c.post(
+            "/api/inventory-simulator/order-plan", json={**body, "use_optimum": True}
+        )
+        assert opt.status_code == 200 and opt.json()["source"] == "optimum"
+        every = await c.post(
+            "/api/inventory-simulator/order-plan", json={**body, "sku": "ALL"}
+        )
+        assert every.status_code == 422
+        en = await c.post(
+            "/api/inventory-simulator/order-plan",
+            json={**body, "sku": "ALL"},
+            headers={"Accept-Language": "en"},
+        )
+        assert (
+            en.json()["detail"] == "The order is calculated per product: choose a SKU."
+        )
+
+
+# ---------- escenarios guardados ----------
+
+import app.inventory_simulator_scenarios as scen
+
+SCEN = "/api/inventory-simulator/scenarios"
+
+
+@pytest.mark.asyncio
+async def test_scenarios_are_saved_listed_compared_and_deleted(maker):
+    base = {"sku": "XMAS-1", "units": 300, "start": "2027-09-01", "n_sims": 200}
+    async with _client(maker) as c:
+        a = await c.post(SCEN, json={**base, "name": "Lote 300"})
+        b = await c.post(
+            SCEN,
+            json={
+                **base,
+                "units": 900,
+                "name": "Lote 900",
+                "price_plan": [{"from": "2027-11-26", "price": 30}],
+            },
+        )
+        assert a.status_code == 200 and b.status_code == 200, (a.text, b.text)
+        ida, idb = a.json()["id"], b.json()["id"]
+        assert (
+            a.json()["summary"]["units"] == 300
+            and a.json()["created_by"] == "dev@local"
+        )
+        listed = (await c.get(SCEN, params={"sku": "XMAS-1"})).json()
+        assert [s["id"] for s in listed["scenarios"]] == [
+            idb,
+            ida,
+        ]  # el más nuevo primero
+        full = (await c.get(f"{SCEN}/{idb}")).json()
+        assert full["body"]["units"] == 900 and full["body"]["price_plan"] == [
+            {"from": "2027-11-26", "price": 30.0}
+        ]
+        assert "name" not in full["body"]
+        table = (
+            await c.get(SCEN + "/compare", params=[("ids", ida), ("ids", idb)])
+        ).json()
+        metrics = {m["key"]: m for m in table["metrics"]}
+        assert [s["id"] for s in table["scenarios"]] == [ida, idb]
+        assert (
+            metrics["units"]["values"] == [300, 900]
+            and metrics["units"]["best"] is None
+        )
+        best = metrics["profit_mean"]["best"]
+        assert best == (
+            0
+            if metrics["profit_mean"]["values"][0] > metrics["profit_mean"]["values"][1]
+            else 1
+        )
+        assert (
+            await c.get(SCEN + "/compare", params=[("ids", ida)])
+        ).status_code == 422
+        assert (
+            await c.get(SCEN + "/compare", params=[("ids", ida), ("ids", 9999)])
+        ).status_code == 422
+        assert (await c.delete(f"{SCEN}/{ida}")).status_code == 200
+        assert (await c.delete(f"{SCEN}/{ida}")).status_code == 404
+        assert (await c.get(f"{SCEN}/{ida}")).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_scenarios_reject_bad_input_in_both_languages(maker):
+    base = {"sku": "XMAS-1", "units": 300, "start": "2027-09-01", "n_sims": 200}
+    async with _client(maker) as c:
+        assert (await c.post(SCEN, json={**base, "name": "   "})).status_code == 422
+        whole = await c.post(SCEN, json={**base, "sku": "ALL", "name": "x"})
+        assert whole.status_code == 422 and "producto" in whole.json()["detail"]
+        en = await c.post(
+            SCEN,
+            json={**base, "sku": "ALL", "name": "x"},
+            headers={"Accept-Language": "en"},
+        )
+        assert en.json()["detail"] == "The scenario is saved per product: choose a SKU."
+        gone = await c.get(f"{SCEN}/12345", headers={"Accept-Language": "en"})
+        assert (
+            gone.status_code == 404
+            and gone.json()["detail"] == "That scenario does not exist."
+        )
+
+
+def test_compare_marks_the_best_only_where_the_direction_is_clear():
+    def mk(i, profit, loss):
+        return scen.SimulatorScenario(
+            id=i,
+            name=f"E{i}",
+            sku="X",
+            summary={
+                "profit_mean": profit,
+                "p_loss": loss,
+                "units": 10,
+                "cutoff": "2026-12-17",
+            },
+        )
+
+    table = scen.compare_table(
+        [mk(1, 100.0, 0.2), mk(2, 300.0, 0.1), mk(3, 300.0, 0.4)]
+    )
+    rows = {m["key"]: m for m in table["metrics"]}
+    assert rows["profit_mean"]["best"] is None  # empate arriba: nadie se marca
+    assert rows["p_loss"]["best"] == 1  # menos pérdida es mejor
+    assert rows["units"]["best"] is None and table["cutoffs"] == ["2026-12-17"]
+
+
+# ---------- historial automático ----------
+
+from sqlalchemy import select
+
+from app import sync_jobs
+from app.inventory_simulator_history_sync import refresh_sim_history
+from app.models import Account, GoldDailyProfit, SyncRun
+
+SEED_END = date(2026, 12, 17)
+
+
+async def _gold(maker):
+    async with maker() as s:
+        s.add_all(
+            [
+                Product(id=1, sku="XMAS-1", name="G"),
+                Account(id=1, channel_code="tiktok_shop", name="tt"),
+            ]
+        )
+        await s.flush()
+        for d, units in (
+            (date(2026, 12, 17), 9),
+            (date(2026, 12, 18), 5),
+            (date(2026, 12, 19), 7),
+            (date(2026, 12, 21), 99),
+        ):
+            s.add(
+                GoldDailyProfit(
+                    profit_date=d,
+                    channel_code="tiktok_shop",
+                    account_id=1,
+                    product_id=1,
+                    units=units,
+                    gross_sales=units * 40,
+                    promo=units * 2,
+                    refund_amount=3,
+                    platform_fees=units * 6,
+                    cogs=units * 8,
+                )
+            )
+        s.add(
+            GoldDailyProfit(
+                profit_date=date(2026, 12, 18),
+                channel_code="tiktok_shop",
+                account_id=1,
+                product_id=None,
+                ad_spend=50,
+            )
+        )
+        await s.commit()
+
+
+@pytest.mark.asyncio
+async def test_history_refresh_adds_new_days_without_touching_the_seed(maker):
+    await _gold(maker)
+    async with maker() as s:
+        before = len((await s.scalars(select(SalesHistoryDaily))).all())
+        out = await refresh_sim_history(
+            s, today=date(2026, 12, 21), days=14, seed_end=SEED_END
+        )
+        await s.commit()
+        assert out["stats"] == {"rows": 2, "from": "2026-12-18", "to": "2026-12-20"}
+        rows = {
+            r.day: r
+            for r in (
+                await s.scalars(
+                    select(SalesHistoryDaily).where(SalesHistoryDaily.day > SEED_END)
+                )
+            ).all()
+        }
+        assert set(rows) == {
+            date(2026, 12, 18),
+            date(2026, 12, 19),
+        }  # ni el día sembrado ni hoy ni el gasto sin SKU
+        r = rows[date(2026, 12, 18)]
+        assert (r.sku, r.channel, r.units) == ("XMAS-1", "tiktok_shop", 5)
+        assert (
+            float(r.sales) == 5 * 40 - 5 * 2
+            and float(r.fees) == 30
+            and float(r.cogs) == 40
+            and float(r.refunds) == 3
+        )
+        again = await refresh_sim_history(
+            s, today=date(2026, 12, 21), days=14, seed_end=SEED_END
+        )
+        await s.commit()
+        assert again["stats"]["rows"] == 2  # idempotente: no duplica
+        assert len((await s.scalars(select(SalesHistoryDaily))).all()) == before + 2
+        assert (
+            await s.scalars(
+                select(SalesHistoryDaily).where(SalesHistoryDaily.day <= SEED_END)
+            )
+        ).all()
+
+
+@pytest.mark.asyncio
+async def test_history_refresh_with_nothing_new_is_a_noop(maker):
+    async with maker() as s:
+        out = await refresh_sim_history(
+            s, today=date(2026, 12, 18), days=14, seed_end=SEED_END
+        )
+        assert out["stats"]["rows"] == 0 and out["stats"]["from"] is None
+
+
+@pytest.mark.asyncio
+async def test_history_source_is_off_by_default_and_logs_its_run(maker, monkeypatch):
+    assert "sim_history" in sync_jobs.SOURCES and not sync_jobs.is_configured(
+        "sim_history"
+    )
+    monkeypatch.setattr(sync_jobs.settings, "sim_history_autosync", True)
+    assert sync_jobs.is_configured("sim_history")
+    await _gold(maker)
+    monkeypatch.setattr(sync_jobs.settings, "sim_history_seed_end", SEED_END)
+    async with maker() as s:
+        out = await sync_jobs.run_source(s, "sim_history", 14, "manual")
+        assert out["stats"]["rows"] >= 0
+        run = (
+            await s.scalars(select(SyncRun).where(SyncRun.job_type == "sim_history"))
+        ).one()
+        assert run.status == "success"

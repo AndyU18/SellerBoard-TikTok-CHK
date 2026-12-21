@@ -6,6 +6,7 @@ import { Download, Loader2, Play } from 'lucide-react'
 import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { axisMoney, ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
+import { OrderPlan, Scenarios } from '@/components/inventory/SimulatorPlan'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -29,7 +30,7 @@ import {
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-type Section = 'optimize' | 'stress' | 'variables'
+type Section = 'optimize' | 'stress' | 'variables' | 'order' | 'scenarios'
 type Run<T> = { data: T | null; loading: boolean; error: string | null }
 const IDLE = { data: null, loading: false, error: null }
 
@@ -95,6 +96,9 @@ const VAR_LABEL: Record<string, () => string> = {
   elasticity_raw: () => t('Elasticidad medida (sin mezclar)'),
   elasticity_weeks: () => t('Semanas usadas para medir la elasticidad'),
   ads_curvature: () => t('Saturación de anuncios (curvatura)'),
+  lost_units: () => t('Demanda perdida inferida (unidades)'),
+  lost_days: () => t('Días sin stock inferidos'),
+  lost_share: () => t('Parte de la demanda que se perdió'),
   ads_rho_ref: () => t('Anuncios de referencia ($ por unidad)'),
   ads_beta: () => t('Respuesta de las ventas a anuncios (beta)'),
   ads_beta_source: () => t('Origen de la beta'),
@@ -699,11 +703,23 @@ function Variables({ sku }: { sku: string }) {
 }
 
 // ------------------------------------------------------------------------------------------ pantalla
-export function SimulatorLab({ body, sku, onApply }: { body: SimulateBody | null; sku: string; onApply: (best: OptimizeResponse['best']) => void }) {
+export function SimulatorLab({
+  body,
+  sku,
+  onApply,
+  onLoadScenario,
+}: {
+  body: SimulateBody | null
+  sku: string
+  onApply: (best: OptimizeResponse['best']) => void
+  onLoadScenario: (plan: SimulateBody) => void
+}) {
   const [section, setSection] = useState<Section>('optimize')
   const tabs: [Section, string][] = [
     ['optimize', t('Punto óptimo')],
     ['stress', t('Casos extremos')],
+    ['order', t('Pedido')],
+    ['scenarios', t('Escenarios')],
     ['variables', t('Variables por canal')],
   ]
   return (
@@ -722,6 +738,10 @@ export function SimulatorLab({ body, sku, onApply }: { body: SimulateBody | null
       <div hidden={section !== 'stress'}>
         <StressTest body={body} />
       </div>
+      <div hidden={section !== 'order'}>
+        <OrderPlan body={body} />
+      </div>
+      {section === 'scenarios' && <Scenarios body={body} sku={sku} onLoad={onLoadScenario} />}
       {section === 'variables' && <Variables sku={sku} />}
     </div>
   )

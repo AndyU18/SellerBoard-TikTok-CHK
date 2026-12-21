@@ -544,6 +544,23 @@ class SalesHistoryDaily(Base):
     cogs: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
 
 
+class SimulatorScenario(Base):
+    """Escenario guardado del simulador de inventario: el plan que el usuario armó (`body`, lo que se manda a /run) y un
+    resumen de sus resultados al guardarlo (`summary`), para compararlos lado a lado. Ver ..._simulator_scenarios.sql."""
+
+    __tablename__ = "simulator_scenario"
+    __table_args__ = ({"schema": "ops"},)
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    sku: Mapped[str] = mapped_column(String, index=True)
+    channel: Mapped[str | None] = mapped_column(String)
+    body: Mapped[dict] = mapped_column(JSON)
+    summary: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[str | None] = mapped_column(String)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
 class AdsCampaignHistory(Base):
     """Gasto en anuncios y lo que vendieron, por campaña y producto en el período del reporte (Amazon Ads 2026) y por
     día de TikTok Ads (sin SKU: 'ALL'). Calibra la respuesta de las ventas al presupuesto del simulador."""

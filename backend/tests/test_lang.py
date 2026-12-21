@@ -51,6 +51,7 @@ TRANSLATED_MODULES = (
     "inventory_simulator_api.py",
     "inventory_simulator_export.py",
     "inventory_simulator_lab_export.py",
+    "inventory_simulator_scenarios_api.py",
 )
 PLACEHOLDER = re.compile(r"{(\w+)}")
 

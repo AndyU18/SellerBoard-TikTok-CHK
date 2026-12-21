@@ -54,6 +54,7 @@ WARNING_TEXT = {
     "no_ads_history": "Sin historial de anuncios del producto: el presupuesto no cambia la demanda.",
     "ads_prior": "La respuesta a anuncios no es estable en las campañas: se usa un valor típico ({beta}).",
     "elasticity_prior": "La elasticidad de precio ({value}) es la medida en TikTok, frágil: revisa el barrido de precios.",
+    "lost_demand": "Se infirieron {days} días sin stock en la temporada base (~{units} unidades, {share} de la demanda): se sumaron a la demanda base.",
     "growth_high": "El crecimiento observado ({observed}) es muy alto: no se repite, por eso se frena.",
     "channel_shape_borrowed": "{channel} tiene poca historia: su forma de temporada sale de toda la marca.",
 }
@@ -516,6 +517,18 @@ def simulation_xlsx(report: dict[str, Any], lang: Lang = DEFAULT_LANG) -> bytes:
                 tr(lang, "Elasticidad de precio calibrada"),
                 cal["elasticity"]["value"],
                 DEC,
+                False,
+            ),
+            (
+                tr(lang, "Demanda perdida inferida en la temporada base (unidades)"),
+                cal["lost_demand"]["units"],
+                INT,
+                False,
+            ),
+            (
+                tr(lang, "Días sin stock inferidos en la temporada base"),
+                cal["lost_demand"]["days"],
+                INT,
                 False,
             ),
             (

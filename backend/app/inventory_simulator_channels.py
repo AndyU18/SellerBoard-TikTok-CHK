@@ -183,10 +183,26 @@ def build_multichannel_calibration(
     expected = sum(
         c["base_units"] * (1 + c["growth"]["applied"]) for c in channels.values()
     )
+    # los quiebres son de cada canal: en la suma se juntan los de todos
+    lost_units = sum(c["lost_demand"]["units"] for c in channels.values())
+    observed = sum(c["base_units_observed"] for c in channels.values())
+    lost = {
+        "units": lost_units,
+        "days": sum(c["lost_demand"]["days"] for c in channels.values()),
+        "share": lost_units / (observed + lost_units)
+        if observed + lost_units > 0
+        else 0.0,
+        "runs": [
+            {**r, "channel": ch}
+            for ch, c in channels.items()
+            for r in c["lost_demand"]["runs"]
+        ],
+    }
     return {
         **pooled,
         "channel": ALL,
         "channels": channels,
+        "lost_demand": lost,
         "base_units": base,
         "growth": {**pooled["growth"], "applied": expected / base - 1},
     }

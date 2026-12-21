@@ -21,6 +21,14 @@ export interface AdsCalibration {
   cost_per_unit: number | null
 }
 
+export interface LostDemand {
+  units: number
+  days: number
+  /** Parte de la demanda reconstruida que no se pudo vender. */
+  share: number
+  runs: { start: string; end: string; days: number; lost: number; channel?: string }[]
+}
+
 export interface Calibration {
   scope: string
   base_year: number
@@ -51,6 +59,8 @@ export interface Calibration {
     /** "scope" = del propio producto/canal; "family" = prestada de toda la marca. */
     level?: 'scope' | 'family'
   }
+  /** Quiebres de stock inferidos de las ventas de la temporada base; sus unidades ya están sumadas a `base_units`. */
+  lost_demand: LostDemand
   shape_peaks: { offset: number; share: number }[]
   /** Solo en la suma de canales: la calibración de cada canal. */
   by_channel?: Record<string, { base_units: number; shape_source: ShapeSource; price_ref: number }>
@@ -222,6 +232,7 @@ export type SimWarning =
   | { code: 'partial_season'; cutoff: string }
   | { code: 'few_years'; years: number }
   | { code: 'thin_history'; units: number }
+  | { code: 'lost_demand'; units: number; days: number; share: number }
   | { code: 'family_economics' }
   | { code: 'no_cost' }
   | { code: 'cost_partial'; share: number }
@@ -511,10 +522,115 @@ export const inventorySimulator = {
     authFetch(`${BASE}/optimize`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<OptimizeResponse>(r)),
   stress: (body: SimulateBody & { cases?: number }) =>
     authFetch(`${BASE}/stress`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<StressResponse>(r)),
+  orderPlan: (body: OrderPlanBody) =>
+    authFetch(`${BASE}/order-plan`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<OrderPlanResponse>(r)),
+  scenarios: (sku?: string) =>
+    authFetch(`${BASE}/scenarios${sku ? `?sku=${encodeURIComponent(sku)}` : ''}`).then((r) => parse<ScenarioList>(r)),
+  scenario: (id: number) => authFetch(`${BASE}/scenarios/${id}`).then((r) => parse<ScenarioFull>(r)),
+  compareScenarios: (ids: number[]) =>
+    authFetch(`${BASE}/scenarios/compare?${ids.map((i) => `ids=${i}`).join('&')}`).then((r) => parse<ScenarioComparison>(r)),
+  saveScenario: (body: SimulateBody & { name: string }) =>
+    authFetch(`${BASE}/scenarios`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ScenarioRow>(r)),
+  deleteScenario: (id: number) => authFetch(`${BASE}/scenarios/${id}`, { method: 'DELETE' }).then((r) => parse<{ id: number }>(r)),
   run: (body: SimulateBody) =>
     authFetch(`${BASE}/run`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) =>
       parse<SimulationResponse>(r),
     ),
+}
+
+// ------------------------------------------------------------------------------------------ del lote al pedido
+export interface OrderPlanBody extends OptimizeBody {
+  /** true = el lote óptimo; false = el lote del plan (`units`). */
+  use_optimum: boolean
+  lead_time_days: number
+}
+
+export type OrderWarning = { code: 'single_channel' } | { code: 'no_planner_data' } | { code: 'pipeline_after_start'; date: string } | { code: 'no_recent_sales' }
+
+export interface OrderPlanResponse {
+  scope: string
+  channel: string | null
+  source: 'optimum' | 'plan'
+  lot: number
+  plan_lot: number
+  landed_unit_cost: number
+  /** false = el producto no existe en el planificador (sin existencias ni ventas recientes). */
+  found: boolean
+  warnings: OrderWarning[]
+  planner?: {
+    status: string
+    sellable: number
+    warehouse: number
+    transit: number
+    production: number
+    supply_total: number
+    daily_units: number
+    network_days: number | null
+    stockout_date: string | null
+    next_arrival: string | null
+    gap_days: number
+    order_qty: number
+    order_by: string | null
+    order_cost: number
+  }
+  order?: {
+    lot: number
+    start: string
+    days_to_start: number
+    stock_at_start: number
+    net_to_order: number
+    surplus: number
+    order_by: string
+    late: boolean
+    days_late: number
+    order_cost: number
+  }
+}
+
+// ------------------------------------------------------------------------------------------ escenarios guardados
+export interface ScenarioRow {
+  id: number
+  name: string
+  sku: string
+  channel: string | null
+  /** Foto de los resultados al guardar (más el corte de datos de ese día). */
+  summary: Record<string, number | string | null>
+  created_by: string | null
+  created_at: string | null
+}
+
+export interface ScenarioList {
+  scenarios: ScenarioRow[]
+  limit: number
+}
+
+export interface ScenarioFull extends ScenarioRow {
+  /** El plan tal como se mandó a /run: se vuelve a cargar en el formulario. */
+  body: SimulateBody
+}
+
+export type ScenarioMetric =
+  | 'units'
+  | 'price'
+  | 'ads_budget'
+  | 'landed_unit_cost'
+  | 'profit_mean'
+  | 'profit_p10'
+  | 'profit_p90'
+  | 'p_loss'
+  | 'p_sold_deadline'
+  | 'sellout_p50'
+  | 'units_sold_mean'
+  | 'leftover_mean'
+  | 'lost_mean'
+  | 'ads_spent_mean'
+  | 'capital'
+
+export interface ScenarioComparison {
+  scenarios: ScenarioRow[]
+  metrics: { key: ScenarioMetric; values: (number | string | null)[]; /** Posición del mejor; null si no hay un sentido claro o hay empate. */ best: number | null }[]
+  /** Cortes de datos distintos entre los escenarios (si hay más de uno, no se calcularon con el mismo historial). */
+  cutoffs: string[]
 }
 
 /** Descarga un reporte en Excel (`path` cuelga de la API del simulador). Devuelve el nombre del archivo guardado. */

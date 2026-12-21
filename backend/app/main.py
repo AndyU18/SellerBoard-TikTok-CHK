@@ -28,6 +28,9 @@ from app.distribution_api import router as distribution_router
 from app.export_api import router as export_router
 from app.insights_api import router as insights_router
 from app.inventory_simulator_api import router as inventory_simulator_router
+from app.inventory_simulator_scenarios_api import (
+    router as inventory_simulator_scenarios_router,
+)
 from app.min_price_api import router as min_price_router
 from app.nav_access import nav_guard
 from app.notifications_api import router as notifications_router
@@ -125,6 +128,7 @@ app.include_router(carrier_delivery_router)
 app.include_router(price_elasticity_router)
 app.include_router(creator_return_router)
 app.include_router(inventory_simulator_router)
+app.include_router(inventory_simulator_scenarios_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)
 app.include_router(settlement_router)

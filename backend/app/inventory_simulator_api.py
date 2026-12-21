@@ -27,6 +27,7 @@ from app.inventory_simulator_lab import (
     variables_for,
 )
 from app.inventory_simulator_lab_export import optimization_xlsx, stress_xlsx
+from app.inventory_simulator_order import order_plan_for
 from app.lang import LangDep, tr
 
 router = APIRouter(prefix="/api/inventory-simulator")
@@ -101,6 +102,9 @@ class SimulateIn(BaseModel):
                 "max_p_loss",
                 "min_p_deadline",
                 "cases",
+                "use_optimum",
+                "name",
+                "lead_time_days",
             }
         )
         data["price_plan"] = [
@@ -124,6 +128,15 @@ class OptimizeIn(SimulateIn):
     min_p_deadline: float = Field(
         default=0.0, ge=0, le=1
     )  # mínimo de probabilidad de agotarse a tiempo
+
+
+class OrderPlanIn(OptimizeIn):
+    """Lote (el óptimo o el del plan) contra lo que ya tiene el planificador: pedido neto y fecha límite."""
+
+    use_optimum: bool = True
+    lead_time_days: int = Field(
+        default=60, ge=1, le=365
+    )  # plazo de entrega: el mismo que el planificador
 
 
 class StressIn(SimulateIn):
@@ -319,3 +332,24 @@ async def stress_export(body: StressIn, session: SessionDep, lang: LangDep) -> R
     )
     content = await asyncio.to_thread(stress_xlsx, report, lang)
     return _xlsx(content, f"estres_{body.sku}.xlsx")
+
+
+@router.post("/order-plan", dependencies=VIEW)
+async def order_plan(
+    body: OrderPlanIn, session: SessionDep, lang: LangDep
+) -> dict[str, Any]:
+    """Cuánto pedir y para cuándo: el lote del simulador menos lo que ya hay y viene en camino (planificador)."""
+    if body.sku == ALL:
+        raise HTTPException(
+            422, tr(lang, "El pedido se calcula por producto: elige un SKU.")
+        )
+    report = await order_plan_for(
+        session,
+        use_optimum=body.use_optimum,
+        objective=body.objective,
+        max_p_loss=body.max_p_loss,
+        min_p_deadline=body.min_p_deadline,
+        lead_time_days=body.lead_time_days,
+        **_run_args(body),
+    )
+    return _check(report, lang)

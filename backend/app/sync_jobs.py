@@ -42,6 +42,7 @@ from app.connectors.tiktok_shop_sync import sync_tiktok_shop
 from app.connectors.walmart import WalmartClient, WalmartSettings, sync_walmart
 from app.connectors.walmart_insights import sync_walmart_insights
 from app.gold import refresh_daily_profit
+from app.inventory_simulator_history_sync import refresh_sim_history
 from app.lang import DEFAULT_LANG, Lang
 from app.models import SyncRun
 from app.platform_text import platform_error
@@ -53,7 +54,7 @@ from app.tiktok_service_ops import sync_service
 log = logging.getLogger("chk.sync")
 
 # Orden: primero las órdenes, después las etiquetas de Redo, que se unen a ellas.
-SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market")
+SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market", "sim_history")
 LABELS = {
     "tiktok_shop": "TikTok Shop",
     "tiktok_ads": "TikTok Ads (publicidad)",
@@ -65,6 +66,7 @@ LABELS = {
     "tiktok_creator": "TikTok Creator (catálogo de afiliados y pedidos)",
     "tiktok_service": "TikTok Shop (servicio al cliente)",
     "tiktok_creator_market": "TikTok Shop (mercado de creadores y colaboraciones)",
+    "sim_history": "Historial del simulador de inventario (ventas diarias)",
 }
 STALE_RUNNING = timedelta(minutes=30)  # una ejecución "en curso" más vieja que esto se considera caída
 
@@ -210,6 +212,15 @@ async def run_tiktok_creator_market(session: AsyncSession, days: int) -> dict[st
     return {**await sync_creator_market(session, CreatorMarketClient(TikTokShopClient())), "days": days}
 
 
+async def run_sim_history(session: AsyncSession, days: int) -> dict[str, Any]:
+    """Pasa las ventas nuevas de la capa oro al historial diario del simulador (solo después del último día sembrado)."""
+    out = await refresh_sim_history(
+        session, today=datetime.now(UTC).date(), days=days, seed_end=settings.sim_history_seed_end
+    )
+    await session.commit()
+    return out
+
+
 RUNNERS: dict[str, Runner] = {
     "tiktok_shop": run_tiktok,
     "tiktok_ads": run_tiktok_ads,
@@ -221,6 +232,7 @@ RUNNERS: dict[str, Runner] = {
     "tiktok_creator": run_tiktok_creator,
     "tiktok_service": run_tiktok_service,
     "tiktok_creator_market": run_tiktok_creator_market,
+    "sim_history": run_sim_history,
 }
 SETTINGS: dict[str, Callable[[], Any]] = {
     "tiktok_shop": TikTokShopSettings,
@@ -236,8 +248,14 @@ SETTINGS: dict[str, Callable[[], Any]] = {
 }
 
 
+# Fuentes sin credenciales (leen la propia base): se encienden con una variable de entorno y están apagadas por defecto.
+LOCAL_SOURCES: dict[str, Callable[[], bool]] = {"sim_history": lambda: settings.sim_history_autosync}
+
+
 def is_configured(source: str) -> bool:
-    """¿Hay credenciales de esta fuente en el entorno?"""
+    """¿Hay credenciales de esta fuente en el entorno (o, para una fuente local, está encendida)?"""
+    if source in LOCAL_SOURCES:
+        return LOCAL_SOURCES[source]()
     try:
         SETTINGS[source]()
     except ValidationError:
@@ -337,7 +355,7 @@ async def is_due(
 STARTUP_MIN_GAP = timedelta(minutes=10)
 
 # Máximo de días que cada fuente deja leer hacia atrás (los límites de sus endpoints manuales).
-CATCH_UP_CAP = {"tiktok_shop": 365, "tiktok_ads": 180, "walmart": 180}
+CATCH_UP_CAP = {"tiktok_shop": 365, "tiktok_ads": 180, "walmart": 180, "sim_history": 365}
 
 
 async def catch_up_days(session: AsyncSession, source: str, now: datetime | None = None) -> int:

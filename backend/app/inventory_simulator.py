@@ -47,6 +47,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.inventory_simulator_elasticity import fit_elasticity
+from app.inventory_simulator_lost import MIN_SHARE_TO_WARN, estimate_lost
 from app.models import AdsCampaignHistory, SalesHistoryDaily
 from app.price_elasticity import ols
 
@@ -408,7 +409,26 @@ def build_calibration(
         return {"error": "no_history"}
     base_year = family["base_year"]
     scope_rows = rows if sku == ALL else [r for r in rows if r.sku == sku]
-    scope_observed = _window_total(_season_units(scope_rows, base_year))
+    season = _season_units(scope_rows, base_year)
+    scope_observed = _window_total(season)
+    # quiebres inferidos de las ventas: lo vendido subestima la demanda del mercado (solo por producto; la marca entera no se
+    # quiebra a la vez, y sumar los productos sería otra pregunta)
+    last_k = (
+        (family["cutoff"] - thanksgiving(base_year)).days
+        if family["partial"]
+        else WINDOW_AFTER
+    )
+    lost = (
+        estimate_lost(
+            season,
+            {int(k): v for k, v in family["shape"].items()},
+            min(last_k, WINDOW_AFTER),
+            thanksgiving(base_year),
+        )
+        if sku != ALL
+        else {"units": 0.0, "days": 0, "share": 0.0, "runs": []}
+    )
+    restored = scope_observed + lost["units"]
 
     # el nivel del SKU se completa con la cola de la forma de la marca si la temporada aún no cierra
     if sku == ALL and shape_rows is None:
@@ -416,9 +436,9 @@ def build_calibration(
     elif family["partial"]:
         cutoff_k = (family["cutoff"] - thanksgiving(base_year)).days
         tail = sum(v for k, v in family["shape"].items() if k > cutoff_k)
-        base_units = scope_observed / max(1.0 - tail, MIN_SEASON_SHARE)
+        base_units = restored / max(1.0 - tail, MIN_SEASON_SHARE)
     else:
-        base_units = scope_observed
+        base_units = restored
 
     fam_econ = _economics(rows, base_year)
     econ = _economics(scope_rows, base_year) if sku != ALL else fam_econ
@@ -454,6 +474,7 @@ def build_calibration(
         "target_year": today.year + 1 if today.month >= 10 else today.year,
         "base_units": base_units,
         "base_units_observed": scope_observed,
+        "lost_demand": lost,
         "partial": family["partial"],
         "cutoff": family["cutoff"].isoformat(),
         "history_years": {str(y): round(u) for y, u in family["years"].items()},
@@ -973,6 +994,16 @@ def warnings_for(cal: dict[str, Any], p: SimParams) -> list[dict[str, Any]]:
         out.append({"code": "ads_prior", "beta": cal["ads"]["beta"]})
     if cal["elasticity"]["source"] == "typical":
         out.append({"code": "elasticity_prior", "value": p.price_elasticity})
+    lost = cal.get("lost_demand") or {}
+    if lost.get("share", 0.0) >= MIN_SHARE_TO_WARN:
+        out.append(
+            {
+                "code": "lost_demand",
+                "units": round(lost["units"]),
+                "days": lost["days"],
+                "share": lost["share"],
+            }
+        )
     if cal["growth"]["observed"] > 1.0:
         out.append({"code": "growth_high", "observed": cal["growth"]["observed"]})
     return out

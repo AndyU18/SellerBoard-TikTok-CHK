@@ -1,6 +1,6 @@
 // Simulador de inventario: cuántas unidades traer, en cuánto se agotan y con qué utilidad.
 // Importado por App.tsx. API: /api/inventory-simulator/{defaults,run,export} (ver lib/inventorySimulator.ts).
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Download, Loader2, Play, Plus, X } from 'lucide-react'
 import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { FanChart } from '@/components/charts/FanChart'
@@ -120,6 +120,8 @@ function warningText(w: SimWarning): string {
       return t('La temporada de {{cutoff}} aún no cierra: se completó con la forma de los años completos.', { cutoff: day(w.cutoff) })
     case 'few_years':
       return t('Solo hay {{years}} años de historia: el nivel y el crecimiento son lo más incierto.', { years: w.years })
+    case 'lost_demand':
+      return t('Se infirieron {{days}} días sin stock en la temporada base (~{{units}} unidades, {{share}} de la demanda): se sumaron a la demanda base.', { days: w.days, units: count(w.units), share: pct0(w.share) })
     case 'thin_history':
       return t('El producto vendió solo {{units}} unidades la última temporada: usa la demanda manual de temporada.', { units: w.units })
     case 'family_economics':
@@ -203,6 +205,46 @@ function SweepTable({ title, first, rows }: { title: string; first: string; rows
   )
 }
 
+/** Un plan guardado (el cuerpo de /run) vuelve al formulario; lo que el plan no fijó queda con lo calibrado de hoy. */
+function planToForm(plan: SimulateBody, f: Form): Form {
+  const n = (v: number | undefined, keep: string) => (v == null ? keep : String(v))
+  const p = (v: number | undefined, keep: string, digits = 0) => (v == null ? keep : toPct(v, digits))
+  return {
+    ...f,
+    units: String(plan.units),
+    start: plan.start ?? f.start,
+    deadline: plan.deadline ?? '',
+    price: n(plan.price, f.price),
+    ads: n(plan.ads_budget, f.ads),
+    cost: n(plan.unit_cost, f.cost),
+    fee: p(plan.fee_rate, f.fee, 1),
+    refund: p(plan.refund_rate, f.refund, 1),
+    growth: p(plan.growth, f.growth),
+    elasticity: n(plan.price_elasticity, f.elasticity),
+    freight: n(plan.freight_per_unit, ''),
+    duty: p(plan.duty_rate, ''),
+    lotFixed: n(plan.lot_fixed_cost, ''),
+    storage: n(plan.storage_per_unit_month, ''),
+    organic: p(plan.organic_share, f.organic),
+    sigma: p(plan.sigma, f.sigma),
+    recovery: p(plan.leftover_recovery, f.recovery),
+    seasonDemand: n(plan.season_demand, ''),
+    corr: p(plan.channel_corr, f.corr),
+    plan: (plan.price_plan ?? []).map((x) => ({ from: x.from, price: String(x.price) })),
+    chan: Object.fromEntries(
+      Object.entries(f.chan).map(([c, v]) => {
+        const x = plan.channels?.[c]
+        return [
+          c,
+          x
+            ? { price: n(x.price, v.price), ads: n(x.ads_budget, v.ads), fee: p(x.fee_rate, v.fee, 1), refund: p(x.refund_rate, v.refund, 1), growth: p(x.growth, v.growth), elasticity: n(x.price_elasticity, v.elasticity) }
+            : v,
+        ]
+      }),
+    ),
+  }
+}
+
 export function InventorySimulator() {
   const [sku, setSku] = useState<string | null>(null)
   const [form, setForm] = useState<Form>(EMPTY)
@@ -211,6 +253,7 @@ export function InventorySimulator() {
   const [exportError, setExportError] = useState<string | null>(null)
   const [channel, setChannel] = useState<string>(ALL_CHANNELS) // suma de canales, un canal o la mezcla de siempre
   const [view, setView] = useState<'simulate' | 'backtest' | 'lab'>('simulate')
+  const pendingPlan = useRef<SimulateBody | null>(null) // un escenario de otro producto o canal espera a que carguen sus valores calibrados
   const [backtestOpened, setBacktestOpened] = useState(false) // la prueba tarda unos segundos: solo se corre al abrirla
 
   const defs = useAsync(() => inventorySimulator.defaults(sku ?? ALL, channel === MIX ? undefined : channel), [sku, channel])
@@ -231,7 +274,11 @@ export function InventorySimulator() {
         { price: String(v.price), ads: String(v.ads_budget), fee: toPct(v.fee_rate, 1), refund: toPct(v.refund_rate, 1), growth: toPct(v.growth), elasticity: String(v.price_elasticity) },
       ]),
     )
-    setForm((f) => ({
+    const plan = pendingPlan.current
+    pendingPlan.current = null
+    const wanted = plan && plan.sku === sku && (plan.channel ?? MIX) === channel ? plan : null
+    setForm((f) => {
+      const base: Form = {
       ...EMPTY,
       units: String(x.units),
       start: x.start,
@@ -248,7 +295,9 @@ export function InventorySimulator() {
       plan: f.plan,
       corr: f.corr,
       chan,
-    }))
+      }
+      return wanted ? planToForm(wanted, base) : base
+    })
     setSim({ data: null, loading: false, error: null })
   }, [defs.data, sku, channel])
 
@@ -341,6 +390,20 @@ export function InventorySimulator() {
     setView('simulate')
   }
 
+  // un escenario guardado vuelve al formulario; si es de otro producto o canal, primero se cargan sus valores calibrados
+  const applyScenario = (plan: SimulateBody) => {
+    const target = plan.channel ?? MIX
+    if (plan.sku === sku && target === channel) {
+      setForm((f) => planToForm(plan, f))
+      setSim((s) => ({ ...s, data: null, error: null }))
+    } else {
+      pendingPlan.current = plan
+      setSku(plan.sku)
+      setChannel(target)
+    }
+    setView('simulate')
+  }
+
   const exportXlsx = async () => {
     if (!body) return
     setExporting(true)
@@ -380,7 +443,7 @@ export function InventorySimulator() {
       </div>
 
       <div hidden={view !== 'lab'}>
-        <SimulatorLab body={body} sku={sku ?? ALL} onApply={applyOptimum} />
+        <SimulatorLab body={body} sku={sku ?? ALL} onApply={applyOptimum} onLoadScenario={applyScenario} />
       </div>
 
       {backtestOpened && (

@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import AliasChoices, Field, field_validator
@@ -37,6 +38,11 @@ class Settings(BaseSettings):
     auto_sync_days: int = 14  # ventana que se vuelve a leer en cada ejecución
     auto_sync_check_seconds: int = 600  # cada cuánto el programador revisa qué toca
     auto_sync_start_delay_seconds: int = 90  # espera tras arrancar el backend
+
+    # Historial del simulador de inventario: pasar a `ops.sales_history_daily` las ventas nuevas de la capa oro (ver
+    # inventory_simulator_history_sync.py). APAGADO por defecto: escribe en la base. CHK_SIM_HISTORY_AUTOSYNC=true lo enciende.
+    sim_history_autosync: bool = Field(default=False, validation_alias=AliasChoices("CHK_SIM_HISTORY_AUTOSYNC"))
+    sim_history_seed_end: date = date(2026, 12, 17)  # último día sembrado desde el Excel: de ahí hacia atrás no se toca
 
     # Bloqueo de la API por pantalla (permisos nav.*): "off" no hace nada, "log" solo registra lo que
     # bloquearía, "on" responde 403. Solo afecta a usuarios con matriz de permisos.
