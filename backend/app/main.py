@@ -20,6 +20,7 @@ from app.chartdata_productos import router as chartdata_productos_router
 from app.chartdata_resumen import router as chartdata_resumen_router
 from app.config import settings
 from app.cost_risk_api import router as cost_risk_router
+from app.anomalies_api import router as anomalies_router
 from app.content_sales_api import router as content_sales_router
 from app.creator_profit_api import router as creator_profit_router
 from app.creator_return_api import router as creator_return_router
@@ -135,6 +136,7 @@ app.include_router(season_forecast_router)
 app.include_router(settlement_router)
 app.include_router(creator_profit_router)
 app.include_router(content_sales_router)
+app.include_router(anomalies_router)
 app.include_router(simulator_router)
 app.include_router(chartdata_pedidos_router)
 app.include_router(chartdata_productos_router)

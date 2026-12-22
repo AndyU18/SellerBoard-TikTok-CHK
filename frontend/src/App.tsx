@@ -1,4 +1,5 @@
 import {
+  Activity,
   BadgeDollarSign,
   BarChart3,
   Banknote,
@@ -68,6 +69,7 @@ import { useAsync } from '@/lib/useAsync'
 import { Alerts } from '@/pages/Alerts'
 import { Assistant } from '@/pages/Assistant'
 import { Cashflow } from '@/pages/Cashflow'
+import { Anomalies } from '@/pages/Anomalies'
 import { DataQuality } from '@/pages/DataQuality'
 import { ExportCenter } from '@/pages/Export'
 import { TikTokMonthlyReport } from '@/pages/TikTokMonthlyReport'
@@ -142,6 +144,7 @@ type Page =
   | 'pnl'
   | 'skus'
   | 'quality'
+  | 'anomalies'
   | 'notifications'
   | 'export'
   | 'tiktokReport'
@@ -260,6 +263,7 @@ const NAV: NavItem[] = [
   { group: t('Reportes'), id: 'tiktokReport', label: t('Reporte mensual TikTok'), icon: <FileSpreadsheet className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'products', label: t('Productos'), icon: <Package className={icon} />, permission: 'catalog.view' },
   { group: t('Catálogo y datos'), id: 'skus', label: t('Gestor de SKU'), icon: <Link2 className={icon} />, permission: 'catalog.view' },
+  { group: t('Catálogo y datos'), id: 'anomalies', label: t('Anomalías'), icon: <Activity className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'quality', label: t('Calidad de datos'), icon: <ShieldCheck className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'notifications', label: t('Notificaciones'), icon: <Mail className={icon} />, permission: 'settings.view' },
   { group: t('Catálogo y datos'), id: 'costs', label: t('Costos (COGS)'), icon: <Coins className={icon} />, permission: 'catalog.view' },
@@ -273,7 +277,7 @@ const NAV: NavItem[] = [
 const NAV_IDS = NAV.map((n) => n.id) as Page[]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'tiktokAds']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'tiktokAds']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge() {
@@ -464,6 +468,7 @@ export default function App() {
           {current === 'assistant' && <Assistant />}
           {current === 'forecast' && <Forecast />}
           {current === 'skus' && <SkuManager />}
+          {current === 'anomalies' && <Anomalies />}
           {current === 'quality' && <DataQuality onNavigate={(p) => navigate(p)} />}
           {current === 'notifications' && <Notifications />}
           {current === 'export' && <ExportCenter />}
