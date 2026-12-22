@@ -57,6 +57,25 @@ def season_years(start: date, end: date) -> list[int]:
     ]
 
 
+def resolve_scope(
+    rows: list[HistoryRow], sku: str, channel: str | None
+) -> tuple[list[HistoryRow], str | None]:
+    """Las filas del producto y canal pedidos y, si no hay ninguna, por qué (código de error). Lo usan también las
+    demás herramientas de ventas históricas (picos de ventas)."""
+    scope = [
+        r
+        for r in rows
+        if (channel is None or r.channel == channel) and (sku == ALL or r.sku == sku)
+    ]
+    if scope:
+        return scope, None
+    if sku != ALL and not any(r.sku == sku for r in rows):
+        return scope, "unknown_sku"
+    if channel is not None and not any(r.channel == channel for r in rows):
+        return scope, "unknown_channel"
+    return scope, "no_sales_in_channel"
+
+
 def analyze(
     rows: list[HistoryRow],
     *,
@@ -71,19 +90,11 @@ def analyze(
     last_day = max(r.day for r in rows)
     channels = sorted({r.channel for r in rows})
     family = build_shape(rows)
-    scope = [
-        r
-        for r in rows
-        if (channel is None or r.channel == channel) and (sku == ALL or r.sku == sku)
-    ]
+    scope, scope_error = resolve_scope(rows, sku, channel)
     if not family.get("shape"):
         return {"error": "no_history"}
-    if not scope:
-        if sku != ALL and not any(r.sku == sku for r in rows):
-            return {"error": "unknown_sku"}
-        if channel is not None and not any(r.channel == channel for r in rows):
-            return {"error": "unknown_channel"}
-        return {"error": "no_sales_in_channel"}
+    if scope_error:
+        return {"error": scope_error}
     shape = {int(k): v for k, v in family["shape"].items()}
     end_eff = min(end, last_day)
     if end_eff < start:

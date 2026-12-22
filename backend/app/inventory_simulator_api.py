@@ -38,6 +38,7 @@ from app.inventory_simulator_lab import (
 from app.inventory_simulator_lab_export import optimization_xlsx, stress_xlsx
 from app.inventory_simulator_monitor import reliability_report
 from app.inventory_simulator_order import order_plan_for
+from app.inventory_simulator_peaks import TOP_N, peaks_report
 from app.inventory_simulator_plans import MAX_PLANS, MIN_PLANS, compare_for
 from app.inventory_simulator_supply import (
     GOAL_KEYS,
@@ -310,6 +311,15 @@ def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
                 "Aún no hay una temporada completa de entrenamiento y otra posterior para probar el modelo.",
             ),
         )
+    if report.get("error") == "bad_range":
+        raise HTTPException(
+            422, tr(lang, "La fecha de inicio no puede ser posterior a la de fin.")
+        )
+    if report.get("error") == "range_too_long":
+        raise HTTPException(
+            422,
+            tr(lang, "El rango no puede pasar de {n} días.", n=report.get("max_days")),
+        )
     if report.get("error") == "no_data_in_range":
         raise HTTPException(
             404,
@@ -390,6 +400,26 @@ async def whatif(
         )
     return _check(
         await whatif_report(session, start=start, end=end, sku=sku, channel=channel),
+        lang,
+    )
+
+
+@router.get("/peaks", dependencies=VIEW)
+async def peaks(
+    session: SessionDep,
+    lang: LangDep,
+    start: date | None = None,
+    end: date | None = None,
+    sku: str = "ALL",
+    channel: str | None = None,
+    top: Annotated[int, Query(ge=3, le=30)] = TOP_N,
+) -> dict[str, Any]:
+    """Los días de más ventas y su precio: picos por unidades y por venta, por temporada y por producto, por canal o general.
+    Sin fechas, el último año de historia."""
+    return _check(
+        await peaks_report(
+            session, start=start, end=end, sku=sku, channel=channel, top=top
+        ),
         lang,
     )
 

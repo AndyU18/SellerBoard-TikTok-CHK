@@ -734,6 +734,92 @@ export interface ComparePlansBody {
   plans: PlanInput[]
 }
 
+/** Picos de ventas diarias y su precio (GET /peaks; backend: inventory_simulator_peaks.py) */
+export type PeakEvent = 'thanksgiving' | 'black_friday' | 'cyber_monday'
+
+export interface PeakDay {
+  date: string
+  weekday: number
+  units: number
+  sales: number
+  price: number | null
+  price_index: number | null
+  units_vs_median: number | null
+  refund_rate: number
+  event: PeakEvent | null
+  season_offset: number | null
+  neighbor_units: number | null
+  neighbor_price_index: number | null
+  top_skus: { sku: string; units: number; price: number | null; price_index: number | null }[]
+  channels: { channel: string; units: number; share: number }[]
+}
+
+export interface PeakSeason {
+  year: number
+  entry: PeakDay
+  season_units: number
+  peak_share: number
+  days: number
+  coverage: number
+}
+
+export interface PeakSku {
+  sku: string
+  total_units: number
+  days: number
+  peak_date: string
+  peak_units: number
+  peak_price: number | null
+  peak_price_index: number | null
+  peak_vs_median: number | null
+  event: PeakEvent | null
+}
+
+export interface PeakBucket {
+  lo: number | null
+  hi: number | null
+  rows: number
+  units: number
+  avg_volume_ratio: number | null
+  avg_price_index: number | null
+  enough: boolean
+}
+
+export interface PeaksResponse {
+  params: {
+    start: string
+    end: string
+    end_effective: string
+    first_day: string
+    last_day: string
+    sku: string
+    channel: string | null
+    channels: string[]
+    range_days: number
+    days_with_sales: number
+    top: number
+  }
+  summary: {
+    units: number
+    sales: number
+    avg_price: number | null
+    price_index: number | null
+    median_daily_units: number
+    peak_date: string
+    peak_units: number
+    peak_price: number | null
+    peak_price_index: number | null
+    peak_multiple: number | null
+    top_share: number
+  }
+  peaks: { units: PeakDay[]; sales: PeakDay[] }
+  seasons: PeakSeason[]
+  skus: PeakSku[]
+  buckets: PeakBucket[]
+  weekdays: { weekday: number; days: number; avg_units: number | null }[]
+  series: { date: string; units: number; sales: number; price: number | null; price_index: number | null; peak: boolean }[]
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -747,6 +833,13 @@ export const inventorySimulator = {
   timeline: (body: StagedBody) =>
     authFetch(`${BASE}/timeline`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<TimelineResponse>(r)),
   cannibalization: () => authFetch(`${BASE}/cannibalization`).then((r) => parse<CannibalizationResponse>(r)),
+  peaks: (q: { start?: string; end?: string; sku?: string; channel?: string | null }) => {
+    const p = new URLSearchParams({ sku: q.sku ?? 'ALL' })
+    if (q.start) p.set('start', q.start)
+    if (q.end) p.set('end', q.end)
+    if (q.channel) p.set('channel', q.channel)
+    return authFetch(`${BASE}/peaks?${p}`).then((r) => parse<PeaksResponse>(r))
+  },
   comparePlans: (body: ComparePlansBody) =>
     authFetch(`${BASE}/compare-plans`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ComparePlansResponse>(r)),
   whatif: (q: { start: string; end: string; sku?: string; channel?: string | null }) =>
