@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     # Historial del simulador de inventario: pasar a `ops.sales_history_daily` las ventas nuevas de la capa oro (ver
     # inventory_simulator_history_sync.py). APAGADO por defecto: escribe en la base. CHK_SIM_HISTORY_AUTOSYNC=true lo enciende.
     sim_history_autosync: bool = Field(default=False, validation_alias=AliasChoices("CHK_SIM_HISTORY_AUTOSYNC"))
+    # Backtest semanal del simulador (pesado: apagado por defecto; se prende con CHK_SIM_BACKTEST_WEEKLY=true)
+    sim_backtest_weekly: bool = Field(default=False, validation_alias=AliasChoices("CHK_SIM_BACKTEST_WEEKLY"))
     sim_history_seed_end: date = date(2026, 12, 17)  # último día sembrado desde el Excel: de ahí hacia atrás no se toca
 
     # Bloqueo de la API por pantalla (permisos nav.*): "off" no hace nada, "log" solo registra lo que

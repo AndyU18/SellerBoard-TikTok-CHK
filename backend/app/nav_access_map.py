@@ -73,6 +73,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/inventory-simulator/optimize": ('nav.inventorySim',),
     "/api/inventory-simulator/optimize/export": ('nav.inventorySim',),
     "/api/inventory-simulator/order-plan": ('nav.inventorySim',),
+    "/api/inventory-simulator/reliability": ('nav.inventorySim',),
     "/api/inventory-simulator/restocks/suggest": ('nav.inventorySim',),
     "/api/inventory-simulator/run": ('nav.inventorySim',),
     "/api/inventory-simulator/scenarios": ('nav.inventorySim',),

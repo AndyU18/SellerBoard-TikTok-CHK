@@ -28,6 +28,7 @@ from app.inventory_simulator_lab import (
     variables_for,
 )
 from app.inventory_simulator_lab_export import optimization_xlsx, stress_xlsx
+from app.inventory_simulator_monitor import reliability_report
 from app.inventory_simulator_order import order_plan_for
 from app.inventory_simulator_supply import (
     GOAL_KEYS,
@@ -290,6 +291,12 @@ async def backtest(
         ),
         lang,
     )
+
+
+@router.get("/reliability", dependencies=VIEW)
+async def reliability(session: SessionDep) -> dict[str, Any]:
+    """Qué tan fiable es el pronóstico de cada producto: puntaje, motivos y cómo le fue en el último backtest semanal."""
+    return await reliability_report(session)
 
 
 @router.post("/run", dependencies=VIEW)

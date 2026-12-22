@@ -44,7 +44,9 @@ from app.connectors.walmart import WalmartClient, WalmartSettings, sync_walmart
 from app.connectors.walmart_insights import sync_walmart_insights
 from app.gold import refresh_daily_profit
 from app.inventory_simulator_amazon_sync import refresh_amazon_history
+from app.inventory_simulator_backtest import backtest_report
 from app.inventory_simulator_history_sync import refresh_sim_history
+from app.inventory_simulator_monitor import WEEKLY_SIMS, compare, latest_snapshots, snapshot
 from app.lang import DEFAULT_LANG, Lang
 from app.models import SyncRun
 from app.platform_text import platform_error
@@ -56,7 +58,7 @@ from app.tiktok_service_ops import sync_service
 log = logging.getLogger("chk.sync")
 
 # Orden: primero las órdenes, después las etiquetas de Redo, que se unen a ellas.
-SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market", "sim_history", "amazon_sales")
+SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market", "sim_history", "amazon_sales", "sim_backtest")
 LABELS = {
     "tiktok_shop": "TikTok Shop",
     "tiktok_ads": "TikTok Ads (publicidad)",
@@ -70,6 +72,7 @@ LABELS = {
     "tiktok_creator_market": "TikTok Shop (mercado de creadores y colaboraciones)",
     "sim_history": "Historial del simulador de inventario (ventas diarias)",
     "amazon_sales": "Amazon (ventas diarias para el simulador de inventario)",
+    "sim_backtest": "Simulador de inventario (backtest semanal de confiabilidad)",
 }
 STALE_RUNNING = timedelta(minutes=30)  # una ejecución "en curso" más vieja que esto se considera caída
 
@@ -233,6 +236,21 @@ async def run_amazon_sales(session: AsyncSession, days: int) -> dict[str, Any]:
     return out
 
 
+async def run_sim_backtest(session: AsyncSession, days: int) -> dict[str, Any]:
+    """Backtest del simulador con el historial actual; guarda un resumen y marca la corrida como parcial si empeoró."""
+    report = await backtest_report(session, n_sims=WEEKLY_SIMS)
+    snap = snapshot(report)
+    if snap is None:
+        return {"stats": {}, "problems": [], "days": days}
+    previous = (await latest_snapshots(session, 1) or [None])[0]
+    findings = compare(previous, snap)
+    return {
+        "stats": {"snapshot": snap, "findings": findings},
+        "problems": [],
+        "days": days,
+    }
+
+
 RUNNERS: dict[str, Runner] = {
     "tiktok_shop": run_tiktok,
     "tiktok_ads": run_tiktok_ads,
@@ -245,6 +263,7 @@ RUNNERS: dict[str, Runner] = {
     "tiktok_service": run_tiktok_service,
     "tiktok_creator_market": run_tiktok_creator_market,
     "sim_history": run_sim_history,
+    "sim_backtest": run_sim_backtest,
     "amazon_sales": run_amazon_sales,
 }
 SETTINGS: dict[str, Callable[[], Any]] = {
@@ -263,7 +282,10 @@ SETTINGS: dict[str, Callable[[], Any]] = {
 
 
 # Fuentes sin credenciales (leen la propia base): se encienden con una variable de entorno y están apagadas por defecto.
-LOCAL_SOURCES: dict[str, Callable[[], bool]] = {"sim_history": lambda: settings.sim_history_autosync}
+LOCAL_SOURCES: dict[str, Callable[[], bool]] = {
+    "sim_history": lambda: settings.sim_history_autosync,
+    "sim_backtest": lambda: settings.sim_backtest_weekly,
+}
 
 
 def is_configured(source: str) -> bool:
@@ -343,7 +365,13 @@ async def last_success(session: AsyncSession) -> dict[str, datetime]:
     return out
 
 
-def interval() -> timedelta:
+# Fuentes que no se revisan cada intervalo general: el backtest pesa y sus cifras solo cambian con datos nuevos.
+SOURCE_INTERVAL = {"sim_backtest": timedelta(days=7)}
+
+
+def interval(source: str | None = None) -> timedelta:
+    if source in SOURCE_INTERVAL:
+        return SOURCE_INTERVAL[source]
     return timedelta(minutes=settings.auto_sync_interval_minutes)
 
 
@@ -363,7 +391,8 @@ async def is_due(
         return now - started > STALE_RUNNING
     # El arranque se salta el intervalo, pero no si la última corrida es de hace minutos: `uvicorn --reload`
     # reinicia el backend con cada cambio de código y no debe disparar una sincronización completa cada vez.
-    return now - started >= (STARTUP_MIN_GAP if force else interval())
+    # Las fuentes con intervalo propio lo respetan también al arrancar (un backtest por reinicio sería carísimo).
+    return now - started >= (STARTUP_MIN_GAP if force and source not in SOURCE_INTERVAL else interval(source))
 
 
 STARTUP_MIN_GAP = timedelta(minutes=10)
@@ -444,8 +473,8 @@ async def sync_status(session: AsyncSession, lang: Lang = DEFAULT_LANG) -> dict[
                 "started_at": started,
                 "finished_at": _aware(run.finished_at) if run else None,
                 "error": platform_error(lang, run.error) if run else None,
-                "next_due_at": (started + interval()) if (started and settings.auto_sync_enabled) else None,
-                "overdue": bool(started and now - started > interval() * 2),
+                "next_due_at": (started + interval(source)) if (started and settings.auto_sync_enabled) else None,
+                "overdue": bool(started and now - started > interval(source) * 2),
             }
         )
     return {

@@ -27,6 +27,7 @@ import {
 import { readRemembered, writeRemembered } from '@/lib/rememberedSimulator'
 import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
+import { SimulatorReliability } from '@/components/inventory/SimulatorReliability'
 import { SimulatorLab } from '@/components/inventory/SimulatorLab'
 import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { DemandChart, LotCharts, ProfitWaterfall, SweepCharts, VerdictCard } from '@/components/inventory/SimulatorCharts'
@@ -495,7 +496,8 @@ export function InventorySimulator() {
       </div>
 
       {backtestOpened && (
-        <div hidden={view !== 'backtest'}>
+        <div hidden={view !== 'backtest'} className="space-y-6">
+          <SimulatorReliability />
           <SimulatorBacktest onApply={applyBacktest} />
         </div>
       )}

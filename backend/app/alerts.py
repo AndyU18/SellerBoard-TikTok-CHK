@@ -26,6 +26,7 @@ from app.reports import (
     returns_report,
     seller_performance_report,
 )
+from app.inventory_simulator_monitor import model_alerts
 from app.season_alerts import season_alerts
 from app.sync_jobs import sync_status
 from app.token_alerts import token_alerts
@@ -442,6 +443,7 @@ async def build_alerts(
         await planner_alerts(session, today, lang),
         token_alerts(lang=lang),
         await season_alerts(session, lang),
+        await model_alerts(session, lang),
         await affiliate_alerts(session, lang),
     ):
         alerts.extend(part)

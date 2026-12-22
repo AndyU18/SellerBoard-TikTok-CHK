@@ -387,6 +387,44 @@ export interface BacktestResponse {
   today: string
 }
 
+// --- Confiabilidad por producto y vigilancia semanal del modelo ---
+export type ReliabilityLevel = 'high' | 'medium' | 'low'
+export type ReliabilityReason =
+  | { code: 'partial_season'; cutoff: string }
+  | { code: 'few_years'; years: number }
+  | { code: 'thin_history'; units: number }
+  | { code: 'family_economics' }
+  | { code: 'no_cost' }
+  | { code: 'cost_partial'; share: number }
+  | { code: 'no_ads_history' }
+  | { code: 'ads_prior'; beta: number }
+  | { code: 'elasticity_prior'; value: number }
+  | { code: 'lost_demand'; units: number; days: number; share: number }
+  | { code: 'growth_high'; observed: number }
+  | { code: 'missed_band'; ratio: number | null }
+
+export interface ReliabilitySku {
+  sku: string
+  season_units: number
+  score: number
+  level: ReliabilityLevel
+  reasons: ReliabilityReason[]
+  backtest: { in_band: boolean; ratio: number | null } | null
+}
+
+export type ModelWarning =
+  | { code: 'overconfident' | 'underconfident'; coverage: number }
+  | { code: 'biased'; bias: number }
+  | { code: 'coverage_dropped' | 'error_rose'; before: number; now: number }
+
+export interface ReliabilityResponse {
+  today: string
+  levels: Record<ReliabilityLevel, number>
+  skus: ReliabilitySku[]
+  backtest: { year: number; n: number; coverage_80: number; bias: number | null; wape: number | null; at: string } | null
+  warnings: ModelWarning[]
+}
+
 // --- Laboratorio: punto óptimo, casos extremos y variables por canal ---
 export type Objective = 'mean' | 'p10'
 
@@ -520,6 +558,7 @@ export const inventorySimulator = {
       parse<DefaultsResponse>(r),
     ),
   backtest: () => authFetch(`${BASE}/backtest`).then((r) => parse<BacktestResponse>(r)),
+  reliability: () => authFetch(`${BASE}/reliability`).then((r) => parse<ReliabilityResponse>(r)),
   variables: (sku: string) => authFetch(`${BASE}/variables?sku=${encodeURIComponent(sku)}`).then((r) => parse<VariablesResponse>(r)),
   optimize: (body: OptimizeBody) =>
     authFetch(`${BASE}/optimize`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<OptimizeResponse>(r)),
