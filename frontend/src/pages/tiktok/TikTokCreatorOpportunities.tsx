@@ -106,7 +106,7 @@ function GalleryCard({ p, onOpen }: { p: CreatorOpportunity; onOpen: (p: Creator
       <button
         type="button"
         onClick={() => onOpen(p)}
-        className={`flex h-full w-full flex-col gap-2 rounded-lg border p-2 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none ${p.suspect ? 'border-red-300 bg-red-50/40' : ''}`}
+        className={`flex h-full w-full flex-col gap-2 rounded-lg border p-2 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none ${p.suspect ? 'border-red-300 dark:border-red-800 bg-red-50/40' : ''}`}
       >
         <ProductImage src={p.image_url} title={p.title} className="aspect-square w-full" />
         <span className="line-clamp-2 text-sm font-medium">{p.title ?? p.product_id}</span>
@@ -147,7 +147,7 @@ function OpportunityTable({ rows, sort, onSort, onOpen }: { rows: CreatorOpportu
         </TableHeader>
         <TableBody>
           {rows.map((p) => (
-            <TableRow key={p.product_id} className={p.suspect ? 'bg-red-50' : ''}>
+            <TableRow key={p.product_id} className={p.suspect ? 'bg-red-50 dark:bg-red-950/60' : ''}>
               <TableCell>
                 <button type="button" onClick={() => onOpen(p)} className="flex items-center gap-2 text-left hover:underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
                   <ProductImage src={p.image_url} title={p.title} className="size-10" />
@@ -276,7 +276,7 @@ export function TikTokCreatorOpportunities() {
             <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label={t('Vista de oportunidades')} />
             {view === 'table' && <CsvButton filename="tiktok-creator-oportunidades.csv" rows={rows.map(csvRow)} />}
             {dirty && (
-              <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100">
+              <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
                 {t('Limpiar filtros')}
               </button>
             )}

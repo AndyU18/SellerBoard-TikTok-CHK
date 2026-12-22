@@ -55,7 +55,7 @@ function Delta({ value }: { value: number | null }) {
   if (value == null) return <span className="text-muted-foreground text-sm">{t('Sin foto anterior para comparar')}</span>
   const up = value >= 0
   return (
-    <span className={`text-sm font-medium ${value === 0 ? 'text-muted-foreground' : up ? 'text-emerald-600' : 'text-red-600'}`}>
+    <span className={`text-sm font-medium ${value === 0 ? 'text-muted-foreground' : up ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
       {t('{{v}}{{toFixed}} pts vs la foto anterior', { v: value === 0 ? '=' : up ? '▲' : '▼', toFixed: Math.abs(value).toFixed(1) })}</span>
   )
 }
@@ -158,13 +158,13 @@ export function WalmartListingQuality() {
               title={t('Defectos posteriores a la compra')}
               value={count(defects?.item_defect_count)}
               hint={t('artículos con defecto (devoluciones, quejas, cancelaciones)')}
-              className={(defects?.item_defect_count ?? 0) > 0 ? 'text-red-600' : ''}
+              className={(defects?.item_defect_count ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
             />
             <Kpi
               title={t('Proporción de defectos')}
               value={defects?.defect_ratio == null ? '—' : `${(defects.defect_ratio * 100).toFixed(1)}%`}
               hint={t('del total de artículos vendidos')}
-              className={(defects?.defect_ratio ?? 0) > 0 ? 'text-amber-600' : ''}
+              className={(defects?.defect_ratio ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
             />
           </div>
 

@@ -105,7 +105,7 @@ function KindChips({
         type="button"
         aria-pressed={selected === null}
         onClick={() => onSelect(null)}
-        className={`rounded-full border px-3 py-1 text-sm ${selected === null ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+        className={`rounded-full border px-3 py-1 text-sm ${selected === null ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
       >
         {t('Todas')}
       </button>
@@ -115,7 +115,7 @@ function KindChips({
           type="button"
           aria-pressed={selected === tt.kind}
           onClick={() => onSelect(selected === tt.kind ? null : tt.kind)}
-          className={`rounded-full border px-3 py-1 text-sm ${selected === tt.kind ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+          className={`rounded-full border px-3 py-1 text-sm ${selected === tt.kind ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
         >
           {tb(tt.label)} · {count(tt.count)} · {money(tt.impact_usd)}
         </button>
@@ -209,7 +209,7 @@ function StatusComposer({
               type="button"
               aria-pressed={days === d}
               onClick={() => setDays(d)}
-              className={`rounded-md border px-2.5 py-1 text-xs ${days === d ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+              className={`rounded-md border px-2.5 py-1 text-xs ${days === d ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
             >
               {t('{{d}} días', { d })}</button>
           ))}
@@ -283,7 +283,7 @@ function ActionCard({
         </div>
 
         <div
-          className="h-1.5 overflow-hidden rounded-full bg-slate-100"
+          className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           role="img"
           aria-label={t('Impacto relativo: {{width}}% de la acción más grande', { width })}
         >
@@ -296,7 +296,7 @@ function ActionCard({
         </details>
 
         {item.status === 'snoozed' && item.snoozed_until && (
-          <p className="text-xs text-amber-700">{t('Pospuesta hasta el {{snoozed_until}}.', { snoozed_until: item.snoozed_until })}</p>
+          <p className="text-xs text-amber-700 dark:text-amber-300">{t('Pospuesta hasta el {{snoozed_until}}.', { snoozed_until: item.snoozed_until })}</p>
         )}
         {item.status !== 'open' && item.note && <p className="text-xs italic">{t('Nota: {{note}}', { note: item.note })}</p>}
         {item.status !== 'open' && item.updated_by && (
@@ -346,7 +346,7 @@ function TabBar({ value, counts, onChange }: { value: Tab; counts: Record<Tab, n
           role="tab"
           aria-selected={value === tt.value}
           onClick={() => onChange(tt.value)}
-          className={`rounded-md border px-3 py-1.5 text-sm ${value === tt.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+          className={`rounded-md border px-3 py-1.5 text-sm ${value === tt.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
         >
           {t(tt.label)} <span className="opacity-70">({counts[tt.value]})</span>
         </button>
@@ -439,7 +439,7 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
 
       <ErrorAlert message={data.error} />
       {saveError && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">
           {saveError}
         </div>
       )}
@@ -455,12 +455,12 @@ export function ActionCenter({ onNavigate }: { onNavigate?: (page: string) => vo
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi title={t('Acciones abiertas')} value={count(byStatus.open.length)} />
-            <Kpi title={t('Dinero en juego')} value={money(sumImpact(byStatus.open))} hint={t('Estimado a 30 días')} className="text-red-600" />
+            <Kpi title={t('Dinero en juego')} value={money(sumImpact(byStatus.open))} hint={t('Estimado a 30 días')} className="text-red-600 dark:text-red-400" />
             <Kpi
               title={t('Resueltas esta semana')}
               value={count(doneThisWeek.length)}
               hint={t('{{money}} de impacto', { money: money(sumImpact(doneThisWeek)) })}
-              className="text-emerald-600"
+              className="text-emerald-600 dark:text-emerald-400"
             />
             <Kpi title={t('Pospuestas')} value={count(byStatus.snoozed.length)} hint={t('{{money}} en espera', { money: money(sumImpact(byStatus.snoozed)) })} />
           </div>

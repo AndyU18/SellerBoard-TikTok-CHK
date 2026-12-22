@@ -138,20 +138,20 @@ export function Reorder() {
           title={t('Por pedir')}
           value={count((sm?.late ?? 0) + (sm?.order_now ?? 0))}
           hint={t('{{count}} unidades · {{money}} a costo', { count: count(sm?.units_to_order ?? 0), money: money(sm?.order_cost ?? 0) })}
-          className={(sm?.late ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.late ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi title={t('Capital en inventario')} value={money(sm?.capital_in_stock ?? 0)} hint={t('existencias al costo')} />
         <Kpi
           title={t('Capital en exceso')}
           value={money(sm?.capital_excess ?? 0)}
           hint={t('más de lo que cubren la entrega, el colchón y los días a cubrir')}
-          className={(sm?.capital_excess ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(sm?.capital_excess ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Capital sin ventas')}
           value={money(sm?.capital_dead ?? 0)}
           hint={t('{{count}} productos con stock y 0 ventas', { count: count(sm?.dead ?? 0) })}
-          className={(sm?.capital_dead ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(sm?.capital_dead ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
       </div>
 
@@ -283,7 +283,7 @@ export function Reorder() {
                         {r.sku} · {r.account}
                       </span>
                       {!r.has_cost && r.avail_to_sell > 0 && (
-                        <span className="text-xs text-amber-700">{t('sin costo cargado')}</span>
+                        <span className="text-xs text-amber-700 dark:text-amber-300">{t('sin costo cargado')}</span>
                       )}
                     </div>
                   </TableCell>

@@ -24,10 +24,10 @@ const VERDICT_COLOR: Record<Verdict, string> = {
   Cortar: COLOR.bad,
 }
 const VERDICT_PILL: Record<Verdict, string> = {
-  Renovar: 'bg-green-100 text-green-800',
-  Mantener: 'bg-blue-100 text-blue-800',
-  Vigilar: 'bg-amber-100 text-amber-800',
-  Cortar: 'bg-red-100 text-red-800',
+  Renovar: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300',
+  Mantener: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300',
+  Vigilar: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  Cortar: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
 }
 const VERDICTS = Object.keys(VERDICT_COLOR) as Verdict[]
 const LEVEL_OPTIONS = (Object.keys(LEVEL_LABEL) as ProfitLevel[]).map((value) => ({ value, label: LEVEL_LABEL[value] }))
@@ -196,7 +196,7 @@ export function CreatorProfit() {
         <Kpi
           title={t('Muestras sin retorno')}
           value={money(s?.never_sold_cost)}
-          className={s && s.never_sold_cost > 0 ? 'text-red-600' : ''}
+          className={s && s.never_sold_cost > 0 ? 'text-red-600 dark:text-red-400' : ''}
           hint={s ? t('{{n}} creadores nunca vendieron', { n: count(s.never_sold_creators) }) : undefined}
         />
         <Kpi
@@ -320,7 +320,7 @@ export function CreatorProfit() {
                   </TableRow>
                 )}
                 {filtered.slice(0, 200).map((r) => (
-                  <TableRow key={r.key} onClick={() => setSelected(r.key)} className={`cursor-pointer ${chosen?.key === r.key ? 'bg-slate-100' : ''}`}>
+                  <TableRow key={r.key} onClick={() => setSelected(r.key)} className={`cursor-pointer ${chosen?.key === r.key ? 'bg-slate-100 dark:bg-slate-800' : ''}`}>
                     <TableCell className="max-w-[16rem]">
                       <div className="truncate font-medium" title={r.label}>{t(r.label)}</div>
                       {r.creator && level !== 'creator' && <div className="text-muted-foreground text-xs">@{r.creator}</div>}

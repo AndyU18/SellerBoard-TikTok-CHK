@@ -217,7 +217,7 @@ export function Dashboard() {
       <ErrorAlert message={error} />
 
       {noCost.length > 0 && (
-        <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="status" className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
           <strong>{t('La utilidad está inflada:')}</strong>{' '}
           {t('{{n}} productos vendidos no tienen costo (COGS), el {{pct}}% de las ventas del periodo. Complétalos en la sección Costos (COGS).', {
             n: noCost.length,
@@ -246,7 +246,7 @@ export function Dashboard() {
         filename="resumen-evolucion"
         actions={
           active ? (
-            <button type="button" onClick={() => setPick(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100">
+            <button type="button" onClick={() => setPick(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
               {t('Período: {{p}} · quitar', { p: fmtPeriod(active) })}
             </button>
           ) : undefined
@@ -329,7 +329,7 @@ export function Dashboard() {
                 type="button"
                 aria-pressed={heat === m.key}
                 onClick={() => setHeat(m.key)}
-                className={`rounded border px-2 py-1 text-xs ${heat === m.key ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
+                className={`rounded border px-2 py-1 text-xs ${heat === m.key ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               >
                 {t(m.label)}
               </button>

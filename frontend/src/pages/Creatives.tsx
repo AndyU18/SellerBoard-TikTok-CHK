@@ -113,7 +113,7 @@ export function Creatives() {
       <ErrorAlert message={weekly.error} />
 
       {sm && sm.orders_pending > 0 && (
-        <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="status" className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
           <strong>{t('{{count}} órdenes de afiliado aún no se liquidan.', { count: count(sm.orders_pending) })}</strong>{' '}
           {t('Su utilidad no se puede calcular todavía, así que la utilidad de los videos recientes aparece baja. Las ventas sí están completas.')}
         </div>
@@ -140,7 +140,7 @@ export function Creatives() {
           title={t('Contenidos con pérdida')}
           value={count(sm?.losing_contents ?? 0)}
           hint={t('utilidad negativa en lo ya liquidado')}
-          className={(sm?.losing_contents ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.losing_contents ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
 
@@ -215,7 +215,7 @@ export function Creatives() {
       </ChartCard>
 
       {focus && (
-        <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-50">
+        <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
           {t('Mostrando un solo contenido en la tabla · quitar filtro')}
         </button>
       )}
@@ -296,7 +296,7 @@ export function Creatives() {
                   <TableCell>
                     <div className="flex flex-col">
                       {c.url ? (
-                        <a href={c.url} target="_blank" rel="noreferrer" className="font-medium text-blue-700 hover:underline">{t('Video …{{slice}}', { slice: c.content_id.slice(-6) })}
+                        <a href={c.url} target="_blank" rel="noreferrer" className="font-medium text-blue-700 dark:text-blue-300 hover:underline">{t('Video …{{slice}}', { slice: c.content_id.slice(-6) })}
                         </a>
                       ) : (
                         <span className="font-medium">
@@ -308,7 +308,7 @@ export function Creatives() {
                   <TableCell>
                     @{c.creator ?? '—'}
                     {c.sampled && (
-                      <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800" title={t('Recibió una muestra tuya')}>
+                      <span className="ml-2 rounded bg-green-100 dark:bg-green-950 px-1.5 py-0.5 text-xs text-green-800 dark:text-green-300" title={t('Recibió una muestra tuya')}>
                         {t('muestra')}
                       </span>
                     )}

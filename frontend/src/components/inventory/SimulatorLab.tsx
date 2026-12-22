@@ -156,7 +156,7 @@ function varValue(unit: VariableUnit, v: string | number | boolean | null): stri
 }
 
 function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?: string; tone?: 'good' | 'bad' }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -438,7 +438,7 @@ function Optimizer({ body, onApply }: { body: SimulateBody | null; onApply: (bes
                       <TableCell>{`${money(r.budget)} (×${r.factor})`}</TableCell>
                       <TableCell className="text-right tabular-nums">{count(Math.round(r.demand))}</TableCell>
                       <TableCell className="text-right tabular-nums">{r.extra_units_per_dollar == null ? '—' : r.extra_units_per_dollar.toFixed(3)}</TableCell>
-                      <TableCell className={`text-right tabular-nums ${r.marginal_return != null && r.marginal_return < 1 ? 'text-red-600' : ''}`}>{num2(r.marginal_return)}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${r.marginal_return != null && r.marginal_return < 1 ? 'text-red-600 dark:text-red-400' : ''}`}>{num2(r.marginal_return)}</TableCell>
                       <TableCell className="text-right tabular-nums">{num2(r.elasticity)}</TableCell>
                       <TableCell className="text-right tabular-nums">{money(r.profit)}</TableCell>
                     </TableRow>
@@ -557,7 +557,7 @@ function StressTest({ body }: { body: SimulateBody | null }) {
                     {sorted.slice(0, 5).map((c) => (
                       <TableRow key={c.id}>
                         <TableCell>{caseLabel(c)}</TableCell>
-                        <TableCell className="text-right tabular-nums text-red-600">{money(c.metrics.profit_mean)}</TableCell>
+                        <TableCell className="text-right tabular-nums text-red-600 dark:text-red-400">{money(c.metrics.profit_mean)}</TableCell>
                         <TableCell className="text-right tabular-nums">{count(Math.round(c.demand))}</TableCell>
                       </TableRow>
                     ))}
@@ -586,13 +586,13 @@ function StressTest({ body }: { body: SimulateBody | null }) {
                     <TableRow key={x.units} className={x.current ? 'bg-blue-50 font-medium dark:bg-slate-800' : ''}>
                       <TableCell>
                         {count(x.units)}
-                        {x.current && <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">{t('Tu lote')}</span>}
-                        {x.units === d.robust.max_mean_units && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">{t('Máx. utilidad')}</span>}
-                        {x.units === d.robust.max_p10_units && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">{t('Más resistente')}</span>}
+                        {x.current && <span className="ml-2 rounded bg-blue-100 dark:bg-blue-950 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800 dark:text-blue-300">{t('Tu lote')}</span>}
+                        {x.units === d.robust.max_mean_units && <span className="ml-2 rounded bg-emerald-100 dark:bg-emerald-950 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">{t('Máx. utilidad')}</span>}
+                        {x.units === d.robust.max_p10_units && <span className="ml-2 rounded bg-amber-100 dark:bg-amber-950 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">{t('Más resistente')}</span>}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{money(x.profit_mean)}</TableCell>
-                      <TableCell className={`text-right tabular-nums ${x.profit_p10 < 0 ? 'text-red-600' : ''}`}>{money(x.profit_p10)}</TableCell>
-                      <TableCell className={`text-right tabular-nums ${x.profit_worst < 0 ? 'text-red-600' : ''}`}>{money(x.profit_worst)}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${x.profit_p10 < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(x.profit_p10)}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${x.profit_worst < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(x.profit_worst)}</TableCell>
                       <TableCell className="text-right tabular-nums">{pct0(x.share_losing)}</TableCell>
                     </TableRow>
                   ))}
@@ -633,7 +633,7 @@ function StressTest({ body }: { body: SimulateBody | null }) {
                               {paramValue(k, c.values[k])}
                             </TableCell>
                           ))}
-                          <TableCell className={`text-right tabular-nums ${c.metrics.profit_mean < 0 ? 'text-red-600' : ''}`}>{money(c.metrics.profit_mean)}</TableCell>
+                          <TableCell className={`text-right tabular-nums ${c.metrics.profit_mean < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(c.metrics.profit_mean)}</TableCell>
                           <TableCell className="text-right tabular-nums">{pct0(c.metrics.p_sold_deadline)}</TableCell>
                         </TableRow>
                       ))}

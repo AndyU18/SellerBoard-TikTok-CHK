@@ -93,7 +93,7 @@ export function Ads() {
           title="TACOS"
           value={pct1(k?.tacos)}
           hint={t('referencia {{toFixed}}%', { toFixed: (TACOS_TARGET * 100).toFixed(0) })}
-          className={(k?.tacos ?? 0) > TACOS_TARGET ? 'text-amber-600' : ''}
+          className={(k?.tacos ?? 0) > TACOS_TARGET ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi title={t('Gasto por pedido')} value={money(k?.spend_per_order)} hint={t('gasto ÷ pedidos')} />
         <Kpi

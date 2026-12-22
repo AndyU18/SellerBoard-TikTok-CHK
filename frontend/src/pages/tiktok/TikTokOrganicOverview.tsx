@@ -38,7 +38,7 @@ function ProfileCard({ account }: { account: OrganicAccount }) {
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold">{name}</h2>
-            {account.is_verified && <BadgeCheck className="size-4 text-blue-600" aria-label={t('Cuenta verificada')} />}
+            {account.is_verified && <BadgeCheck className="size-4 text-blue-600 dark:text-blue-400" aria-label={t('Cuenta verificada')} />}
           </div>
           {account.username &&
             (account.profile_url ? (

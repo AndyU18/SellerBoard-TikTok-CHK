@@ -41,9 +41,9 @@ export function DownloadButton({
         {busy ? t('Descargando…') : label}
       </Button>
       <div aria-live="polite" className="min-h-4 text-xs">
-        {done && <span className="text-emerald-700">{t('Guardado: {{done}}', { done })}</span>}
+        {done && <span className="text-emerald-700 dark:text-emerald-300">{t('Guardado: {{done}}', { done })}</span>}
         {error && (
-          <span role="alert" className="text-red-700">
+          <span role="alert" className="text-red-700 dark:text-red-300">
             {error}
           </span>
         )}

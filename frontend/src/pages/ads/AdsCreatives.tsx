@@ -84,7 +84,7 @@ function Library({ ctx }: { ctx: AdsContext }) {
                   {shown.map((v) => (
                     <figure key={v.id} className="overflow-hidden rounded-md border text-xs">
                       {v.preview_url ? (
-                        <img src={v.preview_url} alt={v.name ?? v.id} loading="lazy" className="aspect-[9/16] w-full bg-slate-100 object-cover" />
+                        <img src={v.preview_url} alt={v.name ?? v.id} loading="lazy" className="aspect-[9/16] w-full bg-slate-100 dark:bg-slate-800 object-cover" />
                       ) : (
                         <div className="text-muted-foreground flex aspect-[9/16] w-full items-center justify-center bg-slate-100 dark:bg-slate-800">{t('Sin vista previa')}</div>
                       )}
@@ -125,7 +125,7 @@ function Library({ ctx }: { ctx: AdsContext }) {
               <CardContent className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {d.images.slice(0, 24).map((i) => (
                   <figure key={i.id} className="overflow-hidden rounded-md border text-xs">
-                    {i.url && <img src={i.url} alt={i.name ?? i.id} loading="lazy" className="aspect-square w-full bg-slate-100 object-cover" />}
+                    {i.url && <img src={i.url} alt={i.name ?? i.id} loading="lazy" className="aspect-square w-full bg-slate-100 dark:bg-slate-800 object-cover" />}
                     <figcaption className="truncate p-2" title={i.name ?? i.id}>
                       {i.name ?? i.id}
                     </figcaption>
@@ -183,8 +183,8 @@ function Fatigue({ ctx }: { ctx: AdsContext }) {
       {d && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi title={t('Fatigados')} value={String(d.summary.fatigado)} className={d.summary.fatigado ? 'text-red-700' : ''} />
-            <Kpi title={t('En riesgo')} value={String(d.summary.en_riesgo)} className={d.summary.en_riesgo ? 'text-amber-700' : ''} />
+            <Kpi title={t('Fatigados')} value={String(d.summary.fatigado)} className={d.summary.fatigado ? 'text-red-700 dark:text-red-300' : ''} />
+            <Kpi title={t('En riesgo')} value={String(d.summary.en_riesgo)} className={d.summary.en_riesgo ? 'text-amber-700 dark:text-amber-300' : ''} />
             <Kpi title={t('Estables')} value={String(d.summary.estable)} />
             <Kpi title={t('Sin datos suficientes')} value={String(d.summary.sin_datos)} />
           </div>
@@ -297,7 +297,7 @@ function Upload({ ctx }: { ctx: AdsContext }) {
             <label className="flex flex-col gap-1 text-sm">
               <span className="text-muted-foreground text-xs">{t('Archivo')}</span>
               <input type="file" accept={kind === 'video' ? 'video/mp4,video/quicktime,video/webm' : 'image/png,image/jpeg'} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              {tooBig && <span className="text-xs text-red-700">{t('El archivo pasa el límite de {{v}} MB.', { v: limit / MB })}</span>}
+              {tooBig && <span className="text-xs text-red-700 dark:text-red-300">{t('El archivo pasa el límite de {{v}} MB.', { v: limit / MB })}</span>}
             </label>
           )}
           <Button type="button" disabled={!ready} onClick={() => setConfirm(true)}>

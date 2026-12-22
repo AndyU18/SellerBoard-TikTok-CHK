@@ -57,7 +57,7 @@ function Uploader({ kind, title, description, columns }: UploaderProps) {
           {busy ? t('Importando…') : t('Importar')}
         </Button>
         {result && (
-          <p role="status" className="text-sm text-green-700">
+          <p role="status" className="text-sm text-green-700 dark:text-green-300">
             {t('Listo: {{inserted}} nuevas, {{updated}} actualizadas', { inserted: result.inserted, updated: result.updated })}
             {result.accounts_created > 0 && t(', {{n}} cuentas creadas', { n: result.accounts_created })}
             {result.products_created > 0 && t(', {{n}} productos creados', { n: result.products_created })}.
@@ -69,7 +69,7 @@ function Uploader({ kind, title, description, columns }: UploaderProps) {
           </p>
         )}
         {problems.length > 0 && (
-          <ul role="alert" className="list-disc space-y-1 pl-5 text-sm text-red-700">
+          <ul role="alert" className="list-disc space-y-1 pl-5 text-sm text-red-700 dark:text-red-300">
             {problems.map((p) => (
               <li key={p}>{p}</li>
             ))}
@@ -113,12 +113,12 @@ function TikTokSync() {
           {busy ? t('Sincronizando…') : t('Sincronizar ahora')}
         </Button>
         {message && (
-          <p role="status" className="text-sm text-green-700">
+          <p role="status" className="text-sm text-green-700 dark:text-green-300">
             {message}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-700 dark:text-red-300">
             {error}
           </p>
         )}
@@ -165,12 +165,12 @@ function RedoSync() {
           {busy ? t('Sincronizando…') : t('Sincronizar ahora')}
         </Button>
         {message && (
-          <p role="status" className="text-sm text-green-700">
+          <p role="status" className="text-sm text-green-700 dark:text-green-300">
             {message}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-700 dark:text-red-300">
             {error}
           </p>
         )}
@@ -214,12 +214,12 @@ function WalmartSync() {
           {busy ? t('Sincronizando…') : t('Sincronizar ahora')}
         </Button>
         {message && (
-          <p role="status" className="text-sm text-green-700">
+          <p role="status" className="text-sm text-green-700 dark:text-green-300">
             {message}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-700 dark:text-red-300">
             {error}
           </p>
         )}

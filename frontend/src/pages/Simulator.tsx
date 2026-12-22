@@ -31,7 +31,7 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${money(Math.abs(v))}`
-const deltaTone = (v: number) => (v > 0.005 ? 'text-emerald-600' : v < -0.005 ? 'text-red-600' : 'text-muted-foreground')
+const deltaTone = (v: number) => (v > 0.005 ? 'text-emerald-600 dark:text-emerald-400' : v < -0.005 ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')
 const num1 = (v: number) => (Math.round(v * 10) / 10).toString()
 
 interface Option {
@@ -265,7 +265,7 @@ export function Simulator() {
                       type="button"
                       onClick={() => setChanges(NO_CHANGES)}
                       disabled={!changed && changes.elasticity === 0}
-                      className="rounded border px-2 py-1 text-xs hover:bg-slate-100 disabled:opacity-40"
+                      className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
                     >
                       {t('Restablecer')}
                     </button>
@@ -405,7 +405,7 @@ export function Simulator() {
                   maxLength={60}
                   className="h-9 w-full rounded-md border px-3 text-sm sm:w-96"
                 />
-                <button type="button" onClick={save} disabled={!name.trim() || !base} className="rounded border px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-40">
+                <button type="button" onClick={save} disabled={!name.trim() || !base} className="rounded border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40">
                   {t('Guardar escenario')}
                 </button>
               </div>
@@ -441,7 +441,7 @@ export function Simulator() {
                               <button type="button" onClick={() => setChanges(s.changes)} className="text-xs underline">
                                 {t('Cargar')}
                               </button>
-                              <button type="button" onClick={() => remove(s.id)} className="text-xs text-red-600 underline">
+                              <button type="button" onClick={() => remove(s.id)} className="text-xs text-red-600 dark:text-red-400 underline">
                                 {t('Borrar')}
                               </button>
                             </TableCell>
@@ -488,7 +488,7 @@ export function Simulator() {
                   {levers.map(({ row, list, best }) => (
                     <TableRow
                       key={`${row.sku}|${row.channel}`}
-                      className="cursor-pointer hover:bg-slate-50"
+                      className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
                       onClick={() => setChoice(`row:${row.sku}|${row.channel}`)}
                     >
                       <TableCell>
@@ -498,9 +498,9 @@ export function Simulator() {
                           {row.product_name ? ` · ${row.product_name}` : ''}
                         </div>
                       </TableCell>
-                      <TableCell className={`text-right tabular-nums ${row.monthly_profit < 0 ? 'text-red-600' : ''}`}>{money(row.monthly_profit)}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${row.monthly_profit < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(row.monthly_profit)}</TableCell>
                       {list.map((l) => (
-                        <TableCell key={l.key} className={`text-right tabular-nums ${l.key === best.key ? 'font-semibold text-emerald-700' : deltaTone(l.gain)}`}>
+                        <TableCell key={l.key} className={`text-right tabular-nums ${l.key === best.key ? 'font-semibold text-emerald-700 dark:text-emerald-300' : deltaTone(l.gain)}`}>
                           {signed(l.gain)}
                         </TableCell>
                       ))}

@@ -102,7 +102,7 @@ export function Samples() {
       <ErrorAlert message={data.error} />
 
       {sm && sm.cost_not_in_profit > 0 && (
-        <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="status" className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
           <strong>{t('{{money}} de muestras no están en tu utilidad.', { money: money(sm.cost_not_in_profit) })}</strong>{' '}
           {t('Las órdenes de muestra valen $0 y TikTok no las liquida, así que su costo (producto y etiqueta) no entra al estado de resultados.')}
         </div>
@@ -130,7 +130,7 @@ export function Samples() {
           title={t('Creadores sin ventas')}
           value={t('{{a}} de {{b}}', { a: count(sm?.creators_without_sales ?? 0), b: count(sm?.creators ?? 0) })}
           hint={t('recibieron muestra y no han vendido')}
-          className={(sm?.creators_without_sales ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.creators_without_sales ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
 
@@ -142,7 +142,7 @@ export function Samples() {
           filename="muestras-costo-vs-ventas"
           actions={
             month ? (
-              <button type="button" onClick={() => setMonth(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
+              <button type="button" onClick={() => setMonth(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
                 {t('{{month}} · quitar', { month })}</button>
             ) : null
           }
@@ -169,7 +169,7 @@ export function Samples() {
           filename="muestras-por-creador"
           actions={
             focus ? (
-              <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">{t('@{{focus}} · quitar', { focus })}</button>
+              <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">{t('@{{focus}} · quitar', { focus })}</button>
             ) : null
           }
         >

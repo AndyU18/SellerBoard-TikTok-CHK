@@ -85,7 +85,7 @@ function FeedsTable({ feeds, loading, emptyText }: { feeds: FeedView[]; loading:
           </TableRow>
         )}
         {feeds.map((f) => (
-          <TableRow key={f.feed_id} className={f.items_failed > 0 ? 'bg-red-50' : ''}>
+          <TableRow key={f.feed_id} className={f.items_failed > 0 ? 'bg-red-50 dark:bg-red-950/60' : ''}>
             <TableCell className="whitespace-nowrap">{dateTime(f.feed_date)}</TableCell>
             <TableCell>{f.feed_type ?? UNKNOWN_TYPE}</TableCell>
             <TableCell>
@@ -93,7 +93,7 @@ function FeedsTable({ feeds, loading, emptyText }: { feeds: FeedView[]; loading:
             </TableCell>
             <TableCell className="text-right">{count(f.items_received)}</TableCell>
             <TableCell className="text-right">{count(f.items_succeeded)}</TableCell>
-            <TableCell className={`text-right ${f.items_failed > 0 ? 'font-medium text-red-700' : ''}`}>{count(f.items_failed)}</TableCell>
+            <TableCell className={`text-right ${f.items_failed > 0 ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{count(f.items_failed)}</TableCell>
             <TableCell className="text-right">{count(f.items_processing)}</TableCell>
             <TableCell className="font-mono text-xs">{f.feed_id}</TableCell>
           </TableRow>
@@ -152,14 +152,14 @@ export function WalmartFeeds() {
           title={t('Tasa de éxito')}
           value={pct1(rate)}
           hint={t('artículos correctos / recibidos')}
-          className={rate == null ? '' : rate >= 0.98 ? 'text-emerald-600' : rate >= 0.9 ? 'text-amber-600' : 'text-red-600'}
+          className={rate == null ? '' : rate >= 0.98 ? 'text-emerald-600 dark:text-emerald-400' : rate >= 0.9 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}
         />
         <Kpi title={t('Cargas')} value={count(s?.feeds ?? 0)} hint={t('en el período')} />
         <Kpi
           title={t('Cargas con fallos')}
           value={count(s?.feeds_with_failures ?? 0)}
           hint={t('{{count}} artículos fallidos', { count: count(s?.items_failed ?? 0) })}
-          className={(s?.feeds_with_failures ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(s?.feeds_with_failures ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi title={t('Artículos procesados')} value={count(s?.items_succeeded ?? 0)} hint={t('de {{count}} recibidos', { count: count(s?.items_received ?? 0) })} />
       </div>
@@ -203,7 +203,7 @@ export function WalmartFeeds() {
         </ChartCard>
       </div>
 
-      <Card className={failing.length > 0 ? 'border-red-300' : ''}>
+      <Card className={failing.length > 0 ? 'border-red-300 dark:border-red-800' : ''}>
         <CardHeader>
           <CardTitle>{t('Cargas con fallos')}</CardTitle>
         </CardHeader>

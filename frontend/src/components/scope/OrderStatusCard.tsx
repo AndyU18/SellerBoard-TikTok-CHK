@@ -85,7 +85,7 @@ export function OrderStatusCard() {
               {d.cancel_rate != null && (
                 <>
                   {' '}
-                  <span className={d.cancel_rate > 0.1 ? 'font-medium text-red-700' : ''}>{t('· tasa de cancelación: {{value}}', { value: percent(d.cancel_rate) })}</span>
+                  <span className={d.cancel_rate > 0.1 ? 'font-medium text-red-700 dark:text-red-300' : ''}>{t('· tasa de cancelación: {{value}}', { value: percent(d.cancel_rate) })}</span>
                 </>
               )}
             </p>

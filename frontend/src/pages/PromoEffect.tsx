@@ -11,10 +11,10 @@ const verdictLabel = (v: PromoVerdict) =>
   ({ paid_off: t('Dejó utilidad'), gave_away: t('Regaló margen'), neutral: t('Sin efecto claro'), insufficient: t('Sin datos suficientes') })[v]
 
 const verdictTone: Record<PromoVerdict, string> = {
-  paid_off: 'bg-emerald-100 text-emerald-800',
-  gave_away: 'bg-red-100 text-red-800',
-  neutral: 'bg-slate-100 text-slate-700',
-  insufficient: 'bg-slate-100 text-slate-500',
+  paid_off: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300',
+  gave_away: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  neutral: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
+  insufficient: 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400',
 }
 
 const reasonLabel = (r: PromoReason | null) =>
@@ -47,7 +47,7 @@ function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: str
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
-      <div className={`mt-1 text-xl font-bold tabular-nums ${tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'}`}>{value}</div>
+      <div className={`mt-1 text-xl font-bold tabular-nums ${tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'}`}>{value}</div>
       {hint && <div className="text-muted-foreground mt-0.5 text-[11px]">{hint}</div>}
     </div>
   )
@@ -195,14 +195,14 @@ export function PromoEffect() {
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{p.verdict === 'insufficient' ? '—' : `${count(p.units_before)} → ${count(p.units_during)}`}</TableCell>
                   <TableCell className="text-right tabular-nums">{p.baseline_lift == null ? '—' : percent(p.baseline_lift)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{p.verdict === 'insufficient' ? '—' : `${money(p.profit_expected)} → ${money(p.profit_during)}`}</TableCell>
-                  <TableCell className={`text-right whitespace-nowrap tabular-nums ${(p.incremental_profit ?? 0) < 0 ? 'text-red-600' : ''}`}>{p.verdict === 'insufficient' ? '—' : money(p.incremental_profit)}</TableCell>
+                  <TableCell className={`text-right whitespace-nowrap tabular-nums ${(p.incremental_profit ?? 0) < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{p.verdict === 'insufficient' ? '—' : money(p.incremental_profit)}</TableCell>
                   <TableCell className="text-right tabular-nums">{p.overlaps}</TableCell>
                   <TableCell className="whitespace-nowrap">
                     <span className={`rounded-full px-1.5 text-[10px] font-medium ${verdictTone[p.verdict]}`} title={p.reason ? reasonLabel(p.reason) : undefined}>
                       {verdictLabel(p.verdict)}
                     </span>
                     {p.verdict === 'insufficient' && p.reason && <span className="text-muted-foreground ml-1.5 text-[10px]">{reasonLabel(p.reason)}</span>}
-                    {p.reliable && <span className="ml-1.5 rounded-full bg-blue-100 px-1.5 text-[10px] font-medium text-blue-800">{t('Fiable')}</span>}
+                    {p.reliable && <span className="ml-1.5 rounded-full bg-blue-100 dark:bg-blue-950 px-1.5 text-[10px] font-medium text-blue-800 dark:text-blue-300">{t('Fiable')}</span>}
                   </TableCell>
                 </TableRow>
               ))}
@@ -250,7 +250,7 @@ export function PromoEffect() {
                   <TableCell className="text-right tabular-nums">{count(c.redeemed)}</TableCell>
                   <TableCell className="text-right tabular-nums">{c.redemption_rate == null ? '—' : percent(c.redemption_rate)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{c.est_cost == null ? '—' : money(c.est_cost)}</TableCell>
-                  <TableCell className="whitespace-nowrap">{c.flag && <span className="rounded-full bg-amber-100 px-1.5 text-[10px] font-medium text-amber-800">{couponFlagLabel(c.flag)}</span>}</TableCell>
+                  <TableCell className="whitespace-nowrap">{c.flag && <span className="rounded-full bg-amber-100 dark:bg-amber-950 px-1.5 text-[10px] font-medium text-amber-800 dark:text-amber-300">{couponFlagLabel(c.flag)}</span>}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -76,8 +76,8 @@ export function SeasonClose() {
       )}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi title={t('Vendido de lo disponible')} value={pct1(sm?.sell_through)} hint={t('{{units}} unidades · {{money}}', { units: count(sm?.units_sold ?? 0), money: money(sm?.revenue ?? 0) })} />
-        <Kpi title={t('Capital que quedaría parado')} value={money(sm?.capital_stuck ?? 0)} hint={t('{{units}} unidades sobrantes a costo', { units: count(Math.round(sm?.leftover_units ?? 0)) })} className={(sm?.capital_stuck ?? 0) > 0 ? 'text-red-600' : ''} />
-        <Kpi title={t('Para liquidar ya')} value={count(urgent)} hint={t('{{n}} más para rebajar pronto', { n: count(sm?.markdown_soon ?? 0) })} className={urgent > 0 ? 'text-red-600' : ''} />
+        <Kpi title={t('Capital que quedaría parado')} value={money(sm?.capital_stuck ?? 0)} hint={t('{{units}} unidades sobrantes a costo', { units: count(Math.round(sm?.leftover_units ?? 0)) })} className={(sm?.capital_stuck ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''} />
+        <Kpi title={t('Para liquidar ya')} value={count(urgent)} hint={t('{{n}} más para rebajar pronto', { n: count(sm?.markdown_soon ?? 0) })} className={urgent > 0 ? 'text-red-600 dark:text-red-400' : ''} />
         <Kpi title={t('Valor del inventario')} value={money(sm?.stock_value ?? 0)} hint={t('existencias y lo que viene en camino')} />
       </div>
       {(sm?.without_cost ?? 0) > 0 && (
@@ -124,7 +124,7 @@ export function SeasonClose() {
                   <TableCell className="text-right">{count(r.stock)}</TableCell>
                   <TableCell className="text-right">
                     {count(r.inbound_in_time + r.inbound_late)}
-                    {r.inbound_late > 0 && <span className="ml-1 text-xs text-amber-700">{t('({{n}} tarde)', { n: count(r.inbound_late) })}</span>}
+                    {r.inbound_late > 0 && <span className="ml-1 text-xs text-amber-700 dark:text-amber-300">{t('({{n}} tarde)', { n: count(r.inbound_late) })}</span>}
                   </TableCell>
                   <TableCell className="text-right">{r.daily_units.toFixed(1)}</TableCell>
                   <TableCell className="text-right">{count(Math.round(r.leftover_units))}</TableCell>

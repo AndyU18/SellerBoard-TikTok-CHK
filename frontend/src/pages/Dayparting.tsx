@@ -158,7 +158,7 @@ export function Dayparting() {
           csv={DAYS.map((d, i) => ({ dia: d, [isOrders ? 'ordenes' : t('ventas')]: values[i][picked] }))}
           filename={`horas-pico-${picked}`}
           actions={
-            <button type="button" onClick={() => setPicked(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">
+            <button type="button" onClick={() => setPicked(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
               {t('Cerrar')}
             </button>
           }

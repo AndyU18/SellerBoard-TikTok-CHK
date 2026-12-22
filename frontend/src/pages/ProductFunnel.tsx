@@ -27,11 +27,11 @@ const flagHelp = (flag: FunnelFlag) =>
   })[flag]
 
 const flagTone: Record<FunnelFlag, string> = {
-  low_conversion: 'bg-amber-100 text-amber-800',
-  low_ctr: 'bg-amber-100 text-amber-800',
-  no_sales: 'bg-red-100 text-red-800',
-  poor_listing: 'bg-red-100 text-red-800',
-  scale: 'bg-emerald-100 text-emerald-800',
+  low_conversion: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  low_ctr: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  no_sales: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  poor_listing: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  scale: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300',
 }
 
 const sourceLabel = (source: 'video' | 'live' | 'card') => ({ video: t('Videos'), live: t('LIVE'), card: t('Tarjeta de producto') })[source]

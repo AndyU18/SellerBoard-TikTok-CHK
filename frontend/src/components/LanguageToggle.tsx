@@ -8,7 +8,7 @@ export function LanguageToggle({ onChange, className = '', variant = 'dark' }: {
   const palette =
     variant === 'dark'
       ? { box: 'border-slate-600', on: 'bg-white font-semibold text-slate-900', off: 'text-slate-300 hover:bg-slate-700/60' }
-      : { box: 'border-slate-300 bg-white', on: 'bg-slate-800 font-semibold text-white', off: 'text-slate-600 hover:bg-slate-100' }
+      : { box: 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900', on: 'bg-slate-800 font-semibold text-white dark:bg-slate-100 dark:text-slate-900', off: 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }
   const current = getLang()
   return (
     <div role="group" aria-label={t('Language / Idioma')} className={`inline-flex overflow-hidden rounded-md border ${palette.box} text-xs ${className}`}>

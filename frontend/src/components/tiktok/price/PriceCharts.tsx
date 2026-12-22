@@ -478,7 +478,7 @@ export function ChangesTable({ changes, threshold }: { changes: PriceChange[]; t
                 <td className="px-2 py-1 text-right tabular-nums">
                   {money(c.from_price)} → {money(c.to_price)}
                 </td>
-                <td className={`px-2 py-1 text-right tabular-nums ${c.direction === 'up' ? 'text-green-700' : 'text-red-700'}`}>
+                <td className={`px-2 py-1 text-right tabular-nums ${c.direction === 'up' ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
                   {c.direction === 'up' ? '▲' : '▼'} {(Math.abs(c.change_pct) * 100).toFixed(1)}%
                 </td>
                 <td className="px-2 py-1 text-right tabular-nums">{c.units_per_day_before == null ? '—' : c.units_per_day_before.toFixed(1)}</td>

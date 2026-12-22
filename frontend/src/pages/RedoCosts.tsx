@@ -69,7 +69,7 @@ function OrdersTable({ rows, empty, focus }: { rows: RedoOrderRow[]; empty: stri
           </TableRow>
         )}
         {rows.map((o) => (
-          <TableRow key={o.order} className={focus === o.order ? 'bg-blue-50' : ''}>
+          <TableRow key={o.order} className={focus === o.order ? 'bg-blue-50 dark:bg-blue-950/60' : ''}>
             <TableCell className="font-mono text-xs">{o.order}</TableCell>
             <TableCell>
               <Pill label={ORIGIN_LABEL[o.channel]?.label ?? o.channel} className={ORIGIN_LABEL[o.channel]?.pill ?? PILL.slate} />
@@ -80,7 +80,7 @@ function OrdersTable({ rows, empty, focus }: { rows: RedoOrderRow[]; empty: stri
               {count(o.labels)}
               {o.voids > 0 && <span className="text-muted-foreground">{t(' ({{voids}} anul.)', { voids: o.voids })}</span>}
             </TableCell>
-            <TableCell className={`text-right ${o.surcharge > 0 ? 'text-amber-600' : ''}`}>{money(o.surcharge)}</TableCell>
+            <TableCell className={`text-right ${o.surcharge > 0 ? 'text-amber-600 dark:text-amber-400' : ''}`}>{money(o.surcharge)}</TableCell>
             <TableCell className="text-right">{money(o.net_sales)}</TableCell>
             <TableCell className="text-right font-medium">{money(o.cost)}</TableCell>
           </TableRow>
@@ -93,7 +93,7 @@ function OrdersTable({ rows, empty, focus }: { rows: RedoOrderRow[]; empty: stri
 /** Chip que muestra un filtro activo y permite quitarlo. */
 function ActiveFilter({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <button type="button" onClick={onClear} className="rounded-full border bg-blue-50 px-3 py-1 text-xs hover:bg-blue-100">
+    <button type="button" onClick={onClear} className="rounded-full border bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs hover:bg-blue-100 dark:hover:bg-blue-900">
       {label} ✕
     </button>
   )
@@ -312,13 +312,13 @@ export function RedoCosts() {
                     <TableRow
                       key={s.key}
                       id={`redo-state-${s.key}`}
-                      className={on ? 'bg-blue-100' : pricey(s) ? 'bg-red-50' : ''}
+                      className={on ? 'bg-blue-100 dark:bg-blue-950' : pricey(s) ? 'bg-red-50 dark:bg-red-950/60' : ''}
                       onClick={() => setSelState(on ? null : s.key)}
                     >
                       <TableCell className={on ? 'font-semibold' : ''}>{tb(s.key)}</TableCell>
                       <TableCell className="text-right">{count(s.orders)}</TableCell>
                       <TableCell className="text-right">{money(s.cost)}</TableCell>
-                      <TableCell className={`text-right ${pricey(s) ? 'font-medium text-red-700' : ''}`}>
+                      <TableCell className={`text-right ${pricey(s) ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>
                         {money(s.avg_cost)}
                       </TableCell>
                       <TableCell className="text-right">{pct1(s.share_of_sales)}</TableCell>

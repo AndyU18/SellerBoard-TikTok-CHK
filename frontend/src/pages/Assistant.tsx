@@ -97,7 +97,7 @@ function ExplainCard() {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        {explain.error && <p className="text-sm text-red-600">{tb(explain.error)}</p>}
+        {explain.error && <p className="text-sm text-red-600 dark:text-red-400">{tb(explain.error)}</p>}
         {explain.loading && !data && <p className="text-sm text-muted-foreground">{t('Calculando…')}</p>}
         {data && (
           <>
@@ -150,7 +150,7 @@ function ExplainCard() {
             )}
 
             {data.caveats.length > 0 && (
-              <ul className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <ul className="space-y-1 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
                 {data.caveats.map((c) => (
                   <li key={c}>• {tb(c)}</li>
                 ))}
@@ -229,7 +229,7 @@ function Chat({ configured, loadingStatus }: { configured: boolean; loadingStatu
       </CardHeader>
       <CardContent className="space-y-4">
         {!configured && !loadingStatus && (
-          <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <div className="space-y-1 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
             <p className="font-medium">{t('El asistente con IA está apagado.')}</p>
             <p>
               {t('Para activarlo, agrega ANTHROPIC_API_KEY (o CHK_AI_API_KEY) en backend/.env y reinicia el backend. Mientras tanto, la explicación de arriba y el informe automático siguen funcionando sin enviar nada fuera.')}
@@ -264,7 +264,7 @@ function Chat({ configured, loadingStatus }: { configured: boolean; loadingStatu
             <p className="text-sm font-medium">{t('Tú: {{question}}', { question: turn.question })}</p>
             <div className="rounded-md border bg-muted/40 p-3">
               {busy && <p className="text-sm text-muted-foreground">{t('Pensando…')}</p>}
-              {turn.error && <p className="text-sm text-red-600">{tb(turn.error)}</p>}
+              {turn.error && <p className="text-sm text-red-600 dark:text-red-400">{tb(turn.error)}</p>}
               {turn.answer && <RichText text={turn.answer} />}
             </div>
           </div>
@@ -309,7 +309,7 @@ function WeeklyCard({ configured }: { configured: boolean }) {
               : t('Sin clave de IA se genera un informe automático con reglas, sin enviar nada fuera.')}
           </p>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         {report && (
           <>
             <p className="text-xs text-muted-foreground">

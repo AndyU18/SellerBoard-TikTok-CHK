@@ -63,7 +63,7 @@ export function CsvButton({ filename, rows }: { filename: string; rows: CsvRow[]
       type="button"
       onClick={save}
       disabled={rows.length === 0}
-      className="text-muted-foreground hover:text-foreground flex items-center gap-1 rounded border px-2 py-1.5 text-xs hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none disabled:opacity-40"
+      className="text-muted-foreground hover:text-foreground flex items-center gap-1 rounded border px-2 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none disabled:opacity-40"
     >
       <Download className="size-4" aria-hidden /> CSV
     </button>

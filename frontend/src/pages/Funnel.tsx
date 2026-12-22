@@ -197,7 +197,7 @@ export function Funnel() {
                         <TableCell>{t(c.label)}</TableCell>
                         <TableCell className="text-right">{count(c.value)}</TableCell>
                         <TableCell className="text-right">{count(c.prev)}</TableCell>
-                        <TableCell className={`text-right ${ch == null ? '' : ch >= 0 ? 'text-green-700' : 'text-red-600'}`}>
+                        <TableCell className={`text-right ${ch == null ? '' : ch >= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-600 dark:text-red-400'}`}>
                           {ch == null ? '—' : `${ch >= 0 ? '+' : ''}${(ch * 100).toFixed(0)}%`}
                         </TableCell>
                       </TableRow>

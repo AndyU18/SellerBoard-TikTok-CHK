@@ -94,7 +94,7 @@ export function IncomeStatement({ className = '' }: { className?: string }) {
             type="button"
             aria-pressed={tab === tt.id}
             onClick={() => setTab(tt.id)}
-            className={`rounded border px-2 py-1 text-xs ${tab === tt.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
+            className={`rounded border px-2 py-1 text-xs ${tab === tt.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
           >
             {t(tt.label)}
           </button>

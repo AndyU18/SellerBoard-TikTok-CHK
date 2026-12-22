@@ -10,7 +10,7 @@ export function ProductFilterNotice({ why }: { why: string }) {
   const scope = useScope()
   if (!scope.family && scope.skus.length === 0) return null
   return (
-    <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+    <div role="status" className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
       <strong>{t('La familia y los productos elegidos no se aplican aquí.')}</strong> {why}
     </div>
   )

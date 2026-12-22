@@ -36,7 +36,7 @@ function absorbedText(v: number | null): string {
   return t('Cubre justo el costo')
 }
 
-const absorbedClass = (v: number | null) => (v == null ? 'text-muted-foreground' : v > 0 ? 'font-medium text-red-700' : 'text-green-700')
+const absorbedClass = (v: number | null) => (v == null ? 'text-muted-foreground' : v > 0 ? 'font-medium text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300')
 
 function chargeBreakdown(m: ShippingMethod): string {
   const parts = [
@@ -165,7 +165,7 @@ export function WalmartShipping() {
           title={t('Envío gratis al comprador')}
           value={report ? (freeMethods > 0 ? t('Sí') : 'No') : placeholder}
           hint={report ? (freeMethods > 0 ? t('{{count}} de {{count2}} métodos no cobran envío', { count: count(freeMethods), count2: count(totalMethods) }) : t('Todos los métodos cobran envío')) : undefined}
-          className={freeMethods > 0 ? 'text-amber-600' : ''}
+          className={freeMethods > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Costo de etiqueta (Redo)')}

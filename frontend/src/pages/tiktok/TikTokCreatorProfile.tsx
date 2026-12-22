@@ -146,7 +146,7 @@ function CoverageCard({ coverage }: { coverage: CreatorCoverage }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={fraction === null ? undefined : Math.round(fraction * 100)}
-          className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+          className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
         >
           <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(fraction ?? 0) * 100}%` }} />
         </div>
@@ -190,7 +190,7 @@ function PermissionCard({ permission }: { permission: CreatorPermission }) {
         <Pill label={permission.granted ? t('Concedido') : t('No concedido')} className={permission.granted ? PILL.green : PILL.slate} />
       </CardHeader>
       <CardContent className="flex gap-2 text-sm">
-        <Icon className={`mt-0.5 size-4 shrink-0 ${permission.granted ? 'text-emerald-600' : 'text-slate-400'}`} aria-hidden />
+        <Icon className={`mt-0.5 size-4 shrink-0 ${permission.granted ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`} aria-hidden />
         <div>
           <p>{t(permission.explanation)}</p>
           <code className="text-muted-foreground text-xs">{permission.code}</code>
@@ -202,7 +202,7 @@ function PermissionCard({ permission }: { permission: CreatorPermission }) {
 
 function GuideList({ title, items, tone }: { title: string; items: readonly string[]; tone: 'can' | 'cannot' }) {
   const Icon = tone === 'can' ? CheckCircle2 : CircleSlash
-  const color = tone === 'can' ? 'text-emerald-600' : 'text-slate-400'
+  const color = tone === 'can' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
   return (
     <Card>
       <CardHeader>

@@ -122,25 +122,25 @@ export function Reconciliation() {
           title={t('Etiquetas sin explicar')}
           value={money(sm?.unassigned_labels_total ?? 0)}
           hint={t('{{count}} órdenes de Redo sin venta asociada', { count: count(sm?.unassigned_labels_count ?? 0) })}
-          className={(sm?.unassigned_labels_total ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(sm?.unassigned_labels_total ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Líneas sin comisión')}
           value={count(sm?.zero_fee_lines ?? 0)}
           hint={t('venta con comisión $0 (posible dato faltante)')}
-          className={(sm?.zero_fee_lines ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(sm?.zero_fee_lines ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Comisión anormal')}
           value={count(sm?.high_fee_lines ?? 0)}
           hint={t('más del doble de la tasa típica del canal')}
-          className={(sm?.high_fee_lines ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(sm?.high_fee_lines ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Canales con cambio de tasa')}
           value={count(sm?.fee_drift_channels ?? 0)}
           hint={t('2 puntos o más contra las semanas anteriores')}
-          className={(sm?.fee_drift_channels ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.fee_drift_channels ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
 
@@ -185,7 +185,7 @@ export function Reconciliation() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-base">{t(detail.title)}</CardTitle>
-            <button type="button" onClick={() => setDetail(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
+            <button type="button" onClick={() => setDetail(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
               {t('Cerrar')}
             </button>
           </CardHeader>
@@ -217,7 +217,7 @@ export function Reconciliation() {
                     <TableCell className="text-right">{money(r.shipping_amount)}</TableCell>
                     <TableCell className={`text-right ${tone(r.adjustment_amount)}`}>{money(r.adjustment_amount)}</TableCell>
                     <TableCell className="text-right font-medium">{money(r.net_payout)}</TableCell>
-                    <TableCell className={`text-right ${Math.abs(gap(r)) >= 0.5 ? 'font-medium text-amber-700' : 'text-muted-foreground'}`}>{money(gap(r))}</TableCell>
+                    <TableCell className={`text-right ${Math.abs(gap(r)) >= 0.5 ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>{money(gap(r))}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -339,7 +339,7 @@ export function Reconciliation() {
                     <TableCell className="text-right">{pct1(c.median_rate)}</TableCell>
                     <TableCell className="text-right">{pct1(c.recent_rate)}</TableCell>
                     <TableCell className="text-right">{pct1(c.baseline_rate)}</TableCell>
-                    <TableCell className={`text-right ${c.drift_alert ? 'font-medium text-red-600' : tone(c.drift)}`}>
+                    <TableCell className={`text-right ${c.drift_alert ? 'font-medium text-red-600 dark:text-red-400' : tone(c.drift)}`}>
                       {c.drift == null ? '—' : `${c.drift > 0 ? '+' : ''}${(c.drift * 100).toFixed(1)} pts`}
                     </TableCell>
                   </TableRow>

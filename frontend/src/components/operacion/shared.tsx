@@ -171,7 +171,7 @@ export function ColorDonut({
             onMouseEnter={() => setActive(s.id)}
             onMouseLeave={() => setActive(null)}
             onClick={() => onSliceClick?.(s)}
-            className={`flex items-center justify-between gap-2 rounded px-1 ${onSliceClick ? 'cursor-pointer' : ''} ${active === s.id ? 'bg-slate-100' : ''}`}
+            className={`flex items-center justify-between gap-2 rounded px-1 ${onSliceClick ? 'cursor-pointer' : ''} ${active === s.id ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
           >
             <span className="flex items-center gap-2">
               <span className="inline-block size-2.5 rounded-sm" style={{ background: s.color }} />

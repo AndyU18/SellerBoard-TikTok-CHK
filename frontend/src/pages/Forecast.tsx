@@ -54,7 +54,7 @@ function GoalCard({ goal, onDelete }: { goal: GoalProgress; onDelete: (id: numbe
       </CardHeader>
       <CardContent className="space-y-2">
         <div
-          className="relative h-3 overflow-hidden rounded bg-slate-200"
+          className="relative h-3 overflow-hidden rounded bg-slate-200 dark:bg-slate-700"
           role="img"
           aria-label={t('Avance {{toFixed}} %, proyectado {{toFixed2}} %', { toFixed: done.toFixed(0), toFixed2: proj.toFixed(0) })}
         >
@@ -246,7 +246,7 @@ export function Forecast() {
         </div>
         <ErrorAlert message={goals.error} />
         {goalError && (
-          <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">
             {goalError}
           </div>
         )}

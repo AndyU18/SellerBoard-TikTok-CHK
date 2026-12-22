@@ -243,7 +243,7 @@ export function TikTokCreatorPlan() {
             <NumberField label={t('Comisión mínima por unidad')} value={minCommission} onCommit={assume(setMinCommission)} min={0} step={0.5} suffix="USD" />
             <NumberField label={t('Unidades vendidas mínimas')} value={minUnits} onCommit={assume(setMinUnits)} min={0} />
             {dirty && (
-              <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100">
+              <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
                 {t('Restablecer supuestos')}
               </button>
             )}

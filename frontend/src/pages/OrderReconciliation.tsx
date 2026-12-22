@@ -35,7 +35,7 @@ const typeHelp = (type: ReconType) =>
   })[type]
 
 function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: string; tone?: 'good' | 'bad' | 'plain'; hint?: string }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -116,7 +116,7 @@ export function OrderReconciliation() {
                 <TableRow key={g.type}>
                   <TableCell className="font-medium whitespace-nowrap">
                     {typeLabel(g.type)}
-                    {g.claimable && <span className="ml-1.5 rounded-full bg-red-100 px-1.5 text-[10px] font-medium text-red-800">{t('Reclamable')}</span>}
+                    {g.claimable && <span className="ml-1.5 rounded-full bg-red-100 dark:bg-red-950 px-1.5 text-[10px] font-medium text-red-800 dark:text-red-300">{t('Reclamable')}</span>}
                   </TableCell>
                   <TableCell className="text-muted-foreground max-w-xl text-xs">{typeHelp(g.type)}</TableCell>
                   <TableCell className="text-right tabular-nums">{count(g.count)}</TableCell>
@@ -202,7 +202,7 @@ export function OrderReconciliation() {
                   <TableRow key={a.settlement}>
                     <TableCell className="font-mono text-xs">{a.settlement}</TableCell>
                     <TableCell className="whitespace-nowrap">{a.date ?? '—'}</TableCell>
-                    <TableCell className={`text-right whitespace-nowrap tabular-nums ${a.amount < 0 ? 'text-red-600' : ''}`}>{money(a.amount)}</TableCell>
+                    <TableCell className={`text-right whitespace-nowrap tabular-nums ${a.amount < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(a.amount)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -235,7 +235,7 @@ export function OrderReconciliation() {
                     <TableCell className="font-mono text-xs">{g.settlement}</TableCell>
                     <TableCell className="text-right whitespace-nowrap tabular-nums">{money(g.expected)}</TableCell>
                     <TableCell className="text-right whitespace-nowrap tabular-nums">{money(g.actual)}</TableCell>
-                    <TableCell className={`text-right whitespace-nowrap tabular-nums ${g.diff < 0 ? 'text-red-600' : ''}`}>{money(g.diff)}</TableCell>
+                    <TableCell className={`text-right whitespace-nowrap tabular-nums ${g.diff < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(g.diff)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

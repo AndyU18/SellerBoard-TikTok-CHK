@@ -106,7 +106,7 @@ function GalleryCard({ c, onOpen }: { c: MarketCreator; onOpen: (c: MarketCreato
       <button
         type="button"
         onClick={() => onOpen(c)}
-        className={`flex h-full w-full flex-col gap-2 rounded-lg border p-3 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none ${isNoSamples(c) ? 'border-red-300 bg-red-50/40' : ''}`}
+        className={`flex h-full w-full flex-col gap-2 rounded-lg border p-3 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none ${isNoSamples(c) ? 'border-red-300 dark:border-red-800 bg-red-50/40' : ''}`}
       >
         <span className="flex items-center gap-3">
           <CreatorAvatar c={c} />
@@ -155,7 +155,7 @@ function CreatorTable({ rows, sort, onSort, onOpen }: { rows: MarketCreator[]; s
         </TableHeader>
         <TableBody>
           {rows.map((c) => (
-            <TableRow key={c.creator_open_id} className={isNoSamples(c) ? 'bg-red-50' : ''}>
+            <TableRow key={c.creator_open_id} className={isNoSamples(c) ? 'bg-red-50 dark:bg-red-950/60' : ''}>
               <TableCell>
                 <button type="button" onClick={() => onOpen(c)} className="flex items-center gap-2 text-left hover:underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
                   <CreatorAvatar c={c} className="size-10" />
@@ -263,7 +263,7 @@ export function TikTokMarketCreators({ onOpenTab }: { onOpenTab?: (tab: string) 
         <Kpi title={t('Creadores cargados')} value={s ? count(s.creators) : NO_VALUE} hint={s ? t('{{count}} nuevos esta semana', { count: count(s.new) }) : undefined} />
         <Kpi title={t('Cobertura con GMV exacto')} value={pct1(exactGmvShare(status.data))} hint={t('el resto trae solo un rango')} />
         <Kpi title={t('Candidatos fuertes')} value={s ? count(s.candidates) : NO_VALUE} hint={t('buen ajuste, rendimiento y tamaño')} />
-        <Kpi title={t('A evitar')} value={s ? count(s.excluded) : NO_VALUE} hint={t('sin ventas tras muestras, pausados o que ya trabajamos')} className={s && s.excluded > 0 ? 'text-red-600' : ''} />
+        <Kpi title={t('A evitar')} value={s ? count(s.excluded) : NO_VALUE} hint={t('sin ventas tras muestras, pausados o que ya trabajamos')} className={s && s.excluded > 0 ? 'text-red-600 dark:text-red-400' : ''} />
       </div>
 
       <Card>
@@ -284,7 +284,7 @@ export function TikTokMarketCreators({ onOpenTab }: { onOpenTab?: (tab: string) 
             <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} label={t('Vista de creadores')} />
             <CsvButton filename="tiktok-mercado-creadores.csv" rows={rows.map(csvRow)} />
             {dirty && (
-              <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100">
+              <button type="button" onClick={reset} className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
                 {t('Limpiar filtros')}
               </button>
             )}

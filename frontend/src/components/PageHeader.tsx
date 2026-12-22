@@ -28,7 +28,7 @@ function Card({
   goodWhenUp?: boolean
   badge?: ReactNode
 }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   const up = (delta ?? 0) >= 0
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
@@ -40,7 +40,7 @@ function Card({
       <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px]">
         {hint && <span>{hint}</span>}
         {delta != null && (
-          <span className={up === goodWhenUp ? 'text-emerald-600' : 'text-red-600'} title={t('Contra el período anterior')}>
+          <span className={up === goodWhenUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'} title={t('Contra el período anterior')}>
             {up ? '▲' : '▼'} {Math.abs(delta * 100).toFixed(1)}%
           </span>
         )}
@@ -132,7 +132,7 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
       </div>
       {showKpis && open && (
         <>
-          {cur.error && <div className="text-xs text-red-700">{t('No se pudieron cargar los indicadores:')} {cur.error}</div>}
+          {cur.error && <div className="text-xs text-red-700 dark:text-red-300">{t('No se pudieron cargar los indicadores:')} {cur.error}</div>}
           {cur.loading && !now && <div className="text-muted-foreground text-xs">{t('Calculando indicadores…')}</div>}
           {now && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

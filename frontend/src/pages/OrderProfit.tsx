@@ -28,11 +28,11 @@ const PAGE = 25
 const BUBBLE_ROWS = 200
 
 const DRIVER_STYLE: Record<OrderDriverKey, string> = {
-  cogs: 'bg-amber-100 text-amber-800',
-  fees: 'bg-violet-100 text-violet-800',
-  shipping: 'bg-blue-100 text-blue-800',
-  refunds: 'bg-red-100 text-red-800',
-  promo: 'bg-pink-100 text-pink-800',
+  cogs: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  fees: 'bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-300',
+  shipping: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300',
+  refunds: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  promo: 'bg-pink-100 dark:bg-pink-950 text-pink-800 dark:text-pink-300',
 }
 
 const channelName = (c: string) => CHANNEL_LABEL[c as Channel] ?? c
@@ -43,7 +43,7 @@ function csvCell(v: string | number | null | undefined): string {
 }
 
 function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: string; tone?: 'good' | 'bad' | 'plain'; hint?: string }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -373,7 +373,7 @@ export function OrderProfit() {
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.refunds)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.cogs)}</TableCell>
-                  <TableCell className={`text-right font-semibold whitespace-nowrap tabular-nums ${r.profit < 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+                  <TableCell className={`text-right font-semibold whitespace-nowrap tabular-nums ${r.profit < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {money(r.profit)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{pct1(r.margin)}</TableCell>

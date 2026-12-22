@@ -84,7 +84,7 @@ export function SkuFilter({
           ))}
         </div>
       )}
-      {options.error && <p className="text-xs text-red-700">{options.error}</p>}
+      {options.error && <p className="text-xs text-red-700 dark:text-red-300">{options.error}</p>}
       {options.loading ? (
         <p className="text-muted-foreground text-xs">{t('Cargando SKU vendidos…')}</p>
       ) : (

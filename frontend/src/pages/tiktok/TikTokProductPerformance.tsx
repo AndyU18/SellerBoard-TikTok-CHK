@@ -69,7 +69,7 @@ function ProductPanel({ product, trend, onClose }: { product: ProductPerformance
         <Fact label={t('Visitas a la página')} value={count(product.page_views)} />
         <Fact label="CTR" value={rate(product.click_through_rate)} />
         <Fact label={t('Conversión')} value={rate(product.conversion_rate)} />
-        <Fact label={t('Utilidad')} value={money(product.profit)} className={product.profit != null && product.profit < 0 ? 'text-red-600' : ''} />
+        <Fact label={t('Utilidad')} value={money(product.profit)} className={product.profit != null && product.profit < 0 ? 'text-red-600 dark:text-red-400' : ''} />
         <Fact label={t('Margen')} value={rate(product.margin)} className={marginClass(product.margin)} />
       </dl>
       <section>
@@ -116,7 +116,7 @@ function OpportunityList({ rows, onOpen }: { rows: ProductPerformanceRow[]; onOp
                   </TableCell>
                   <TableCell className="text-right">{count(r.page_views)}</TableCell>
                   <TableCell className="text-right">{rate(r.click_through_rate)}</TableCell>
-                  <TableCell className="text-right font-medium text-amber-700">{rate(r.conversion_rate)}</TableCell>
+                  <TableCell className="text-right font-medium text-amber-700 dark:text-amber-300">{rate(r.conversion_rate)}</TableCell>
                   <TableCell className="text-right">{money(r.gmv)}</TableCell>
                 </TableRow>
               ))}
@@ -295,7 +295,7 @@ export function TikTokProductPerformance() {
                       <TableCell className="text-right">{count(r.page_views)}</TableCell>
                       <TableCell className="text-right">{rate(r.click_through_rate)}</TableCell>
                       <TableCell className="text-right">{rate(r.conversion_rate)}</TableCell>
-                      <TableCell className={`text-right ${r.profit != null && r.profit < 0 ? 'text-red-600' : ''}`}>{r.profit == null ? NO_VALUE : money(r.profit)}</TableCell>
+                      <TableCell className={`text-right ${r.profit != null && r.profit < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{r.profit == null ? NO_VALUE : money(r.profit)}</TableCell>
                       <TableCell className={`text-right ${marginClass(r.margin)}`}>{rate(r.margin)}</TableCell>
                     </TableRow>
                   ))}

@@ -1057,6 +1057,10 @@ const inventorySimulator: Record<string, string> = {
   'Eliminar «{{name}}»': 'Delete "{{name}}"',
   'Búsqueda en la tabla': 'Table search',
   'Escribe para filtrar las filas. Puedes combinar palabras, usar "frases exactas", excluir con -palabra, limitar a una columna (canal:walmart) o comparar números (ventas:>100). Guarda una búsqueda con nombre para repetirla después.': 'Type to filter the rows. You can combine words, use "exact phrases", exclude with -word, limit to a column (channel:walmart) or compare numbers (sales:>100). Save a named search to repeat it later.',
+  'Claro': 'Light',
+  'Oscuro': 'Dark',
+  'Según el sistema': 'Follow system',
+  'Tema': 'Theme',
 }
 
 export default inventorySimulator

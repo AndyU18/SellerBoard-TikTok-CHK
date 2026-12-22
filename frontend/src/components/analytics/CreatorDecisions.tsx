@@ -73,7 +73,7 @@ export function CreatorDecisions() {
             value={count(d?.summary[a].creators ?? 0)}
             hint={t('{{money}} en muestras · neto {{money2}}', { money: money(d?.summary[a].sample_cost ?? 0), money2: money(d?.summary[a].net ?? 0) })}
             className={
-              a === 'cut' && (d?.summary.cut.creators ?? 0) > 0 ? 'text-red-600' : a === 'repeat' ? 'text-green-700' : ''
+              a === 'cut' && (d?.summary.cut.creators ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : a === 'repeat' ? 'text-green-700 dark:text-green-300' : ''
             }
           />
         ))}
@@ -107,7 +107,7 @@ export function CreatorDecisions() {
       </ChartCard>
 
       {focus && (
-        <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-50">{t('Mostrando solo @{{focus}} · quitar filtro', { focus })}</button>
+        <button type="button" onClick={() => setFocus(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">{t('Mostrando solo @{{focus}} · quitar filtro', { focus })}</button>
       )}
 
       <Segmented

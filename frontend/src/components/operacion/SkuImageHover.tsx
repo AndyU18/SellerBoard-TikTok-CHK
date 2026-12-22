@@ -47,7 +47,7 @@ export function SkuImageHover({ sku, imageUrl, source, className = '' }: { sku: 
         {sku}
       </span>
       {anchor && (
-        <span role="tooltip" className="pointer-events-none fixed z-50 rounded-lg border bg-white p-2 shadow-lg" style={{ left: anchor.left, top: anchor.top }}>
+        <span role="tooltip" className="pointer-events-none fixed z-50 rounded-lg border bg-white dark:bg-slate-900 p-2 shadow-lg" style={{ left: anchor.left, top: anchor.top }}>
           <img src={imageUrl} alt={t('Imagen de referencia de {{sku}}', { sku })} width={PREVIEW_SIZE} height={PREVIEW_SIZE} className="rounded object-contain" style={{ width: PREVIEW_SIZE, height: PREVIEW_SIZE }} onError={() => setFailed(true)} />
           {sourceLabel && <span className="text-muted-foreground mt-1 block text-center text-xs">{t('Imagen de {{source}}', { source: sourceLabel })}</span>}
         </span>

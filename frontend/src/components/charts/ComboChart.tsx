@@ -70,7 +70,7 @@ export function ComboChart({
             className={`flex items-center gap-1.5 ${hidden.has(s.key) ? 'opacity-40' : ''}`}
           >
             <span
-              className={`inline-block size-3 ${s.type === 'bar' ? 'rounded-sm' : 'rounded-full border-2 bg-white'}`}
+              className={`inline-block size-3 ${s.type === 'bar' ? 'rounded-sm' : 'rounded-full border-2 bg-white dark:bg-slate-900'}`}
               style={s.type === 'bar' ? { background: color(s, i) } : { borderColor: color(s, i) }}
             />
             {t(s.label)}

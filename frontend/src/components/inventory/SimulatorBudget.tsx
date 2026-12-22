@@ -212,7 +212,7 @@ export function BudgetPlan({ body }: { body: SimulateBody | null }) {
                       <TableCell className="font-mono text-xs">{r.sku}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {count(r.units)}
-                        {r.capped && <span className="ml-1 text-xs text-amber-600">{t('recortado')}</span>}
+                        {r.capped && <span className="ml-1 text-xs text-amber-600 dark:text-amber-400">{t('recortado')}</span>}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{count(r.free_units)}</TableCell>
                       <TableCell className="text-right tabular-nums">{money(r.capital)}</TableCell>

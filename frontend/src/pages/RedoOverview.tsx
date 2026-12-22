@@ -114,13 +114,13 @@ export function RedoOverview() {
           title={t('Correcciones del carrier')}
           value={money(k?.surcharges ?? 0)}
           hint={t('{{pct1}} sobre el costo de etiquetas (recargos por peso o medidas distintos)', { pct1: pct1(k?.surcharge_rate) })}
-          className={(k?.surcharges ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(k?.surcharges ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Anulaciones y créditos')}
           value={money((k?.voids ?? 0) + (k?.claim_payouts ?? 0))}
           hint={t('etiquetas anuladas {{money}} · reclamos pagados {{money2}}', { money: money(k?.voids ?? 0), money2: money(k?.claim_payouts ?? 0) })}
-          className="text-green-700"
+          className="text-green-700 dark:text-green-300"
         />
         <Kpi
           title={t('Comisiones')}
@@ -141,7 +141,7 @@ export function RedoOverview() {
           title={t('Órdenes re-etiquetadas')}
           value={count(k?.relabel_orders ?? 0)}
           hint={t('se compró más de una etiqueta para la misma orden')}
-          className={(k?.relabel_orders ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(k?.relabel_orders ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
       </div>
 
@@ -257,7 +257,7 @@ export function RedoOverview() {
                       {!s.is_cost && <span className="text-muted-foreground ml-2 text-xs">{t('(ajuste de saldo, no es costo)')}</span>}
                     </TableCell>
                     <TableCell className="text-right">{count(s.count)}</TableCell>
-                    <TableCell className={`text-right ${s.amount < 0 ? 'text-green-700' : tone(s.amount)}`}>
+                    <TableCell className={`text-right ${s.amount < 0 ? 'text-green-700 dark:text-green-300' : tone(s.amount)}`}>
                       {money(s.amount)}
                     </TableCell>
                   </TableRow>

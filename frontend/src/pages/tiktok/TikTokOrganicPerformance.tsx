@@ -57,7 +57,7 @@ function ViralList({ viral, onSelect }: { viral: OrganicPerformance['viral']; on
                   {t('{{count}} vistas = {{toFixed}}× la mediana · engagement {{pct}} · {{clock}}', { count: count(v.views), toFixed: v.times_median.toFixed(1), pct: pct(v.engagement), clock: clock(v.duration_seconds) })}
                 </span>
               </span>
-              <span className="shrink-0 rounded bg-pink-100 px-2 py-0.5 text-xs font-medium text-pink-800">{v.times_median.toFixed(1)}×</span>
+              <span className="shrink-0 rounded bg-pink-100 dark:bg-pink-950 px-2 py-0.5 text-xs font-medium text-pink-800 dark:text-pink-300">{v.times_median.toFixed(1)}×</span>
             </button>
           </li>
         ))}

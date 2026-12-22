@@ -146,7 +146,7 @@ export function WaterfallPlus({ current, previous }: { current: Totals | null; p
           {steps
             .filter((s) => s.change != null && s.key !== 'gross_sales')
             .map((s) => (
-              <span key={s.key} className={s.good ? 'text-green-700' : 'text-red-700'}>
+              <span key={s.key} className={s.good ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
                 {t(s.label)}: {(s.change ?? 0) > 0 ? '▲' : '▼'} {(Math.abs(s.change ?? 0) * 100).toFixed(0)}%
               </span>
             ))}

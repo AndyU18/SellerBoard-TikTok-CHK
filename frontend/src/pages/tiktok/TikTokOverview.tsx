@@ -33,9 +33,9 @@ const ACTION_TAB: Record<string, TikTokTab> = {
 
 const TONE_CLASS: Record<Tone, string> = {
   plain: '',
-  good: 'text-emerald-600',
-  warn: 'text-amber-600',
-  bad: 'text-red-600',
+  good: 'text-emerald-600 dark:text-emerald-400',
+  warn: 'text-amber-600 dark:text-amber-400',
+  bad: 'text-red-600 dark:text-red-400',
 }
 
 /** Por semana o mes, ventas y utilidad se suman. */
@@ -84,7 +84,7 @@ function OpenTabButton({ tab, label, onOpenTab }: { tab: TikTokTab; label: strin
     <button
       type="button"
       onClick={() => onOpenTab(tab)}
-      className="rounded border px-2 py-1 text-xs hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+      className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
     >
       {label}
     </button>

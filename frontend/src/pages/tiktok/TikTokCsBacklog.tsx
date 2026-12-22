@@ -51,14 +51,14 @@ function DoNow({ rows }: { rows: CsConversation[] }) {
           href={SELLER_CENTER_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1 rounded border px-3 py-1.5 text-sm hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+          className="flex items-center gap-1 rounded border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
         >
           {t('Abrir en TikTok Shop (seller-us.tiktok.com)')} <ExternalLink className="size-3.5" aria-hidden />
         </a>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-sm text-green-700">{t('No hay conversaciones esperando al vendedor.')}</p>
+          <p className="text-sm text-green-700 dark:text-green-300">{t('No hay conversaciones esperando al vendedor.')}</p>
         ) : (
           <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((c, i) => (
@@ -88,8 +88,8 @@ function AgentsCard({ loading, error, agents }: { loading: boolean; error: strin
       </CardHeader>
       <CardContent className="space-y-1 text-sm">
         <ErrorAlert message={error} />
-        <div className={`text-lg font-semibold ${agents?.status === 'accepting_chats' ? 'text-green-700' : agents?.status === 'not_accepting_chats' ? 'text-red-700' : ''}`}>{status}</div>
-        {agents?.status === 'not_accepting_chats' && <p className="text-xs text-red-700">{t('TikTok no asigna chats nuevos a los agentes: revisa su configuración en el panel de TikTok Shop.')}</p>}
+        <div className={`text-lg font-semibold ${agents?.status === 'accepting_chats' ? 'text-green-700 dark:text-green-300' : agents?.status === 'not_accepting_chats' ? 'text-red-700 dark:text-red-300' : ''}`}>{status}</div>
+        {agents?.status === 'not_accepting_chats' && <p className="text-xs text-red-700 dark:text-red-300">{t('TikTok no asigna chats nuevos a los agentes: revisa su configuración en el panel de TikTok Shop.')}</p>}
         {official && official.days_with_data > 0 && (
           <p className="text-muted-foreground text-xs">{t('Últimos 7 días (TikTok): {{count}} sesiones · respuesta {{pctText}} en {{durationText}} · satisfacción {{pctText2}}', { count: count(official.sessions), pctText: pctText(official.response_percentage), durationText: durationText(official.response_seconds), pctText2: pctText(official.satisfaction_percentage) })}
           </p>
@@ -124,7 +124,7 @@ export function TikTokCsBacklog() {
       {report && (
         <>
           <section aria-label={t('Indicadores')} className="grid gap-3 sm:grid-cols-2">
-            <Kpi title={t('Sin responder')} value={count(report.total)} className={report.total > 0 ? 'text-red-700' : 'text-green-700'} />
+            <Kpi title={t('Sin responder')} value={count(report.total)} className={report.total > 0 ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300'} />
             <Kpi title={t('La más antigua')} value={hoursText(report.oldest_wait_hours)} className={waitTone(report.oldest_wait_hours)} />
           </section>
 
@@ -159,7 +159,7 @@ export function TikTokCsBacklog() {
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-base">{t('Pendientes{{v}} ({{count}})', { v: bucket ? ` de ${bucket}` : '', count: count(filtered.length) })}</CardTitle>
               {bucket && (
-                <button type="button" onClick={() => setBucket(null)} className="rounded border px-3 py-1.5 text-xs hover:bg-slate-100">
+                <button type="button" onClick={() => setBucket(null)} className="rounded border px-3 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
                   {t('Quitar filtro')}
                 </button>
               )}

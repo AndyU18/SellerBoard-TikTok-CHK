@@ -135,7 +135,7 @@ export function WalmartOpenOrders() {
           type="button"
           onClick={() => setReloads((n) => n + 1)}
           disabled={data.loading}
-          className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none disabled:opacity-50"
+          className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${data.loading ? 'animate-spin' : ''}`} aria-hidden /> {t('Actualizar')}
         </button>
@@ -161,13 +161,13 @@ export function WalmartOpenOrders() {
                 <Kpi
                   title={t('Vencidos')}
                   value={count(s.overdue)}
-                  className={s.overdue > 0 ? 'text-red-600' : ''}
+                  className={s.overdue > 0 ? 'text-red-600 dark:text-red-400' : ''}
                   hint={t('{{money}} en ventas', { money: money(s.sales_overdue) })}
                 />
                 <Kpi
                   title={t('Por vencer en {{due_soon_window_hours}} h', { due_soon_window_hours: s.due_soon_window_hours })}
                   value={count(s.due_soon)}
-                  className={s.due_soon > 0 ? 'text-amber-600' : ''}
+                  className={s.due_soon > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
                   hint={t('{{money}} en ventas', { money: money(s.sales_due_soon) })}
                 />
                 <Kpi title={t('Ventas en riesgo')} value={money(atRisk)} hint={t('Vencidos más por vencer')} />
@@ -249,7 +249,7 @@ export function WalmartOpenOrders() {
                     <button
                       type="button"
                       onClick={() => setShown((n) => n + PAGE_ROWS)}
-                      className="rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100"
+                      className="rounded-md border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
                     >{t('Mostrar más ({{v}} restantes)', { v: rows.length - shown })}</button>
                   )}
                 </CardContent>

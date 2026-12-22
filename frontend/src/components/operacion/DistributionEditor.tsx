@@ -90,7 +90,7 @@ export function DistributionEditor({
           </div>
           <div>
             <div className="text-muted-foreground text-xs">{over ? t('Te pasas de la bodega por') : t('Sin asignar')}</div>
-            <div className={`text-xl font-semibold ${over ? 'text-red-600' : ''}`}>{count(Math.abs(left))}</div>
+            <div className={`text-xl font-semibold ${over ? 'text-red-600 dark:text-red-400' : ''}`}>{count(Math.abs(left))}</div>
           </div>
         </div>
         {over && <Callout tone="warning">{t('El plan manda más unidades de las que hay en bodega. Puedes guardarlo, pero no se podrá cumplir completo.')}</Callout>}

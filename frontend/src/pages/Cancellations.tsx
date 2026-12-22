@@ -29,7 +29,7 @@ const causeLabel = (c: CancelCause) =>
   })[c]
 
 function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: string; tone?: 'good' | 'bad' | 'plain'; hint?: string }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -145,7 +145,7 @@ export function Cancellations() {
                     <span className="inline-flex items-center gap-1.5">
                       <span className="size-2 rounded-full" style={{ background: CAUSE_COLOR[r.cause] }} />
                       {causeLabel(r.cause)}
-                      {r.avoidable && <span className="rounded-full bg-red-100 px-1.5 text-[10px] font-medium text-red-800">{t('Evitable')}</span>}
+                      {r.avoidable && <span className="rounded-full bg-red-100 dark:bg-red-950 px-1.5 text-[10px] font-medium text-red-800 dark:text-red-300">{t('Evitable')}</span>}
                     </span>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{r.by ?? '—'}</TableCell>
@@ -184,7 +184,7 @@ export function Cancellations() {
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(s.amount)}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {s.stock_now == null ? '—' : count(s.stock_now)}
-                    {s.restock && <span className="ml-1.5 rounded-full bg-red-100 px-1.5 text-[10px] font-medium text-red-800">{t('Reponer')}</span>}
+                    {s.restock && <span className="ml-1.5 rounded-full bg-red-100 dark:bg-red-950 px-1.5 text-[10px] font-medium text-red-800 dark:text-red-300">{t('Reponer')}</span>}
                   </TableCell>
                 </TableRow>
               ))}

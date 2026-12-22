@@ -172,7 +172,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 /** Indicador con ayuda en contexto: el "?" abre una explicación corta de qué mide y cómo leerlo. */
 function Kpi({ title, value, hint, tone, help }: { title: string; value: string; hint?: string; tone?: 'good' | 'warn' | 'bad'; help?: string }) {
   const [open, setOpen] = useState(false)
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'warn' ? 'text-amber-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'warn' ? 'text-amber-600 dark:text-amber-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground flex items-start justify-between gap-1 text-[11px] font-semibold tracking-wide uppercase">
@@ -856,17 +856,17 @@ export function InventorySimulator() {
                         <TableRow key={x.units} className={x.current ? 'bg-blue-50 font-medium dark:bg-slate-800' : ''}>
                           <TableCell>
                             {count(x.units)}
-                            {x.current && <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">{t('Tu lote')}</span>}
-                            {x.units === d.best.max_profit_units && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">{t('Máx. utilidad')}</span>}
+                            {x.current && <span className="ml-2 rounded bg-blue-100 dark:bg-blue-950 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800 dark:text-blue-300">{t('Tu lote')}</span>}
+                            {x.units === d.best.max_profit_units && <span className="ml-2 rounded bg-emerald-100 dark:bg-emerald-950 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">{t('Máx. utilidad')}</span>}
                             {x.units === d.best.safe_units && (
-                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">{t('Seguro (≥ {{p}})', { p: pct0(d.best.safe_probability) })}</span>
+                              <span className="ml-2 rounded bg-amber-100 dark:bg-amber-950 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">{t('Seguro (≥ {{p}})', { p: pct0(d.best.safe_probability) })}</span>
                             )}
                           </TableCell>
                           <TableCell className="text-right tabular-nums">{pct0(x.p_sold_deadline)}</TableCell>
                           <TableCell className="text-right">{day(x.sellout_p50)}</TableCell>
                           <TableCell className="text-right tabular-nums">{count(Math.round(x.leftover_mean))}</TableCell>
-                          <TableCell className={`text-right tabular-nums ${x.profit_mean < 0 ? 'text-red-600' : ''}`}>{money(x.profit_mean)}</TableCell>
-                          <TableCell className={`text-right tabular-nums ${x.profit_p10 < 0 ? 'text-red-600' : ''}`}>{money(x.profit_p10)}</TableCell>
+                          <TableCell className={`text-right tabular-nums ${x.profit_mean < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(x.profit_mean)}</TableCell>
+                          <TableCell className={`text-right tabular-nums ${x.profit_p10 < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(x.profit_p10)}</TableCell>
                           <TableCell className="text-right tabular-nums">{pct0(x.p_loss)}</TableCell>
                         </TableRow>
                       ))}

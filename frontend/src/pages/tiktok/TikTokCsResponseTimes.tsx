@@ -42,7 +42,7 @@ function BestWorst({ title, rows }: { title: string; rows: SlotRow[] }) {
         <span className="text-muted-foreground">{kind}: </span>
         <strong>{t(r.label)}</strong>
         {t(' · mediana {{d}} · {{n}} respuestas', { d: durationText(r.median_seconds), n: count(r.responded) })}
-        {r.responded < MIN_SLOT_SAMPLE && <span className="text-amber-700"> {t('(muestra baja)')}</span>}
+        {r.responded < MIN_SLOT_SAMPLE && <span className="text-amber-700 dark:text-amber-300"> {t('(muestra baja)')}</span>}
       </li>
     ) : null
   return (
@@ -59,7 +59,7 @@ function BestWorst({ title, rows }: { title: string; rows: SlotRow[] }) {
         ) : (
           <p className="text-muted-foreground">{t('Aún no hay respuestas para comparar franjas.')}</p>
         )}
-        {low && <p className="text-xs text-amber-800">{t('Menos de {{MIN_SLOT_SAMPLE}} respuestas en alguna franja: tómalo como una pista, no como una conclusión.', { MIN_SLOT_SAMPLE })}</p>}
+        {low && <p className="text-xs text-amber-800 dark:text-amber-300">{t('Menos de {{MIN_SLOT_SAMPLE}} respuestas en alguna franja: tómalo como una pista, no como una conclusión.', { MIN_SLOT_SAMPLE })}</p>}
       </CardContent>
     </Card>
   )

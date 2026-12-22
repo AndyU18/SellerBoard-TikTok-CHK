@@ -63,7 +63,7 @@ export function CopyId({ id }: { id: string }) {
       className="flex items-center gap-1 rounded font-mono text-xs hover:underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
     >
       {shortId(id)}
-      {copied ? <Check className="size-3 text-green-700" aria-hidden /> : <Copy className="text-muted-foreground size-3" aria-hidden />}
+      {copied ? <Check className="size-3 text-green-700 dark:text-green-300" aria-hidden /> : <Copy className="text-muted-foreground size-3" aria-hidden />}
       {copied && <span className="sr-only">{t('Copiado')}</span>}
     </button>
   )

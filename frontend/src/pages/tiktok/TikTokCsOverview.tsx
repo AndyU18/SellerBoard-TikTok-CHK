@@ -98,7 +98,7 @@ function OfficialMetrics({ official }: { official: CsOfficialTotals }) {
 
 function AgentCard({ agents, loading }: { agents: CsAgents | null; loading: boolean }) {
   const value = !agents ? (loading ? t('Cargando…') : NO_VALUE) : agents.status === 'accepting_chats' ? t('Aceptan chats') : agents.status === 'not_accepting_chats' ? t('No aceptan chats') : t('Sin información')
-  const tone = agents?.status === 'accepting_chats' ? 'text-green-700' : agents?.status === 'not_accepting_chats' ? 'text-red-700' : ''
+  const tone = agents?.status === 'accepting_chats' ? 'text-green-700 dark:text-green-300' : agents?.status === 'not_accepting_chats' ? 'text-red-700 dark:text-red-300' : ''
   return (
     <Kpi
       title={t('Estado de los agentes')}
@@ -148,7 +148,7 @@ function Shortcuts({ onOpenTab }: { onOpenTab?: (id: CsTabId) => void }) {
           key={s.id}
           type="button"
           onClick={() => onOpenTab?.(s.id)}
-          className="rounded-lg border p-4 text-left hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+          className="rounded-lg border p-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
         >
           <div className="font-medium">{t(s.title)} →</div>
           <div className="text-muted-foreground text-xs">{t(s.description)}</div>

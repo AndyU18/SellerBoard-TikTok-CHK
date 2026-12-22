@@ -5,11 +5,11 @@ import type { OrderDriverKey, OrderProfitRow } from '@/lib/orderProfit'
 import { t } from '@/i18n'
 
 const DRIVER_STYLE: Record<OrderDriverKey, string> = {
-  cogs: 'bg-amber-100 text-amber-800',
-  fees: 'bg-violet-100 text-violet-800',
-  shipping: 'bg-blue-100 text-blue-800',
-  refunds: 'bg-red-100 text-red-800',
-  promo: 'bg-pink-100 text-pink-800',
+  cogs: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  fees: 'bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-300',
+  shipping: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300',
+  refunds: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  promo: 'bg-pink-100 dark:bg-pink-950 text-pink-800 dark:text-pink-300',
 }
 
 const COLUMN_COUNT = 12
@@ -64,7 +64,7 @@ export function OrderProfitTable({
             </TableCell>
             <TableCell className={num}>{money(r.refunds)}</TableCell>
             <TableCell className={num}>{money(r.cogs)}</TableCell>
-            <TableCell className={`${num} font-semibold ${r.profit < 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+            <TableCell className={`${num} font-semibold ${r.profit < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {money(r.profit)}
             </TableCell>
             <TableCell className="text-right tabular-nums">{pct1(r.margin)}</TableCell>

@@ -455,7 +455,7 @@ export function AdsAutomation({ ctx }: { ctx: AdsContext }) {
               <div className="font-medium">{t('Resultado: {{length}} aplicado(s), {{length2}} omitido(s), {{length3}} con error', { length: results.filter((r) => r.status === 'applied').length, length2: results.filter((r) => r.status === 'skipped').length, length3: results.filter((r) => r.status === 'failed').length })}</div>
               <ul className="list-disc pl-5">
                 {results.map((r) => (
-                  <li key={keyOf(r)} className={r.status === 'failed' ? 'text-red-700' : ''}>
+                  <li key={keyOf(r)} className={r.status === 'failed' ? 'text-red-700 dark:text-red-300' : ''}>
                     {r.entity_id}: {r.status === 'applied' ? 'aplicado' : r.message}
                   </li>
                 ))}

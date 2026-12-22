@@ -132,7 +132,7 @@ function SkuTable({ rows }: { rows: ContentSkuRow[] }) {
             <TableCell className="text-right font-medium tabular-nums">{money(r.sales)}</TableCell>
             <TableCell className="text-right tabular-nums">{count(r.contents)}</TableCell>
             <TableCell className="text-right tabular-nums">{count(r.creators)}</TableCell>
-            <TableCell className={`text-right tabular-nums ${(r.top_content_share ?? 0) >= 0.6 && r.contents > 1 ? 'font-medium text-amber-700' : ''}`}>{pct0(r.top_content_share)}</TableCell>
+            <TableCell className={`text-right tabular-nums ${(r.top_content_share ?? 0) >= 0.6 && r.contents > 1 ? 'font-medium text-amber-700 dark:text-amber-300' : ''}`}>{pct0(r.top_content_share)}</TableCell>
             <TableCell className="text-right tabular-nums">{days1(r.median_lag_days)}</TableCell>
           </TableRow>
         ))}
@@ -213,7 +213,7 @@ export function ContentSales() {
         <Kpi title={t('Ventas por contenido de creadores')} value={s ? money(s.sales) : placeholder} hint={s ? t('{{units}} unidades en {{contents}} contenidos', { units: count(s.units), contents: count(s.contents) }) : undefined} />
         <Kpi title={t('GMV que viene de video y LIVE')} value={report ? pct0(report.sources.shares.video + report.sources.shares.live) : placeholder} hint={t('De toda la tienda, contenido propio incluido')} />
         <Kpi title={t('Desfase típico de un video')} value={s ? days1(s.median_lag_video) : placeholder} hint={t('Días entre publicar y la mitad de las unidades')} />
-        <Kpi title={t('Peso del 10 % mejor')} value={s ? pct0(s.top_share) : placeholder} hint={s ? t('{{n}} contenidos concentran esa parte de las ventas', { n: s.top_n }) : undefined} className={s?.top_share != null && s.top_share >= 0.5 ? 'text-amber-600' : ''} />
+        <Kpi title={t('Peso del 10 % mejor')} value={s ? pct0(s.top_share) : placeholder} hint={s ? t('{{n}} contenidos concentran esa parte de las ventas', { n: s.top_n }) : undefined} className={s?.top_share != null && s.top_share >= 0.5 ? 'text-amber-600 dark:text-amber-400' : ''} />
       </section>
 
       {loading && <EmptyChart>{t('Cargando…')}</EmptyChart>}

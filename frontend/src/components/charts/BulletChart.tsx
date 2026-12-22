@@ -9,10 +9,10 @@ import { t } from '@/i18n'
 export type BulletStatus = 'on_track' | 'at_risk' | 'behind' | 'no_target'
 
 const STATUS: Record<BulletStatus, { label: string; className: string }> = {
-  on_track: { label: t('En camino'), className: 'bg-green-100 text-green-800' },
-  at_risk: { label: t('En riesgo'), className: 'bg-amber-100 text-amber-800' },
-  behind: { label: t('Atrasada'), className: 'bg-red-100 text-red-800' },
-  no_target: { label: t('Sin meta'), className: 'bg-slate-100 text-slate-700' },
+  on_track: { label: t('En camino'), className: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300' },
+  at_risk: { label: t('En riesgo'), className: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+  behind: { label: t('Atrasada'), className: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
+  no_target: { label: t('Sin meta'), className: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' },
 }
 
 export function BulletChart({

@@ -105,7 +105,7 @@ export function TikTokSkuPerformance() {
             <Kpi title={t('SKU con ventas')} value={count(s.skus)} />
             <Kpi title="GMV" value={money(s.gmv)} />
             <Kpi title={t('Unidades')} value={count(s.units_sold)} />
-            <Kpi title={t('Sin SKU maestro')} value={count(s.unlinked)} hint={t('sin utilidad real calculable')} className={s.unlinked > 0 ? 'text-amber-600' : ''} />
+            <Kpi title={t('Sin SKU maestro')} value={count(s.unlinked)} hint={t('sin utilidad real calculable')} className={s.unlinked > 0 ? 'text-amber-600 dark:text-amber-400' : ''} />
           </div>
 
           {s.unlinked > 0 && (
@@ -165,7 +165,7 @@ export function TikTokSkuPerformance() {
                     </TableRow>
                   )}
                   {rows.map((r) => (
-                    <TableRow key={r.sku_id} className={r.linked_to_master ? '' : 'bg-amber-50'}>
+                    <TableRow key={r.sku_id} className={r.linked_to_master ? '' : 'bg-amber-50 dark:bg-amber-950/60'}>
                       <TableCell className="font-mono text-xs">{skuName(r)}</TableCell>
                       <TableCell>{clip(r.title, 40)}</TableCell>
                       <TableCell>
@@ -175,13 +175,13 @@ export function TikTokSkuPerformance() {
                             {r.master_name && <div className="text-muted-foreground text-xs">{clip(r.master_name, 30)}</div>}
                           </>
                         ) : (
-                          <span className="text-amber-700 text-xs">{t('Sin vincular')}</span>
+                          <span className="text-amber-700 dark:text-amber-300 text-xs">{t('Sin vincular')}</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-medium">{money(r.gmv)}</TableCell>
                       <TableCell className="text-right">{count(r.orders)}</TableCell>
                       <TableCell className="text-right">{count(r.units_sold)}</TableCell>
-                      <TableCell className={`text-right ${r.profit != null && r.profit < 0 ? 'text-red-600' : ''}`}>{r.profit == null ? NO_VALUE : money(r.profit)}</TableCell>
+                      <TableCell className={`text-right ${r.profit != null && r.profit < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{r.profit == null ? NO_VALUE : money(r.profit)}</TableCell>
                       <TableCell className="text-right">{r.profit_per_unit == null ? NO_VALUE : money(r.profit_per_unit)}</TableCell>
                       <TableCell className={`text-right ${marginClass(r.margin)}`}>{pct1(r.margin)}</TableCell>
                     </TableRow>

@@ -92,7 +92,7 @@ export function ChartCard({
         </div>
         <div className="flex items-center gap-1">
           {actions}
-          <button type="button" onClick={png} title={t('Descargar imagen')} aria-label={t('Descargar imagen')} className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100">
+          <button type="button" onClick={png} title={t('Descargar imagen')} aria-label={t('Descargar imagen')} className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800">
             <ImageIcon className="size-4" />
           </button>
           {csv && csv.length > 0 && (
@@ -101,7 +101,7 @@ export function ChartCard({
               onClick={() => save(new Blob(['﻿' + toCsv(csv)], { type: 'text/csv;charset=utf-8' }), `${base}.csv`)}
               title={t('Descargar datos (CSV)')}
               aria-label={t('Descargar datos CSV')}
-              className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100"
+              className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Download className="size-4" />
             </button>

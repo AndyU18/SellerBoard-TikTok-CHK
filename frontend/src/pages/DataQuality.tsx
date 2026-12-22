@@ -20,7 +20,7 @@ const SEVERITY: Record<QualitySeverity, { label: string; pill: string; border: s
 }
 
 const scoreColor = (score: number) =>
-  score >= 90 ? 'text-green-600' : score >= 70 ? 'text-amber-600' : 'text-red-600'
+  score >= 90 ? 'text-green-600 dark:text-green-400' : score >= 70 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'
 
 const PENALTY: Record<QualitySeverity, number> = { critical: 20, warning: 8, info: 2, ok: 0 }
 

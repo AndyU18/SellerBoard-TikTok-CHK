@@ -59,7 +59,7 @@ function ScoreBreakdown({ p, formula, constants }: { p: CreatorOpportunity; form
           <p className="text-muted-foreground mt-1">{t('Palabras clave: {{join}}', { join: keywords.join(', ') })}</p>
         </details>
       )}
-      {p.suspect && <p className="text-xs text-red-700">{t('Un producto con datos sospechosos puntúa 0 por regla.')}</p>}
+      {p.suspect && <p className="text-xs text-red-700 dark:text-red-300">{t('Un producto con datos sospechosos puntúa 0 por regla.')}</p>}
     </section>
   )
 }
@@ -115,7 +115,7 @@ export function CreatorProductPanel({ p, formula, constants, onClose }: { p: Cre
         <CatalogRelationBlock p={p} />
       </section>
       {link ? (
-        <a href={link} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md border px-3 py-2 text-sm font-medium hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
+        <a href={link} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md border px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
           {t('Ver producto en TikTok (se abre en otra pestaña)')}
         </a>
       ) : (

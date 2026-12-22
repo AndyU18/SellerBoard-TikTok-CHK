@@ -135,7 +135,7 @@ function PromotionsTable({ rows, selectedId, onSelect }: { rows: PromoActivity[]
                   <TableCell className="text-right whitespace-nowrap">
                     {a.roi ? `${a.roi.units_per_day_before.toFixed(2)} → ${a.roi.units_per_day_during.toFixed(2)}` : NO_VALUE}
                   </TableCell>
-                  <TableCell className={`text-right font-medium ${up == null ? '' : up >= 0 ? 'text-green-700' : 'text-red-700'}`}>{pct1(up)}</TableCell>
+                  <TableCell className={`text-right font-medium ${up == null ? '' : up >= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>{pct1(up)}</TableCell>
                 </TableRow>
               )
             })}
@@ -214,7 +214,7 @@ export function TikTokPromotions() {
           title={t('ROI promedio')}
           value={report ? pct1(avgRoi) : placeholder}
           hint={report ? t('Aumento promedio de unidades por día') : undefined}
-          className={avgRoi == null ? '' : avgRoi >= 0 ? 'text-green-700' : 'text-red-700'}
+          className={avgRoi == null ? '' : avgRoi >= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}
         />
       </section>
 

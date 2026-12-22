@@ -43,7 +43,7 @@ function ConfirmMerge({
   }
 
   return (
-    <div role="alertdialog" aria-label={t('Confirmar fusión')} className="space-y-3 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+    <div role="alertdialog" aria-label={t('Confirmar fusión')} className="space-y-3 rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-4 text-sm text-red-900 dark:text-red-300">
       <p className="font-semibold">
         {t('¿Fusionar {{source}} dentro de {{target}}?', { source: pending.source, target: pending.target })}
       </p>
@@ -176,7 +176,7 @@ function ManualMerge({ onMerge }: { onMerge: (p: Pending) => void }) {
             {t('Fusionar…')}
           </Button>
         </div>
-        {problem && <p className="text-sm text-red-700">{problem}</p>}
+        {problem && <p className="text-sm text-red-700 dark:text-red-300">{problem}</p>}
       </CardContent>
     </Card>
   )

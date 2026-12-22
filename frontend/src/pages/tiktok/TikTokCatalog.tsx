@@ -124,7 +124,7 @@ function GalleryCard({ p, onOpen }: { p: CatalogProduct; onOpen: (p: CatalogProd
       <button
         type="button"
         onClick={() => onOpen(p)}
-        className={`flex h-full w-full flex-col gap-2 rounded-lg border p-2 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none ${p.problem ? 'border-red-300 bg-red-50/40' : ''}`}
+        className={`flex h-full w-full flex-col gap-2 rounded-lg border p-2 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none ${p.problem ? 'border-red-300 dark:border-red-800 bg-red-50/40' : ''}`}
       >
         <ProductImage src={p.image_url ?? p.thumb_url} title={p.title} className="aspect-square w-full" />
         <span className="line-clamp-2 text-sm font-medium">{p.title ?? p.product_id}</span>
@@ -140,10 +140,10 @@ function GalleryCard({ p, onOpen }: { p: CatalogProduct; onOpen: (p: CatalogProd
 function ProblemBlock({ rows, total, days, onOpen }: { rows: CatalogProduct[]; total: number; days: number; onOpen: (p: CatalogProduct) => void }) {
   if (rows.length === 0) return null
   return (
-    <Card className="border-red-300 bg-red-50/50">
+    <Card className="border-red-300 dark:border-red-800 bg-red-50/50">
       <CardHeader>
-        <CardTitle className="text-red-800">{t('Productos con problemas ({{count}})', { count: count(rows.length) })}</CardTitle>
-        <p className="text-sm text-red-800">
+        <CardTitle className="text-red-800 dark:text-red-300">{t('Productos con problemas ({{count}})', { count: count(rows.length) })}</CardTitle>
+        <p className="text-sm text-red-800 dark:text-red-300">
           {t('Rechazados en la auditoría o no activos. Ventas liquidadas que se pierden en {{days}} días: {{total}}.', { days, total: money(total) })}
         </p>
       </CardHeader>
@@ -154,14 +154,14 @@ function ProblemBlock({ rows, total, days, onOpen }: { rows: CatalogProduct[]; t
               <button
                 type="button"
                 onClick={() => onOpen(p)}
-                className="flex w-full items-center gap-3 rounded-md border bg-white p-2 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+                className="flex w-full items-center gap-3 rounded-md border bg-white dark:bg-slate-900 p-2 text-left hover:shadow-md focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
               >
                 <ProductImage src={p.thumb_url ?? p.image_url} title={p.title} className="size-12" />
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="block truncate text-sm font-medium">{p.title ?? p.product_id}</span>
                   <ProductBadges p={p} />
                 </span>
-                <span className="text-right text-sm font-semibold tabular-nums text-red-700">{money(p.settled_sales)}</span>
+                <span className="text-right text-sm font-semibold tabular-nums text-red-700 dark:text-red-300">{money(p.settled_sales)}</span>
               </button>
             </li>
           ))}
@@ -271,9 +271,9 @@ export function TikTokCatalog() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi title={t('Productos')} value={count(s.products)} />
-            <Kpi title={t('Con problemas')} value={count(s.problems)} hint={t('rechazados o no activos')} className={s.problems > 0 ? 'text-red-600' : ''} />
-            <Kpi title={t('Ventas que se pierden')} value={money(s.problem_settled_sales)} hint={t('liquidadas en {{sales_days}} días', { sales_days: s.sales_days })} className={s.problem_settled_sales > 0 ? 'text-red-600' : ''} />
-            <Kpi title={t('Sin imagen')} value={count(s.without_image)} className={s.without_image > 0 ? 'text-amber-600' : ''} />
+            <Kpi title={t('Con problemas')} value={count(s.problems)} hint={t('rechazados o no activos')} className={s.problems > 0 ? 'text-red-600 dark:text-red-400' : ''} />
+            <Kpi title={t('Ventas que se pierden')} value={money(s.problem_settled_sales)} hint={t('liquidadas en {{sales_days}} días', { sales_days: s.sales_days })} className={s.problem_settled_sales > 0 ? 'text-red-600 dark:text-red-400' : ''} />
+            <Kpi title={t('Sin imagen')} value={count(s.without_image)} className={s.without_image > 0 ? 'text-amber-600 dark:text-amber-400' : ''} />
           </div>
 
           <ProblemBlock rows={d.problem_products} total={s.problem_settled_sales} days={s.sales_days} onOpen={open} />
@@ -328,7 +328,7 @@ export function TikTokCatalog() {
                       setFilters(NO_FILTERS)
                       setSearch('')
                     }}
-                    className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100"
+                    className="text-muted-foreground hover:text-foreground rounded border px-2 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     {t('Limpiar filtros')}
                   </button>
@@ -364,7 +364,7 @@ export function TikTokCatalog() {
                         const audit = badgeOf(AUDIT_BADGE, p.audit_status)
                         const quality = badgeOf(QUALITY_BADGE, p.listing_quality_tier)
                         return (
-                          <TableRow key={p.product_id} className={p.problem ? 'bg-red-50' : ''}>
+                          <TableRow key={p.product_id} className={p.problem ? 'bg-red-50 dark:bg-red-950/60' : ''}>
                             <TableCell>
                               <button type="button" onClick={() => open(p)} className="flex items-center gap-2 text-left hover:underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
                                 <ProductImage src={p.thumb_url ?? p.image_url} title={p.title} className="size-10" />

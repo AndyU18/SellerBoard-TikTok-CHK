@@ -87,7 +87,7 @@ export function PeriodControls({
           {t('Restablecer')}
         </button>
       )}
-      {invalid && <span className="text-red-700">{t('La fecha inicial es posterior a la final.')}</span>}
+      {invalid && <span className="text-red-700 dark:text-red-300">{t('La fecha inicial es posterior a la final.')}</span>}
     </div>
   )
 }

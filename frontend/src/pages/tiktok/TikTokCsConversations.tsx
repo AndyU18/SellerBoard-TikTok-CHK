@@ -107,7 +107,7 @@ function FilterSelect<T extends string>({
 }
 
 function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
-  const button = 'rounded border px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-40'
+  const button = 'rounded border px-3 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40'
   return (
     <nav aria-label={t('Paginación')} className="mt-3 flex items-center justify-end gap-3 text-sm">
       <button type="button" className={button} disabled={page === 0} onClick={() => onPage(page - 1)}>

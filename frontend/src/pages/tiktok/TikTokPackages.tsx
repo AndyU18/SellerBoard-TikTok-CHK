@@ -81,8 +81,8 @@ function FeaturedStuck({ rows, stuckDays }: { rows: StuckPackage[]; stuckDays: n
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {rows.slice(0, FEATURED_STUCK).map((p) => (
-              <li key={p.package_id} className="rounded-md border border-red-200 bg-red-50 p-3 text-sm">
-                <div className="font-medium text-red-800">{t('{{daysText}} sin movimiento', { daysText: daysText(p.days_without_movement) })}</div>
+              <li key={p.package_id} className="rounded-md border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm">
+                <div className="font-medium text-red-800 dark:text-red-300">{t('{{daysText}} sin movimiento', { daysText: daysText(p.days_without_movement) })}</div>
                 <div className="truncate" title={trackingOf(p)}>{t('Rastreo: {{trackingOf}}', { trackingOf: trackingOf(p) })}
                 </div>
                 <div className="text-muted-foreground text-xs">
@@ -140,7 +140,7 @@ function PackagesTable({ rows }: { rows: StuckPackage[] }) {
                 <TableCell className="text-right">{count(p.order_count)}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">{shortDate(p.created_at)}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">{shortDateTime(p.last_movement)}</TableCell>
-                <TableCell className="text-right font-medium text-red-700">{daysText(p.days_without_movement)}</TableCell>
+                <TableCell className="text-right font-medium text-red-700 dark:text-red-300">{daysText(p.days_without_movement)}</TableCell>
               </TableRow>
             ))}
             {shown.length === 0 && (
@@ -207,7 +207,7 @@ export function TikTokPackages() {
           title={t('Atascados')}
           value={summary ? count(summary.stuck) : placeholder}
           hint={summary ? t('Más de {{stuck_days}} días sin movimiento', { stuck_days: summary.stuck_days }) : undefined}
-          className={summary && summary.stuck > 0 ? 'text-red-700' : ''}
+          className={summary && summary.stuck > 0 ? 'text-red-700 dark:text-red-300' : ''}
         />
       </section>
 

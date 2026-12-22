@@ -141,7 +141,7 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
             aria-label={t('Página anterior')}
-            className="rounded border p-1.5 hover:bg-slate-100 disabled:opacity-40"
+            className="rounded border p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -150,7 +150,7 @@ export function OrderLinesTable({ filters, tabs }: { filters: Filters; tabs: Rea
             disabled={page + 1 >= pages}
             onClick={() => setPage(page + 1)}
             aria-label={t('Página siguiente')}
-            className="rounded border p-1.5 hover:bg-slate-100 disabled:opacity-40"
+            className="rounded border p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
           >
             <ChevronRight className="size-4" />
           </button>

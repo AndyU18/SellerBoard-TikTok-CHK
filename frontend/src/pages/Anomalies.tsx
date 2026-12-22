@@ -180,8 +180,8 @@ export function Anomalies() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi title={t('Desvíos detectados')} value={s ? count(s.anomalies) : placeholder} hint={t('Métrica por día fuera de lo normal')} />
-        <Kpi title={t('Críticos')} value={s ? count(s.critical) : placeholder} hint={t('Muy lejos de lo esperado')} className={s && s.critical > 0 ? 'text-red-600' : ''} />
-        <Kpi title={t('Desfavorables')} value={s ? count(s.bad) : placeholder} hint={t('Menos ventas, más costos o más reembolsos')} className={s && s.bad > 0 ? 'text-amber-600' : ''} />
+        <Kpi title={t('Críticos')} value={s ? count(s.critical) : placeholder} hint={t('Muy lejos de lo esperado')} className={s && s.critical > 0 ? 'text-red-600 dark:text-red-400' : ''} />
+        <Kpi title={t('Desfavorables')} value={s ? count(s.bad) : placeholder} hint={t('Menos ventas, más costos o más reembolsos')} className={s && s.bad > 0 ? 'text-amber-600 dark:text-amber-400' : ''} />
         <Kpi title={t('SKU con costo distinto')} value={s ? count(s.cost_drift) : placeholder} hint={t('Costo unitario de los últimos 14 días vs el anterior')} />
       </div>
 
@@ -301,7 +301,7 @@ export function Anomalies() {
                   <TableCell className="font-medium">{d.sku}</TableCell>
                   <TableCell className="text-right tabular-nums">{money(d.before)}</TableCell>
                   <TableCell className="text-right tabular-nums">{money(d.now)}</TableCell>
-                  <TableCell className={`text-right tabular-nums ${d.change > 0 ? 'text-red-600' : 'text-green-700'}`}>
+                  <TableCell className={`text-right tabular-nums ${d.change > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-300'}`}>
                     {`${d.change > 0 ? '+' : ''}${(d.change * 100).toFixed(0)} %`}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{count(d.units)}</TableCell>

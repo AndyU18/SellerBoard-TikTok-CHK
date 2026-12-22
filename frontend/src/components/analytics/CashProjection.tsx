@@ -65,7 +65,7 @@ export function CashProjection({ payoutDate }: { payoutDate?: string | null }) {
           title={t('Esperado en {{HORIZON}} días', { HORIZON })}
           value={money(sm?.expected_in_horizon ?? 0)}
           hint={t('{{money}} ya liquidado + {{money2}} por el ritmo reciente', { money: money(sm?.known_in_horizon ?? 0), money2: money(sm?.projected_in_horizon ?? 0) })}
-          className="text-green-700"
+          className="text-green-700 dark:text-green-300"
         />
         <Kpi title={t('Por cobrar hoy')} value={money(sm?.pending_total ?? 0)} hint={t('estados de cuenta en proceso')} />
         <Kpi

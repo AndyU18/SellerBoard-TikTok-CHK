@@ -122,9 +122,9 @@ export function WalmartWfs() {
           title={t('Agotados')}
           value={count(s?.out_of_stock ?? 0)}
           hint={t('{{count}} en total, contando los que no venden', { count: count(s?.out_of_stock_total ?? 0) })}
-          className={(s?.out_of_stock ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(s?.out_of_stock ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
-        <Kpi title={t('Con poco stock')} value={count(s?.low_stock ?? 0)} hint={t('menos de {{v}} días de cobertura', { v: d?.low_cover_days ?? '—' })} className={(s?.low_stock ?? 0) > 0 ? 'text-amber-600' : ''} />
+        <Kpi title={t('Con poco stock')} value={count(s?.low_stock ?? 0)} hint={t('menos de {{v}} días de cobertura', { v: d?.low_cover_days ?? '—' })} className={(s?.low_stock ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''} />
         <Kpi title={t('En tránsito / reservadas')} value={count(sum(all, (r) => r.in_transit_or_reserved))} hint={t('unidades en mano que aún no se pueden vender')} />
       </div>
 
@@ -203,7 +203,7 @@ export function WalmartWfs() {
                 </TableRow>
               )}
               {rows.map((r) => (
-                <TableRow key={`${r.sku}|${r.node ?? ''}`} className={r.status === 'out' ? 'bg-red-50' : ''}>
+                <TableRow key={`${r.sku}|${r.node ?? ''}`} className={r.status === 'out' ? 'bg-red-50 dark:bg-red-950/60' : ''}>
                   <TableCell>
                     <span className="font-mono text-xs">{r.sku}</span>
                     {r.node && <div className="text-muted-foreground text-xs">{t('Nodo {{node}}', { node: r.node })}</div>}

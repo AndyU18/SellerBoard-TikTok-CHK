@@ -63,7 +63,7 @@ function RequestsTable({ rows, selectedId, onSelect }: { rows: ReportRequest[]; 
       </TableHeader>
       <TableBody>
         {rows.map((r) => (
-          <TableRow key={r.request_id} className={selectedId === r.request_id ? 'bg-blue-50' : ''}>
+          <TableRow key={r.request_id} className={selectedId === r.request_id ? 'bg-blue-50 dark:bg-blue-950/60' : ''}>
             <TableCell>
               <div className="font-medium">{r.report_type ?? NO_VALUE}</div>
               <div className="text-muted-foreground font-mono text-xs">{r.request_id}</div>
@@ -106,10 +106,10 @@ function FillBars({ columns }: { columns: ReportColumnFill[] }) {
             <span className="truncate" title={c.name}>
               {c.name}
             </span>
-            <span className="h-2 overflow-hidden rounded bg-slate-100" aria-hidden="true">
+            <span className="h-2 overflow-hidden rounded bg-slate-100 dark:bg-slate-800" aria-hidden="true">
               <span className={`block h-full ${poor ? 'bg-red-500' : 'bg-emerald-500'}`} style={{ width: `${(pct ?? 0) * 100}%` }} />
             </span>
-            <span className={`text-right tabular-nums ${poor ? 'font-medium text-red-700' : ''}`}>{pct == null ? NO_VALUE : percent(pct)}</span>
+            <span className={`text-right tabular-nums ${poor ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{pct == null ? NO_VALUE : percent(pct)}</span>
           </li>
         )
       })}
@@ -191,7 +191,7 @@ function ReportPreviewPanel({ requestId }: { requestId: string }) {
                 title={t('Columnas incompletas')}
                 value={count(poorColumns)}
                 hint={t('Con menos de {{percent}} de filas llenas', { percent: percent(POOR_FILL) })}
-                className={poorColumns > 0 ? 'text-red-600' : ''}
+                className={poorColumns > 0 ? 'text-red-600 dark:text-red-400' : ''}
               />
             </section>
             {data.rows.length === 0 ? <EmptyChart>{t('El reporte no trae filas.')}</EmptyChart> : <PreviewTable headers={data.headers} rows={data.rows} />}

@@ -62,7 +62,7 @@ export function BreakEvenBubble({
           </button>
         ))}
         <span className="text-muted-foreground flex items-center gap-1.5">
-          <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400" />
+          <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400 dark:border-slate-500" />
           {t('Equilibrio (retorno = costo)')}
         </span>
       </div>

@@ -34,14 +34,14 @@ function Change({ row }: { row: ConceptRow }) {
   if (row.kind === 'memo') return <span className="text-muted-foreground">—</span>
   if (row.change_pct == null) {
     return row.cost > 0 && row.previous_cost === 0 ? (
-      <span className="font-medium text-red-600">{t('nuevo')}</span>
+      <span className="font-medium text-red-600 dark:text-red-400">{t('nuevo')}</span>
     ) : (
       <span className="text-muted-foreground">—</span>
     )
   }
   const up = row.change_pct > 0
   return (
-    <span className={`font-medium tabular-nums ${row.change_pct === 0 ? '' : up ? 'text-red-600' : 'text-emerald-600'}`} title={t('Contra el período anterior')}>
+    <span className={`font-medium tabular-nums ${row.change_pct === 0 ? '' : up ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`} title={t('Contra el período anterior')}>
       {up ? '▲' : row.change_pct < 0 ? '▼' : ''} {Math.abs(row.change_pct).toFixed(1)}%
     </span>
   )
@@ -116,13 +116,13 @@ export function SettlementBreakdown() {
             title={t('Comisiones')}
             value={money(sum.fees)}
             hint={sum.fees_change_pct == null ? undefined : t('{{v}}{{toFixed}}% vs período anterior', { v: sum.fees_change_pct > 0 ? '+' : '', toFixed: sum.fees_change_pct.toFixed(1) })}
-            className={sum.fees_change_pct != null && sum.fees_change_pct > 0 ? 'text-red-600' : ''}
+            className={sum.fees_change_pct != null && sum.fees_change_pct > 0 ? 'text-red-600 dark:text-red-400' : ''}
           />
           <Kpi
             title={t('% efectivo de comisión')}
             value={pctText(sum.fee_pct)}
             hint={pts == null ? undefined : `${pts > 0 ? '+' : ''}${pts.toFixed(1)} pts vs ${pctText(sum.previous_fee_pct)}`}
-            className={pts != null && pts > 0 ? 'text-red-600' : ''}
+            className={pts != null && pts > 0 ? 'text-red-600 dark:text-red-400' : ''}
           />
           <Kpi
             title={t('Concepto más grande')}

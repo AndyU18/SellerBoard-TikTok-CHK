@@ -170,7 +170,7 @@ export function AdsOverview({ ctx }: { ctx: AdsContext }) {
                         <td className={TD}>{h.module}</td>
                         <td className={TD}>
                           <Pill label={h.ok ? t('Responde') : t('Rechazado')} className={h.ok ? PILL.green : PILL.red} />
-                          {h.error && <span className="ml-2 text-red-700">{h.error}</span>}
+                          {h.error && <span className="ml-2 text-red-700 dark:text-red-300">{h.error}</span>}
                         </td>
                         <td className={TD}>{h.count ?? '—'}</td>
                       </tr>

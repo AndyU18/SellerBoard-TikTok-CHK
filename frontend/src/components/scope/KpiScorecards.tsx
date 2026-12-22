@@ -92,9 +92,9 @@ export function KpiScorecards() {
             <div key={c.key} className="rounded-lg border bg-white p-3 dark:bg-slate-900">
               <div className="text-muted-foreground flex items-center justify-between text-xs">
                 <span>{t(c.label)}</span>
-                {delta && <span className={delta.good ? 'font-medium text-green-700' : 'font-medium text-red-700'}>{t(delta.text)}</span>}
+                {delta && <span className={delta.good ? 'font-medium text-green-700 dark:text-green-300' : 'font-medium text-red-700 dark:text-red-300'}>{t(delta.text)}</span>}
               </div>
-              <div className={`text-2xl font-semibold tabular-nums ${v != null && v < 0 ? 'text-red-600' : ''}`}>{show(c.kind, v)}</div>
+              <div className={`text-2xl font-semibold tabular-nums ${v != null && v < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{show(c.kind, v)}</div>
               {d && c.kind !== 'percent' && d.per_day && <div className="text-muted-foreground text-xs">{t('{{value}} / día', { value: show(c.kind, d.per_day.current[c.key]) })}</div>}
               {goal && pct != null && (
                 <div className="mt-1" title={t('Meta del mes: {{goal}} · proyección {{projected}}', { goal: show(c.kind, goal.target), projected: show(c.kind, goal.projected) })}>

@@ -110,7 +110,7 @@ function CategoryChart({ categories, onSelect }: { categories: CategorySummary[]
   )
 }
 
-const arrow = (pct: number | null) => (pct == null || pct === 0 ? { symbol: '•', tone: 'text-muted-foreground' } : pct > 0 ? { symbol: '▲', tone: 'text-emerald-600' } : { symbol: '▼', tone: 'text-red-600' })
+const arrow = (pct: number | null) => (pct == null || pct === 0 ? { symbol: '•', tone: 'text-muted-foreground' } : pct > 0 ? { symbol: '▲', tone: 'text-emerald-600 dark:text-emerald-400' } : { symbol: '▼', tone: 'text-red-600 dark:text-red-400' })
 
 function ChangeList({ title, rows, total, format }: { title: string; rows: ChangeRow[]; total: number; format: (v: number | null) => string }) {
   return (
@@ -243,7 +243,7 @@ export function TikTokCreatorInsights({ onOpenTab }: { onOpenTab?: (tab: string)
             <Kpi title={t('Productos analizados')} value={count(s.products)} hint={t('cargados, sin datos de prueba')} />
             <Kpi title={t('Comisión promedio')} value={pct1(s.avg_commission_rate)} />
             <Kpi title={t('Nuevos esta semana')} value={count(s.new_this_week.count)} />
-            <Kpi title={t('Datos sospechosos excluidos')} value={count(s.suspect_products)} className={s.suspect_products > 0 ? 'text-red-600' : ''} />
+            <Kpi title={t('Datos sospechosos excluidos')} value={count(s.suspect_products)} className={s.suspect_products > 0 ? 'text-red-600 dark:text-red-400' : ''} />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">

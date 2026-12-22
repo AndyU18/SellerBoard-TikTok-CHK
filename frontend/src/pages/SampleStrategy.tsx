@@ -30,10 +30,10 @@ const REC_COLOR: Record<Recommendation, string> = {
   Cortar: COLOR.bad,
 }
 const REC_PILL: Record<Recommendation, string> = {
-  'Seguir enviando': 'bg-green-100 text-green-800',
-  'Enviar con tope': 'bg-blue-100 text-blue-800',
-  Pausar: 'bg-amber-100 text-amber-800',
-  Cortar: 'bg-red-100 text-red-800',
+  'Seguir enviando': 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300',
+  'Enviar con tope': 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300',
+  Pausar: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  Cortar: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
 }
 const REC_ORDER = Object.fromEntries(RECOMMENDATIONS.map((r, i) => [r, i])) as Record<Recommendation, number>
 const BUBBLE_GROUPS = Object.fromEntries(RECOMMENDATIONS.map((r) => [r, { label: t(r), color: REC_COLOR[r] }]))
@@ -74,7 +74,7 @@ const breakdownText = (r: SamplePolicyRow) =>
 function ScoreBar({ row }: { row: SamplePolicyRow }) {
   return (
     <div className="flex items-center justify-end gap-2" title={breakdownText(row)}>
-      <div className="flex h-2 w-16 overflow-hidden rounded bg-slate-100" aria-hidden="true">
+      <div className="flex h-2 w-16 overflow-hidden rounded bg-slate-100 dark:bg-slate-800" aria-hidden="true">
         {row.score_parts.map((p) => (
           <span key={p.key} style={{ width: `${(p.points / MAX_SCORE) * 100}%`, background: PART_COLOR[p.key] }} />
         ))}
@@ -102,7 +102,7 @@ function ScoreBreakdown({ row }: { row: SamplePolicyRow }) {
                   {p.points.toFixed(1)} / {p.weight}
                 </span>
               </div>
-              <div className="h-2 rounded bg-slate-100">
+              <div className="h-2 rounded bg-slate-100 dark:bg-slate-800">
                 <div className="h-2 rounded" style={{ width: `${p.value * 100}%`, background: PART_COLOR[p.key] }} />
               </div>
             </div>
@@ -263,19 +263,19 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
         <Kpi
           title={t('A pausar o cortar')}
           value={count(s?.to_pause)}
-          className={s && s.to_pause > 0 ? 'text-red-600' : ''}
+          className={s && s.to_pause > 0 ? 'text-red-600 dark:text-red-400' : ''}
           hint={s ? `${s.recommendation_counts.Pausar} pausar · ${s.recommendation_counts.Cortar} cortar` : undefined}
         />
         <Kpi
           title={t('Ahorro estimado')}
           value={money(s?.estimated_savings)}
-          className="text-green-600"
+          className="text-green-600 dark:text-green-400"
           hint={s ? t('Neto {{money}} tras la utilidad en riesgo', { money: money(s.net_benefit) }) : undefined}
         />
         <Kpi
           title={t('Falsos positivos')}
           value={count(s?.false_positives)}
-          className={s && s.false_positives > 0 ? 'text-amber-600' : ''}
+          className={s && s.false_positives > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
           hint={s ? t('{{money}} en ventas en riesgo (cota superior)', { money: money(s.lost_sales) }) : undefined}
         />
       </div>
@@ -407,7 +407,7 @@ export function SampleStrategy({ onNavigate }: { onNavigate?: (page: string) => 
                   </TableRow>
                 )}
                 {filtered.slice(0, TABLE_ROWS_SHOWN).map((r) => (
-                  <TableRow key={r.creator} onClick={() => setSelected(r.creator)} className={`cursor-pointer ${selected === r.creator ? 'bg-slate-100' : ''}`}>
+                  <TableRow key={r.creator} onClick={() => setSelected(r.creator)} className={`cursor-pointer ${selected === r.creator ? 'bg-slate-100 dark:bg-slate-800' : ''}`}>
                     <TableCell className="max-w-[14rem]">
                       <div className="truncate font-medium" title={tb(r.reason)}>
                         {r.creator}

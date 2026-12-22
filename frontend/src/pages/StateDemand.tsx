@@ -181,7 +181,7 @@ export function StateDemand() {
                   <TableCell className="text-right tabular-nums">{count(r.samples)}</TableCell>
                   <TableCell className="space-x-1 whitespace-nowrap">
                     {r.flags.map((f) => (
-                      <span key={f} className="rounded-full bg-red-100 px-1.5 text-[10px] font-medium text-red-800">
+                      <span key={f} className="rounded-full bg-red-100 dark:bg-red-950 px-1.5 text-[10px] font-medium text-red-800 dark:text-red-300">
                         {flagLabel(f)}
                       </span>
                     ))}

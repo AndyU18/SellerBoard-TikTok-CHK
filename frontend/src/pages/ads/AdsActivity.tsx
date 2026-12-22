@@ -85,7 +85,7 @@ export function AdsActivity({ ctx }: { ctx: AdsContext }) {
               <td className={TD}>
                 <Pill label={STATUS_PILL[r.status].label} className={STATUS_PILL[r.status].className} />
                 {r.error && (
-                  <div className="mt-1 max-w-80 truncate text-red-700" title={r.error}>
+                  <div className="mt-1 max-w-80 truncate text-red-700 dark:text-red-300" title={r.error}>
                     {r.error}
                   </div>
                 )}

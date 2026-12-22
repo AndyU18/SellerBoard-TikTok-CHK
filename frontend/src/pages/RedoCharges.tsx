@@ -164,7 +164,7 @@ export function RedoCharges() {
 
       <div className="text-sm">
         <strong>{count(total)}</strong> {t('cargos · total filtrado')}{' '}
-        <strong className={(d?.amount ?? 0) < 0 ? 'text-green-700' : ''}>{money(d?.amount ?? 0)}</strong>
+        <strong className={(d?.amount ?? 0) < 0 ? 'text-green-700 dark:text-green-300' : ''}>{money(d?.amount ?? 0)}</strong>
       </div>
 
       <Card>
@@ -195,7 +195,7 @@ export function RedoCharges() {
                     {tb(r.label)}
                     {!r.is_cost && <span className="text-muted-foreground ml-1 text-xs">{t('(no es costo)')}</span>}
                   </TableCell>
-                  <TableCell className={`text-right whitespace-nowrap ${r.amount < 0 ? 'text-green-700' : ''}`}>
+                  <TableCell className={`text-right whitespace-nowrap ${r.amount < 0 ? 'text-green-700 dark:text-green-300' : ''}`}>
                     {money(r.amount)}
                   </TableCell>
                   <TableCell className="text-muted-foreground max-w-sm text-xs break-words whitespace-normal">

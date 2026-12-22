@@ -65,12 +65,12 @@ const STOCK_LABEL: Record<StockStatus, string> = {
 }
 const STOCK_RANK: StockStatus[] = ['out_of_stock', 'low', 'no_stock', 'unpublished', 'no_sales', 'ok']
 const STOCK_TONE: Record<StockStatus, string> = {
-  out_of_stock: 'bg-red-100 text-red-800',
-  low: 'bg-amber-100 text-amber-800',
-  no_stock: 'bg-red-50 text-red-700',
-  unpublished: 'bg-slate-100 text-slate-700',
-  no_sales: 'bg-slate-100 text-slate-700',
-  ok: 'bg-green-100 text-green-800',
+  out_of_stock: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  low: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  no_stock: 'bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300',
+  unpublished: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
+  no_sales: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
+  ok: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300',
 }
 
 const selectClass =
@@ -387,13 +387,13 @@ export function Products() {
       <h1 className="text-2xl font-semibold">{t('Productos — {{description}}', { description })}</h1>
 
       {error && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{error}}', { error })}
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo cargar: {{error}}', { error })}
         </div>
       )}
       {notice && (
         <div
           role={notice.kind === 'error' ? 'alert' : 'status'}
-          className={`rounded-md border p-3 text-sm ${notice.kind === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-green-300 bg-green-50 text-green-900'}`}
+          className={`rounded-md border p-3 text-sm ${notice.kind === 'error' ? 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 text-red-800 dark:text-red-300' : 'border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/60 text-green-900 dark:text-green-300'}`}
         >
           {t(notice.text)}
         </div>
@@ -605,19 +605,19 @@ export function Products() {
                               step="0.01"
                               placeholder="0.00"
                               aria-label={t('COGS de {{sku}}', { sku: r.sku })}
-                              className={`ml-auto h-8 w-24 text-right ${raw !== undefined && raw !== '' ? 'border-amber-400' : ''} ${!r.hasCost && raw === undefined ? 'bg-amber-50' : ''}`}
+                              className={`ml-auto h-8 w-24 text-right ${raw !== undefined && raw !== '' ? 'border-amber-400' : ''} ${!r.hasCost && raw === undefined ? 'bg-amber-50 dark:bg-amber-950/60' : ''}`}
                               value={raw ?? (r.hasCost ? String(r.cogs) : '')}
                               onChange={(e) => setPending((p) => ({ ...p, [r.id as number]: e.target.value }))}
                             />
                           ) : r.hasCost ? (
                             money(r.cogs)
                           ) : (
-                            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{t('Sin costo')}</span>
+                            <span className="rounded bg-amber-100 dark:bg-amber-950 px-2 py-0.5 text-xs text-amber-800 dark:text-amber-300">{t('Sin costo')}</span>
                           )}
                         </td>
                       )}
                       {show('unit') && (
-                        <td className={`px-3 py-2 text-right tabular-nums ${(r.unitProfit ?? 0) < 0 ? 'text-red-600' : ''}`}>{money(r.unitProfit)}</td>
+                        <td className={`px-3 py-2 text-right tabular-nums ${(r.unitProfit ?? 0) < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(r.unitProfit)}</td>
                       )}
                       {show('velocity') && <td className="px-3 py-2 text-right tabular-nums">{r.perDay.toFixed(2)}</td>}
                       {show('stock') && (
@@ -634,7 +634,7 @@ export function Products() {
                       )}
                       {show('sales') && <td className="px-3 py-2 text-right tabular-nums">{money(r.sales)}</td>}
                       {show('profit') && (
-                        <td className={`px-3 py-2 text-right tabular-nums ${r.profit < 0 ? 'text-red-600' : ''}`}>{money(r.profit)}</td>
+                        <td className={`px-3 py-2 text-right tabular-nums ${r.profit < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(r.profit)}</td>
                       )}
                       {show('margin') && (
                         <td className="px-3 py-2 text-right tabular-nums" style={{ background: heat }}>

@@ -11,9 +11,9 @@ import { dl, t } from '@/i18n'
 import { tb } from '@/i18n/backendText'
 
 const SEVERITY: Record<AlertSeverity, { label: string; box: string; badge: string }> = {
-  critical: { label: t('Crítica'), box: 'border-red-300 bg-red-50', badge: 'bg-red-100 text-red-800' },
-  warning: { label: t('Atención'), box: 'border-amber-300 bg-amber-50', badge: 'bg-amber-100 text-amber-800' },
-  info: { label: t('Aviso'), box: 'border-slate-200 bg-slate-50', badge: 'bg-slate-100 text-slate-700' },
+  critical: { label: t('Crítica'), box: 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60', badge: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
+  warning: { label: t('Atención'), box: 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60', badge: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+  info: { label: t('Aviso'), box: 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' },
 }
 
 const CATEGORY: Record<string, string> = {
@@ -29,10 +29,10 @@ const CATEGORY: Record<string, string> = {
 }
 
 const RUN_STATUS: Record<string, { label: string; badge: string }> = {
-  success: { label: t('Correcta'), badge: 'bg-green-100 text-green-800' },
-  partial: { label: t('Con avisos'), badge: 'bg-amber-100 text-amber-800' },
-  failed: { label: t('Falló'), badge: 'bg-red-100 text-red-800' },
-  running: { label: t('En curso'), badge: 'bg-blue-100 text-blue-800' },
+  success: { label: t('Correcta'), badge: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300' },
+  partial: { label: t('Con avisos'), badge: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+  failed: { label: t('Falló'), badge: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
+  running: { label: t('En curso'), badge: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' },
 }
 
 const when = (iso: string | null) =>
@@ -61,7 +61,7 @@ export function Alerts() {
       </div>
 
       {alerts.error && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{error}}', { error: alerts.error })}
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo cargar: {{error}}', { error: alerts.error })}
         </div>
       )}
 
@@ -72,7 +72,7 @@ export function Alerts() {
             <button
               key={s}
               onClick={() => setOnly(s)}
-              className={`rounded-md border px-3 py-1.5 text-sm ${only === s ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+              className={`rounded-md border px-3 py-1.5 text-sm ${only === s ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
             >
               {s === 'all' ? t('Todas') : s === 'critical' ? t('Críticas') : t('Atenciones')} ({n})
             </button>

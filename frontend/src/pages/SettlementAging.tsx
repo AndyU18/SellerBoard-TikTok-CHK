@@ -144,7 +144,7 @@ function DifferencesTable({ rows }: { rows: SettlementDifference[] }) {
               <TableCell className="text-xs whitespace-nowrap">{d.statement_date ?? '—'}</TableCell>
               <TableCell className="text-right tabular-nums">{money(d.deposit_usd)}</TableCell>
               <TableCell className="text-right tabular-nums">{money(d.transactions_usd)}</TableCell>
-              <TableCell className={`text-right font-medium tabular-nums ${d.difference_usd < 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(d.difference_usd)}</TableCell>
+              <TableCell className={`text-right font-medium tabular-nums ${d.difference_usd < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>{money(d.difference_usd)}</TableCell>
               <TableCell className="text-muted-foreground max-w-xs text-xs">
                 {d.concepts.length === 0
                   ? t('Sin transacciones: TikTok solo trae un ajuste global de {{money}}, sin concepto.', { money: money(d.adjustment_usd) })
@@ -196,14 +196,14 @@ export function SettlementAging() {
             title={t('Atrasado')}
             value={money(tt.overdue_usd)}
             hint={t('{{count}} órdenes con más de {{v}} días', { count: count(tt.overdue_orders), v: d?.expected_days })}
-            className={tt.overdue_usd > 0 ? 'text-red-600' : ''}
+            className={tt.overdue_usd > 0 ? 'text-red-600 dark:text-red-400' : ''}
           />
           <Kpi title={t('Orden más vieja')} value={tt.orders ? t('{{count}} días', { count: count(tt.oldest_days) }) : '—'} hint={t('Desde su entrega o envío')} />
           <Kpi
             title={t('Liquidaciones con diferencia')}
             value={count(tt.difference_count)}
             hint={t('{{money}} entre depósito y transacciones', { money: money(tt.difference_usd) })}
-            className={tt.difference_count > 0 ? 'text-red-600' : ''}
+            className={tt.difference_count > 0 ? 'text-red-600 dark:text-red-400' : ''}
           />
         </div>
       )}

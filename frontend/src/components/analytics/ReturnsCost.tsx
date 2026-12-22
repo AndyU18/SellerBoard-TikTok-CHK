@@ -48,7 +48,7 @@ export function ReturnsCost() {
           title={t('Costo real')}
           value={money(sm?.real_cost ?? 0)}
           hint={t('{{count}} unidades por culpa del vendedor', { count: count(sm?.seller_fault_units ?? 0) })}
-          className={(sm?.real_cost ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.real_cost ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
       <ChartCard

@@ -39,7 +39,7 @@ function ProgressBar({ done, total }: { done: number; total: number }) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
-        className="h-2.5 overflow-hidden rounded-full bg-slate-200"
+        className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
       >
         <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${percent}%` }} />
       </div>
@@ -80,7 +80,7 @@ function RotationCard({ row, actions }: { row: RotationRow; actions: CardActions
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          {row.rotated ? <CheckCircle2 className="size-5 text-emerald-600" aria-hidden="true" /> : <Circle className="text-muted-foreground size-5" aria-hidden="true" />}
+          {row.rotated ? <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> : <Circle className="text-muted-foreground size-5" aria-hidden="true" />}
           {t(row.label)}
         </CardTitle>
         <RotationStatus row={row} />

@@ -63,6 +63,7 @@ import { loadSession, saveSession } from '@/lib/persistedState'
 
 import { Button } from '@/components/ui/button'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { TourButton } from '@/components/TourButton'
 import { TablePageContext } from '@/components/ui/TableToolbar'
 import { setFilterOwner } from '@/lib/savedTableFilters'
@@ -418,7 +419,7 @@ export default function App() {
                   {tiktokMenu.map((item, j) => (
                     <div key={item.id}>
                       {(j === 0 || tiktokMenu[j - 1].group !== item.group) && (
-                        <div className="mt-2 mb-0.5 px-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">{t(item.group)}</div>
+                        <div className="mt-2 mb-0.5 px-2 text-[10px] font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">{t(item.group)}</div>
                       )}
                       <button
                         onClick={() => openTikTok(item.id)}
@@ -447,8 +448,9 @@ export default function App() {
           </button>
           </div>
           <TourButton pageId={current} pageTitle={t(nav.find((n) => n.id === current)?.label ?? '')} />
-          <div data-tour="language" className="mt-3">
+          <div data-tour="language" className="mt-3 flex flex-wrap items-center gap-2">
             <LanguageToggle />
+            <ThemeToggle />
           </div>
         </div>
       </aside>
@@ -464,7 +466,8 @@ export default function App() {
               {t(n.label)}
             </button>
           ))}
-          <LanguageToggle className="ml-auto" />
+          <ThemeToggle className="ml-auto" />
+          <LanguageToggle />
           <button onClick={signOut} aria-label={t('Salir')} className="p-1.5 text-slate-300">
             <LogOut className="size-4" />
           </button>

@@ -65,7 +65,7 @@ export function Logistics() {
       <ErrorAlert message={data.error} />
 
       {(sm?.overdue_now ?? 0) > 0 && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">
           <strong>{t('{{count}} órdenes por enviar ya pasaron su fecha límite.', { count: count(sm?.overdue_now ?? 0) })}</strong>{' '}
           {t('La plataforma puede cancelarlas y penalizarte.')}
         </div>
@@ -86,7 +86,7 @@ export function Logistics() {
           title={t('Envíos a tiempo')}
           value={percent(sm?.on_time_rate)}
           hint={t('{{count}} a tiempo · {{count2}} tarde', { count: count(sm?.shipped_on_time ?? 0), count2: count(sm?.shipped_late ?? 0) })}
-          className={(sm?.shipped_late ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.shipped_late ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi
           title={t('Órdenes de muestra')}

@@ -14,7 +14,7 @@ import { t } from '@/i18n'
 function History({ productId }: { productId: number }) {
   const history = useAsync(() => api.cogsHistory(productId), [productId])
   if (history.loading) return <p className="text-muted-foreground text-xs">{t('Cargando historial…')}</p>
-  if (history.error) return <p className="text-xs text-red-700">{t('No se pudo cargar el historial: {{error}}', { error: history.error })}</p>
+  if (history.error) return <p className="text-xs text-red-700 dark:text-red-300">{t('No se pudo cargar el historial: {{error}}', { error: history.error })}</p>
   const rows = history.data ?? []
   if (rows.length === 0)
     return <p className="text-muted-foreground text-xs">{t('Este producto aún no tiene costos registrados.')}</p>
@@ -87,24 +87,24 @@ export function Costs() {
       <h1 className="text-2xl font-semibold">{t('Configuración de COGS por producto')}</h1>
 
       {missingSold.length > 0 ? (
-        <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="status" className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
           <strong>{t('{{length}} productos vendidos sin costo', { length: missingSold.length })}</strong> {t('({{money}}{{pct}} en los últimos 90 días). Mientras no tengan costo, su utilidad aparece inflada.', { money: money(missingSales), pct: totalSales > 0 ? t(', {{p}}% de las ventas', { p: ((missingSales / totalSales) * 100).toFixed(0) }) : '' })}
         </div>
       ) : (
         sold.length > 0 && (
-          <div role="status" className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900">
+          <div role="status" className="rounded-md border border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/60 p-3 text-sm text-green-900 dark:text-green-300">
             {t('Todos los productos vendidos en los últimos 90 días tienen costo.')}
           </div>
         )
       )}
 
       {(products.error || saveError) && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">
           {saveError ?? t('No se pudo cargar: {{error}}', { error: products.error })}
         </div>
       )}
       {saved && (
-        <p role="status" className="text-sm text-green-700">
+        <p role="status" className="text-sm text-green-700 dark:text-green-300">
           {saved}
         </p>
       )}
@@ -198,9 +198,9 @@ export function Costs() {
                   </TableCell>
                   <TableCell>
                     {p.has_cost ? (
-                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">{t('Con costo')}</span>
+                      <span className="rounded bg-green-100 dark:bg-green-950 px-2 py-0.5 text-xs text-green-800 dark:text-green-300">{t('Con costo')}</span>
                     ) : (
-                      <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{t('Sin costo')}</span>
+                      <span className="rounded bg-amber-100 dark:bg-amber-950 px-2 py-0.5 text-xs text-amber-800 dark:text-amber-300">{t('Sin costo')}</span>
                     )}
                   </TableCell>
                   <TableCell>

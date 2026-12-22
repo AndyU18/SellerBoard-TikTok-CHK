@@ -115,13 +115,13 @@ export function PromoEffect() {
           title={t('Vale la pena')}
           value={count(d?.summary.worth_it ?? 0)}
           hint={t('más utilidad por día con promoción')}
-          className="text-green-700"
+          className="text-green-700 dark:text-green-300"
         />
         <Kpi
           title={t('No compensa')}
           value={count(d?.summary.not_worth ?? 0)}
           hint={t('menos utilidad por día con promoción')}
-          className={(d?.summary.not_worth ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(d?.summary.not_worth ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi
           title={t('Sin veredicto')}

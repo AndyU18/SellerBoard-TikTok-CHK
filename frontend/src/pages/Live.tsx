@@ -113,7 +113,7 @@ export function Live() {
       <ErrorAlert message={all.error} />
 
       {sm && sm.sessions > 0 && sm.sessions_with_sales < sm.sessions / 2 && (
-        <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="status" className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
           <strong>
             {t('{{count}} de {{count2}} transmisiones no vendieron nada.', { count: count(sm.sessions - sm.sessions_with_sales), count2: count(sm.sessions) })}</strong>{' '}
           {t('El LIVE aporta muy poco frente a los videos (ver Embudo): la mayoría de las sesiones son de creadores con audiencias pequeñas.')}
@@ -204,7 +204,7 @@ export function Live() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-base">{t(detail.title)}</CardTitle>
-            <button type="button" onClick={() => setDetail(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">
+            <button type="button" onClick={() => setDetail(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
               {t('Cerrar')}
             </button>
           </CardHeader>

@@ -112,7 +112,7 @@ export function WalmartPayments() {
           title={t('Comisión estimada (sin conciliar)')}
           value={k ? money(k.fees_estimated) : '—'}
           hint={k ? t('{{count}} órdenes · {{pct1}} de la comisión', { count: count(k.estimated_orders), pct1: pct1(k.estimated_fees_pct) }) : undefined}
-          className={k && k.estimated_orders ? 'text-amber-600' : ''}
+          className={k && k.estimated_orders ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Ajustes')}

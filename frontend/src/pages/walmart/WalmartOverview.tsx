@@ -28,9 +28,9 @@ const WALMART_CHANNEL = 'walmart'
 
 const TONE_CLASS: Record<Tone, string> = {
   plain: '',
-  good: 'text-emerald-600',
-  warn: 'text-amber-600',
-  bad: 'text-red-600',
+  good: 'text-emerald-600 dark:text-emerald-400',
+  warn: 'text-amber-600 dark:text-amber-400',
+  bad: 'text-red-600 dark:text-red-400',
 }
 
 const SEVERITY: Record<AlertSeverity, { label: string }> = {
@@ -122,7 +122,7 @@ function AttentionList({ items, onOpenTab }: { items: Attention[]; onOpenTab?: (
             >
               <span>{t(i.text)}</span>
               {onOpenTab && (
-                <button type="button" onClick={() => onOpenTab(i.tab)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
+                <button type="button" onClick={() => onOpenTab(i.tab)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
                   {i.action}
                 </button>
               )}

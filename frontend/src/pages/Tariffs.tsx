@@ -61,12 +61,12 @@ function ImportCard({ onDone }: { onDone: () => void }) {
           </Button>
         </div>
         {error && (
-          <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">
             {error}
           </div>
         )}
         {result && (
-          <div role="status" className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900">
+          <div role="status" className="rounded-md border border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/60 p-3 text-sm text-green-900 dark:text-green-300">
             <strong>{result.kind === 'container_report' ? t('Reporte por contenedor') : t('Lista plana')}:</strong>{' '}
             {t('{{n}} filas leídas', { n: count(result.rows_read) })}
             {result.receipts_inserted != null &&
@@ -190,7 +190,7 @@ export function Tariffs() {
           title={t('Cambio')}
           value={money(sm?.profit_change ?? 0)}
           hint={t('lo que costaría el arancel extra')}
-          className={(sm?.profit_change ?? 0) < 0 ? 'text-red-600' : ''}
+          className={(sm?.profit_change ?? 0) < 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
 

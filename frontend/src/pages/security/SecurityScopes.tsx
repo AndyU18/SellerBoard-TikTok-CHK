@@ -28,7 +28,7 @@ import { tb } from '@/i18n/backendText'
 
 const CAPTURE_CONFIRM =
   t('Se renovará una vez el token del vendedor de TikTok Shop y se guardarán los NOMBRES de sus permisos (nunca el token). ¿Continuar?')
-const LEVEL_TEXT_TONE: Readonly<Record<ScopeLevel, string>> = { read: 'text-emerald-600', write: 'text-amber-600', delete: 'text-red-600' }
+const LEVEL_TEXT_TONE: Readonly<Record<ScopeLevel, string>> = { read: 'text-emerald-600 dark:text-emerald-400', write: 'text-amber-600 dark:text-amber-400', delete: 'text-red-600 dark:text-red-400' }
 
 /** Plataforma que se abre primero: la que tiene más permisos de escritura sobrantes; si no hay, la primera. */
 function defaultPlatform(platforms: PlatformScopes[]): string | null {
@@ -49,7 +49,7 @@ function LevelCards({ scopes }: { scopes: ScopeRow[] }) {
               <CardTitle className="text-sm font-medium">{t(LEVEL_BADGE[level].label)}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-semibold ${count > 0 || level === 'read' ? LEVEL_TEXT_TONE[level] : 'text-emerald-600'}`}>{count}</div>
+              <div className={`text-2xl font-semibold ${count > 0 || level === 'read' ? LEVEL_TEXT_TONE[level] : 'text-emerald-600 dark:text-emerald-400'}`}>{count}</div>
               <div className="text-muted-foreground text-xs">{LEVEL_EXPLANATION[level]}</div>
             </CardContent>
           </Card>
@@ -117,7 +117,7 @@ function ScopeList({ title, names }: { title: string; names: string[] }) {
 function RemovableScopes({ rec, cannotRevoke }: { rec: ScopeRecommendation; cannotRevoke: string }) {
   if (!hasRemovable(rec)) return null
   return (
-    <Card className="border-amber-300">
+    <Card className="border-amber-300 dark:border-amber-800">
       <CardHeader>
         <CardTitle className="text-base">{t('Permisos que puedes quitar')}</CardTitle>
       </CardHeader>

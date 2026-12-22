@@ -15,9 +15,9 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const VERDICT_STYLE: Record<SkuVerdict, string> = {
-  loss: 'bg-red-100 text-red-800',
-  thin: 'bg-amber-100 text-amber-800',
-  ok: 'bg-emerald-100 text-emerald-800',
+  loss: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  thin: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  ok: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300',
 }
 
 const verdictLabel = (v: SkuVerdict) => (v === 'loss' ? t('Pierde dinero') : v === 'thin' ? t('Deja poco') : t('Rentable'))
@@ -31,7 +31,7 @@ function csvCell(v: string | number | null | undefined): string {
 }
 
 function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: string; tone?: 'good' | 'bad' | 'plain'; hint?: string }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -190,18 +190,18 @@ export function SkuProfit() {
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.shipping)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.refunds)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.cogs)}</TableCell>
-                  <TableCell className={`text-right font-semibold whitespace-nowrap tabular-nums ${r.profit < 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(r.profit)}</TableCell>
+                  <TableCell className={`text-right font-semibold whitespace-nowrap tabular-nums ${r.profit < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>{money(r.profit)}</TableCell>
                   <TableCell className="text-right tabular-nums">{pct1(r.margin)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{r.unit_profit == null ? '—' : money(r.unit_profit)}</TableCell>
                   <TableCell>
                     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${VERDICT_STYLE[r.verdict]}`}>{verdictLabel(r.verdict)}</span>
                     {r.driver && <div className="text-muted-foreground mt-0.5 text-[11px]">{costLabel(r.driver)}</div>}
-                    {r.no_cost && <div className="mt-0.5 text-[11px] text-amber-700">{t('Sin costo cargado')}</div>}
+                    {r.no_cost && <div className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">{t('Sin costo cargado')}</div>}
                   </TableCell>
                   {months.map((m) => {
                     const c = r.months[m]
                     return (
-                      <TableCell key={m} className={`text-right whitespace-nowrap tabular-nums ${c && c.profit < 0 ? 'text-red-600' : ''}`} title={c ? t('{{count}} unidades', { count: count(c.units) }) : undefined}>
+                      <TableCell key={m} className={`text-right whitespace-nowrap tabular-nums ${c && c.profit < 0 ? 'text-red-600 dark:text-red-400' : ''}`} title={c ? t('{{count}} unidades', { count: count(c.units) }) : undefined}>
                         {c ? money(c.profit) : '—'}
                       </TableCell>
                     )

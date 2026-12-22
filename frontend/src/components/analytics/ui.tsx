@@ -32,16 +32,16 @@ export function Kpi({
 export function ErrorAlert({ message }: { message: string | null | undefined }) {
   if (!message) return null
   return (
-    <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{message}}', { message })}
+    <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo cargar: {{message}}', { message })}
     </div>
   )
 }
 
 export function Callout({ tone = 'warning', children }: { tone?: 'warning' | 'danger' | 'info'; children: ReactNode }) {
   const styles = {
-    warning: 'border-amber-300 bg-amber-50 text-amber-900',
-    danger: 'border-red-300 bg-red-50 text-red-800',
-    info: 'border-slate-300 bg-slate-50 text-slate-800',
+    warning: 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300',
+    danger: 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 text-red-800 dark:text-red-300',
+    info: 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/50 text-slate-800 dark:text-slate-100',
   }[tone]
   return (
     <div role={tone === 'danger' ? 'alert' : 'status'} className={`rounded-md border p-3 text-sm ${styles}`}>
@@ -56,12 +56,12 @@ export function Pill({ label, className }: { label: string; className: string })
 }
 
 export const PILL = {
-  red: 'bg-red-100 text-red-800',
-  amber: 'bg-amber-100 text-amber-800',
-  orange: 'bg-orange-100 text-orange-800',
-  green: 'bg-green-100 text-green-800',
-  blue: 'bg-blue-100 text-blue-800',
-  slate: 'bg-slate-100 text-slate-700',
+  red: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
+  amber: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  orange: 'bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300',
+  green: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300',
+  blue: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300',
+  slate: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
 }
 
 /** Botones de opción mutuamente excluyentes (pestañas o filtros). */
@@ -84,7 +84,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-md border px-3 py-1.5 text-sm ${value === o.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+          className={`rounded-md border px-3 py-1.5 text-sm ${value === o.value ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
         >
           {t(o.label)}
           {o.count != null && <span className="ml-1 opacity-70">({o.count})</span>}

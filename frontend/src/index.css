@@ -155,3 +155,47 @@
 .driver-popover.chk-tour {
   max-width: 360px;
 }
+
+/* Modo oscuro: gráficas (Recharts) y SVG con colores fijos en el código. Los colores de las series se ven bien en ambos temas;
+   solo se invierten los neutros (texto, rejillas, bordes y rellenos claros u oscuros) para que no desaparezcan. */
+.dark .recharts-cartesian-axis-tick-value,
+.dark .recharts-polar-angle-axis-tick-value,
+.dark .recharts-legend-item-text {
+  fill: #94a3b8;
+  color: #cbd5e1 !important;
+}
+.dark .recharts-cartesian-grid line,
+.dark .recharts-polar-grid-concentric-polygon {
+  stroke: #334155;
+}
+.dark .recharts-cartesian-axis-line,
+.dark .recharts-cartesian-axis-tick-line {
+  stroke: #475569;
+}
+.dark .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+}
+.dark .recharts-default-tooltip .recharts-tooltip-label,
+.dark .recharts-default-tooltip .recharts-tooltip-item {
+  color: #e2e8f0 !important;
+}
+.dark svg [stroke='#0f172a'] {
+  stroke: #e2e8f0;
+}
+.dark svg [fill='#0f172a'],
+.dark svg [fill='#334155'] {
+  fill: #e2e8f0;
+}
+.dark svg [stroke='#fff'],
+.dark svg [stroke='#ffffff'] {
+  stroke: #0f172a;
+}
+.dark svg [fill='#fff'],
+.dark svg [fill='#ffffff'] {
+  fill: #0f172a;
+}
+.dark svg [fill='#e8edf3'],
+.dark svg [fill='#cbd5e1'] {
+  fill: #334155;
+}

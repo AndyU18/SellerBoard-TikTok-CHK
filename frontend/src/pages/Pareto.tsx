@@ -14,10 +14,10 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const CLASS_INFO: Record<AbcClass, { label: string; hint: string; badge: string }> = {
-  A: { label: t('Clase A'), hint: t('hasta el 80% del total'), badge: 'bg-green-100 text-green-800' },
-  B: { label: t('Clase B'), hint: t('del 80% al 95%'), badge: 'bg-amber-100 text-amber-800' },
-  C: { label: t('Clase C'), hint: t('el 5% restante'), badge: 'bg-slate-100 text-slate-700' },
-  loss: { label: t('Pierden dinero'), hint: t('utilidad negativa'), badge: 'bg-red-100 text-red-800' },
+  A: { label: t('Clase A'), hint: t('hasta el 80% del total'), badge: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300' },
+  B: { label: t('Clase B'), hint: t('del 80% al 95%'), badge: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+  C: { label: t('Clase C'), hint: t('el 5% restante'), badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' },
+  loss: { label: t('Pierden dinero'), hint: t('utilidad negativa'), badge: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
 }
 const ORDER: AbcClass[] = ['A', 'B', 'C', 'loss']
 const CHART_LIMIT = 25
@@ -50,7 +50,7 @@ function ParetoCurve({ data, label, onPick }: { data: CurveRow[]; label: string;
             className={`flex items-center gap-1.5 ${hidden.has(i.key) ? 'opacity-40' : ''}`}
           >
             <span
-              className={`inline-block size-3 ${i.bar ? 'rounded-sm' : 'rounded-full border-2 bg-white'}`}
+              className={`inline-block size-3 ${i.bar ? 'rounded-sm' : 'rounded-full border-2 bg-white dark:bg-slate-900'}`}
               style={i.bar ? { background: i.color } : { borderColor: i.color }}
             />
             {t(i.label)}

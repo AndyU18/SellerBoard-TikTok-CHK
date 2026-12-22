@@ -344,7 +344,7 @@ export function Versus() {
                     const aWins = m.better === 'high' ? (va ?? 0) > (vb ?? 0) : (va ?? 0) < (vb ?? 0)
                     const winner =
                       m.better && va != null && vb != null && va !== vb ? (aWins ? 'A' : 'B') : null
-                    const win = 'font-semibold text-green-700'
+                    const win = 'font-semibold text-green-700 dark:text-green-300'
                     return (
                       <TableRow key={m.key}>
                         <TableCell>{t(m.label)}</TableCell>
@@ -396,7 +396,7 @@ export function Versus() {
                   type="button"
                   aria-pressed={trendKey === m.key}
                   onClick={() => setTrendKey(m.key)}
-                  className={`rounded border px-2 py-1 text-xs ${trendKey === m.key ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
+                  className={`rounded border px-2 py-1 text-xs ${trendKey === m.key ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                 >
                   {t(m.label)}
                 </button>

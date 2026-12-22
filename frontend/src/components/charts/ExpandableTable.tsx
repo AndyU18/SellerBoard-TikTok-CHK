@@ -45,7 +45,7 @@ export function ExpandableTable({ columns, rows, firstColumn = t('Concepto') }: 
           )}
         </td>
         {r.cells.map((c, i) => (
-          <td key={i} className={`px-2 py-1.5 text-right tabular-nums ${r.negative?.[i] ? 'text-red-600' : ''}`}>
+          <td key={i} className={`px-2 py-1.5 text-right tabular-nums ${r.negative?.[i] ? 'text-red-600 dark:text-red-400' : ''}`}>
             {c}
           </td>
         ))}

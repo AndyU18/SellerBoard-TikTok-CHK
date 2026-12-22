@@ -84,8 +84,8 @@ export function DataTrust({ onNavigate }: { onNavigate?: (page: string) => void 
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi title={t('Indicadores con aviso')} value={s ? `${s.kpis_affected} / ${s.kpis_total}` : placeholder} hint={t('De los que muestra el encabezado')} />
-        <Kpi title={t('Poco confiables')} value={s ? count(s.danger) : placeholder} hint={t('Datos atrasados o con mucha información faltante')} className={s && s.danger > 0 ? 'text-red-600' : ''} />
-        <Kpi title={t('Parciales')} value={s ? count(s.warning) : placeholder} hint={t('Con datos incompletos')} className={s && s.warning > 0 ? 'text-amber-600' : ''} />
+        <Kpi title={t('Poco confiables')} value={s ? count(s.danger) : placeholder} hint={t('Datos atrasados o con mucha información faltante')} className={s && s.danger > 0 ? 'text-red-600 dark:text-red-400' : ''} />
+        <Kpi title={t('Parciales')} value={s ? count(s.warning) : placeholder} hint={t('Con datos incompletos')} className={s && s.warning > 0 ? 'text-amber-600 dark:text-amber-400' : ''} />
         <Kpi title={t('Con matices')} value={s ? count(s.info) : placeholder} hint={t('Cifras que aún pueden cambiar')} />
       </div>
 
@@ -194,7 +194,7 @@ export function DataTrust({ onNavigate }: { onNavigate?: (page: string) => void 
                 <TableRow key={c.channel}>
                   <TableCell className="font-medium">{channelName(c.channel)}</TableCell>
                   <TableCell>{c.last_day ?? '—'}</TableCell>
-                  <TableCell className={`text-right tabular-nums ${(c.stale_days ?? 0) >= 2 ? 'font-semibold text-red-600' : ''}`}>{c.stale_days ?? '—'}</TableCell>
+                  <TableCell className={`text-right tabular-nums ${(c.stale_days ?? 0) >= 2 ? 'font-semibold text-red-600 dark:text-red-400' : ''}`}>{c.stale_days ?? '—'}</TableCell>
                   <TableCell className="text-right tabular-nums">{count(c.days_with_data)}</TableCell>
                   <TableCell className="text-right tabular-nums">{count(c.gap_days)}</TableCell>
                 </TableRow>

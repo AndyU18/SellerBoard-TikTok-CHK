@@ -22,7 +22,7 @@ export function ProductImage({
       <span
         role="img"
         aria-label={t('Sin imagen: {{v}}', { v: title ?? t('producto') })}
-        className={`${className} flex shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm font-semibold text-slate-500`}
+        className={`${className} flex shrink-0 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-500 dark:text-slate-400`}
       >
         {initials(title)}
       </span>
@@ -35,7 +35,7 @@ export function ProductImage({
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailedSrc(src)}
-      className={`${className} shrink-0 rounded-md bg-slate-100 object-cover`}
+      className={`${className} shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 object-cover`}
     />
   )
 }
@@ -67,7 +67,7 @@ export function SidePanel({ title, subtitle, onClose, children }: { title: strin
             type="button"
             onClick={onClose}
             aria-label={t('Cerrar panel')}
-            className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+            className="text-muted-foreground hover:text-foreground rounded p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
           >
             <X className="size-4" aria-hidden />
           </button>

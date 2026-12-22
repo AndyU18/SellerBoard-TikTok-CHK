@@ -97,7 +97,7 @@ export function HeatTable({
                   <td key={c} className="rounded px-2 py-1.5 text-right tabular-nums" style={{ background: shade(r, c) }} title={`${r.label} · ${columns[c]}`}>
                     <div className="font-medium">{format(v)}</div>
                     {change != null && (
-                      <div className={`text-xs ${change >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+                      <div className={`text-xs ${change >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
                         {change >= 0 ? '+' : ''}
                         {(change * 100).toFixed(0)}%
                       </div>

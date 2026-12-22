@@ -102,7 +102,7 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
         <Kpi
           title={t('Utilidad que depende de SKU sin costo')}
           value={sm ? pct1(sm.pct_profit_missing) : '—'}
-          className={worse ? 'text-red-600' : ''}
+          className={worse ? 'text-red-600 dark:text-red-400' : ''}
           hint={sm ? t('{{pct1}} de las ventas · {{money}} de utilidad reportada', { pct1: pct1(sm.pct_sales_missing), money: money(sm.reported_profit_missing) }) : undefined}
         />
         <Kpi
@@ -246,12 +246,12 @@ export function CostRisk({ onNavigate }: { onNavigate?: (page: string) => void }
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.reported_profit)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.est_unit_cost)}</TableCell>
                   <TableCell
-                    className={`text-right whitespace-nowrap tabular-nums ${r.adjusted_margin != null && r.adjusted_margin < THIN_MARGIN ? 'text-red-600' : ''}`}
+                    className={`text-right whitespace-nowrap tabular-nums ${r.adjusted_margin != null && r.adjusted_margin < THIN_MARGIN ? 'text-red-600 dark:text-red-400' : ''}`}
                     title={r.adjusted_margin == null ? undefined : `Margen ajustado ${pct1(r.adjusted_margin)}`}
                   >
                     {money(r.adjusted_profit)}
                   </TableCell>
-                  <TableCell className="text-right font-semibold whitespace-nowrap text-amber-700 tabular-nums">{money(r.profit_at_risk)}</TableCell>
+                  <TableCell className="text-right font-semibold whitespace-nowrap text-amber-700 dark:text-amber-300 tabular-nums">{money(r.profit_at_risk)}</TableCell>
                   <TableCell className="text-right tabular-nums">{pct1(r.cumulative_sales_share)}</TableCell>
                 </TableRow>
               ))}

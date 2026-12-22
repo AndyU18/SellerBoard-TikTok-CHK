@@ -260,7 +260,7 @@ function DetailPanel({ row, series, description, onClose }: { row: ProfitRow; se
       <aside className="relative h-full w-full max-w-xl space-y-4 overflow-y-auto bg-slate-50 p-4 shadow-xl dark:bg-slate-950">
         <div className="flex items-start justify-between gap-2">
           <Identity r={row} />
-          <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="rounded p-1.5 hover:bg-slate-200">
+          <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="rounded p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700">
             <X className="size-5" />
           </button>
         </div>
@@ -294,7 +294,7 @@ function ColumnPicker({ visible, onChange }: { visible: string[]; onChange: (ids
   const toggle = (id: string) => onChange(visible.includes(id) ? visible.filter((x) => x !== id) : [...visible, id])
   return (
     <details className="relative">
-      <summary className="flex cursor-pointer list-none items-center gap-1 rounded border px-2 py-1 text-xs hover:bg-slate-100">
+      <summary className="flex cursor-pointer list-none items-center gap-1 rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
         <Columns3 className="size-4" /> {t('Columnas')}
       </summary>
       <div className="absolute right-0 z-20 mt-1 max-h-72 w-52 overflow-y-auto rounded-md border bg-white p-2 text-xs shadow-md dark:bg-slate-900">
@@ -396,7 +396,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
           type="button"
           aria-pressed={tab === id}
           onClick={() => setTab(id)}
-          className={`rounded border px-2 py-1 text-xs ${tab === id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
+          className={`rounded border px-2 py-1 text-xs ${tab === id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
         >
           {label}
         </button>
@@ -489,7 +489,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
                     tabIndex={0}
                     onClick={() => setOpenKey(k)}
                     onKeyDown={(e) => e.key === 'Enter' && setOpenKey(k)}
-                    className="cursor-pointer hover:bg-slate-50"
+                    className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     <TableCell>
                       <Identity r={r} />

@@ -99,7 +99,7 @@ export function Returns() {
           title={t('Cancelaciones por el vendedor')}
           value={count(sm?.seller_cancellations ?? 0)}
           hint={t('falta de stock o no se pudo surtir')}
-          className={(sm?.seller_cancellations ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.seller_cancellations ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
 
@@ -117,7 +117,7 @@ export function Returns() {
         filename="tendencia-devoluciones"
         actions={
           period && (
-            <button type="button" onClick={() => setPeriod(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">{t('Quitar filtro ({{periodLabel}})', { periodLabel: periodLabel(period, gran) })}</button>
+            <button type="button" onClick={() => setPeriod(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t('Quitar filtro ({{periodLabel}})', { periodLabel: periodLabel(period, gran) })}</button>
           )
         }
       >
@@ -213,7 +213,7 @@ export function Returns() {
                   <TableCell className="text-right">{count(p.returned_units)}</TableCell>
                   <TableCell className="text-right">{count(p.units_sold)}</TableCell>
                   <TableCell
-                    className={`text-right ${(p.return_rate ?? 0) >= 0.1 ? 'font-semibold text-red-600' : ''}`}
+                    className={`text-right ${(p.return_rate ?? 0) >= 0.1 ? 'font-semibold text-red-600 dark:text-red-400' : ''}`}
                   >
                     {percent(p.return_rate)}
                   </TableCell>

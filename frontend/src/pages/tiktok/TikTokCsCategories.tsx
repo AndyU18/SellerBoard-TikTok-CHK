@@ -120,7 +120,7 @@ export function TikTokCsCategories() {
                       <TableCell className="text-right">{count(r.responded)}</TableCell>
                       <TableCell className="text-right">{durationText(r.median_response_seconds)}</TableCell>
                       <TableCell className="text-right">{durationText(r.avg_response_seconds)}</TableCell>
-                      <TableCell className={`text-right ${r.unresolved > 0 ? 'font-medium text-red-700' : ''}`}>{count(r.unresolved)}</TableCell>
+                      <TableCell className={`text-right ${r.unresolved > 0 ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{count(r.unresolved)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

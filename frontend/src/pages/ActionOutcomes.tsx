@@ -93,9 +93,9 @@ export function ActionOutcomes({ onNavigate }: { onNavigate?: (page: string) => 
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi title={t('Marcadas como hechas')} value={s ? count(s.done) : placeholder} hint={s ? t('{{n}} resueltas', { n: s.resolved }) : undefined} />
-        <Kpi title={t('Tasa de resolución')} value={s ? pct0(s.resolution_rate) : placeholder} hint={t('De las hechas, cuántas ya no aparecen')} className={s?.resolution_rate != null && s.resolution_rate < 0.5 ? 'text-red-600' : ''} />
-        <Kpi title={t('Reinciden')} value={s ? count(s.recurring) : placeholder} hint={s ? t('{{usd}} en juego', { usd: money(s.recurring_usd) }) : undefined} className={s && s.recurring > 0 ? 'text-red-600' : ''} />
-        <Kpi title={t('Dinero ignorado')} value={s ? money(s.ignored_usd) : placeholder} hint={s ? t('{{n}} acciones descartadas con dinero en juego', { n: s.ignored }) : undefined} className={s && s.ignored_usd > 0 ? 'text-amber-600' : ''} />
+        <Kpi title={t('Tasa de resolución')} value={s ? pct0(s.resolution_rate) : placeholder} hint={t('De las hechas, cuántas ya no aparecen')} className={s?.resolution_rate != null && s.resolution_rate < 0.5 ? 'text-red-600 dark:text-red-400' : ''} />
+        <Kpi title={t('Reinciden')} value={s ? count(s.recurring) : placeholder} hint={s ? t('{{usd}} en juego', { usd: money(s.recurring_usd) }) : undefined} className={s && s.recurring > 0 ? 'text-red-600 dark:text-red-400' : ''} />
+        <Kpi title={t('Dinero ignorado')} value={s ? money(s.ignored_usd) : placeholder} hint={s ? t('{{n}} acciones descartadas con dinero en juego', { n: s.ignored }) : undefined} className={s && s.ignored_usd > 0 ? 'text-amber-600 dark:text-amber-400' : ''} />
       </div>
 
       {s && s.kinds.length > 0 && (

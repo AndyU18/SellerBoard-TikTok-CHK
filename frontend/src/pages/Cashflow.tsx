@@ -18,9 +18,9 @@ import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
 const STATUS: Record<string, { label: string; badge: string }> = {
-  paid: { label: t('Cobrado'), badge: 'bg-green-100 text-green-800' },
-  processing: { label: t('Por cobrar'), badge: 'bg-amber-100 text-amber-800' },
-  failed: { label: t('Fallido'), badge: 'bg-red-100 text-red-800' },
+  paid: { label: t('Cobrado'), badge: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300' },
+  processing: { label: t('Por cobrar'), badge: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+  failed: { label: t('Fallido'), badge: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
 }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {
@@ -86,13 +86,13 @@ export function Cashflow() {
       <ErrorAlert message={data.error} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Kpi title={t('Cobrado')} value={money(summary?.received ?? 0)} hint={t('ya depositado en tu banco')} className="text-green-700" />
+        <Kpi title={t('Cobrado')} value={money(summary?.received ?? 0)} hint={t('ya depositado en tu banco')} className="text-green-700 dark:text-green-300" />
         <Kpi title={t('Por cobrar')} value={money(summary?.pending ?? 0)} hint={t('liquidado, pago en proceso')} />
         <Kpi
           title={t('Pagos fallidos')}
           value={money(summary?.failed ?? 0)}
           hint={t('revisa la cuenta bancaria en la plataforma')}
-          className={(summary?.failed ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(summary?.failed ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi title={t('Estados de cuenta')} value={count(summary?.statements ?? 0)} hint={t('en el periodo')} />
       </div>
@@ -108,7 +108,7 @@ export function Cashflow() {
         filename="flujo-de-caja-semanal"
         actions={
           week ? (
-            <button type="button" onClick={() => setWeek(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50">{t('Semana {{shortDate}} · quitar', { shortDate: shortDate(week) })}</button>
+            <button type="button" onClick={() => setWeek(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">{t('Semana {{shortDate}} · quitar', { shortDate: shortDate(week) })}</button>
           ) : null
         }
       >
@@ -174,7 +174,7 @@ export function Cashflow() {
                 </TableRow>
               )}
               {rows.map((r) => {
-                const st = STATUS[r.status ?? ''] ?? { label: r.status ?? '—', badge: 'bg-slate-100 text-slate-700' }
+                const st = STATUS[r.status ?? ''] ?? { label: r.status ?? '—', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' }
                 return (
                   <TableRow key={`${r.channel}-${r.external_id}`}>
                     <TableCell>{r.statement_date ?? '—'}</TableCell>

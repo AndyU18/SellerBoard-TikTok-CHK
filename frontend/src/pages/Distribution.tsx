@@ -51,7 +51,7 @@ const SOURCE_MISSING: Record<DistSource['key'], string> = {
 type Filter = 'all' | 'suggest' | 'plan' | 'over'
 type Column = { key: string; label: string; pick: (r: DistRow) => DistCell | undefined }
 
-const daysTone = (d: number | null) => (d == null ? '' : d < LOW_DAYS ? 'text-red-600' : d < WARN_DAYS ? 'text-amber-600' : 'text-green-700')
+const daysTone = (d: number | null) => (d == null ? '' : d < LOW_DAYS ? 'text-red-600 dark:text-red-400' : d < WARN_DAYS ? 'text-amber-600 dark:text-amber-400' : 'text-green-700 dark:text-green-300')
 
 /** La celda que resume un producto en la vista elegida: el general o el subtotal del canal. */
 const scopeCell = (r: DistRow, scope: string): DistCell | undefined => (scope === ALL ? r.total : r.channels[scope])
@@ -63,8 +63,8 @@ function StockCell({ cell }: { cell: DistCell | undefined }) {
       <div className="font-medium">{count(cell.stock)}</div>
       <div className="text-xs">
         <span className={daysTone(cell.days)}>{cell.days == null ? '' : `${cell.days.toFixed(0)} d`}</span>
-        {cell.suggested > 0 && <span className="ml-1 text-blue-600">{t('+{{n}} sug.', { n: count(cell.suggested) })}</span>}
-        {cell.planned != null && cell.planned > 0 && <span className="ml-1 text-slate-600">{t('plan {{n}}', { n: count(cell.planned) })}</span>}
+        {cell.suggested > 0 && <span className="ml-1 text-blue-600 dark:text-blue-400">{t('+{{n}} sug.', { n: count(cell.suggested) })}</span>}
+        {cell.planned != null && cell.planned > 0 && <span className="ml-1 text-slate-600 dark:text-slate-300">{t('plan {{n}}', { n: count(cell.planned) })}</span>}
       </div>
     </div>
   )
@@ -171,7 +171,7 @@ export function Distribution() {
           title={t('Plan guardado')}
           value={sm ? count(sm.skus_with_plan) : NO_DATA}
           hint={sm ? t('{{units}} unidades · {{over}} se pasan de la bodega', { units: count(sm.planned_units), over: count(sm.skus_over_plan) }) : undefined}
-          className={(sm?.skus_over_plan ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.skus_over_plan ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
 
@@ -237,7 +237,7 @@ export function Distribution() {
                 </TableRow>
               )}
               {visible.map((r) => (
-                <TableRow key={r.sku} className={r.sku === pickedSku ? 'bg-slate-50' : ''}>
+                <TableRow key={r.sku} className={r.sku === pickedSku ? 'bg-slate-50 dark:bg-slate-800/50' : ''}>
                   <TableCell>
                     <div className="flex min-w-48 flex-col">
                       <span className="font-medium">{r.product_name ?? r.sku}</span>
@@ -255,7 +255,7 @@ export function Distribution() {
                   </TableCell>
                   {scope === ALL && <TableCell className={`text-right ${daysTone(r.network_days)}`}>{r.network_days == null ? NO_DATA : `${r.network_days.toFixed(0)} d`}</TableCell>}
                   <TableCell className="text-right">
-                    {r.has_plan ? <span className={r.planned_over > 0 ? 'text-red-600' : ''}>{count(r.planned_total)}</span> : <span className="text-muted-foreground">{NO_DATA}</span>}
+                    {r.has_plan ? <span className={r.planned_over > 0 ? 'text-red-600 dark:text-red-400' : ''}>{count(r.planned_total)}</span> : <span className="text-muted-foreground">{NO_DATA}</span>}
                   </TableCell>
                   <TableCell>
                     <Button variant="outline" size="sm" onClick={() => setPickedSku(r.sku)}>

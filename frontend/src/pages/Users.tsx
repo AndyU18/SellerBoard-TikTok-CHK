@@ -108,7 +108,7 @@ export function Users({ catalog }: { catalog: CatalogGroup[] }) {
       {d && !canManage && <Callout tone="info">{t('Puedes ver los usuarios pero no modificarlos.')}</Callout>}
 
       {change && (
-        <div role="alertdialog" aria-label={t('Confirmar cambio')} className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="alertdialog" aria-label={t('Confirmar cambio')} className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 p-3 text-sm text-amber-900 dark:text-amber-300">
           <p className="mb-2 font-medium">{d && describe(change, d.roles)}</p>
           <div className="flex gap-2">
             <Button type="button" disabled={saving} onClick={confirm}>
@@ -127,7 +127,7 @@ export function Users({ catalog }: { catalog: CatalogGroup[] }) {
           title={t('Pendientes')}
           value={String(counts.pending)}
           hint={t('esperan un rol')}
-          className={counts.pending > 0 ? 'text-amber-600' : ''}
+          className={counts.pending > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi title={t('Desactivados')} value={String(counts.disabled)} />
         <Kpi title={t('Dueños activos')} value={String(d?.active_owners ?? 0)} />

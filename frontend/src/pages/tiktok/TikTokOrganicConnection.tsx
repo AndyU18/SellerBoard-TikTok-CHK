@@ -36,7 +36,7 @@ function Step({ n, done, title, children }: { n: number; done?: boolean; title: 
     <li className="flex gap-3">
       <span className="mt-0.5 shrink-0">
         {done ? (
-          <CheckCircle2 className="size-5 text-emerald-600" aria-label={t('Hecho')} />
+          <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" aria-label={t('Hecho')} />
         ) : (
           <Circle className="text-muted-foreground size-5" aria-hidden="true" />
         )}
@@ -160,9 +160,9 @@ function AccountsCard({
                       <div className="font-medium">{name}</div>
                       {!a.username && <div className="text-muted-foreground text-xs">{t('El nombre aparece tras la primera sincronización.')}</div>}
                       {a.missing_scopes.length > 0 && (
-                        <div className="text-xs text-amber-700">{t('Faltan: {{join}}', { join: a.missing_scopes.join(', ') })}</div>
+                        <div className="text-xs text-amber-700 dark:text-amber-300">{t('Faltan: {{join}}', { join: a.missing_scopes.join(', ') })}</div>
                       )}
-                      {a.token_file_error && <div className="text-xs text-red-700">{a.token_file_error}</div>}
+                      {a.token_file_error && <div className="text-xs text-red-700 dark:text-red-300">{a.token_file_error}</div>}
                     </td>
                     <td className="py-2 pr-3">
                       <Pill label={state.label} className={state.className} />

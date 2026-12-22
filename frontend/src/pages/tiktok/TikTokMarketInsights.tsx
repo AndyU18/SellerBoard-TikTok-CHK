@@ -193,7 +193,7 @@ export function TikTokMarketInsights({ onOpenTab }: { onOpenTab?: (tab: string) 
             <Kpi title={t('Creadores cargados')} value={count(s.creators)} />
             <Kpi title={t('Candidatos fuertes')} value={count(s.candidates)} />
             <Kpi title={t('Nuevos esta semana')} value={count(s.new)} hint={s.new === 0 ? t('carga inicial: aún no hay nuevos') : undefined} />
-            <Kpi title={t('A evitar')} value={count(s.excluded)} className={s.excluded > 0 ? 'text-red-600' : ''} />
+            <Kpi title={t('A evitar')} value={count(s.excluded)} className={s.excluded > 0 ? 'text-red-600 dark:text-red-400' : ''} />
           </div>
 
           <Shortcuts onOpenTab={onOpenTab} />

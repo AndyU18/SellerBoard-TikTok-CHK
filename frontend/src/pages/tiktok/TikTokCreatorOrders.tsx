@@ -136,9 +136,9 @@ export function TikTokCreatorOrders() {
           title={t('Pendiente')}
           value={data ? money(totals.pending) : '—'}
           hint={t('comisión aún no pagada (sin cancelados ni devueltos)')}
-          className={totals.pending > 0 ? 'text-amber-600' : ''}
+          className={totals.pending > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
-        <Kpi title={t('Pagada')} value={data ? money(totals.paid) : '—'} hint={t('comisión que TikTok ya pagó')} className={totals.paid > 0 ? 'text-emerald-600' : ''} />
+        <Kpi title={t('Pagada')} value={data ? money(totals.paid) : '—'} hint={t('comisión que TikTok ya pagó')} className={totals.paid > 0 ? 'text-emerald-600 dark:text-emerald-400' : ''} />
       </div>
 
       {data && !hasOrders && <EmptyOrders />}

@@ -11,8 +11,8 @@ import { LoadingNote, SecurityHeader } from './securityUi'
 import { t } from '@/i18n'
 import { tb } from '@/i18n/backendText'
 
-const OK_TEXT = 'text-emerald-600'
-const BAD_TEXT = 'text-red-600'
+const OK_TEXT = 'text-emerald-600 dark:text-emerald-400'
+const BAD_TEXT = 'text-red-600 dark:text-red-400'
 const tone = (count: number) => (count > 0 ? BAD_TEXT : OK_TEXT)
 
 function RiskLight({ risk }: { risk: OverviewData['risk'] }) {

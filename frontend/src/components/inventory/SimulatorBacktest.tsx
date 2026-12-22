@@ -62,7 +62,7 @@ function RangeBar({ s }: { s: BacktestScope }) {
 }
 
 function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?: string; tone?: 'good' | 'warn' | 'bad' }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'warn' ? 'text-amber-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'warn' ? 'text-amber-600 dark:text-amber-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -124,7 +124,7 @@ export function SimulatorBacktest({ onApply }: { onApply: (v: { sigma: number | 
       <Callout tone="info">
         <ul className="list-disc space-y-1 pl-4">
           {h.findings.map((f, i) => (
-            <li key={i} className={GOOD.has(f.code) ? 'text-emerald-700' : ''}>
+            <li key={i} className={GOOD.has(f.code) ? 'text-emerald-700 dark:text-emerald-300' : ''}>
               {findingText(f)}
             </li>
           ))}
@@ -169,7 +169,7 @@ export function SimulatorBacktest({ onApply }: { onApply: (v: { sigma: number | 
                     <RangeBar s={x} />
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{count(x.realized)}</TableCell>
-                  <TableCell className={`text-right tabular-nums ${x.in_band ? '' : 'text-red-600'}`}>{x.ratio == null ? '—' : `${x.ratio.toFixed(2)}×`}</TableCell>
+                  <TableCell className={`text-right tabular-nums ${x.in_band ? '' : 'text-red-600 dark:text-red-400'}`}>{x.ratio == null ? '—' : `${x.ratio.toFixed(2)}×`}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -209,7 +209,7 @@ export function SimulatorBacktest({ onApply }: { onApply: (v: { sigma: number | 
                   <TableRow key={d.damping} className={d.damping === h.best_damping ? 'bg-emerald-50 font-medium dark:bg-slate-800' : ''}>
                     <TableCell>
                       {pct0(d.damping)}
-                      {d.damping === h.best_damping && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">{t('Mejor')}</span>}
+                      {d.damping === h.best_damping && <span className="ml-2 rounded bg-emerald-100 dark:bg-emerald-950 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">{t('Mejor')}</span>}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{signed(d.applied_growth)}</TableCell>
                     <TableCell className="text-right tabular-nums">{pct0(d.wape)}</TableCell>

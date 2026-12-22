@@ -33,12 +33,12 @@ export function CreatorAvatar({ c, className = 'size-12' }: { c: MarketCreator; 
   const src = c.avatar_url
   if (!src || failedSrc === src) {
     return (
-      <span role="img" aria-label={t('Sin avatar: {{name}}', { name })} className={`${className} flex shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500`}>
+      <span role="img" aria-label={t('Sin avatar: {{name}}', { name })} className={`${className} flex shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-500 dark:text-slate-400`}>
         {initials(name)}
       </span>
     )
   }
-  return <img src={src} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedSrc(src)} className={`${className} shrink-0 rounded-full bg-slate-100 object-cover`} />
+  return <img src={src} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedSrc(src)} className={`${className} shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 object-cover`} />
 }
 
 /** Barra de puntaje de candidato 0-100 con su valor; accesible como medidor. */
@@ -53,7 +53,7 @@ export function MarketScoreBar({ score, className = '' }: { score: number; class
         aria-valuemax={SCORE_MAX}
         aria-valuenow={score}
         aria-valuetext={t('{{toFixed}} de {{SCORE_MAX}}: {{v}}', { toFixed: score.toFixed(0), SCORE_MAX, v: SCORE_TIER_LABEL[scoreTier(score)] })}
-        className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"
+        className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
       >
         <div className={`h-full rounded-full ${SCORE_BAR_CLASS[scoreTier(score)]}`} style={{ width: `${width}%` }} />
       </div>
@@ -69,7 +69,7 @@ export function PartBars({ parts, className = '' }: { parts: ScorePart[]; classN
       {parts.map((p) => (
         <div role="listitem" key={p.name} className="flex items-center gap-2 text-xs">
           <span className="text-muted-foreground w-20 shrink-0">{partLabel(p.name)}</span>
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden>
             <span className={`block h-full rounded-full ${PART_BAR_CLASS}`} style={{ width: `${p.max > 0 ? (p.points / p.max) * 100 : 0}%` }} />
           </span>
           <span className="w-12 text-right tabular-nums">
@@ -96,7 +96,7 @@ export function MarketBadges({ c }: { c: MarketCreator }) {
 /** Enlace de texto al Seller Center: la acción (invitar, muestra, colaboración) se hace allá, no aquí. */
 export function SellerCenterLink() {
   return (
-    <a href={SELLER_CENTER_URL} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md border px-3 py-2 text-sm font-medium hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
+    <a href={SELLER_CENTER_URL} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md border px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
       {SELLER_CENTER_LABEL}
     </a>
   )

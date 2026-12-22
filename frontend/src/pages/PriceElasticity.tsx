@@ -17,8 +17,8 @@ const reasonLabel = (r: ElasticityReason) =>
   ({ few_weeks: t('Pocas semanas'), few_units: t('Pocas unidades'), no_variation: t('Descuento sin variación'), singular: t('No estimable') })[r]
 
 const effectClass = (e: ElasticityEffect) =>
-  e === 'responds' ? 'bg-emerald-100 text-emerald-800' : e === 'inverse' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'
-const decisionClass = (d: ElasticityDecision) => (d === 'pays' ? 'bg-emerald-100 text-emerald-800' : d === 'loses' ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-700')
+  e === 'responds' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : e === 'inverse' ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+const decisionClass = (d: ElasticityDecision) => (d === 'pays' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : d === 'loses' ? 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200')
 
 const bucketLabel = (b: DepthBucket) => (b.hi == null ? t('{{lo}}+ pts', { lo: b.lo }) : t('{{lo}}–{{hi}} pts', { lo: b.lo, hi: b.hi }))
 const num = (v: number | null | undefined, digits = 2) => (v == null ? '—' : v.toFixed(digits))

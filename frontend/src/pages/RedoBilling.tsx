@@ -23,7 +23,7 @@ function Progress({ label, value, text, warn }: { label: string; value: number |
           {text}
         </span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={label} aria-valuenow={value == null ? undefined : Math.min(100, Math.round(value))} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label={label} aria-valuenow={value == null ? undefined : Math.min(100, Math.round(value))} aria-valuemin={0} aria-valuemax={100}>
         <div className={`h-full rounded-full ${warn ? 'bg-amber-500' : 'bg-blue-600'}`} style={{ width: `${Math.max(0, Math.min(100, value ?? 0))}%` }} />
       </div>
     </div>
@@ -96,7 +96,7 @@ export function RedoBilling() {
           title={t('Recargas fallidas')}
           value={count(tt?.failed ?? 0)}
           hint={t('intentos que no se cobraron')}
-          className={(tt?.failed ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(tt?.failed ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi title={t('Comisión de tarjeta acumulada')} value={money(tt?.card_fees ?? 0)} hint={t('lo que cobra la tarjeta por recargar')} />
       </div>
@@ -207,7 +207,7 @@ export function RedoBilling() {
                     <TableCell>{m.month}</TableCell>
                     <TableCell className="text-right">{money(m.charges)}</TableCell>
                     <TableCell className="text-right">{money(m.topups)}</TableCell>
-                    <TableCell className={`text-right ${m.gap > 0 ? 'text-amber-600' : tone(m.gap)}`}>{money(m.gap)}</TableCell>
+                    <TableCell className={`text-right ${m.gap > 0 ? 'text-amber-600 dark:text-amber-400' : tone(m.gap)}`}>{money(m.gap)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

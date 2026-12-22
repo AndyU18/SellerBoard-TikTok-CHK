@@ -148,7 +148,7 @@ export function Pricing() {
               title={t('Pierden dinero')}
               value={count(sm?.loss ?? 0)}
               hint={t('precio cobrado menor al equilibrio')}
-              className={(sm?.loss ?? 0) > 0 ? 'text-red-600' : ''}
+              className={(sm?.loss ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
             />
             <Kpi
               title={t('Bajo la meta')}
@@ -160,7 +160,7 @@ export function Pricing() {
               title={t('Utilidad que dejas de ganar')}
               value={money(sm?.profit_gap_total ?? 0)}
               hint={t('si todos llegaran a la meta, con las unidades vendidas')}
-              className={(sm?.profit_gap_total ?? 0) > 0 ? 'text-amber-600' : ''}
+              className={(sm?.profit_gap_total ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
             />
           </div>
 
@@ -326,7 +326,7 @@ export function Pricing() {
               title={t('Con brecha de precio (10 % o más)')}
               value={count(parity.data?.summary.with_gap ?? 0)}
               hint={t('mismo producto, precio muy distinto')}
-              className={(parity.data?.summary.with_gap ?? 0) > 0 ? 'text-amber-600' : ''}
+              className={(parity.data?.summary.with_gap ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
             />
           </div>
 
@@ -376,7 +376,7 @@ export function Pricing() {
                         <div className="flex min-w-48 flex-col">
                           <span className="font-medium">{r.product_name ?? r.base_sku}</span>
                           <span className="text-muted-foreground text-xs">{r.base_sku}</span>
-                          {!r.complete_costs && <span className="text-xs text-amber-700">{t('falta costo en algún canal')}</span>}
+                          {!r.complete_costs && <span className="text-xs text-amber-700 dark:text-amber-300">{t('falta costo en algún canal')}</span>}
                         </div>
                       </TableCell>
                       <TableCell>

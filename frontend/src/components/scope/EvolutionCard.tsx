@@ -202,7 +202,7 @@ export function EvolutionCard() {
                 <div className="text-lg font-semibold tabular-nums">{fmt(m.key, total)}</div>
                 <div className="flex items-center gap-2 text-xs">
                   {delta != null && (
-                    <span className={good ? 'text-green-700' : 'text-red-700'}>
+                    <span className={good ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
                       {delta > 0 ? '▲' : delta < 0 ? '▼' : '●'} {(Math.abs(delta) * 100).toFixed(1)}%
                     </span>
                   )}

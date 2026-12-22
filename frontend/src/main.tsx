@@ -5,6 +5,10 @@ import App from './App.tsx'
 import { getLang, subscribeLang } from './i18n'
 import { finishLangTransition } from './i18n/langTransition'
 import { AuthProvider } from './lib/auth.tsx'
+import { applyTheme, watchSystemTheme } from './lib/theme'
+
+applyTheme()
+watchSystemTheme()
 
 /** Al cambiar de idioma se vuelve a montar la aplicación (no la sesión), así todos los textos se dibujan de nuevo. */
 function Root() {

@@ -30,12 +30,12 @@ export function FunnelBars({
             <button
               type="button"
               onClick={() => onStageClick?.(s)}
-              className="relative flex h-9 w-full items-center rounded bg-slate-100 text-left text-sm hover:bg-slate-200"
+              className="relative flex h-9 w-full items-center rounded bg-slate-100 dark:bg-slate-800 text-left text-sm hover:bg-slate-200 dark:hover:bg-slate-700"
               title={`${s.label}: ${format(s.value)}`}
             >
               <span className="absolute inset-y-0 left-0 rounded" style={{ width: `${Math.max(2, (s.value / top) * 100)}%`, background: PALETTE[i % PALETTE.length], opacity: 0.85 }} />
               <span className="relative flex w-full justify-between px-3 font-medium">
-                <span className="text-slate-900 mix-blend-normal">{t(s.label)}</span>
+                <span className="text-slate-900 dark:text-slate-50 mix-blend-normal">{t(s.label)}</span>
                 <span className="tabular-nums">{format(s.value)}</span>
               </span>
             </button>

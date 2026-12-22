@@ -120,13 +120,13 @@ export function RedoCorrections() {
           title={t('Correcciones totales')}
           value={money(s?.total_corrections ?? 0)}
           hint={t('{{count}} cargos de corrección', { count: count(s?.correction_count ?? 0) })}
-          className={(s?.total_corrections ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(s?.total_corrections ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('SKUs para revisar')}
           value={count(s?.flagged_skus ?? 0)}
           hint={t('{{thresholdOrders}}+ órdenes y tasa de corrección de {{thresholdPct}}% o más', { thresholdOrders, thresholdPct })}
-          className={(s?.flagged_skus ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(s?.flagged_skus ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi title={t('Monto en SKUs marcados')} value={money(s?.flagged_amount ?? 0)} hint={t('correcciones atribuidas a esos productos')} />
         <Kpi title={t('% sobre etiquetas')} value={pct1(s?.pct_of_labels)} hint={t('sobre {{money}} en etiquetas', { money: money(s?.label_cost ?? 0) })} />
@@ -153,7 +153,7 @@ export function RedoCorrections() {
                   <span className="truncate font-mono" title={`${r.sku}${r.name ? ` · ${r.name}` : ''}`}>
                     {r.sku}
                   </span>
-                  <span className="h-4 rounded bg-slate-100">
+                  <span className="h-4 rounded bg-slate-100 dark:bg-slate-800">
                     <span
                       className="block h-4 rounded"
                       style={{ width: `${(r.correction_amount / maxBar) * 100}%`, background: r.flag ? COLOR.bad : COLOR.blue }}
@@ -218,7 +218,7 @@ export function RedoCorrections() {
               type="button"
               onClick={() => downloadCsv(rows)}
               disabled={rows.length === 0}
-              className="text-muted-foreground hover:text-foreground flex items-center gap-1 rounded border px-2 py-1.5 text-xs hover:bg-slate-100 disabled:opacity-40"
+              className="text-muted-foreground hover:text-foreground flex items-center gap-1 rounded border px-2 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
             >
               <Download className="size-4" /> CSV
             </button>
@@ -247,18 +247,18 @@ export function RedoCorrections() {
                 </TableRow>
               )}
               {rows.map((r) => (
-                <TableRow key={r.sku} className={r.flag ? 'bg-red-50' : ''}>
+                <TableRow key={r.sku} className={r.flag ? 'bg-red-50 dark:bg-red-950/60' : ''}>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs">{r.sku}</span>
                       {r.flag && <Pill label={t('Revisar medidas')} className={PILL.red} />}
                     </div>
                     {r.name && <div className="text-muted-foreground max-w-xs truncate text-xs">{r.name}</div>}
-                    {r.flag && r.suggestion && <div className="max-w-xs text-xs whitespace-normal text-red-700">{tb(r.suggestion)}</div>}
+                    {r.flag && r.suggestion && <div className="max-w-xs text-xs whitespace-normal text-red-700 dark:text-red-300">{tb(r.suggestion)}</div>}
                   </TableCell>
                   <TableCell className="text-right">{count(r.shipped_orders)}</TableCell>
                   <TableCell className="text-right">{count(r.orders_with_correction)}</TableCell>
-                  <TableCell className={`text-right ${r.flag ? 'font-medium text-red-700' : ''}`}>{pct1(r.correction_rate)}</TableCell>
+                  <TableCell className={`text-right ${r.flag ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{pct1(r.correction_rate)}</TableCell>
                   <TableCell className="text-right font-medium">{money(r.correction_amount)}</TableCell>
                   <TableCell className="text-right">{money(r.avg_correction)}</TableCell>
                   <TableCell className="text-right">{pct1(r.correction_pct_of_labels)}</TableCell>

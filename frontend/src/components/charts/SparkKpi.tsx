@@ -53,7 +53,7 @@ export function SparkKpi({
           <div className="text-muted-foreground text-xs font-medium">{title}</div>
           <div className="text-2xl font-semibold tabular-nums">{value}</div>
           {delta != null && (
-            <div className={`text-xs font-medium ${good ? 'text-emerald-600' : 'text-red-600'}`}>
+            <div className={`text-xs font-medium ${good ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               {t('{{v}}{{toFixed}}% vs período anterior', { v: up ? '▲' : '▼', toFixed: Math.abs(delta * 100).toFixed(1) })}</div>
           )}
           {hint && <div className="text-muted-foreground text-xs">{hint}</div>}

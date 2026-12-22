@@ -290,7 +290,7 @@ export function StagedPlan({ body }: { body: SimulateBody | null }) {
                         <TableCell>{l.label}</TableCell>
                         <TableCell className="text-right whitespace-nowrap tabular-nums">{l.staged}</TableCell>
                         <TableCell className="text-right whitespace-nowrap tabular-nums">{l.single}</TableCell>
-                        <TableCell className={`text-right whitespace-nowrap tabular-nums ${l.good === true ? 'text-emerald-600' : l.good === false ? 'text-red-600' : ''}`}>{l.delta}</TableCell>
+                        <TableCell className={`text-right whitespace-nowrap tabular-nums ${l.good === true ? 'text-emerald-600 dark:text-emerald-400' : l.good === false ? 'text-red-600 dark:text-red-400' : ''}`}>{l.delta}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -460,7 +460,7 @@ export function GoalSeek({ body, onUseUnits }: { body: SimulateBody | null; onUs
                       <TableCell className="text-right whitespace-nowrap tabular-nums">{goalSide(g.key)} {goalValue(g.key, g.target)}</TableCell>
                       <TableCell className="text-right tabular-nums">{g.min_units == null ? t('Ninguno') : `${count(g.min_units)} u.`}</TableCell>
                       <TableCell className="text-right tabular-nums">{g.max_units == null ? '—' : `${count(g.max_units)} u.`}</TableCell>
-                      <TableCell className={`text-right ${g.met_at_reference ? 'text-emerald-600' : 'text-red-600'}`}>{g.met_at_reference ? t('Cumple') : t('No cumple')}</TableCell>
+                      <TableCell className={`text-right ${g.met_at_reference ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{g.met_at_reference ? t('Cumple') : t('No cumple')}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

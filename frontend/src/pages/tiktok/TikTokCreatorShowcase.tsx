@@ -154,13 +154,13 @@ export function TikTokCreatorShowcase() {
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi title={t('Productos en la vitrina')} value={summary ? count(summary.products) : '—'} />
-        <Kpi title={t('Aprobados')} value={summary ? count(approved) : '—'} hint={t('pasaron la revisión de TikTok')} className={approved > 0 ? 'text-emerald-600' : ''} />
+        <Kpi title={t('Aprobados')} value={summary ? count(approved) : '—'} hint={t('pasaron la revisión de TikTok')} className={approved > 0 ? 'text-emerald-600 dark:text-emerald-400' : ''} />
         <Kpi title={t('Ocultos')} value={summary ? count(summary.hidden) : '—'} hint={t('no se muestran a los compradores')} />
         <Kpi
           title={t('Sin inventario')}
           value={summary ? count(summary.by_inventory_status.OUT_OF_STOCK ?? 0) : '—'}
           hint={t('agotados según TikTok')}
-          className={(summary?.by_inventory_status.OUT_OF_STOCK ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(summary?.by_inventory_status.OUT_OF_STOCK ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
       </div>
 

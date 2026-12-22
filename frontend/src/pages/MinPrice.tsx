@@ -132,7 +132,7 @@ function FloorBubble({ points, onPointClick, height = 340 }: { points: FloorPoin
           {t('Sobre el mínimo')}
         </span>
         <span className="text-muted-foreground flex items-center gap-1.5">
-          <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400" />
+          <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400 dark:border-slate-500" />
           {t('Equilibrio (cobrado = mínimo)')}
         </span>
       </div>
@@ -222,10 +222,10 @@ function StateTable({ states, selected, onSelect }: { states: MinPriceState[]; s
         </TableHeader>
         <TableBody>
           {states.map((s) => (
-            <TableRow key={s.state} onClick={() => onSelect(s.state)} className={`cursor-pointer ${selected === s.state ? 'bg-blue-50' : ''}`}>
+            <TableRow key={s.state} onClick={() => onSelect(s.state)} className={`cursor-pointer ${selected === s.state ? 'bg-blue-50 dark:bg-blue-950/60' : ''}`}>
               <TableCell>
                 {s.state}
-                {s.loses_money && <span className="ml-2 text-xs text-red-700">{t('pierde')}</span>}
+                {s.loses_money && <span className="ml-2 text-xs text-red-700 dark:text-red-300">{t('pierde')}</span>}
               </TableCell>
               <TableCell className="text-right">{count(s.units)}</TableCell>
               <TableCell className="text-right" title={s.shipping_basis === 'sku' ? t('Pocas etiquetas: promedio del SKU') : t('Promedio real del estado')}>
@@ -233,7 +233,7 @@ function StateTable({ states, selected, onSelect }: { states: MinPriceState[]; s
                 {s.shipping_basis === 'sku' && '*'}
               </TableCell>
               <TableCell className="text-right">{money(s.min_price)}</TableCell>
-              <TableCell className={`text-right ${s.loses_money ? 'font-medium text-red-700' : ''}`}>{money(s.realized_price)}</TableCell>
+              <TableCell className={`text-right ${s.loses_money ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{money(s.realized_price)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -356,7 +356,7 @@ function SkuTable({ rows, sort, onSort, selectedKey, onSelect }: { rows: MinPric
           </TableRow>
         )}
         {rows.map((r) => (
-          <TableRow key={rowKey(r)} onClick={() => onSelect(rowKey(r))} className={`cursor-pointer ${selectedKey === rowKey(r) ? 'bg-blue-50' : ''}`}>
+          <TableRow key={rowKey(r)} onClick={() => onSelect(rowKey(r))} className={`cursor-pointer ${selectedKey === rowKey(r) ? 'bg-blue-50 dark:bg-blue-950/60' : ''}`}>
             <TableCell className="font-mono text-xs">{r.sku}</TableCell>
             <TableCell>{channelName(r.channel)}</TableCell>
             <TableCell className="text-right">{count(r.units)}</TableCell>
@@ -366,9 +366,9 @@ function SkuTable({ rows, sort, onSort, selectedKey, onSelect }: { rows: MinPric
               {r.shipping_basis !== 'real' && <span className="text-muted-foreground"> ({BASIS_LABEL[r.shipping_basis]})</span>}
             </TableCell>
             <TableCell className="text-right font-medium">{money(r.min_price)}</TableCell>
-            <TableCell className={`text-right ${r.gap != null && r.gap < 0 ? 'text-red-700' : ''}`}>{money(r.gap)}</TableCell>
+            <TableCell className={`text-right ${r.gap != null && r.gap < 0 ? 'text-red-700 dark:text-red-300' : ''}`}>{money(r.gap)}</TableCell>
             <TableCell className="text-right">{pct1(r.below_pct)}</TableCell>
-            <TableCell className={`text-right ${r.estimated_loss > 0 ? 'font-medium text-red-700' : ''}`}>{money(r.estimated_loss)}</TableCell>
+            <TableCell className={`text-right ${r.estimated_loss > 0 ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{money(r.estimated_loss)}</TableCell>
             <TableCell>
               <Pill label={STATUS[r.status].label} className={STATUS[r.status].pill} />
             </TableCell>
@@ -445,13 +445,13 @@ export function MinPrice({ onNavigate }: { onNavigate?: (page: string) => void }
           title={t('SKU bajo el mínimo')}
           value={summary ? t('{{a}} de {{b}}', { a: summary.below_skus, b: summary.skus }) : data.loading ? t('Cargando…') : '—'}
           hint={summary ? t('{{skus_real_shipping}} con envío real · {{skus_estimated_shipping}} con envío estimado', { skus_real_shipping: summary.skus_real_shipping, skus_estimated_shipping: summary.skus_estimated_shipping }) : undefined}
-          className={summary && summary.below_skus > 0 ? 'text-red-600' : ''}
+          className={summary && summary.below_skus > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi
           title={t('Pérdida estimada')}
           value={summary ? money(summary.estimated_loss) : data.loading ? t('Cargando…') : '—'}
           hint={t('Faltante de cobro de las ventas bajo su piso en {{days}} días', { days })}
-          className={summary && summary.estimated_loss > 0 ? 'text-red-600' : ''}
+          className={summary && summary.estimated_loss > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Card>
           <CardHeader>

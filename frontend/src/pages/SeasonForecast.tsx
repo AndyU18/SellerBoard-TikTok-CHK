@@ -29,7 +29,7 @@ function csvCell(v: string | number | null | undefined): string {
 }
 
 function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: string; tone?: 'good' | 'bad' | 'plain'; hint?: string }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -238,7 +238,7 @@ export function SeasonForecast() {
                   <TableCell className="text-right tabular-nums">{count(r.demand[scenario])}</TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">{count(r.buy[scenario])}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">
-                    {r.no_cost ? <span className="text-amber-700">{t('Sin costo')}</span> : money(r.unit_cost)}
+                    {r.no_cost ? <span className="text-amber-700 dark:text-amber-300">{t('Sin costo')}</span> : money(r.unit_cost)}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{r.no_cost ? '—' : money(r.cash[scenario])}</TableCell>
                 </TableRow>

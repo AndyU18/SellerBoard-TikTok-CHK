@@ -141,13 +141,13 @@ export function WalmartOrders() {
         <Kpi
           title={t('Utilidad')}
           value={sm ? money(sm.profit_total) : '—'}
-          className={sm ? (sm.profit_total >= 0 ? 'text-emerald-600' : 'text-red-600') : ''}
+          className={sm ? (sm.profit_total >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400') : ''}
         />
         <Kpi
           title={t('Con pérdida')}
           value={sm ? pct1(sm.loss_pct) : '—'}
           hint={sm ? t('{{count}} órdenes', { count: count(sm.loss_orders) }) : undefined}
-          className={sm && (sm.loss_pct ?? 0) > 0 ? 'text-red-600' : ''}
+          className={sm && (sm.loss_pct ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi title={t('Ticket promedio')} value={money(avgTicket)} hint={t('ventas netas por orden')} />
         <Kpi

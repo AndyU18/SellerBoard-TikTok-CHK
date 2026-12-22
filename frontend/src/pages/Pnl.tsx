@@ -127,7 +127,7 @@ function Expenses({ onChange }: { onChange: () => void }) {
       <CardContent className="space-y-4">
         <ErrorAlert message={expenses.error} />
         {error && (
-          <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">
             {error}
           </div>
         )}

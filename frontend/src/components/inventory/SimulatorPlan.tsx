@@ -30,7 +30,7 @@ const day = (iso: string | null | undefined) =>
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 export function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?: string; tone?: 'good' | 'bad' }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -349,7 +349,7 @@ export function Scenarios({ body, sku, onLoad }: { body: SimulateBody | null; sk
                   <TableRow key={m.key}>
                     <TableCell className="font-medium">{METRIC_LABEL[m.key]()}</TableCell>
                     {m.values.map((v, i) => (
-                      <TableCell key={cmp.scenarios[i].id} className={`text-right tabular-nums ${m.best === i ? 'bg-emerald-50 font-semibold text-emerald-700 dark:bg-emerald-950/40' : ''}`}>
+                      <TableCell key={cmp.scenarios[i].id} className={`text-right tabular-nums ${m.best === i ? 'bg-emerald-50 font-semibold text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40' : ''}`}>
                         {metricValue(m.key, v)}
                       </TableCell>
                     ))}

@@ -17,10 +17,10 @@ const longDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(
 const monthNames = () => [t('Ene'), t('Feb'), t('Mar'), t('Abr'), t('May'), t('Jun'), t('Jul'), t('Ago'), t('Sep'), t('Oct'), t('Nov'), t('Dic')]
 
 const STATUS_STYLE: Record<TrackingStatus, string> = {
-  below: 'bg-amber-100 text-amber-800',
-  within: 'bg-emerald-100 text-emerald-800',
-  above: 'bg-sky-100 text-sky-800',
-  unforecast: 'bg-violet-100 text-violet-800',
+  below: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  within: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300',
+  above: 'bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300',
+  unforecast: 'bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-300',
 }
 const statusLabel = (s: TrackingStatus) =>
   s === 'below' ? t('Por debajo del rango') : s === 'within' ? t('Dentro del rango') : s === 'above' ? t('Por encima del rango') : t('Sin pronóstico')
@@ -33,7 +33,7 @@ const alertText = (a: TrackingAlert) =>
   a.kind === 'above' ? t('Vende más de lo pronosticado') : a.kind === 'below' ? t('Vende menos de lo pronosticado') : t('Vende sin tener pronóstico')
 
 function Kpi({ title, value, hint, tone = 'plain' }: { title: string; value: string; hint?: string; tone?: 'good' | 'bad' | 'plain' }) {
-  const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
+  const color = tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
       <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
@@ -125,7 +125,7 @@ function ReorderPanel({ r }: { r: ReorderAdvice }) {
                     <TableCell className="text-right tabular-nums">{count(Math.round(x.remaining_projected))}</TableCell>
                     <TableCell className="text-right tabular-nums">{count(x.available)}</TableCell>
                     <TableCell className="text-right font-semibold tabular-nums">{count(x.suggest)}</TableCell>
-                    <TableCell className="text-right whitespace-nowrap tabular-nums">{x.no_cost ? <span className="text-amber-700">{t('Sin costo')}</span> : money(x.cash)}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap tabular-nums">{x.no_cost ? <span className="text-amber-700 dark:text-amber-300">{t('Sin costo')}</span> : money(x.cash)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

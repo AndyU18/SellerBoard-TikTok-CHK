@@ -37,9 +37,9 @@ const CHANNELS: { key: NotificationChannel; label: string; vars: string[]; hint:
 const KIND: Record<string, string> = { daily: t('Diario'), weekly: t('Semanal'), test: t('Prueba') }
 const CHANNEL_LABEL: Record<string, string> = { email: t('Correo'), slack: t('Slack'), webhook: 'Webhook' }
 const STATUS: Record<NotificationStatus, { label: string; badge: string }> = {
-  sent: { label: t('Enviado'), badge: 'bg-green-100 text-green-800' },
-  failed: { label: t('Falló'), badge: 'bg-red-100 text-red-800' },
-  skipped: { label: t('Omitido'), badge: 'bg-slate-100 text-slate-700' },
+  sent: { label: t('Enviado'), badge: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300' },
+  failed: { label: t('Falló'), badge: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
+  skipped: { label: t('Omitido'), badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' },
 }
 const WEEKDAYS = [t('lunes'), t('martes'), t('miércoles'), t('jueves'), t('viernes'), t('sábado'), 'domingo']
 
@@ -88,13 +88,13 @@ export function Notifications() {
       </div>
 
       {status.error && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{error}}', { error: status.error })}
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo cargar: {{error}}', { error: status.error })}
         </div>
       )}
 
       {data && (
         <div
-          className={`rounded-md border p-3 text-sm ${data.enabled ? 'border-green-300 bg-green-50 text-green-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}
+          className={`rounded-md border p-3 text-sm ${data.enabled ? 'border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/60 text-green-900 dark:text-green-300' : 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300'}`}
         >
           {data.enabled ? (
             <>
@@ -121,18 +121,18 @@ export function Notifications() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{t(c.label)}</span>
                   <span
-                    className={`rounded px-2 py-0.5 text-xs ${on ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700'}`}
+                    className={`rounded px-2 py-0.5 text-xs ${on ? 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}`}
                   >
                     {on ? t('Configurado') : t('Sin configurar')}
                   </span>
                 </div>
                 {c.key === 'email' && on && data && (
-                  <p className="text-slate-600">
+                  <p className="text-slate-600 dark:text-slate-300">
                     {data.email_recipients} {data.email_recipients === 1 ? 'destinatario' : t('destinatarios')}
                   </p>
                 )}
-                <p className="text-slate-600">{t(c.hint)}</p>
-                <p className="break-words font-mono text-xs text-slate-500">{c.vars.join(' · ')}</p>
+                <p className="text-slate-600 dark:text-slate-300">{t(c.hint)}</p>
+                <p className="break-words font-mono text-xs text-slate-500 dark:text-slate-400">{c.vars.join(' · ')}</p>
               </div>
             )
           })}
@@ -149,18 +149,18 @@ export function Notifications() {
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`rounded-md border px-3 py-1.5 text-sm ${period === p ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+                className={`rounded-md border px-3 py-1.5 text-sm ${period === p ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               >
                 {p === 'daily' ? t('Diario') : t('Semanal')}
               </button>
             ))}
           </div>
           {preview.error && (
-            <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo generar: {{error}}', { error: preview.error })}
+            <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo generar: {{error}}', { error: preview.error })}
             </div>
           )}
           {preview.loading ? (
-            <p className="text-sm text-slate-500">{t('Generando…')}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t('Generando…')}</p>
           ) : (
             preview.data && (
               <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-3 text-sm dark:bg-slate-900">
@@ -188,9 +188,9 @@ export function Notifications() {
           <Button onClick={sendTest} disabled={!confirmed || sending || !anyChannel}>
             {sending ? t('Enviando…') : t('Enviar prueba')}
           </Button>
-          {data && !anyChannel && <p className="text-slate-600">{t('Configura al menos un canal para poder enviar una prueba.')}</p>}
+          {data && !anyChannel && <p className="text-slate-600 dark:text-slate-300">{t('Configura al menos un canal para poder enviar una prueba.')}</p>}
           {sendError && (
-            <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800">
+            <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-red-800 dark:text-red-300">
               {sendError}
             </div>
           )}
@@ -200,7 +200,7 @@ export function Notifications() {
                 <li key={channel} className="flex flex-wrap items-center gap-2">
                   <span className="w-24 font-medium">{CHANNEL_LABEL[channel] ?? channel}</span>
                   <StatusBadge status={r.status} />
-                  {r.detail && <span className="text-slate-600">{r.detail}</span>}
+                  {r.detail && <span className="text-slate-600 dark:text-slate-300">{r.detail}</span>}
                 </li>
               ))}
             </ul>
@@ -214,7 +214,7 @@ export function Notifications() {
         </CardHeader>
         <CardContent>
           {data && data.log.length === 0 ? (
-            <p className="text-sm text-slate-500">{t('Todavía no se ha enviado nada.')}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t('Todavía no se ha enviado nada.')}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -235,7 +235,7 @@ export function Notifications() {
                     <TableCell>
                       <StatusBadge status={r.status} />
                     </TableCell>
-                    <TableCell className="text-slate-600">{r.detail ?? '—'}</TableCell>
+                    <TableCell className="text-slate-600 dark:text-slate-300">{r.detail ?? '—'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

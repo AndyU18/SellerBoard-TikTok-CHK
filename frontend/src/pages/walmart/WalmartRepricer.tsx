@@ -123,7 +123,7 @@ function FloorBubble({ points, height = 340 }: { points: FloorPoint[]; height?: 
             </span>
           ))}
         <span className="text-muted-foreground flex items-center gap-1.5">
-          <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400" />
+          <span className="inline-block h-0 w-5 border-t-2 border-dashed border-slate-400 dark:border-slate-500" />
           {t('Equilibrio (cobrado = mínimo)')}
         </span>
       </div>
@@ -242,7 +242,7 @@ function AssignedTable({ rows }: { rows: RepricerAssignedSku[] }) {
             <TableCell className="text-right">{money(a.repricer_min_price)}</TableCell>
             <TableCell className="text-right font-medium">{money(a.real_min_price)}</TableCell>
             <TableCell className="text-right">{money(a.realized_price)}</TableCell>
-            <TableCell className={`text-right ${issueGap(a) != null ? 'font-medium text-red-700' : ''}`}>{money(issueGap(a))}</TableCell>
+            <TableCell className={`text-right ${issueGap(a) != null ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{money(issueGap(a))}</TableCell>
             <TableCell>
               {a.issue ? (
                 <span title={ISSUE[a.issue.type].explain}>
@@ -310,13 +310,13 @@ export function WalmartRepricer() {
           title={t('SKU con problema')}
           value={summary ? count(summary.with_issue) : placeholder}
           hint={summary ? t('de {{count}} analizados', { count: count(summary.assigned_in_report) }) : undefined}
-          className={summary && summary.with_issue > 0 ? 'text-red-600' : ''}
+          className={summary && summary.with_issue > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi
           title={t('Brecha contra el mínimo real')}
           value={summary ? money(avgGap) : placeholder}
           hint={maxGap != null ? t('Promedio por SKU con problema · la mayor es {{money}}', { money: money(maxGap) }) : t('Dólares que faltan para llegar al piso')}
-          className={avgGap != null && avgGap > 0 ? 'text-red-600' : ''}
+          className={avgGap != null && avgGap > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </section>
 

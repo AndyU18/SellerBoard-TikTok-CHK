@@ -89,7 +89,7 @@ export function ScopeBar() {
           <>
             <Input type="date" className="w-36" aria-label={t('Desde')} aria-invalid={badRange} value={scope.start} onChange={(e) => scope.update({ start: e.target.value })} />
             <Input type="date" className="w-36" aria-label={t('Hasta')} aria-invalid={badRange} value={scope.end} onChange={(e) => scope.update({ end: e.target.value })} />
-            {badRange && <span className="text-xs text-red-700">{t('La fecha final es anterior a la inicial.')}</span>}
+            {badRange && <span className="text-xs text-red-700 dark:text-red-300">{t('La fecha final es anterior a la inicial.')}</span>}
           </>
         )}
         <span className="text-muted-foreground ml-2 text-xs font-medium uppercase">{t('Producto')}</span>
@@ -135,7 +135,7 @@ export function ChannelOnlyNotice({ channels, what }: { channels: Channel[]; wha
   const scope = useScope()
   if (scope.channel === 'all' || channels.includes(scope.channel)) return null
   return (
-    <div role="status" className="rounded-md border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800">
+    <div role="status" className="rounded-md border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/50 p-3 text-sm text-slate-800 dark:text-slate-100">
       <strong>
         {t('{{what}} solo tiene datos de {{channels}}.', { what: t(what), channels: channels.map((c) => CHANNEL_LABEL[c]).join(', ') })}
       </strong>{' '}

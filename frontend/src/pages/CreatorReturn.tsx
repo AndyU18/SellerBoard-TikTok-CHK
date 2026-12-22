@@ -19,7 +19,7 @@ const flagLabel = (f: CreatorFlag) =>
     scale: t('Escalar'),
   })[f]
 
-const flagClass = (f: CreatorFlag) => (f === 'scale' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800')
+const flagClass = (f: CreatorFlag) => (f === 'scale' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300')
 
 function Kpi({ title, value, hint }: { title: string; value: string; hint?: string }) {
   return (
@@ -154,7 +154,7 @@ export function CreatorReturn() {
                   <TableCell className="text-right tabular-nums">{percent(r.commission_rate)}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.sales_per_dollar == null ? '—' : money(r.sales_per_dollar)}</TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.sample_cost)}</TableCell>
-                  <TableCell className={`text-right whitespace-nowrap tabular-nums ${r.profit < 0 ? 'text-red-700' : ''}`}>{money(r.profit)}</TableCell>
+                  <TableCell className={`text-right whitespace-nowrap tabular-nums ${r.profit < 0 ? 'text-red-700 dark:text-red-300' : ''}`}>{money(r.profit)}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.roi == null ? '—' : r.roi.toFixed(2)}</TableCell>
                   <TableCell className="text-right tabular-nums">{count(r.views)}</TableCell>
                   <TableCell className="text-right tabular-nums">{percent(r.ctr)}</TableCell>

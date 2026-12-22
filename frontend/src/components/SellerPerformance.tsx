@@ -39,7 +39,7 @@ export function SellerPerformance() {
   const accounts = data.data?.accounts ?? []
   if (data.error) {
     return (
-      <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar el desempeño del vendedor: {{error}}', { error: data.error })}
+      <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo cargar el desempeño del vendedor: {{error}}', { error: data.error })}
       </div>
     )
   }
@@ -83,7 +83,7 @@ export function SellerPerformance() {
                       {METRICS.map((m) => (
                         <TableCell
                           key={m.key}
-                          className={`text-right ${bad(m, w[m.key]) ? 'font-medium text-red-600' : ''}`}
+                          className={`text-right ${bad(m, w[m.key]) ? 'font-medium text-red-600 dark:text-red-400' : ''}`}
                         >
                           {pct(w[m.key])}
                         </TableCell>

@@ -10,18 +10,18 @@ import { t } from '@/i18n'
 type SortKey = 'rank' | 'sku' | 'family' | 'units' | 'gross_sales' | 'net_profit' | 'margin' | 'share' | 'growth'
 
 const ABC_PILL: Record<PortfolioRow['abc'], string> = {
-  A: 'bg-blue-100 text-blue-800',
-  B: 'bg-amber-100 text-amber-800',
-  C: 'bg-slate-100 text-slate-700',
-  loss: 'bg-red-100 text-red-800',
+  A: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300',
+  B: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+  C: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
+  loss: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300',
 }
 
 /** Verde con buen margen, rojo con pérdida: formato condicional para leer la columna de un vistazo. */
 function marginClass(m: number | null): string {
   if (m == null) return ''
-  if (m < 0) return 'bg-red-50 font-medium text-red-700'
-  if (m < 0.1) return 'bg-amber-50 text-amber-800'
-  if (m >= 0.25) return 'bg-green-50 text-green-800'
+  if (m < 0) return 'bg-red-50 dark:bg-red-950/60 font-medium text-red-700 dark:text-red-300'
+  if (m < 0.1) return 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+  if (m >= 0.25) return 'bg-green-50 dark:bg-green-950/60 text-green-800 dark:text-green-300'
   return ''
 }
 
@@ -128,11 +128,11 @@ export function SkuMatrix({ rows, hasComparison }: { rows: PortfolioRow[]; hasCo
                   <td className="px-2 py-1 text-xs">{r.family}</td>
                   <td className="px-2 py-1 text-right tabular-nums">{r.units}</td>
                   <td className="px-2 py-1 text-right tabular-nums">{money(r.gross_sales)}</td>
-                  <td className={`px-2 py-1 text-right tabular-nums ${r.net_profit < 0 ? 'text-red-600' : ''}`}>{money(r.net_profit)}</td>
+                  <td className={`px-2 py-1 text-right tabular-nums ${r.net_profit < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{money(r.net_profit)}</td>
                   <td className={`px-2 py-1 text-right tabular-nums ${marginClass(r.margin)}`}>{percent(r.margin)}</td>
                   <td className="px-2 py-1 text-right tabular-nums">{percent(r.share)}</td>
                   {hasComparison && (
-                    <td className={`px-2 py-1 text-right tabular-nums ${r.growth == null ? 'text-muted-foreground' : r.growth >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+                    <td className={`px-2 py-1 text-right tabular-nums ${r.growth == null ? 'text-muted-foreground' : r.growth >= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
                       {r.growth == null ? t('nuevo') : `${r.growth > 0 ? '+' : ''}${(r.growth * 100).toFixed(1)}%`}
                     </td>
                   )}

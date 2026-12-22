@@ -112,7 +112,7 @@ function PaymentsTable({ rows, sort, onSort }: { rows: PaymentRow[]; sort: SortS
                 <div className="flex flex-col items-end gap-0.5">
                   <Pill label={state.label} className={state.className} />
                   {p.difference != null && (
-                    <span className={`text-xs tabular-nums ${p.reconciled ? 'text-muted-foreground' : 'text-red-700'}`}>{money(p.difference)}</span>
+                    <span className={`text-xs tabular-nums ${p.reconciled ? 'text-muted-foreground' : 'text-red-700 dark:text-red-300'}`}>{money(p.difference)}</span>
                   )}
                 </div>
               </TableCell>
@@ -162,13 +162,13 @@ export function TikTokPayments() {
           title={t('Pendiente')}
           value={s ? money(s.pending_amount) : '—'}
           hint={t('pagos aún no depositados')}
-          className={s && s.pending_amount > 0 ? 'text-amber-600' : ''}
+          className={s && s.pending_amount > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Pagos con diferencia')}
           value={rec ? count(withDifference) : '—'}
           hint={rec ? t('de {{count}} que se pudieron cuadrar (±{{money}})', { count: count(rec.checkable), money: money(rec.tolerance_usd) }) : undefined}
-          className={withDifference > 0 ? 'text-red-600' : ''}
+          className={withDifference > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
 

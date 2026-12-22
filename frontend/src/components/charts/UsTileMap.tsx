@@ -147,7 +147,7 @@ export function UsTileMap({
                 onClick={() => onStateClick?.(NAME_BY_ABBR[code])}
                 onMouseEnter={() => setHover({ code, x: 0, y: 0 })}
                 onMouseLeave={() => setHover(null)}
-                className="rounded-full border px-2 py-0.5 hover:bg-slate-100"
+                className="rounded-full border px-2 py-0.5 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {code} · {format(v.value)}
               </button>

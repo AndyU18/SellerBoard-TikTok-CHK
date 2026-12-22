@@ -74,15 +74,15 @@ export function PurchasesCash() {
           title={t('Sale por compras')}
           value={money(sm?.outflow_total ?? 0)}
           hint={t('{{fob}} FOB + {{landed}} arancel y flete', { fob: money(sm?.outflow_fob ?? 0), landed: money(sm?.outflow_landed ?? 0) })}
-          className="text-red-600"
+          className="text-red-600 dark:text-red-400"
         />
-        <Kpi title={t('Entra por liquidaciones')} value={money(sm?.inflow_expected ?? 0)} hint={t('proyección de cobros del periodo')} className="text-green-700" />
+        <Kpi title={t('Entra por liquidaciones')} value={money(sm?.inflow_expected ?? 0)} hint={t('proyección de cobros del periodo')} className="text-green-700 dark:text-green-300" />
         <Kpi title={t('Neto del periodo')} value={money(sm?.net ?? 0)} className={tone(sm?.net)} />
         <Kpi
           title={t('Punto más bajo de la caja')}
           value={money(sm?.lowest_point?.cumulative ?? 0)}
           hint={sm?.first_negative_date ? t('en negativo desde {{date}}', { date: sm.first_negative_date }) : t('no pasa a negativo')}
-          className={sm?.first_negative_date ? 'text-red-600' : ''}
+          className={sm?.first_negative_date ? 'text-red-600 dark:text-red-400' : ''}
         />
       </div>
       {(sm?.outflow_beyond_horizon ?? 0) > 0 && (
@@ -154,7 +154,7 @@ export function PurchasesCash() {
                 <TableRow key={`${e.date}-${e.sku}-${e.kind}-${e.source}-${i}`}>
                   <TableCell className="whitespace-nowrap">
                     {e.date}
-                    {e.overdue && <span className="ml-1 text-xs text-amber-700">{t('vencido')}</span>}
+                    {e.overdue && <span className="ml-1 text-xs text-amber-700 dark:text-amber-300">{t('vencido')}</span>}
                   </TableCell>
                   <TableCell className="font-medium">{e.sku}</TableCell>
                   <TableCell>

@@ -197,13 +197,13 @@ export function Planner() {
               title={t('Por pedir')}
               value={count((sm?.late ?? 0) + (sm?.order_now ?? 0))}
               hint={t('{{count}} unidades · {{money}} a costo', { count: count(sm?.units_to_order ?? 0), money: money(sm?.order_cost ?? 0) })}
-              className={(sm?.late ?? 0) > 0 ? 'text-red-600' : ''}
+              className={(sm?.late ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
             />
             <Kpi
               title={t('Hueco sin stock')}
               value={count(sm?.with_gap ?? 0)}
               hint={t('{{count}} sin nada en camino y menos días que la entrega', { count: count(sm?.uncovered ?? 0) })}
-              className={(sm?.with_gap ?? 0) > 0 ? 'text-red-600' : ''}
+              className={(sm?.with_gap ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
             />
             <Kpi
               title={t('Mover desde bodega')}
@@ -338,7 +338,7 @@ function PlanRow({ r }: { r: PlannerRow }) {
           <span className="font-medium">{r.product_name ?? r.sku}</span>
           <span className="text-muted-foreground text-xs">{r.sku}</span>
           {!r.has_cost && r.sellable + r.warehouse > 0 && (
-            <span className="text-xs text-amber-700">{t('sin costo cargado')}</span>
+            <span className="text-xs text-amber-700 dark:text-amber-300">{t('sin costo cargado')}</span>
           )}
         </div>
       </TableCell>

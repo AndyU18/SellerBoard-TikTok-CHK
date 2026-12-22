@@ -26,12 +26,12 @@ const STATUS_COLOR: Record<StockStatus, string> = {
 const rowKey = (r: { account: string; sku: string }) => `${r.account}|${r.sku}`
 
 const STATUS: Record<StockStatus, { label: string; badge: string }> = {
-  out_of_stock: { label: t('Agotado y vendiéndose'), badge: 'bg-red-100 text-red-800' },
-  unpublished: { label: t('Sin publicar'), badge: 'bg-amber-100 text-amber-800' },
-  low: { label: t('Por agotarse'), badge: 'bg-orange-100 text-orange-800' },
-  no_stock: { label: t('Sin existencias'), badge: 'bg-slate-100 text-slate-700' },
-  no_sales: { label: t('Sin ventas'), badge: 'bg-slate-100 text-slate-700' },
-  ok: { label: t('Bien'), badge: 'bg-green-100 text-green-800' },
+  out_of_stock: { label: t('Agotado y vendiéndose'), badge: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
+  unpublished: { label: t('Sin publicar'), badge: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+  low: { label: t('Por agotarse'), badge: 'bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300' },
+  no_stock: { label: t('Sin existencias'), badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' },
+  no_sales: { label: t('Sin ventas'), badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200' },
+  ok: { label: t('Bien'), badge: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300' },
 }
 
 function Kpi({ title, value, hint, className = '' }: { title: string; value: string; hint?: string; className?: string }) {
@@ -116,7 +116,7 @@ export function Inventory() {
       <ErrorAlert message={data.error} />
 
       {(sm?.out_of_stock ?? 0) > 0 && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">
           <strong>{t('{{count}} productos agotados que se estaban vendiendo.', { count: count(sm?.out_of_stock ?? 0) })}</strong>{' '}
           {t('Cada día sin existencias dejas de vender cerca de {{money}}.', { money: money(sm?.daily_sales_at_risk ?? 0) })}
         </div>
@@ -127,19 +127,19 @@ export function Inventory() {
           title={t('Agotados')}
           value={count(sm?.out_of_stock ?? 0)}
           hint={t('con ventas recientes y 0 existencias')}
-          className={(sm?.out_of_stock ?? 0) > 0 ? 'text-red-600' : ''}
+          className={(sm?.out_of_stock ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi
           title={t('Por agotarse')}
           value={count(sm?.low ?? 0)}
           hint={t('menos de {{v}} días de inventario', { v: data.data?.low_cover_days ?? 14 })}
-          className={(sm?.low ?? 0) > 0 ? 'text-orange-600' : ''}
+          className={(sm?.low ?? 0) > 0 ? 'text-orange-600 dark:text-orange-400' : ''}
         />
         <Kpi
           title={t('Sin publicar')}
           value={count(sm?.unpublished ?? 0)}
           hint={t('no se pueden comprar; revisa el motivo')}
-          className={(sm?.unpublished ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(sm?.unpublished ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('Inventario a precio de venta')}
@@ -220,7 +220,7 @@ export function Inventory() {
             <button
               key={s}
               onClick={() => setOnly(s)}
-              className={`rounded-md border px-3 py-1.5 text-sm ${only === s ? 'bg-slate-800 text-white' : 'hover:bg-slate-100'}`}
+              className={`rounded-md border px-3 py-1.5 text-sm ${only === s ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
             >
               {s === 'all' ? t('Todos') : STATUS[s].label}
             </button>
@@ -257,7 +257,7 @@ export function Inventory() {
                       <span className="text-muted-foreground text-xs">
                         <SkuImageHover sku={r.sku} imageUrl={r.image_url} source={r.image_source} /> · {r.account}
                       </span>
-                      {r.unpublished_reasons && <span className="text-xs text-amber-700">{r.unpublished_reasons}</span>}
+                      {r.unpublished_reasons && <span className="text-xs text-amber-700 dark:text-amber-300">{r.unpublished_reasons}</span>}
                     </div>
                   </TableCell>
                   <TableCell>

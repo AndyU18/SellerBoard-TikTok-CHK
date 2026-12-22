@@ -77,7 +77,7 @@ export function ShippingProfit() {
           title={t('Productos con envío caro')}
           value={count(sm?.skus_over_threshold ?? 0)}
           hint={t('el envío pasa de {{pct1}} del precio', { pct1: pct1(d?.threshold) })}
-          className={(sm?.skus_over_threshold ?? 0) > 0 ? 'text-amber-600' : ''}
+          className={(sm?.skus_over_threshold ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi title={t('Órdenes con estado')} value={pct1(sm?.state_coverage)} hint={t('{{a}} de {{b}}', { a: count(sm?.orders_with_state ?? 0), b: count(sm?.orders ?? 0) })} />
       </div>
@@ -137,7 +137,7 @@ export function ShippingProfit() {
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>{t('Por estado de destino{{v}}', { v: picked ? ` · ${picked}` : '' })}</CardTitle>
             {picked && (
-              <button type="button" onClick={() => setPicked(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100">
+              <button type="button" onClick={() => setPicked(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
                 {t('Quitar filtro')}
               </button>
             )}

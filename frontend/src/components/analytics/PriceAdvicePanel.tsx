@@ -62,7 +62,7 @@ export function PriceAdvicePanel({ days, margin }: { days: number; margin: numbe
         </Callout>
       )}
       <div className="grid gap-4 md:grid-cols-4">
-        <Kpi title={t('Subir al piso')} value={count(sm?.raise_to_floor ?? 0)} hint={t('cobran menos de lo necesario')} className={(sm?.raise_to_floor ?? 0) > 0 ? 'text-red-600' : ''} />
+        <Kpi title={t('Subir al piso')} value={count(sm?.raise_to_floor ?? 0)} hint={t('cobran menos de lo necesario')} className={(sm?.raise_to_floor ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : ''} />
         <Kpi title={t('Subir por poco stock')} value={count(sm?.raise ?? 0)} hint={t('menos de {{days}} días', { days: advice.data?.params.low_days ?? 14 })} />
         <Kpi title={t('Bajar por exceso')} value={count(sm?.lower ?? 0)} hint={t('más de {{days}} días', { days: advice.data?.params.high_days ?? 60 })} />
         <Kpi title={t('Sin recomendación')} value={count(sm?.skipped ?? 0)} hint={t('sin costo o con pocas ventas')} />

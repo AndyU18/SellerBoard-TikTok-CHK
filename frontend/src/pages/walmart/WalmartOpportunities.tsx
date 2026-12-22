@@ -93,13 +93,13 @@ export function WalmartOpportunities() {
           title={t('Se pierde por semana')}
           value={summary ? money(summary.leaking_week) : placeholder}
           hint={t('Sin stock con ventas o vendido bajo el mínimo')}
-          className={summary && summary.leaking_week > 0 ? 'text-red-600' : ''}
+          className={summary && summary.leaking_week > 0 ? 'text-red-600 dark:text-red-400' : ''}
         />
         <Kpi
           title={t('En riesgo por semana')}
           value={summary ? money(summary.at_risk_week) : placeholder}
           hint={t('Utilidad que depende de arreglar el listado')}
-          className={summary && summary.at_risk_week > 0 ? 'text-amber-600' : ''}
+          className={summary && summary.at_risk_week > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
         <Kpi
           title={t('SKU con problemas')}
@@ -153,8 +153,8 @@ export function WalmartOpportunities() {
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{r.units_week.toFixed(1)}</TableCell>
                       <TableCell className="text-right tabular-nums">{money(r.profit_week)}</TableCell>
-                      <TableCell className={`text-right tabular-nums ${r.leaking_week > 0 ? 'font-medium text-red-700' : ''}`}>{r.leaking_week > 0 ? money(r.leaking_week) : '—'}</TableCell>
-                      <TableCell className={`text-right tabular-nums ${r.at_risk_week > 0 ? 'text-amber-700' : ''}`}>{r.at_risk_week > 0 ? money(r.at_risk_week) : '—'}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${r.leaking_week > 0 ? 'font-medium text-red-700 dark:text-red-300' : ''}`}>{r.leaking_week > 0 ? money(r.leaking_week) : '—'}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${r.at_risk_week > 0 ? 'text-amber-700 dark:text-amber-300' : ''}`}>{r.at_risk_week > 0 ? money(r.at_risk_week) : '—'}</TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-1">
                           {r.issues.map((i) => (

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { authConfigured, supabase } from '@/lib/supabase'
 import { t } from '@/i18n'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 export function Login() {
   const [mode, setMode] = useState<'in' | 'up'>('in')
@@ -35,8 +36,11 @@ export function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-slate-100 p-6">
-      <LanguageToggle variant="light" className="absolute top-4 right-4" />
+    <div className="relative flex min-h-screen items-center justify-center bg-slate-100 dark:bg-slate-800 p-6">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <ThemeToggle variant="light" />
+        <LanguageToggle variant="light" />
+      </div>
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-xl">
@@ -46,7 +50,7 @@ export function Login() {
         </CardHeader>
         <CardContent>
           {!authConfigured && (
-            <p role="alert" className="mb-3 text-sm text-red-700">
+            <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">
               {t('Falta configurar VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en frontend/.env.local.')}
             </p>
           )}
@@ -75,12 +79,12 @@ export function Login() {
             </Button>
           </form>
           {error && (
-            <p role="alert" className="mt-3 text-sm text-red-700">
+            <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
               {error}
             </p>
           )}
           {notice && (
-            <p role="status" className="mt-3 text-sm text-green-700">
+            <p role="status" className="mt-3 text-sm text-green-700 dark:text-green-300">
               {notice}
             </p>
           )}

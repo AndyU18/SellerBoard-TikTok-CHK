@@ -170,7 +170,7 @@ function SectionPicker({
                             <span>
                               {t(m.label)}
                               {misses > 0 && (
-                                <span className="text-amber-700">
+                                <span className="text-amber-700 dark:text-amber-300">
                                   {' '}
                                   ({misses === activeCount ? t('nivel tienda') : t('filtro parcial')})
                                 </span>
@@ -197,7 +197,7 @@ function SheetPreview({ section }: { section: ReportSection }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline gap-2">
         <h3 className="text-lg font-semibold">{tb(section.title)}</h3>
-        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{tb(section.label)}</span>
+        <span className="rounded bg-amber-100 dark:bg-amber-950 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-300">{tb(section.label)}</span>
       </div>
       <ul className="space-y-1 text-xs">
         {section.notes.map((n, i) => (

@@ -114,7 +114,7 @@ export function ViewsMenu() {
           </Button>
         </span>
       )}
-      {(message || views.error) && <span className="text-xs text-red-700">{message ?? views.error}</span>}
+      {(message || views.error) && <span className="text-xs text-red-700 dark:text-red-300">{message ?? views.error}</span>}
     </div>
   )
 }

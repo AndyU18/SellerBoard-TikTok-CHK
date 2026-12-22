@@ -56,7 +56,7 @@ export function TikTokWebhooks() {
           title={t('Recomendados pendientes')}
           value={data ? count(recommendedPending) : '—'}
           hint={data ? t('de {{count}} recomendados', { count: count(recommended.length) }) : undefined}
-          className={recommendedPending > 0 ? 'text-amber-600' : ''}
+          className={recommendedPending > 0 ? 'text-amber-600 dark:text-amber-400' : ''}
         />
       </div>
 

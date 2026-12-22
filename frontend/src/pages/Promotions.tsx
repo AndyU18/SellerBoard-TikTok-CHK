@@ -47,7 +47,7 @@ export function Promotions() {
       </div>
 
       {data.error && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('No se pudo cargar: {{error}}', { error: data.error })}
+        <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo cargar: {{error}}', { error: data.error })}
         </div>
       )}
 
@@ -127,10 +127,10 @@ export function Promotions() {
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {r.loses_money && (
-                        <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-800">{t('Pierde dinero')}</span>
+                        <span className="rounded bg-red-100 dark:bg-red-950 px-2 py-0.5 text-xs text-red-800 dark:text-red-300">{t('Pierde dinero')}</span>
                       )}
                       {r.deep_discount && (
-                        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                        <span className="rounded bg-amber-100 dark:bg-amber-950 px-2 py-0.5 text-xs text-amber-800 dark:text-amber-300">
                           {t('Descuento agresivo')}
                         </span>
                       )}
