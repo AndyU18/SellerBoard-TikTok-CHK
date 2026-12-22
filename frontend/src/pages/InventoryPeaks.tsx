@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { count, money } from '@/lib/format'
 import { inventorySimulator, type PeakBucket, type PeakDay, type PeakEvent, type PeaksResponse } from '@/lib/inventorySimulator'
+import { seasonRange, seasonYears } from '@/lib/seasonRange'
 import { useAsync } from '@/lib/useAsync'
 import { dl, t } from '@/i18n'
 
@@ -28,15 +29,6 @@ const shortDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString
 /** Nombre corto del día de la semana (0 = lunes) en el idioma de la pantalla. 2024-01-01 fue lunes. */
 const weekday = (w: number) => new Date(2024, 0, 1 + w).toLocaleDateString(dl('es-MX'), { weekday: 'short' })
 const eventLabel = (e: PeakEvent) => ({ thanksgiving: t('Thanksgiving'), black_friday: t('Black Friday'), cyber_monday: t('Cyber Monday') })[e]
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-/** Rango de la temporada de un año: de 60 días antes a 40 después de Thanksgiving (cuarto jueves de noviembre). */
-function season(year: number) {
-  const first = new Date(year, 10, 1)
-  const t0 = new Date(year, 10, 1 + ((4 - first.getDay() + 7) % 7) + 21)
-  const add = (n: number) => iso(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + n))
-  return { start: add(-60), end: add(40) }
-}
 
 /** Etiqueta de cada rango de precio (el mismo orden que BUCKETS del backend). */
 function bucketLabel(b: PeakBucket): string {
@@ -56,7 +48,7 @@ export function InventoryPeaks() {
   const [applied, setApplied] = useState<{ start: string; end: string }>({ start: '', end: '' })
   const [by, setBy] = useState<'units' | 'sales'>('units')
   const [skuList, setSkuList] = useState<string[]>([])
-  const years = [new Date().getFullYear(), new Date().getFullYear() - 1, new Date().getFullYear() - 2]
+  const years = seasonYears()
 
   const res = useAsync(async () => {
     const data = await inventorySimulator.peaks({ start: applied.start || undefined, end: applied.end || undefined, sku, channel })
@@ -114,7 +106,7 @@ export function InventoryPeaks() {
               {t('Último año')}
             </Button>
             {years.map((y) => (
-              <Button key={y} variant="outline" size="sm" onClick={() => apply(season(y))}>
+              <Button key={y} variant="outline" size="sm" onClick={() => apply(seasonRange(y))}>
                 {t('Temporada {{year}}', { year: y })}
               </Button>
             ))}

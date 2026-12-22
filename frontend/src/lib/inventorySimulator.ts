@@ -820,6 +820,152 @@ export interface PeaksResponse {
   series: { date: string; units: number; sales: number; price: number | null; price_index: number | null; peak: boolean }[]
 }
 
+/** Precio z y precio óptimo (GET /price-point y POST /price-sweep; backend: inventory_simulator_pricing.py) */
+export type PriceElasticitySource = 'own' | 'blend' | 'typical' | 'manual'
+
+export interface PriceElasticity {
+  value: number
+  raw: number | null
+  se: number | null
+  weeks: number
+  weight: number
+  source: PriceElasticitySource
+  prior: number
+  level: 'scope' | 'family' | 'manual'
+  /** Más elástica (el precio pesa más) y menos elástica: el rango de los resultados. */
+  low: number
+  high: number
+}
+
+export interface PriceScenario {
+  kind: 'price' | 'change'
+  /** El precio z o el cambio (0.10 = +10 %). */
+  value: number
+  change: number
+  price: number | null
+  units: number
+  sales: number
+  refunds: number
+  fees: number
+  cogs: number
+  profit: number
+  margin: number | null
+  d_units: number
+  d_sales: number
+  d_profit: number
+  range: { units: [number, number]; profit: [number, number] }
+  extrapolated: boolean
+}
+
+export interface PriceCurvePoint {
+  change: number
+  price: number | null
+  units: number
+  sales: number
+  profit: number
+  profit_range: [number, number]
+  units_range: [number, number]
+}
+
+export interface PriceBest {
+  change: number
+  at_edge: boolean
+  plain: boolean
+  price: number | null
+  units: number
+  sales: number
+  profit: number
+  d_profit: number
+}
+
+export interface PriceGroup {
+  name: string
+  units: number
+  sales: number
+  profit: number
+  avg_price: number
+  best: PriceBest
+}
+
+export interface PricePointResponse {
+  params: {
+    start: string
+    end: string
+    end_effective: string
+    first_day: string
+    last_day: string
+    sku: string
+    channel: string | null
+    channels: string[]
+    rows_used: number
+    rows_skipped: number
+  }
+  elasticity: PriceElasticity
+  actual: { units: number; sales: number; refunds: number; fees: number; cogs: number; profit: number; margin: number; avg_price: number }
+  /** Rango de cambios de precio que el historial ya vio (sin los extremos). */
+  observed: { low: number; high: number }
+  cogs_missing_share: number
+  scenarios: PriceScenario[]
+  curve: PriceCurvePoint[]
+  best: { profit: PriceBest; sales: PriceBest; sensitivity: { strong: number; weak: number } }
+  skus: PriceGroup[]
+  channels: PriceGroup[]
+}
+
+export interface PriceSweepPoint {
+  price: number
+  mult: number
+  custom: boolean
+  units_sold: number
+  demand: number
+  leftover: number
+  revenue: number
+  profit: PlanStat
+  profit_se: number
+  roi: number | null
+  p_loss: number
+  p_sold_out: number
+  p_sold_deadline: number
+  sellout: { p10: string | null; p50: string | null; p90: string | null }
+  capital: number
+}
+
+export interface PriceSweepResponse {
+  params: {
+    units: number
+    price: number
+    ads_budget: number
+    start: string
+    deadline: string
+    n_sims: number
+    unit_cost: number
+    fee_rate: number
+    refund_rate: number
+    price_ref: number
+    elasticity: { value: number; source: string }
+  }
+  points: PriceSweepPoint[]
+  /** Índice del precio actual dentro de `points`. */
+  reference: number
+  best: { profit_mean: number; profit_p10: number; units_sold: number; at_edge: boolean; p10_at_edge: boolean; gain: number; clear: boolean }
+  scope: string
+  channel: string | null
+}
+
+export interface PriceSweepBody {
+  sku: string
+  channel?: string
+  start?: string
+  deadline?: string
+  unit_cost?: number
+  ads_budget?: number
+  units: number
+  price?: number
+  n_sims?: number
+  /** Precios z que se agregan a la rejilla. */
+  prices: number[]
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -840,6 +986,18 @@ export const inventorySimulator = {
     if (q.channel) p.set('channel', q.channel)
     return authFetch(`${BASE}/peaks?${p}`).then((r) => parse<PeaksResponse>(r))
   },
+  pricePoint: (q: { start?: string; end?: string; sku?: string; channel?: string | null; prices?: number[]; changes?: number[]; elasticity?: number }) => {
+    const p = new URLSearchParams({ sku: q.sku ?? 'ALL' })
+    if (q.start) p.set('start', q.start)
+    if (q.end) p.set('end', q.end)
+    if (q.channel) p.set('channel', q.channel)
+    if (q.prices?.length) p.set('prices', q.prices.join(','))
+    if (q.changes?.length) p.set('changes', q.changes.join(','))
+    if (q.elasticity != null) p.set('elasticity', String(q.elasticity))
+    return authFetch(`${BASE}/price-point?${p}`).then((r) => parse<PricePointResponse>(r))
+  },
+  priceSweep: (body: PriceSweepBody) =>
+    authFetch(`${BASE}/price-sweep`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<PriceSweepResponse>(r)),
   comparePlans: (body: ComparePlansBody) =>
     authFetch(`${BASE}/compare-plans`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ComparePlansResponse>(r)),
   whatif: (q: { start: string; end: string; sku?: string; channel?: string | null }) =>

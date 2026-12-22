@@ -40,6 +40,12 @@ from app.inventory_simulator_monitor import reliability_report
 from app.inventory_simulator_order import order_plan_for
 from app.inventory_simulator_peaks import TOP_N, peaks_report
 from app.inventory_simulator_plans import MAX_PLANS, MIN_PLANS, compare_for
+from app.inventory_simulator_pricing import (
+    MAX_SCENARIOS,
+    MAX_SWEEP_PRICES,
+    pricing_report,
+    sweep_for,
+)
 from app.inventory_simulator_supply import (
     GOAL_KEYS,
     MAX_RESTOCKS,
@@ -194,6 +200,16 @@ class ComparePlansIn(SimulateIn):
         ]
 
 
+class PriceSweepIn(SimulateIn):
+    """Barrido de precio para el próximo lote: los supuestos comunes de `SimulateIn` (su `units` es el lote) y, además de la
+    rejilla de precios, los precios z que se quieran ver."""
+
+    n_sims: int = Field(default=400, ge=200, le=2000)
+    prices: list[Annotated[float, Field(gt=0, le=100_000)]] = Field(
+        default_factory=list, max_length=MAX_SWEEP_PRICES
+    )
+
+
 class OptimizeIn(SimulateIn):
     """Optimización de precio x anuncios x lote. `units` es el lote de referencia (la rejilla va de 0.25x a 2.5x)."""
 
@@ -320,6 +336,22 @@ def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
             422,
             tr(lang, "El rango no puede pasar de {n} días.", n=report.get("max_days")),
         )
+    if report.get("error") == "price_needs_sku":
+        raise HTTPException(
+            422,
+            tr(
+                lang,
+                "Un precio en dólares necesita un solo producto: elige un producto o usa cambios en %.",
+            ),
+        )
+    if report.get("error") == "price_out_of_range":
+        raise HTTPException(
+            422,
+            tr(
+                lang,
+                "Ese precio está muy lejos del precio real del producto (entre 0.2 y 5 veces).",
+            ),
+        )
     if report.get("error") == "no_data_in_range":
         raise HTTPException(
             404,
@@ -421,6 +453,75 @@ async def peaks(
             session, start=start, end=end, sku=sku, channel=channel, top=top
         ),
         lang,
+    )
+
+
+def _numbers(text: str | None, lang: Any) -> list[float]:
+    """Números separados por comas de un parámetro de la URL (vacío = ninguno)."""
+    try:
+        return [float(x) for x in (text or "").split(",") if x.strip()]
+    except ValueError:
+        raise HTTPException(
+            422, tr(lang, "Escribe números separados por comas.")
+        ) from None
+
+
+@router.get("/price-point", dependencies=VIEW)
+async def price_point(
+    session: SessionDep,
+    lang: LangDep,
+    start: date | None = None,
+    end: date | None = None,
+    sku: str = "ALL",
+    channel: str | None = None,
+    prices: Annotated[str | None, Query(max_length=200)] = None,
+    changes: Annotated[str | None, Query(max_length=200)] = None,
+    elasticity: Annotated[float | None, Query(ge=-6.0, le=-0.1)] = None,
+) -> dict[str, Any]:
+    """Cuánto se hubiera vendido a otro precio (precios fijos z o cambios en %), la curva de precios y el precio que más
+    utilidad deja, por canal o general. `changes` va en % (por ejemplo -10,15). Sin fechas, el último año de historia."""
+    scenarios = [{"price": z} for z in _numbers(prices, lang)]
+    for pct in _numbers(changes, lang):
+        if not -80.0 <= pct <= 400.0:
+            raise HTTPException(
+                422, tr(lang, "El cambio de precio debe estar entre -80 % y 400 %.")
+            )
+        scenarios.append({"change": pct / 100})
+    if any(z["price"] <= 0 for z in scenarios if "price" in z):
+        raise HTTPException(422, tr(lang, "Escribe números separados por comas."))
+    if len(scenarios) > MAX_SCENARIOS:
+        raise HTTPException(
+            422, tr(lang, "Máximo {n} precios por vez.", n=MAX_SCENARIOS)
+        )
+    return _check(
+        await pricing_report(
+            session,
+            start=start,
+            end=end,
+            sku=sku,
+            channel=channel,
+            scenarios=scenarios or None,
+            elasticity=elasticity,
+        ),
+        lang,
+    )
+
+
+@router.post("/price-sweep", dependencies=VIEW)
+async def price_sweep(
+    body: PriceSweepIn, session: SessionDep, lang: LangDep
+) -> dict[str, Any]:
+    """Utilidad, unidades y riesgo del próximo lote a cada precio de una rejilla (y a los precios z pedidos)."""
+    if body.channel == ALL:
+        raise HTTPException(
+            422,
+            tr(
+                lang,
+                "Para barrer precios elige la mezcla de canales o un canal, no la suma de canales.",
+            ),
+        )
+    return _check(
+        await sweep_for(session, prices=body.prices, **_run_args(body)), lang
     )
 
 

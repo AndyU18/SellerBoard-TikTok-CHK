@@ -79,6 +79,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Comparador de planes: pon dos o más planes de lote y precio (por ejemplo 10 000 unidades a $X contra 2 000 a $Y) y mira cuál deja más utilidad con menos riesgo.'), use: t('Elige la vista (general o un canal), ajusta lote, precio y anuncios de cada plan y pulsa Comparar planes; lee el veredicto y la tabla: en verde está el mejor de cada fila.') }
     case 'inventoryPeaks':
       return { what: t('Picos de ventas: los días que más se vendió, a qué precio y qué los rodeó, el pico de cada temporada y de cada producto.'), use: t('Elige la vista (general o un canal), un período o una temporada y pulsa Ver picos; revisa si el pico vino con descuento y cuánto se vende según el precio.') }
+    case 'inventoryPricePoint':
+      return { what: t('Precio z y óptimo: cuánto se hubiera vendido a otro precio y cuál deja más utilidad, sobre lo ocurrido y para el próximo lote.'), use: t('Elige la vista (general o un canal) y un producto, escribe precios z o cambios en % y pulsa Calcular; en Para el próximo lote barre los precios con las simulaciones. Revisa la elasticidad usada y si el óptimo queda en el borde.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':
