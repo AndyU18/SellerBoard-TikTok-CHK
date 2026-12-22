@@ -73,6 +73,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Pronóstico de temporada: cuánto se espera vender en la temporada alta con la forma de años anteriores.'), use: t('Compara lo vendido contra lo esperado semana a semana para detectar si la temporada se adelantó o se retrasó.') }
     case 'inventorySim':
       return { what: t('Simulador de inventario: prueba un lote, precio y anuncios y ve utilidad, riesgo de pérdida y probabilidad de vender todo a tiempo.'), use: t('Usa las pestañas: Simular para el plan, Confiabilidad para saber cuánto creerle y Laboratorio para optimizar.') }
+    case 'inventoryWhatIf':
+      return { what: t('Stock ilimitado: cuánto habrías vendido en una temporada o rango de fechas sin quedarte sin producto, con los reembolsos y la utilidad que faltaron.'), use: t('Elige la vista (general o un canal), la temporada o las fechas y pulsa Ver qué hubiera pasado; revisa los productos y tramos con más venta perdida.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':

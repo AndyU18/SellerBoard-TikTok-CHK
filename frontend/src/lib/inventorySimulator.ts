@@ -582,6 +582,83 @@ export interface VariablesResponse {
   today: string
 }
 
+/** ¿Qué hubiera pasado con stock ilimitado? (GET /whatif; backend: inventory_simulator_whatif.py) */
+export interface WhatIfSummary {
+  units: number
+  sales: number
+  refunds: number
+  fees: number
+  lost_units: number
+  lost_revenue: number
+  lost_share: number
+  unlimited_units: number
+  unlimited_sales: number
+  uplift_units: number | null
+  extra_returns: number
+  unlimited_refunds: number
+  refund_rate: number
+  extra_fees: number
+  extra_profit: number
+  lost_days: number
+  skus_with_stockout: number
+  skus_total: number
+}
+
+export interface WhatIfPoint {
+  date: string
+  units: number
+  lost_units: number
+  sales: number
+  lost_revenue: number
+  refunds: number
+  lost_returns: number
+  in_season: boolean
+}
+
+export interface WhatIfSku {
+  sku: string
+  units: number
+  sales: number
+  refunds: number
+  price: number
+  lost_units: number
+  lost_revenue: number
+  lost_days: number
+  lost_share: number
+  extra_returns: number
+  extra_fees: number
+  extra_profit: number
+  stockouts: number
+}
+
+export interface WhatIfRun {
+  sku: string
+  start: string
+  end: string
+  days: number
+  lost_units: number
+  lost_revenue: number
+}
+
+export interface WhatIfResponse {
+  params: {
+    start: string
+    end: string
+    end_effective: string
+    last_day: string
+    sku: string
+    channel: string | null
+    channels: string[]
+    range_days: number
+    season_days: number
+    seasons: number[]
+  }
+  summary: WhatIfSummary
+  series: WhatIfPoint[]
+  skus: WhatIfSku[]
+  runs: WhatIfRun[]
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -595,6 +672,8 @@ export const inventorySimulator = {
   timeline: (body: StagedBody) =>
     authFetch(`${BASE}/timeline`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<TimelineResponse>(r)),
   cannibalization: () => authFetch(`${BASE}/cannibalization`).then((r) => parse<CannibalizationResponse>(r)),
+  whatif: (q: { start: string; end: string; sku?: string; channel?: string | null }) =>
+    authFetch(`${BASE}/whatif?start=${q.start}&end=${q.end}&sku=${encodeURIComponent(q.sku ?? 'ALL')}${q.channel ? `&channel=${encodeURIComponent(q.channel)}` : ''}`).then((r) => parse<WhatIfResponse>(r)),
   channelValidation: () => authFetch(`${BASE}/channel-validation`).then((r) => parse<ChannelValidationResponse>(r)),
   variables: (sku: string) => authFetch(`${BASE}/variables?sku=${encodeURIComponent(sku)}`).then((r) => parse<VariablesResponse>(r)),
   optimize: (body: OptimizeBody) =>

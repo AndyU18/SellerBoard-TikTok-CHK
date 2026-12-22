@@ -47,6 +47,7 @@ from app.inventory_simulator_supply import (
 )
 from app.inventory_simulator_timeline import timeline_for
 from app.inventory_simulator_validation import channel_validation_report
+from app.inventory_simulator_whatif import MAX_RANGE_DAYS, whatif_report
 from app.lang import LangDep, tr
 
 router = APIRouter(prefix="/api/inventory-simulator")
@@ -276,6 +277,15 @@ def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
                 "Aún no hay una temporada completa de entrenamiento y otra posterior para probar el modelo.",
             ),
         )
+    if report.get("error") == "no_data_in_range":
+        raise HTTPException(
+            404,
+            tr(
+                lang,
+                "No hay ventas en ese rango de fechas (el historial llega al {date}).",
+                date=report.get("last_day"),
+            ),
+        )
     if report.get("error"):
         raise HTTPException(
             409,
@@ -325,6 +335,30 @@ async def backtest(
 async def channel_validation(session: SessionDep) -> dict[str, Any]:
     """Pronósticos de 7 y 14 días de cada canal (TikTok, Walmart, Amazon) contra lo que de verdad vendieron, semana a semana."""
     return await channel_validation_report(session)
+
+
+@router.get("/whatif", dependencies=VIEW)
+async def whatif(
+    session: SessionDep,
+    lang: LangDep,
+    start: date,
+    end: date,
+    sku: str = "ALL",
+    channel: str | None = None,
+) -> dict[str, Any]:
+    """¿Qué hubiera pasado con stock ilimitado en ese rango? Real contra real + lo que se perdió por quiebres, por canal o general."""
+    if end < start:
+        raise HTTPException(
+            422, tr(lang, "La fecha de inicio no puede ser posterior a la de fin.")
+        )
+    if (end - start).days + 1 > MAX_RANGE_DAYS:
+        raise HTTPException(
+            422, tr(lang, "El rango no puede pasar de {n} días.", n=MAX_RANGE_DAYS)
+        )
+    return _check(
+        await whatif_report(session, start=start, end=end, sku=sku, channel=channel),
+        lang,
+    )
 
 
 @router.get("/cannibalization", dependencies=VIEW)

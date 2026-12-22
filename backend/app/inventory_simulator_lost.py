@@ -45,6 +45,8 @@ def estimate_lost(
     shape: dict[int, float],
     last_offset: int,
     anchor: date,
+    *,
+    with_daily: bool = False,
 ) -> dict[str, Any]:
     """Rachas de quiebre y unidades perdidas de una temporada. `last_offset`: último día con datos (temporada abierta)."""
     ks = [k for k in sorted(shape) if k <= last_offset and shape[k] > 0]
@@ -81,7 +83,8 @@ def estimate_lost(
             and ratio[k] > 0
         ]
         local = median(near) if len(near) >= MIN_NEIGHBORS else level
-        lost = sum(max(0.0, local * shape[k] - units.get(k, 0.0)) for k in run)
+        daily = {k: max(0.0, local * shape[k] - units.get(k, 0.0)) for k in run}
+        lost = sum(daily.values())
         runs.append(
             {
                 "start_offset": first,
@@ -90,6 +93,8 @@ def estimate_lost(
                 "end": (anchor + timedelta(days=last)).isoformat(),
                 "days": len(run),
                 "lost": lost,
+                # con `with_daily`: unidades perdidas por día relativo (para recortar a un rango de fechas)
+                **({"daily": daily} if with_daily else {}),
             }
         )
     total = sum(r["lost"] for r in runs)
@@ -100,6 +105,8 @@ def estimate_lost(
         scale = cap / total
         for r in runs:
             r["lost"] *= scale
+            if with_daily:
+                r["daily"] = {k: v * scale for k, v in r["daily"].items()}
         total = cap
     return {
         "units": total,

@@ -125,6 +125,7 @@ import { StateDemand } from '@/pages/StateDemand'
 import { CarrierDelivery } from '@/pages/CarrierDelivery'
 import { PriceElasticity } from '@/pages/PriceElasticity'
 import { InventorySimulator } from '@/pages/InventorySimulator'
+import { InventoryWhatIf } from '@/pages/InventoryWhatIf'
 import { CreatorReturn } from '@/pages/CreatorReturn'
 import { SettlementBreakdown } from '@/pages/SettlementBreakdown'
 import { Simulator } from '@/pages/Simulator'
@@ -173,6 +174,7 @@ type Page =
   | 'carrierDelivery'
   | 'priceElasticity'
   | 'inventorySim'
+  | 'inventoryWhatIf'
   | 'creatorReturn'
   | 'ads'
   | 'walmart'
@@ -249,6 +251,7 @@ const NAV: NavItem[] = [
   { group: t('Operación'), id: 'distribution', label: t('Distribución de inventario'), icon: <Boxes className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'seasonForecast', label: t('Pronóstico de temporada'), icon: <TrendingUp className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'inventorySim', label: t('Simulador de inventario'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
+  { group: t('Operación'), id: 'inventoryWhatIf', label: t('Stock ilimitado'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'logistics', label: t('Logística'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'carrierDelivery', label: t('Entrega por transportista'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'returns', label: t('Devoluciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
@@ -289,7 +292,7 @@ const NAV: NavItem[] = [
 const NAV_IDS = NAV.map((n) => n.id) as Page[]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds', 'inventoryWhatIf']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge() {
@@ -513,6 +516,7 @@ export default function App() {
           {current === 'carrierDelivery' && <CarrierDelivery />}
           {current === 'priceElasticity' && <PriceElasticity />}
           {current === 'inventorySim' && <InventorySimulator />}
+          {current === 'inventoryWhatIf' && <InventoryWhatIf />}
           {current === 'creatorReturn' && <CreatorReturn />}
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}
