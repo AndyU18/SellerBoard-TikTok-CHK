@@ -3,6 +3,7 @@
 import { Callout } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { axisNumber, axisPct, ChartCard, COLOR } from '@/components/charts/kit'
+import { Waterfall, type WaterfallStep } from '@/components/charts/Waterfall'
 import { count, money } from '@/lib/format'
 import type { SimulationResponse, SweepRow } from '@/lib/inventorySimulator'
 import { dl, t } from '@/i18n'
@@ -166,5 +167,28 @@ export function SweepCharts({ d }: { d: SimulationResponse }) {
       <SweepChart title={t('Utilidad según el precio')} rows={d.price_sweep} label={(r) => `${money((r as (typeof d.price_sweep)[number]).price)} (${rel(r.factor)})`} filename="simulador-precio" />
       <SweepChart title={t('Utilidad según los anuncios')} rows={d.ads_sweep} label={(r) => `${money((r as (typeof d.ads_sweep)[number]).budget)} (${rel(r.factor)})`} filename="simulador-anuncios" />
     </div>
+  )
+}
+
+/** De dónde sale la utilidad esperada: ingreso neto, lote pagado, anuncios y el resto (almacenaje y recuperación del sobrante). */
+export function ProfitWaterfall({ d }: { d: SimulationResponse }) {
+  const r = d.result
+  const other = r.profit.mean - (r.revenue.mean - r.capital - r.ads_spent.mean)
+  const steps: WaterfallStep[] = [
+    { id: 'revenue', label: t('Ingreso neto'), kind: 'total', value: r.revenue.mean },
+    { id: 'capital', label: t('Costo del lote'), kind: 'delta', value: -r.capital },
+    { id: 'ads', label: t('Anuncios'), kind: 'delta', value: -r.ads_spent.mean },
+    { id: 'other', label: t('Almacenaje y sobrante'), kind: 'delta', value: other },
+    { id: 'profit', label: t('Utilidad'), kind: 'total', value: r.profit.mean },
+  ]
+  return (
+    <ChartCard
+      title={t('De dónde sale la utilidad')}
+      subtitle={t('Ingreso neto (ya sin devoluciones ni comisiones), menos lo que cuesta todo el lote, menos anuncios; el último paso junta el almacenaje y lo que se recupera del sobrante.')}
+      filename="simulador-cascada-utilidad"
+      csv={steps.map((x) => ({ concepto: x.label, valor: Math.round(x.value) }))}
+    >
+      <Waterfall steps={steps} height={260} />
+    </ChartCard>
   )
 }

@@ -17,6 +17,7 @@ from app import (
     inventory_simulator_export,
     inventory_simulator_lab_export,
     pdf_reports,
+    season_alerts,
     season_forecast_export,
 )
 from app.lang import DEFAULT_LANG, parse_lang, tr
@@ -54,6 +55,7 @@ TRANSLATED_MODULES = (
     "inventory_simulator_lab_export.py",
     "inventory_simulator_scenarios_api.py",
     "season_forecast_export.py",
+    "season_alerts.py",
 )
 PLACEHOLDER = re.compile(r"{(\w+)}")
 
@@ -186,6 +188,7 @@ def _required_keys() -> set[str]:
         | set(lab.OBJECTIVE_LABELS.values())
     )
     keys |= {text for _, _, text in lab.OPTIMIZE_NOTES}
+    keys |= set(season_alerts.KIND_TEXT.values())
     fx = season_forecast_export
     for names in (
         fx.SCENARIO_NAMES,

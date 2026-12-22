@@ -538,6 +538,8 @@ export const inventorySimulator = {
     ),
   staged: (body: StagedBody) =>
     authFetch(`${BASE}/staged`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<StagedResponse>(r)),
+  suggestRestocks: (body: SuggestRestocksBody) =>
+    authFetch(`${BASE}/restocks/suggest`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<SuggestRestocksResponse>(r)),
   goals: (body: GoalsBody) =>
     authFetch(`${BASE}/goals`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<GoalsResponse>(r)),
 }
@@ -677,6 +679,10 @@ export interface Restock {
 /** `units` es el lote inicial (llega el día de inicio); `restocks` son las reposiciones durante la temporada. */
 export interface StagedBody extends SimulateBody {
   restocks: Restock[]
+  /** Días de retraso de cada reposición (riesgo de proveedor). */
+  delay_days?: number
+  /** Días de retraso del lote inicial. */
+  initial_delay_days?: number
 }
 
 export interface InventoryPoint {
@@ -709,19 +715,43 @@ export interface StagedEval {
   inventory: InventoryPoint[]
 }
 
-export type StagedWarning = { code: 'restock_after_horizon'; date: string } | { code: 'restock_before_start'; date: string }
+export type StagedWarning =
+  | { code: 'restock_after_horizon'; date: string }
+  | { code: 'restock_before_start'; date: string }
+  | { code: 'delayed_past_horizon'; date: string }
 
 export interface StagedResponse {
   scope: string
   channel: string | null
-  params: { start: string; deadline: string; initial_units: number; total_units: number; n_sims: number }
-  /** El lote inicial y las reposiciones que sí caben en el horizonte, en orden de llegada. */
-  lots: { date: string; units: number }[]
+  params: { start: string; deadline: string; initial_units: number; total_units: number; n_sims: number; delay_days: number; initial_delay_days: number }
+  /** El lote inicial y las reposiciones que sí caben en el horizonte, en orden de llegada (`planned` = la fecha sin retraso). */
+  lots: { date: string; units: number; planned: string }[]
   staged: StagedEval
   /** El mismo total de unidades, todo junto al inicio. */
   single: StagedEval
   delta: { profit_mean: number; profit_p10: number; fill_rate: number; p_stockout: number; leftover_mean: number }
   warnings: StagedWarning[]
+  /** Con retraso: el mismo plan a tiempo y lo que cuesta el retraso (negativo = peor). */
+  delay: null | {
+    on_time: StagedEval
+    profit_mean: number
+    profit_p10: number
+    lost_demand_mean: number
+    fill_rate: number
+    p_stockout: number
+  }
+}
+
+export interface SuggestRestocksBody extends SimulateBody {
+  max_restocks?: number
+  /** Primera fecha en que puede llegar una reposición. */
+  earliest?: string
+  delay_days?: number
+}
+
+export interface SuggestRestocksResponse extends StagedResponse {
+  suggested: { date: string; units: number }[]
+  search: { evaluations: number; sims: number; gain_estimate: number; step_days: number }
 }
 
 export type GoalKey = 'service_level' | 'fill_rate' | 'min_profit' | 'min_profit_p10' | 'max_loss_prob' | 'min_deadline_prob'

@@ -5,8 +5,8 @@ import { ComboChart } from '@/components/charts/ComboChart'
 import { axisNumber, ChartCard, COLOR } from '@/components/charts/kit'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { count } from '@/lib/format'
-import type { TrackingAlert, TrackingResponse, TrackingRow, TrackingStatus, TrackingVerdict } from '@/lib/seasonForecast'
+import { count, money } from '@/lib/format'
+import type { ReorderAdvice, TrackingAlert, TrackingResponse, TrackingRow, TrackingStatus, TrackingVerdict } from '@/lib/seasonForecast'
 import { dl, t } from '@/i18n'
 
 const TOP = 10
@@ -69,6 +69,71 @@ function AlertList({ alerts }: { alerts: TrackingAlert[] }) {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+function ReorderPanel({ r }: { r: ReorderAdvice }) {
+  if (r.status === 'inactive') return null
+  const rows = r.rows.filter((x) => x.suggest > 0)
+  const hot = (r.pace ?? 1) > 1
+  return (
+    <div className="space-y-2">
+      <h3 className="text-sm font-semibold">{t('Reajuste durante la temporada')}</h3>
+      {r.status === 'on_track' && <Hint>{t('El ritmo va dentro de ±{{pct}} del pronóstico: no hace falta reponer.', { pct: pct0(r.trigger ?? 0.15) })}</Hint>}
+      {r.status === 'triggered' && (
+        <Callout tone={r.too_late ? 'danger' : 'warning'}>
+          <div className="space-y-1">
+            <p>
+              {hot
+                ? t('Vas {{pct}} por encima del pronóstico: lo que falta de la temporada se venderá más rápido de lo planeado.', { pct: pct0((r.pace ?? 1) - 1) })
+                : t('Vas {{pct}} por debajo del pronóstico: no repongas de más y revisa lo que ya está pedido.', { pct: pct0(1 - (r.pace ?? 1)) })}
+            </p>
+            {r.too_late ? (
+              <p className="font-semibold">{t('Con {{days}} días de entrega un pedido de hoy llegaría el {{date}}, cuando la temporada ya terminó.', { days: r.lead_days ?? 0, date: longDay(r.arrives ?? '') })}</p>
+            ) : (
+              <p>
+                {t('Un pedido hoy llegaría el {{date}} y todavía cubre {{pct}} de la demanda que falta.', { date: longDay(r.arrives ?? ''), pct: pct0(r.share_after_arrival ?? 0) })}
+                {(r.total_suggest ?? 0) > 0 && ' ' + t('Reposición sugerida: {{units}} u. por {{cash}}.', { units: count(r.total_suggest ?? 0), cash: money(r.total_cash ?? 0) })}
+              </p>
+            )}
+          </div>
+        </Callout>
+      )}
+      {r.status === 'triggered' && !r.too_late && rows.length > 0 && (
+        <Card>
+          <CardContent className="overflow-x-auto pt-4">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>SKU</TableHead>
+                  <TableHead className="text-right">{t('Ritmo')}</TableHead>
+                  <TableHead className="text-right">{t('Demanda que falta')}</TableHead>
+                  <TableHead className="text-right">{t('Disponible')}</TableHead>
+                  <TableHead className="text-right">{t('Reponer')}</TableHead>
+                  <TableHead className="text-right">{t('Efectivo')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((x) => (
+                  <TableRow key={x.sku}>
+                    <TableCell>
+                      <div className="font-mono text-xs">{x.sku}</div>
+                      {x.name && <div className="text-muted-foreground max-w-56 truncate text-xs" title={x.name}>{x.name}</div>}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{pct0(x.pace)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{count(Math.round(x.remaining_projected))}</TableCell>
+                    <TableCell className="text-right tabular-nums">{count(x.available)}</TableCell>
+                    <TableCell className="text-right font-semibold tabular-nums">{count(x.suggest)}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap tabular-nums">{x.no_cost ? <span className="text-amber-700">{t('Sin costo')}</span> : money(x.cash)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+      <Hint>{t('El ritmo de cada SKU se mezcla con el global para que pocas ventas no disparen cifras absurdas. Solo cuenta la demanda posterior a la llegada del pedido; lo que hay en bodega cubre primero lo que se venda antes. Es una guía, no una orden de compra.')}</Hint>
     </div>
   )
 }
@@ -199,6 +264,7 @@ export function ForecastTracking({ d, loading }: { d: TrackingResponse | null; l
         </ChartCard>
       </div>
 
+      {d.reorder && <ReorderPanel r={d.reorder} />}
       <AlertList alerts={d.alerts} />
       <SkuTable rows={d.rows} />
       <Hint>

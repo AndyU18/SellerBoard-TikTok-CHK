@@ -1615,7 +1615,8 @@ def test_staged_plan_reports_inventory_curve_comparison_and_warnings():
     out = supply.staged_plan(cal, p, [(start + timedelta(days=60), 250), (date(2030, 1, 1), 99), (start - timedelta(days=3), 40)])
     assert out["params"]["total_units"] == 200 + 250 + 40 and len(out["lots"]) == 3
     assert {w["code"] for w in out["warnings"]} == {"restock_after_horizon", "restock_before_start"}
-    assert out["lots"][0] == {"date": "2027-09-01", "units": 200}
+    assert out["lots"][0] == {"date": "2027-09-01", "units": 200, "planned": "2027-09-01"}
+    assert out["delay"] is None
     inv = out["staged"]["inventory"]
     assert len(inv) == len(sim.horizon_days(p)) and inv[0]["p50"] <= 240  # lo del inicio (200 + 40 que llegó antes) menos la venta del día
     assert out["single"]["lots"] == 1 and out["single"]["units"] == 490
@@ -1666,3 +1667,49 @@ async def test_staged_and_goals_endpoints(maker):
         assert english.json()["detail"] == "Set at least one goal."
         missing = await c.post("/api/inventory-simulator/goals", json={**base, "sku": "NOPE", "service_level": 0.9})
         assert missing.status_code == 404
+
+
+def test_supplier_delay_costs_sales_and_is_measured_against_on_time():
+    cal = calibrated()
+    p = params(cal, units=300, n_sims=300)
+    plan = [(date(2027, 11, 1), 250)]
+    on_time = supply.staged_plan(cal, p, plan)
+    late = supply.staged_plan(cal, p, plan, delay_days=14, initial_delay_days=45)
+    assert on_time["delay"] is None and late["delay"]
+    assert late["lots"][0]["date"] == "2027-10-16" and late["lots"][0]["planned"] == "2027-09-01"
+    assert late["lots"][1]["date"] == "2027-11-15"
+    assert late["params"]["delay_days"] == 14 and late["params"]["initial_delay_days"] == 45
+    d = late["delay"]
+    assert d["lost_demand_mean"] > 0 and d["profit_mean"] < 0 and d["fill_rate"] < 0  # el retraso pierde venta y utilidad
+    assert late["delay"]["on_time"]["units"] == on_time["staged"]["units"]
+    # un retraso que saca la reposición del horizonte la descarta con aviso
+    gone = supply.staged_plan(cal, p, [(date(2027, 12, 20), 100)], delay_days=60)
+    assert any(w["code"] == "delayed_past_horizon" for w in gone["warnings"]) and len(gone["lots"]) == 1
+
+
+def test_suggest_restocks_improves_profit_and_respects_limits():
+    cal = calibrated()
+    p = params(cal, units=120, n_sims=300, unit_cost=8.0, lot_fixed_cost=50.0)  # lote chico: faltará stock
+    out = supply.suggest_restocks(cal, p, max_restocks=2, earliest=date(2027, 10, 1))
+    assert 1 <= len(out["suggested"]) <= 2
+    assert all(x["date"] >= "2027-10-01" for x in out["suggested"])
+    assert out["search"]["gain_estimate"] > 0 and out["search"]["evaluations"] > 4
+    assert out["staged"]["profit"]["mean"] > supply.staged_plan(cal, p, [])["staged"]["profit"]["mean"]
+    assert len(out["lots"]) == 1 + len(out["suggested"])
+    # un lote que ya sobra no necesita reposiciones
+    big = supply.suggest_restocks(cal, params(cal, units=5000, n_sims=300), max_restocks=2)
+    assert big["suggested"] == []
+
+
+@pytest.mark.asyncio
+async def test_delay_and_suggest_endpoints(maker):
+    base = {"sku": "XMAS-1", "units": 200, "start": "2027-09-01", "n_sims": 200}
+    async with _client(maker) as c:
+        late = await c.post("/api/inventory-simulator/staged", json={**base, "restocks": [{"day": "2027-11-01", "units": 100}], "delay_days": 7})
+        assert late.status_code == 200, late.text
+        assert late.json()["delay"]["on_time"]["lots"] == 2
+        assert (await c.post("/api/inventory-simulator/staged", json={**base, "delay_days": 999})).status_code == 422
+        sug = await c.post("/api/inventory-simulator/restocks/suggest", json={**base, "max_restocks": 2, "earliest": "2027-10-01"})
+        assert sug.status_code == 200, sug.text
+        assert "suggested" in sug.json() and sug.json()["search"]["step_days"] == 14
+        assert (await c.post("/api/inventory-simulator/restocks/suggest", json={**base, "max_restocks": 9})).status_code == 422

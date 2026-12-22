@@ -33,6 +33,7 @@ from app.inventory_simulator_supply import (
     MAX_RESTOCKS,
     goals_for,
     staged_for,
+    suggest_for,
 )
 from app.lang import LangDep, tr
 
@@ -112,6 +113,10 @@ class SimulateIn(BaseModel):
                 "name",
                 "lead_time_days",
                 "restocks",
+                "delay_days",
+                "initial_delay_days",
+                "max_restocks",
+                "earliest",
                 *GOAL_KEYS,
             }
         )
@@ -158,6 +163,16 @@ class StagedIn(SimulateIn):
     """Plan escalonado: `units` es el lote inicial (llega el día de inicio) y `restocks` las reposiciones."""
 
     restocks: list[RestockIn] = Field(default_factory=list, max_length=MAX_RESTOCKS)
+    delay_days: int = Field(default=0, ge=0, le=120)  # retraso de cada reposición (riesgo de proveedor)
+    initial_delay_days: int = Field(default=0, ge=0, le=120)  # retraso del lote inicial
+
+
+class SuggestRestocksIn(SimulateIn):
+    """Pide al simulador cuándo y cuánto reponer; `units` es el lote inicial (fijo)."""
+
+    max_restocks: int = Field(default=3, ge=1, le=MAX_RESTOCKS)
+    earliest: date | None = None  # primera fecha en que puede llegar una reposición (hoy + plazo de entrega)
+    delay_days: int = Field(default=0, ge=0, le=120)
 
 
 class GoalsIn(SimulateIn):
@@ -339,6 +354,25 @@ async def staged(body: StagedIn, session: SessionDep, lang: LangDep) -> dict[str
         await staged_for(
             session,
             restocks=[(r.day, r.units) for r in body.restocks],
+            delay_days=body.delay_days,
+            initial_delay_days=body.initial_delay_days,
+            **_run_args(body),
+        ),
+        lang,
+    )
+
+
+@router.post("/restocks/suggest", dependencies=VIEW)
+async def restocks_suggest(
+    body: SuggestRestocksIn, session: SessionDep, lang: LangDep
+) -> dict[str, Any]:
+    """Propone cuándo y cuánto reponer para subir la utilidad esperada, con el lote inicial fijo."""
+    return _check(
+        await suggest_for(
+            session,
+            max_restocks=body.max_restocks,
+            earliest=body.earliest,
+            delay_days=body.delay_days,
             **_run_args(body),
         ),
         lang,

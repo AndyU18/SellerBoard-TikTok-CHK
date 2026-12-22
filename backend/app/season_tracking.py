@@ -17,6 +17,7 @@ Solo lectura. Devuelve códigos y números: los textos los arman el cliente y el
 from __future__ import annotations
 
 import calendar
+import math
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -25,13 +26,16 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Product, SalesHistoryDaily
+from app.reorder import DEFAULT_LEAD_TIME_DAYS, DEFAULT_SAFETY_DAYS
 from app.season_forecast import (
     FAMILY,
     SCENARIOS,
+    SEASON_DAYS,
     SEASON_MONTHS,
     build_season_forecast,
     load_history,
     load_new_channel,
+    load_stock,
     norm_sku,
 )
 
@@ -45,6 +49,13 @@ MIN_SHARE = (
 ACCURATE_PCT = 0.10
 FAIR_PCT = 0.25
 METHOD = "linear_in_month"
+REORDER_TRIGGER = (
+    0.15  # desde este desvío del ritmo se sugiere reponer (o frenar compras)
+)
+SHRINK_UNITS = 30.0  # el ritmo de un SKU se mezcla con el global como si tuviera estas unidades esperadas de más
+SEASON_END_MONTH, SEASON_END_DAY = 12, 31
+WORST_MIN_SEASONS = 2  # un SKU entra al ranking de "siempre falla" con al menos estas temporadas comparadas
+WORST_LISTED = 10
 
 Daily = tuple[date, str, int]  # (día, SKU base, unidades)
 
@@ -222,8 +233,154 @@ def build_tracking(
     }
 
 
+def reorder_advice(
+    tracking: dict[str, Any],
+    stock: dict[str, dict[str, Any]],
+    *,
+    today: date,
+    lead_days: int,
+    safety_pct: float,
+) -> dict[str, Any]:
+    """Reajuste durante la temporada: si el ritmo se desvía, cuánto reponer por SKU y si todavía llega a tiempo.
+
+    Demanda que falta de un SKU = (demanda de la temporada − lo esperado a la fecha) x ritmo ajustado, con el ritmo del SKU
+    mezclado con el global (`SHRINK_UNITS`) para que un SKU con pocas ventas no dispare cifras absurdas. Solo cuenta la
+    demanda posterior a la llegada (lineal por días); las existencias de hoy cubren primero la demanda hasta la llegada.
+    """
+    if tracking.get("status") != "ok" or tracking["complete"]:
+        return {"status": "inactive", "rows": []}
+    pace = tracking["summary"]["pace"]
+    if pace is None:
+        return {"status": "inactive", "rows": []}
+    season_end = date(tracking["target_year"], SEASON_END_MONTH, SEASON_END_DAY)
+    arrives = today + timedelta(days=lead_days)
+    left_days = max((season_end - today).days, 1)
+    after = max((season_end - arrives).days, 0) / left_days
+    rows = []
+    for r in tracking["rows"]:
+        expected = r["expected"]["base"]
+        remaining = max(r["season_demand"]["base"] - expected, 0.0)
+        pace_sku = (r["actual"] + SHRINK_UNITS * pace) / (expected + SHRINK_UNITS)
+        projected = remaining * pace_sku
+        have = int(stock.get(r["sku"], {}).get("available", 0))
+        addressable = projected * after
+        surplus = max(have - projected * (1 - after), 0.0)
+        suggest = max(0, math.ceil(addressable * (1 + safety_pct)) - math.ceil(surplus))
+        info = stock.get(r["sku"], {})
+        unit_cost = float(info.get("fob", 0.0)) + float(info.get("landed", 0.0))
+        rows.append(
+            {
+                "sku": r["sku"],
+                "name": r["name"],
+                "pace": pace_sku,
+                "remaining_forecast": remaining,
+                "remaining_projected": projected,
+                "available": have,
+                "suggest": suggest,
+                "unit_cost": unit_cost,
+                "cash": suggest * unit_cost,
+                "no_cost": unit_cost <= 0 and suggest > 0,
+            }
+        )
+    rows = [
+        x
+        for x in rows
+        if x["suggest"] > 0 or x["remaining_projected"] >= ALERT_MIN_UNITS
+    ]
+    rows.sort(key=lambda x: -x["suggest"])
+    triggered = abs(pace - 1) >= REORDER_TRIGGER
+    return {
+        "status": "triggered" if triggered else "on_track",
+        "pace": pace,
+        "trigger": REORDER_TRIGGER,
+        "lead_days": lead_days,
+        "arrives": arrives.isoformat(),
+        "too_late": arrives >= season_end,
+        "share_after_arrival": after,
+        "total_suggest": sum(x["suggest"] for x in rows),
+        "total_cash": sum(x["cash"] for x in rows),
+        "rows": rows,
+    }
+
+
+def accuracy_history(
+    history: list[tuple[int, int, str, int, float]], complete_years: list[int]
+) -> dict[str, Any]:
+    """Qué tanto acertó el pronóstico en cada temporada ya cerrada y qué SKU falla siempre.
+
+    Cada año `Y` con años previos se pronostica solo con los años anteriores (sin el canal nuevo: no hay su historial) y se
+    compara con las unidades reales de oct-dic de `Y`. El error es el ponderado por unidades (WAPE); el sesgo es positivo
+    cuando se pronosticó de más.
+    """
+    seasons = []
+    per_sku: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    for year in sorted(set(complete_years)):
+        prior = [r for r in history if r[0] < year]
+        if not prior:
+            continue
+        actual: dict[str, int] = defaultdict(int)
+        for y, m, sku, units, _sales in history:
+            if y == year and m in SEASON_MONTHS:
+                actual[sku] += units
+        if not actual:
+            continue
+        fc = build_season_forecast(
+            prior, {}, {}, target_year=year, today=date(year, 9, 1)
+        )
+        demand = {r["sku"]: r["demand"] for r in fc["rows"]}
+        skus = sorted(set(actual) | set(demand))
+        total_actual = sum(actual.values())
+        abs_gap = sum(
+            abs(actual.get(k, 0) - demand.get(k, {}).get("base", 0)) for k in skus
+        )
+        totals = {s: sum(d[s] for d in demand.values()) for s in SCENARIOS}
+        for k in skus:
+            per_sku[k].append(
+                (float(demand.get(k, {}).get("base", 0)), float(actual.get(k, 0)))
+            )
+        seasons.append(
+            {
+                "year": year,
+                "actual": total_actual,
+                "forecast": totals,
+                "wape": abs_gap / total_actual if total_actual else None,
+                "bias": (totals["base"] - total_actual) / total_actual
+                if total_actual
+                else None,
+                "within_band": totals["low"] <= total_actual <= totals["high"],
+                "skus": len(skus),
+            }
+        )
+    worst = []
+    for sku, pairs in per_sku.items():
+        if len(pairs) < WORST_MIN_SEASONS:
+            continue
+        act = sum(a for _f, a in pairs)
+        if act <= 0:
+            continue
+        gap = sum(abs(a - f) for f, a in pairs)
+        bias = sum(f - a for f, a in pairs)
+        worst.append(
+            {
+                "sku": sku,
+                "seasons": len(pairs),
+                "actual": act,
+                "wape": gap / act,
+                "bias": bias / act,
+                "direction": "over" if bias > 0 else "under",
+            }
+        )
+    worst.sort(key=lambda x: -x["wape"] * math.sqrt(x["actual"]))
+    return {"seasons": seasons, "worst_skus": worst[:WORST_LISTED]}
+
+
 async def season_tracking_report(
-    session: AsyncSession, *, target_year: int | None = None, today: date | None = None
+    session: AsyncSession,
+    *,
+    target_year: int | None = None,
+    today: date | None = None,
+    lead_days: int = DEFAULT_LEAD_TIME_DAYS,
+    safety_days: int = DEFAULT_SAFETY_DAYS,
 ) -> dict[str, Any]:
     today = today or datetime.now(UTC).date()
     target_year = target_year or default_tracking_year(today)
@@ -258,6 +415,29 @@ async def season_tracking_report(
         ).all()
         if name
     }
-    return build_tracking(
+    tracking = build_tracking(
         history, new_channel, daily, names, target_year=target_year, today=today
     )
+    if tracking["status"] == "ok" and not tracking["complete"]:
+        tracking["reorder"] = reorder_advice(
+            tracking,
+            await load_stock(session, today),
+            today=today,
+            lead_days=lead_days,
+            safety_pct=safety_days / SEASON_DAYS,
+        )
+    return tracking
+
+
+async def season_accuracy_report(
+    session: AsyncSession, *, today: date | None = None
+) -> dict[str, Any]:
+    """Exactitud del pronóstico en las temporadas ya cerradas (solo lectura)."""
+    today = today or datetime.now(UTC).date()
+    history = await load_history(session)
+    closed = [
+        y
+        for y in {r[0] for r in history}
+        if y < today.year or (today.month, today.day) == (12, 31)
+    ]
+    return accuracy_history(history, closed)

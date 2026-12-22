@@ -22,6 +22,7 @@ import asyncio
 from collections import defaultdict
 from dataclasses import replace
 from datetime import date
+from functools import partial
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,6 +46,15 @@ GRID_LOW = 0.05  # de qué fracción del lote de referencia arranca la rejilla
 GRID_HIGH = 4.0
 REFINE_STEPS = 10
 MAX_RESTOCKS = 6
+OPT_SIMS = 300  # la búsqueda de reposiciones prueba muchas combinaciones: usa pocas simulaciones
+MULTI_OPT_SIMS = 200
+OPT_STEP_DAYS = 14
+OPT_TAIL_DAYS = 7  # no se repone en la última semana: ya no alcanza a venderse
+OPT_FRACTIONS = (0.25, 0.5, 0.75, 1.0)
+OPT_MIN_GAIN = (
+    100.0  # una reposición extra debe subir la utilidad al menos esto (dólares)...
+)
+OPT_MIN_GAIN_PCT = 0.005  # ...o esta fracción de la utilidad actual, lo que sea mayor
 GOAL_KEYS = (
     "service_level",
     "fill_rate",
@@ -172,16 +182,26 @@ def _sims(p: SimParams, single: int, multi: int) -> SimParams:
 
 
 def staged_plan(
-    cal: dict[str, Any], p: SimParams, restocks: list[tuple[date, int]]
+    cal: dict[str, Any],
+    p: SimParams,
+    restocks: list[tuple[date, int]],
+    *,
+    delay_days: int = 0,
+    initial_delay_days: int = 0,
 ) -> dict[str, Any]:
-    """Plan con lote inicial `p.units` y las reposiciones (fecha de llegada, unidades), contra el mismo total junto."""
+    """Plan con lote inicial `p.units` y las reposiciones (fecha de llegada, unidades), contra el mismo total junto.
+
+    Riesgo de proveedor: `delay_days` retrasa todas las reposiciones y `initial_delay_days` el lote inicial. Con retraso se
+    calcula también el mismo plan a tiempo, para medir cuánta venta y utilidad cuesta el retraso.
+    """
     q = _sims(p, STAGED_SIMS, MULTI_STAGED_SIMS)
     run = _runner(q)(cal, q, cal["price_ref"])
     days = run["days"]
     deadline = _deadline(q)
     warnings: list[dict[str, Any]] = []
-    lots: list[tuple[int, int]] = [(0, p.units)]
-    shown: list[dict[str, Any]] = [{"date": days[0].isoformat(), "units": p.units}]
+    plan: list[tuple[int, int, int]] = [
+        (0, p.units, initial_delay_days)
+    ]  # (día, unidades, retraso)
     for when, units in sorted(restocks):
         idx = (when - days[0]).days
         if idx >= len(days):
@@ -190,18 +210,37 @@ def staged_plan(
         if idx < 0:
             warnings.append({"code": "restock_before_start", "date": when.isoformat()})
             idx = 0
-        lots.append((idx, units))
-        shown.append({"date": days[idx].isoformat(), "units": units})
-    total = sum(u for _, u in lots)
+        plan.append((idx, units, delay_days))
+    last = len(days) - 1
+    lots: list[tuple[int, int]] = []
+    shown: list[dict[str, Any]] = []
+    for idx, units, delay in plan:
+        arrival = idx + delay
+        if arrival > last:
+            warnings.append(
+                {"code": "delayed_past_horizon", "date": days[idx].isoformat()}
+            )
+            continue
+        lots.append((arrival, units))
+        shown.append(
+            {
+                "date": days[arrival].isoformat(),
+                "units": units,
+                "planned": days[idx].isoformat(),
+            }
+        )
+    total = sum(u for _, u, _ in plan)
     staged = evaluate_staged(run, q, lots, deadline, curve=True)
     single = evaluate_staged(run, q, [(0, total)], deadline, curve=True)
-    return {
+    out: dict[str, Any] = {
         "params": {
             "start": days[0].isoformat(),
             "deadline": deadline.isoformat(),
             "initial_units": p.units,
             "total_units": total,
             "n_sims": q.n_sims,
+            "delay_days": delay_days,
+            "initial_delay_days": initial_delay_days,
         },
         "lots": shown,
         "staged": staged,
@@ -214,6 +253,83 @@ def staged_plan(
             "leftover_mean": staged["leftover"]["mean"] - single["leftover"]["mean"],
         },
         "warnings": warnings,
+        "delay": None,
+    }
+    if delay_days or initial_delay_days:
+        on_time = evaluate_staged(
+            run, q, [(idx, units) for idx, units, _ in plan], deadline, curve=True
+        )
+        out["delay"] = {
+            "on_time": on_time,
+            "profit_mean": staged["profit"]["mean"] - on_time["profit"]["mean"],
+            "profit_p10": staged["profit"]["p10"] - on_time["profit"]["p10"],
+            "lost_demand_mean": staged["lost_demand"]["mean"]
+            - on_time["lost_demand"]["mean"],
+            "fill_rate": staged["fill_rate"] - on_time["fill_rate"],
+            "p_stockout": staged["p_stockout"] - on_time["p_stockout"],
+        }
+    return out
+
+
+def suggest_restocks(
+    cal: dict[str, Any],
+    p: SimParams,
+    *,
+    max_restocks: int = 3,
+    earliest: date | None = None,
+    delay_days: int = 0,
+) -> dict[str, Any]:
+    """Cuándo y cuánto reponer: búsqueda voraz de la utilidad esperada con el lote inicial `p.units` fijo.
+
+    Cada ronda prueba reposiciones de 25/50/75/100 % del lote inicial que lleguen cada `OPT_STEP_DAYS` días (no antes de
+    `earliest`) y se queda con la que más sube la utilidad; se detiene cuando ya no mejora lo suficiente o llega al
+    máximo. La búsqueda usa pocas simulaciones y el resultado final se vuelve a calcular completo (`staged_plan`).
+    """
+    max_restocks = min(max(max_restocks, 1), MAX_RESTOCKS)
+    q = _sims(p, OPT_SIMS, MULTI_OPT_SIMS)
+    run = _runner(q)(cal, q, cal["price_ref"])
+    days = run["days"]
+    deadline = _deadline(q)
+    first = max(OPT_STEP_DAYS, (earliest - days[0]).days if earliest else 0)
+    last = len(days) - 1 - delay_days - OPT_TAIL_DAYS
+    slots = list(range(first, last + 1, OPT_STEP_DAYS))
+    sizes = sorted({max(1, round(p.units * f)) for f in OPT_FRACTIONS})
+
+    def value(chosen: list[tuple[int, int]]) -> float:
+        lots = [(0, p.units)] + [(i + delay_days, u) for i, u in chosen]
+        return float(evaluate_staged(run, q, lots, deadline)["profit"]["mean"])
+
+    chosen: list[tuple[int, int]] = []
+    best = value(chosen)
+    base_profit = best
+    evaluations = 1
+    for _ in range(max_restocks):
+        pick: tuple[float, int, int] | None = None
+        for idx in slots:
+            if any(i == idx for i, _ in chosen):
+                continue
+            for units in sizes:
+                v = value([*chosen, (idx, units)])
+                evaluations += 1
+                if pick is None or v > pick[0]:
+                    pick = (v, idx, units)
+        if pick is None or pick[0] - best < max(
+            OPT_MIN_GAIN, abs(best) * OPT_MIN_GAIN_PCT
+        ):
+            break
+        best = pick[0]
+        chosen.append((pick[1], pick[2]))
+    suggested = [(days[i], u) for i, u in sorted(chosen)]
+    plan = staged_plan(cal, p, suggested, delay_days=delay_days)
+    return {
+        **plan,
+        "suggested": [{"date": d.isoformat(), "units": u} for d, u in suggested],
+        "search": {
+            "evaluations": evaluations,
+            "sims": q.n_sims,
+            "gain_estimate": best - base_profit,
+            "step_days": OPT_STEP_DAYS,
+        },
     }
 
 
@@ -343,12 +459,50 @@ def goal_seek(
 
 # ------------------------------------------------------------------------------------------ entradas asíncronas
 async def staged_for(
-    session: AsyncSession, *, restocks: list[tuple[date, int]], **run: Any
+    session: AsyncSession,
+    *,
+    restocks: list[tuple[date, int]],
+    delay_days: int = 0,
+    initial_delay_days: int = 0,
+    **run: Any,
 ) -> dict[str, Any]:
     cal, p = await prepare_run(session, **run)
     if p is None:
         return cal
-    out = await asyncio.to_thread(staged_plan, cal, p, restocks)
+    out = await asyncio.to_thread(
+        partial(
+            staged_plan,
+            cal,
+            p,
+            restocks,
+            delay_days=delay_days,
+            initial_delay_days=initial_delay_days,
+        )
+    )
+    return {**out, "scope": run["sku"], "channel": run["channel"]}
+
+
+async def suggest_for(
+    session: AsyncSession,
+    *,
+    max_restocks: int,
+    earliest: date | None,
+    delay_days: int,
+    **run: Any,
+) -> dict[str, Any]:
+    cal, p = await prepare_run(session, **run)
+    if p is None:
+        return cal
+    out = await asyncio.to_thread(
+        partial(
+            suggest_restocks,
+            cal,
+            p,
+            max_restocks=max_restocks,
+            earliest=earliest,
+            delay_days=delay_days,
+        )
+    )
     return {**out, "scope": run["sku"], "channel": run["channel"]}
 
 

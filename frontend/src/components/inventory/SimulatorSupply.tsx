@@ -51,6 +51,8 @@ function stagedWarning(w: StagedWarning): string {
       return t('La reposición del {{date}} llega después del fin del horizonte: no se tomó en cuenta.', { date: day(w.date) })
     case 'restock_before_start':
       return t('La reposición del {{date}} llega antes del inicio de venta: se tomó como parte del lote inicial.', { date: day(w.date) })
+    case 'delayed_past_horizon':
+      return t('Con el retraso, la reposición del {{date}} llega después del fin del horizonte: no se vendió.', { date: day(w.date) })
   }
 }
 
@@ -63,6 +65,12 @@ interface RestockRow {
 export function StagedPlan({ body }: { body: SimulateBody | null }) {
   const [rows, setRows] = useState<RestockRow[]>([])
   const [run, setRun] = useState<Run<StagedResponse>>(IDLE)
+  const [delay, setDelay] = useState('')
+  const [initialDelay, setInitialDelay] = useState('')
+  const [maxRestocks, setMaxRestocks] = useState('3')
+  const [earliest, setEarliest] = useState('')
+  const [found, setFound] = useState<{ gain: number; evaluations: number } | null>(null)
+  const delays = () => ({ delay_days: Math.max(0, Math.round(Number(delay) || 0)), initial_delay_days: Math.max(0, Math.round(Number(initialDelay) || 0)) })
   const set = (i: number, patch: Partial<RestockRow>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)))
 
   const add = () => setRows((rs) => [...rs, { day: addDays(rs.at(-1)?.day ?? body?.start, 30), units: '' }])
@@ -75,8 +83,28 @@ export function StagedPlan({ body }: { body: SimulateBody | null }) {
       return
     }
     setRun({ data: null, loading: true, error: null })
+    setFound(null)
     try {
-      setRun({ data: await inventorySimulator.staged({ ...body, restocks }), loading: false, error: null })
+      setRun({ data: await inventorySimulator.staged({ ...body, restocks, ...delays() }), loading: false, error: null })
+    } catch (e) {
+      setRun({ data: null, loading: false, error: message(e) })
+    }
+  }
+
+  const suggest = async () => {
+    if (!body) return
+    setRun({ data: null, loading: true, error: null })
+    setFound(null)
+    try {
+      const r = await inventorySimulator.suggestRestocks({
+        ...body,
+        max_restocks: Math.min(MAX_RESTOCKS, Math.max(1, Math.round(Number(maxRestocks) || 3))),
+        earliest: earliest || undefined,
+        delay_days: delays().delay_days,
+      })
+      setRows(r.suggested.map((x) => ({ day: x.date, units: String(x.units) })))
+      setFound({ gain: r.search.gain_estimate, evaluations: r.search.evaluations })
+      setRun({ data: r, loading: false, error: null })
     } catch (e) {
       setRun({ data: null, loading: false, error: message(e) })
     }
@@ -126,6 +154,17 @@ export function StagedPlan({ body }: { body: SimulateBody | null }) {
               </div>
             ))}
           </div>
+          <div className="grid grid-cols-2 gap-2 sm:max-w-md">
+            <label className="block space-y-1">
+              <Label>{t('Retraso del lote inicial (días)')}</Label>
+              <Input inputMode="numeric" value={initialDelay} placeholder="0" onChange={(e) => setInitialDelay(e.target.value)} />
+            </label>
+            <label className="block space-y-1">
+              <Label>{t('Retraso de cada reposición (días)')}</Label>
+              <Input inputMode="numeric" value={delay} placeholder="0" onChange={(e) => setDelay(e.target.value)} />
+            </label>
+          </div>
+          <Hint>{t('Riesgo de proveedor: con retraso, los lotes llegan después de lo planeado y se mide cuánta venta se pierde por eso.')}</Hint>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" disabled={rows.length >= MAX_RESTOCKS} onClick={add}>
               <Plus className="mr-2 size-4" />
@@ -136,6 +175,20 @@ export function StagedPlan({ body }: { body: SimulateBody | null }) {
               {run.loading ? t('Calculando…') : t('Simular reposiciones')}
             </Button>
           </div>
+          <div className="flex flex-wrap items-end gap-2 border-t pt-3">
+            <label className="block w-28 space-y-1">
+              <Label>{t('Máx. reposiciones')}</Label>
+              <Input inputMode="numeric" value={maxRestocks} onChange={(e) => setMaxRestocks(e.target.value)} />
+            </label>
+            <label className="block space-y-1">
+              <Label>{t('Primera llegada posible')}</Label>
+              <Input type="date" value={earliest} onChange={(e) => setEarliest(e.target.value)} />
+            </label>
+            <Button variant="outline" disabled={!body || run.loading} onClick={suggest}>
+              {t('Sugerir reposiciones')}
+            </Button>
+          </div>
+          <Hint>{t('Busca cuándo y cuánto reponer para maximizar la utilidad esperada con el lote inicial fijo; llena la tabla de arriba para que la ajustes.')}</Hint>
           <ErrorAlert message={run.error} />
         </CardContent>
       </Card>
@@ -145,6 +198,23 @@ export function StagedPlan({ body }: { body: SimulateBody | null }) {
           {d.warnings.map((w, i) => (
             <Callout key={i}>{stagedWarning(w)}</Callout>
           ))}
+          {found && (
+            <Callout tone="info">
+              {found.gain > 0
+                ? t('Sugerencia: {{n}} reposiciones que suman {{profit}} de utilidad esperada frente a no reponer ({{ev}} alternativas probadas).', { n: count(d.lots.length - 1), profit: signedMoney(found.gain), ev: count(found.evaluations) })
+                : t('Reponer no mejora la utilidad esperada de forma clara: el lote inicial ya cubre la temporada.')}
+            </Callout>
+          )}
+          {d.delay && (
+            <Callout tone={d.delay.profit_mean < 0 ? 'warning' : 'info'}>
+              {t('El retraso cuesta {{profit}} de utilidad esperada ({{p10}} en el escenario malo), {{lost}} u. de demanda perdida y {{fill}} de demanda atendida.', {
+                profit: signedMoney(d.delay.profit_mean),
+                p10: signedMoney(d.delay.profit_p10),
+                lost: signedCount(d.delay.lost_demand_mean),
+                fill: signedPoints(d.delay.fill_rate),
+              })}
+            </Callout>
+          )}
           <Callout tone={d.delta.profit_mean > 0 ? 'info' : 'warning'}>
             {d.delta.profit_mean > 0
               ? t('Escalonar mejora la utilidad esperada en {{profit}} y el sobrante cambia {{left}} u. frente a traer las {{total}} u. juntas.', { profit: money(d.delta.profit_mean), left: signedCount(d.delta.leftover_mean), total: count(d.params.total_units) })
@@ -191,7 +261,11 @@ export function StagedPlan({ body }: { body: SimulateBody | null }) {
                   <TableBody>
                     {d.lots.map((l, i) => (
                       <TableRow key={`${l.date}-${i}`}>
-                        <TableCell>{day(l.date)}{i === 0 && <span className="text-muted-foreground ml-2 text-xs">{t('lote inicial')}</span>}</TableCell>
+                        <TableCell>
+                          {day(l.date)}
+                          {i === 0 && <span className="text-muted-foreground ml-2 text-xs">{t('lote inicial')}</span>}
+                          {l.planned !== l.date && <span className="text-muted-foreground ml-2 text-xs">{t('planeado {{date}}', { date: day(l.planned) })}</span>}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">{count(l.units)}</TableCell>
                       </TableRow>
                     ))}

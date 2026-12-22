@@ -28,7 +28,7 @@ import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
 import { SimulatorLab } from '@/components/inventory/SimulatorLab'
 import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
-import { DemandChart, LotCharts, SweepCharts, VerdictCard } from '@/components/inventory/SimulatorCharts'
+import { DemandChart, LotCharts, ProfitWaterfall, SweepCharts, VerdictCard } from '@/components/inventory/SimulatorCharts'
 import { dl, t } from '@/i18n'
 
 /** Pasos del asistente de Simular: lo mínimo primero, lo opcional al final. */
@@ -766,6 +766,7 @@ export function InventorySimulator() {
               </ChartCard>
 
               <DemandChart d={d} />
+              <ProfitWaterfall d={d} />
 
               <Card>
                 <CardContent className="space-y-3 pt-6">

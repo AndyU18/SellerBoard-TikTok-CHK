@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.db import create_dev_schema, get_session, make_engine
 from app.models import Account, OrderLine, Product, SalesHistory, SalesOrder
+from app.season_alerts import season_alerts_from
 from app.season_forecast import (
     build_season_forecast,
     default_target_year,
@@ -24,8 +25,10 @@ from app.season_forecast import (
 from app.season_forecast_api import router
 from app.season_forecast_export import forecast_xlsx
 from app.season_tracking import (
+    accuracy_history,
     build_tracking,
     default_tracking_year,
+    reorder_advice,
     season_tracking_report,
 )
 
@@ -430,3 +433,104 @@ async def test_tracking_and_export_endpoints(maker):
     assert "spreadsheetml" in x.headers["content-type"]
     assert "pronostico_temporada_2027.xlsx" in x.headers["content-disposition"]
     assert load_workbook(BytesIO(x.content)).sheetnames[0] == "Summary"
+
+
+# ------------------------------------------------------------------------------ reposición, exactitud y alertas
+
+
+def _on_target(exp):
+    return [
+        (date(2026, 10, 5), "XMAS-1", round(exp["XMAS-1"])),
+        (date(2026, 10, 6), "XMAS-2", round(exp["XMAS-2"])),
+    ]
+
+
+def _tracking_with(daily, today=MID):
+    return build_tracking(HISTORY, {}, daily, {}, target_year=2026, today=today)
+
+
+def test_reorder_advice_triggers_only_when_pace_deviates():
+    exp = _expected_to_date(MID)
+    calm = _tracking_with(_on_target(exp))
+    assert (
+        reorder_advice(calm, {}, today=MID, lead_days=10, safety_pct=0.1)["status"]
+        == "on_track"
+    )
+    hot = _tracking_with(
+        [
+            (date(2026, 10, 5), "XMAS-1", round(exp["XMAS-1"] * 2)),
+            (date(2026, 10, 6), "XMAS-2", round(exp["XMAS-2"] * 2)),
+        ]
+    )
+    stock = {"XMAS-1": {"available": 0, "fob": 4.0, "landed": 1.0}}
+    out = reorder_advice(hot, stock, today=MID, lead_days=10, safety_pct=0.1)
+    assert out["status"] == "triggered" and out["pace"] > 1.15
+    row = {r["sku"]: r for r in out["rows"]}["XMAS-1"]
+    assert row["suggest"] > 0 and row["cash"] == pytest.approx(row["suggest"] * 5.0)
+    assert out["too_late"] is False
+    # con stock de sobra no hay nada que reponer
+    rich = {"XMAS-1": {"available": 10_000, "fob": 4.0, "landed": 1.0}}
+    again = reorder_advice(hot, rich, today=MID, lead_days=10, safety_pct=0.1)
+    assert all(r["suggest"] == 0 for r in again["rows"] if r["sku"] == "XMAS-1")
+    # un plazo que pasa del fin de la temporada llega tarde y no sugiere nada
+    late = reorder_advice(hot, stock, today=MID, lead_days=90, safety_pct=0.1)
+    assert late["too_late"] is True and late["total_suggest"] == 0
+    # temporada cerrada o sin seguimiento: inactiva
+    assert reorder_advice({"status": "not_started"}, {}, today=MID, lead_days=1, safety_pct=0)["status"] == "inactive"
+
+
+def test_accuracy_history_per_season_and_worst_skus():
+    hist = [
+        (2023, 11, "XMAS-1", 100, 0.0),
+        (2024, 11, "XMAS-1", 100, 0.0),
+        (2025, 11, "XMAS-1", 400, 0.0),  # se disparó: el pronóstico se queda corto
+        (2023, 11, "XMAS-2", 50, 0.0),
+        (2024, 11, "XMAS-2", 50, 0.0),
+        (2025, 11, "XMAS-2", 50, 0.0),
+    ]
+    out = accuracy_history(hist, [2023, 2024, 2025])
+    assert [s["year"] for s in out["seasons"]] == [2024, 2025]  # 2023 no tiene años previos
+    s25 = out["seasons"][1]
+    assert s25["actual"] == 450 and s25["bias"] < 0 and s25["wape"] > 0.3
+    worst = {w["sku"]: w for w in out["worst_skus"]}
+    assert worst["XMAS-1"]["direction"] == "under" and worst["XMAS-1"]["seasons"] == 2
+    assert worst["XMAS-1"]["wape"] > worst["XMAS-2"]["wape"]
+    assert accuracy_history([], [2025]) == {"seasons": [], "worst_skus": []}
+
+
+def test_season_alerts_in_both_languages():
+    exp = _expected_to_date(MID)
+    tr_ = _tracking_with(
+        [
+            (date(2026, 10, 5), "XMAS-1", round(exp["XMAS-1"] * 3)),
+            (date(2026, 10, 6), "XMAS-2", 0),
+        ]
+    )
+    tr_["reorder"] = {"total_suggest": 120}
+    es = season_alerts_from(tr_, "es")
+    en = season_alerts_from(tr_, "en")
+    assert [a["id"] for a in es] == ["forecast:pace", "forecast:skus"]
+    assert all(a["category"] == "inventory" for a in es)
+    assert "Reposición sugerida" in es[0]["detail"] and "Suggested restock" in en[0]["detail"]
+    assert "selling more than forecast" in en[1]["detail"]
+    assert season_alerts_from({"status": "not_started"}) == []
+    assert season_alerts_from(_tracking_with(_on_target(exp))) == []
+
+
+@pytest.mark.asyncio
+async def test_accuracy_endpoint_and_tracking_reorder(maker):
+    app = FastAPI()
+    app.include_router(router)
+
+    async def override():
+        async with maker() as s:
+            yield s
+
+    app.dependency_overrides[get_session] = override
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://t"
+    ) as c:
+        acc = await c.get("/api/season-forecast/accuracy")
+        trk = await c.get("/api/season-forecast/tracking", params={"target_year": 2026, "lead_days": 20})
+    assert acc.status_code == 200 and "seasons" in acc.json() and "worst_skus" in acc.json()
+    assert trk.status_code == 200

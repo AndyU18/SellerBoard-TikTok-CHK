@@ -284,21 +284,8 @@ async def load_new_channel(session: AsyncSession, prev_year: int) -> dict[str, i
     return dict(out)
 
 
-async def season_forecast_report(
-    session: AsyncSession,
-    *,
-    target_year: int | None = None,
-    lead_days: int = DEFAULT_LEAD_TIME_DAYS,
-    safety_days: int = DEFAULT_SAFETY_DAYS,
-    fob_days_before: int = DEFAULT_FOB_DAYS_BEFORE,
-    today: date | None = None,
-) -> dict[str, Any]:
-    today = today or datetime.now(UTC).date()
-    target_year = target_year or default_target_year(today)
-
-    history = await load_history(session)
-    new_channel = await load_new_channel(session, target_year - 1)
-
+async def load_stock(session: AsyncSession, today: date) -> dict[str, dict[str, Any]]:
+    """SKU base -> {name, available, fob, landed, basis}: lo disponible (canales, bodega, tránsito y producción) y su costo."""
     data = await load_planner_data(session, today)
     costs = latest_unit_costs(
         list((await session.execute(select(InboundReceipt))).scalars().all())
@@ -322,6 +309,25 @@ async def season_forecast_report(
         cur["available"] += (
             sum(inp.stock.values()) + inp.wh + inp.transit + inp.production
         )
+    return stock
+
+
+async def season_forecast_report(
+    session: AsyncSession,
+    *,
+    target_year: int | None = None,
+    lead_days: int = DEFAULT_LEAD_TIME_DAYS,
+    safety_days: int = DEFAULT_SAFETY_DAYS,
+    fob_days_before: int = DEFAULT_FOB_DAYS_BEFORE,
+    today: date | None = None,
+) -> dict[str, Any]:
+    today = today or datetime.now(UTC).date()
+    target_year = target_year or default_target_year(today)
+
+    history = await load_history(session)
+    new_channel = await load_new_channel(session, target_year - 1)
+
+    stock = await load_stock(session, today)
 
     return build_season_forecast(
         history,

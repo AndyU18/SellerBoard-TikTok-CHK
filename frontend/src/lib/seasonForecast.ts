@@ -156,6 +156,62 @@ export interface TrackingResponse {
   monthly?: TrackingMonth[]
   rows?: TrackingRow[]
   alerts?: TrackingAlert[]
+  /** Solo con la temporada en curso: qué reponer si el ritmo se desvía. */
+  reorder?: ReorderAdvice
+}
+
+export interface ReorderRow {
+  sku: string
+  name: string | null
+  /** Ritmo del SKU contra lo esperado, mezclado con el global. */
+  pace: number
+  remaining_forecast: number
+  remaining_projected: number
+  available: number
+  suggest: number
+  unit_cost: number
+  cash: number
+  no_cost: boolean
+}
+
+export interface ReorderAdvice {
+  /** `inactive`: no hay ritmo que medir; `on_track`: dentro del rango; `triggered`: el ritmo se desvió. */
+  status: 'inactive' | 'on_track' | 'triggered'
+  pace?: number
+  trigger?: number
+  lead_days?: number
+  arrives?: string
+  /** El pedido llegaría cuando la temporada ya terminó. */
+  too_late?: boolean
+  share_after_arrival?: number
+  total_suggest?: number
+  total_cash?: number
+  rows: ReorderRow[]
+}
+
+export interface AccuracySeason {
+  year: number
+  actual: number
+  forecast: ScenarioNumbers
+  wape: number | null
+  /** Positivo = se pronosticó de más. */
+  bias: number | null
+  within_band: boolean
+  skus: number
+}
+
+export interface AccuracyWorstSku {
+  sku: string
+  seasons: number
+  actual: number
+  wape: number
+  bias: number
+  direction: 'over' | 'under'
+}
+
+export interface AccuracyResponse {
+  seasons: AccuracySeason[]
+  worst_skus: AccuracyWorstSku[]
 }
 
 /** Descarga el Excel del pronóstico con su seguimiento y alertas. Devuelve el nombre del archivo guardado. */
@@ -180,7 +236,13 @@ async function downloadExcel(f: SeasonForecastFilter, trackingYear?: number): Pr
 }
 
 export const seasonTracking = {
-  report: (targetYear?: number) =>
-    authFetch(`/api/season-forecast/tracking${query({ target_year: targetYear === undefined ? undefined : String(targetYear) })}`).then((r) => parse<TrackingResponse>(r)),
+  report: (targetYear?: number, leadDays?: number) =>
+    authFetch(
+      `/api/season-forecast/tracking${query({
+        target_year: targetYear === undefined ? undefined : String(targetYear),
+        lead_days: leadDays === undefined ? undefined : String(leadDays),
+      })}`,
+    ).then((r) => parse<TrackingResponse>(r)),
+  accuracy: () => authFetch('/api/season-forecast/accuracy').then((r) => parse<AccuracyResponse>(r)),
   downloadExcel,
 }

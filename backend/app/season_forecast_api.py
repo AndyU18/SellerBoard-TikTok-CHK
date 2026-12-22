@@ -14,7 +14,7 @@ from app.lang import LangDep
 from app.reorder import DEFAULT_LEAD_TIME_DAYS, DEFAULT_SAFETY_DAYS
 from app.season_forecast import DEFAULT_FOB_DAYS_BEFORE, season_forecast_report
 from app.season_forecast_export import forecast_xlsx
-from app.season_tracking import season_tracking_report
+from app.season_tracking import season_accuracy_report, season_tracking_report
 
 router = APIRouter(prefix="/api/season-forecast")
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -44,9 +44,19 @@ async def season_forecast(
 async def season_tracking(
     session: SessionDep,
     target_year: Annotated[int | None, Query(ge=2025, le=2100)] = None,
+    lead_days: Annotated[int, Query(ge=0, le=365)] = DEFAULT_LEAD_TIME_DAYS,
+    safety_days: Annotated[int, Query(ge=0, le=180)] = DEFAULT_SAFETY_DAYS,
 ) -> dict:
-    """Qué tanto acertó el pronóstico: lo vendido contra lo esperado a la fecha, por SKU, con alertas de desvío."""
-    return await season_tracking_report(session, target_year=target_year)
+    """Qué tanto acertó el pronóstico y, si el ritmo se desvía, cuánto reponer (según el plazo de entrega)."""
+    return await season_tracking_report(
+        session, target_year=target_year, lead_days=lead_days, safety_days=safety_days
+    )
+
+
+@router.get("/accuracy", dependencies=VIEW)
+async def season_accuracy(session: SessionDep) -> dict:
+    """Error del pronóstico en cada temporada cerrada y los SKU que más fallan."""
+    return await season_accuracy_report(session)
 
 
 @router.get("/export", dependencies=VIEW)
