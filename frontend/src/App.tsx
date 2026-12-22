@@ -6,6 +6,7 @@ import {
   Bell,
   Boxes,
   Calculator,
+  CheckCheck,
   ChevronDown,
   ChevronRight,
   CircleAlert,
@@ -94,6 +95,7 @@ import { Promotions } from '@/pages/Promotions'
 import { PageHeader } from '@/components/PageHeader'
 import { Ads } from '@/pages/Ads'
 import { ActionCenter } from '@/pages/ActionCenter'
+import { ActionOutcomes } from '@/pages/ActionOutcomes'
 import { CostRisk } from '@/pages/CostRisk'
 import { CreatorProfit } from '@/pages/CreatorProfit'
 import { MinPrice } from '@/pages/MinPrice'
@@ -172,6 +174,7 @@ type Page =
   | 'visual'
   | 'security'
   | 'actionCenter'
+  | 'actionOutcomes'
   | 'costRisk'
   | 'settlementAging'
   | 'sampleStrategy'
@@ -212,6 +215,7 @@ const NAV: NavItem[] = [
   { group: t('Canales'), id: 'tiktokAds', label: t('TikTok Ads'), icon: <Rocket className={icon} />, permission: 'profit.view' },
   { group: t('Canales'), id: 'walmart', label: t('Walmart'), icon: <Store className={icon} />, permission: 'profit.view' },
   { group: t('Resumen'), id: 'visual', label: t('Análisis visual'), icon: <ChartPie className={icon} />, permission: 'profit.view' },
+  { group: t('Resumen'), id: 'actionOutcomes', label: t('Resultados de acciones'), icon: <CheckCheck className={icon} />, permission: 'profit.view' },
   { group: t('Resumen'), id: 'actionCenter', label: t('Centro de acciones'), icon: <ListChecks className={icon} />, permission: 'profit.view' },
   { group: t('Resumen'), id: 'alerts', label: t('Alertas'), icon: <Bell className={icon} />, permission: 'profit.view' },
   { group: t('Resumen'), id: 'assistant', label: t('Asistente'), icon: <Sparkles className={icon} />, permission: 'profit.view' },
@@ -277,7 +281,7 @@ const NAV: NavItem[] = [
 const NAV_IDS = NAV.map((n) => n.id) as Page[]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'tiktokAds']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'actionOutcomes', 'tiktokAds']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge() {
@@ -495,6 +499,7 @@ export default function App() {
           {current === 'orderReconciliation' && <OrderReconciliation />}
           {current === 'ads' && <Ads />}
           {current === 'actionCenter' && <ActionCenter onNavigate={navigate} />}
+          {current === 'actionOutcomes' && <ActionOutcomes onNavigate={navigate} />}
           {current === 'costRisk' && <CostRisk onNavigate={navigate} />}
           {current === 'settlementAging' && <SettlementAging />}
           {current === 'sampleStrategy' && <SampleStrategy onNavigate={navigate} />}

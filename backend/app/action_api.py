@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.action_center import ActionError, list_actions, set_status
+from app.action_outcomes import action_outcomes_report
 from app.action_providers import load_providers
 from app.auth import CurrentUser, require
 from app.db import get_session
@@ -35,6 +36,12 @@ async def actions(
 ) -> dict:
     """Acciones calculadas ahora, ordenadas por dinero en juego, con el estado que les dio el equipo."""
     return await list_actions(session, status=status, kind=kind)
+
+
+@router.get("/outcomes", dependencies=VIEW)
+async def outcomes(session: SessionDep) -> dict:
+    """Qué pasó con lo marcado como hecho, descartado o pospuesto: resuelto, reincidente o dinero ignorado."""
+    return await action_outcomes_report(session)
 
 
 @router.put("/{key:path}")

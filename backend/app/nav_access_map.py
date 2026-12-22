@@ -5,7 +5,8 @@ aquí (OAuth, webhooks, salud, administración, o que ninguna pantalla llama) si
 
 NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/actions": ('nav.actionCenter', 'nav.tiktok.overview',),
-    "/api/actions/{}": ('nav.actionCenter', 'nav.tiktok.overview',),
+    "/api/actions/outcomes": ('nav.actionCenter', 'nav.actionOutcomes', 'nav.tiktok.overview',),
+    "/api/actions/{}": ('nav.actionCenter', 'nav.actionOutcomes', 'nav.tiktok.overview',),
     "/api/ads/overview": ('nav.ads',),
     "/api/alerts": ('*',),
     "/api/anomalies": ('nav.anomalies',),
