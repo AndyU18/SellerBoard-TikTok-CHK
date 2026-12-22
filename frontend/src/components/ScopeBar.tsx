@@ -45,7 +45,7 @@ export function ScopeBar() {
   const badRange = scope.preset === 'custom' && scope.start !== '' && scope.end !== '' && scope.start > scope.end
 
   return (
-    <div className="sticky top-0 z-20 space-y-2 border-b bg-white px-6 py-2 text-sm dark:bg-slate-900">
+    <div data-tour="scope" className="sticky top-0 z-20 space-y-2 border-b bg-white px-6 py-2 text-sm dark:bg-slate-900">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-muted-foreground text-xs font-medium uppercase">{t('Vista')}</span>
         <Select items={channelItems()} value={scope.channel} onValueChange={(v) => v && scope.setChannel(v as ChannelFilter)}>

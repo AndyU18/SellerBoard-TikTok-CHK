@@ -118,7 +118,7 @@ export function PageHeader({ title, showKpis = true }: { title: string; showKpis
   const contribution = now ? net - now.platform_fees - now.shipping_cost - now.refund_amount - now.cogs : 0
 
   return (
-    <section aria-label={t('Resumen de la vista')} className="space-y-3 border-b bg-slate-50 px-6 py-4 dark:bg-slate-950">
+    <section data-tour="kpis" aria-label={t('Resumen de la vista')} className="space-y-3 border-b bg-slate-50 px-6 py-4 dark:bg-slate-950">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">
           {title} <span className="text-muted-foreground font-normal">— {description}</span>

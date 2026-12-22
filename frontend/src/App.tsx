@@ -63,6 +63,7 @@ import { loadSession, saveSession } from '@/lib/persistedState'
 
 import { Button } from '@/components/ui/button'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { TourButton } from '@/components/TourButton'
 import { ScopeBar } from '@/components/ScopeBar'
 import { loadAlerts } from '@/lib/alerts'
 import { useAuth } from '@/lib/auth'
@@ -383,15 +384,17 @@ export default function App() {
         <div className="mb-4 text-lg font-bold tracking-tight">
           CHK <span className="text-amber-400">{t('Profit')}</span>
         </div>
-        <nav className="flex-1 space-y-0.5 overflow-y-auto pr-1" aria-label={t('Secciones')}>
+        <nav data-tour="nav" className="flex-1 space-y-0.5 overflow-y-auto pr-1" aria-label={t('Secciones')}>
           {nav.map((n, i) => (
             <div key={n.id}>
               {(i === 0 || nav[i - 1].group !== n.group) && (
-                <div className="mt-3 mb-1 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase first:mt-0">
+                <div data-tour-group={n.group} className="mt-3 mb-1 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase first:mt-0">
                   {t(n.group)}
                 </div>
               )}
               <button
+                data-nav-id={n.id}
+                data-nav-group={n.group}
                 onClick={() => {
                   if (n.id === 'tiktok') setTiktokOpen(current === 'tiktok' ? !tiktokOpen : true)
                   setPage(n.id)
@@ -431,6 +434,7 @@ export default function App() {
           ))}
         </nav>
         <div className="border-t border-slate-700 pt-3 text-xs text-slate-300">
+          <div data-tour="account">
           <div className="truncate" title={me.email ?? ''}>
             {me.email}
           </div>
@@ -438,7 +442,11 @@ export default function App() {
           <button onClick={signOut} className="mt-2 flex items-center gap-1 text-slate-300 hover:text-white">
             <LogOut className="size-3" /> {t('Salir')}
           </button>
-          <LanguageToggle className="mt-3" />
+          </div>
+          <TourButton pageId={current} pageTitle={t(nav.find((n) => n.id === current)?.label ?? '')} />
+          <div data-tour="language" className="mt-3">
+            <LanguageToggle />
+          </div>
         </div>
       </aside>
 
@@ -466,6 +474,7 @@ export default function App() {
           />
         )}
         {/* El espacio Walmart trae su propia barra, encabezado y pestañas (todo filtrado a Walmart). */}
+        <div data-tour="content" className="flex min-w-0 flex-1 flex-col">
         <ErrorBoundary key={`${current}:${tiktokTab}`}>
         {current === 'walmart' && <WalmartHub />}
         {/* TikTok: sus secciones están en la lista desplegable del menú lateral; todo se ve filtrado a TikTok Shop. */}
@@ -537,6 +546,7 @@ export default function App() {
           {current === 'import' && <Import />}
         </main>
         </ErrorBoundary>
+        </div>
       </div>
     </div>
     </ScopeProvider>

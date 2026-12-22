@@ -128,3 +128,30 @@
     @apply font-sans;
     }
 }
+/* Tour guiado (driver.js): la ventana emergente sigue el modo claro/oscuro de la aplicación. */
+.dark .driver-popover.chk-tour {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+.dark .driver-popover.chk-tour .driver-popover-title {
+  color: #f8fafc;
+}
+.dark .driver-popover.chk-tour .driver-popover-description,
+.dark .driver-popover.chk-tour .driver-popover-progress-text {
+  color: #cbd5e1;
+}
+.dark .driver-popover.chk-tour .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: #0f172a;
+}
+.dark .driver-popover.chk-tour .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: #0f172a;
+}
+.dark .driver-popover.chk-tour .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: #0f172a;
+}
+.dark .driver-popover.chk-tour .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: #0f172a;
+}
+.driver-popover.chk-tour {
+  max-width: 360px;
+}
