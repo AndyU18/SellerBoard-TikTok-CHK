@@ -38,6 +38,7 @@ from app.inventory_simulator_lab import (
 from app.inventory_simulator_lab_export import optimization_xlsx, stress_xlsx
 from app.inventory_simulator_monitor import reliability_report
 from app.inventory_simulator_order import order_plan_for
+from app.inventory_simulator_plans import MAX_PLANS, MIN_PLANS, compare_for
 from app.inventory_simulator_supply import (
     GOAL_KEYS,
     MAX_RESTOCKS,
@@ -141,6 +142,7 @@ class SimulateIn(BaseModel):
                 "cases",
                 "use_optimum",
                 "name",
+                "plans",
                 "lead_time_days",
                 "restocks",
                 "delay_days",
@@ -158,6 +160,37 @@ class SimulateIn(BaseModel):
 
     def channel_inputs(self) -> dict[str, dict[str, Any]]:
         return {c: v.model_dump() for c, v in self.channels.items()}
+
+
+class PlanIn(BaseModel):
+    """Un plan por comparar: su lote, su precio (o precios por fecha) y sus anuncios; lo omitido sale del supuesto común."""
+
+    name: str = Field(default="", max_length=NAME_MAX)
+    units: int = Field(ge=1, le=1_000_000)
+    price: float | None = Field(default=None, gt=0, le=100_000)
+    ads_budget: float | None = Field(default=None, ge=0, le=100_000_000)
+    price_plan: list[PricePoint] = Field(default_factory=list, max_length=6)
+
+
+class ComparePlansIn(SimulateIn):
+    """Compara planes de precio y lote con los mismos supuestos. Los campos comunes de `SimulateIn` aplican a todos; su
+    `units`, `price`, `ads_budget` y `price_plan` no se usan: cada plan trae los suyos."""
+
+    units: int = Field(default=1, ge=1, le=1_000_000)
+    n_sims: int = Field(default=800, ge=200, le=2000)
+    plans: list[PlanIn] = Field(min_length=MIN_PLANS, max_length=MAX_PLANS)
+
+    def plan_dicts(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "name": x.name,
+                "units": x.units,
+                "price": x.price,
+                "ads_budget": x.ads_budget,
+                "price_plan": [(p.from_, p.price) for p in x.price_plan],
+            }
+            for x in self.plans
+        ]
 
 
 class OptimizeIn(SimulateIn):
@@ -452,6 +485,24 @@ async def optimize(
             **_run_args(body),
         ),
         lang,
+    )
+
+
+@router.post("/compare-plans", dependencies=VIEW)
+async def compare_plans(
+    body: ComparePlansIn, session: SessionDep, lang: LangDep
+) -> dict[str, Any]:
+    """Planes de lote y precio lado a lado: utilidad, riesgo, capital, curva de ventas y distribución de la utilidad."""
+    if body.channel == ALL:
+        raise HTTPException(
+            422,
+            tr(
+                lang,
+                "Para comparar planes elige la mezcla de canales o un canal, no la suma de canales.",
+            ),
+        )
+    return _check(
+        await compare_for(session, plans=body.plan_dicts(), **_run_args(body)), lang
     )
 
 

@@ -659,6 +659,81 @@ export interface WhatIfResponse {
   runs: WhatIfRun[]
 }
 
+/** Comparador de planes de lote y precio (POST /compare-plans; backend: inventory_simulator_plans.py) */
+export const MAX_PLANS = 6
+
+export interface PlanInput {
+  name: string
+  units: number
+  price?: number
+  ads_budget?: number
+  price_plan?: { from: string; price: number }[]
+}
+
+export interface PlanStat {
+  mean: number
+  p10: number
+  p50: number
+  p90: number
+}
+
+export interface PlanResult {
+  index: number
+  name: string
+  units: number
+  price: number
+  price_plan: { from: string; price: number }[]
+  ads_budget: number
+  landed_unit_cost: number
+  capital: number
+  profit: PlanStat
+  profit_se: number
+  roi: number | null
+  profit_per_unit: number
+  p_loss: number
+  p_sold_out: number
+  p_sold_deadline: number
+  sellout: { p10: string | null; p50: string | null; p90: string | null }
+  units_sold: number
+  leftover: number
+  lost_demand: number
+  revenue: number
+  ads_spent: number
+  net_per_unit_sold: number | null
+  vs_first?: { profit_mean: number; profit_p10: number; capital: number; units_sold: number; clear: boolean }
+}
+
+export interface ComparePlansResponse {
+  params: {
+    start: string
+    deadline: string
+    horizon_end: string
+    season_year: number
+    n_sims: number
+    price_ref: number
+    unit_cost: number
+    fee_rate: number
+    refund_rate: number
+  }
+  plans: PlanResult[]
+  best: { profit_mean: number; profit_p10: number; roi: number | null; p_loss: number | null; p_sold_deadline: number | null }
+  verdict: { winner: number; safest: number; agree: boolean; clear: boolean; margin: number }
+  curve: { date: string; sold: number[] }[]
+  histogram: { edges: number[]; share: number[][] }
+  scope: string
+  channel: string | null
+}
+
+export interface ComparePlansBody {
+  sku: string
+  channel?: string
+  start?: string
+  deadline?: string
+  unit_cost?: number
+  n_sims?: number
+  plans: PlanInput[]
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -672,6 +747,8 @@ export const inventorySimulator = {
   timeline: (body: StagedBody) =>
     authFetch(`${BASE}/timeline`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<TimelineResponse>(r)),
   cannibalization: () => authFetch(`${BASE}/cannibalization`).then((r) => parse<CannibalizationResponse>(r)),
+  comparePlans: (body: ComparePlansBody) =>
+    authFetch(`${BASE}/compare-plans`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ComparePlansResponse>(r)),
   whatif: (q: { start: string; end: string; sku?: string; channel?: string | null }) =>
     authFetch(`${BASE}/whatif?start=${q.start}&end=${q.end}&sku=${encodeURIComponent(q.sku ?? 'ALL')}${q.channel ? `&channel=${encodeURIComponent(q.channel)}` : ''}`).then((r) => parse<WhatIfResponse>(r)),
   channelValidation: () => authFetch(`${BASE}/channel-validation`).then((r) => parse<ChannelValidationResponse>(r)),

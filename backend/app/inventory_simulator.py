@@ -649,6 +649,8 @@ def evaluate(
     units: int,
     deadline: date,
     net: float | None = None,
+    *,
+    samples: bool = False,
 ) -> dict[str, Any]:
     """Resultados del lote `units` sobre las trayectorias ya simuladas. `net` (opcional) reemplaza el factor
     (1 - devoluciones) x (1 - comisiones) cuando `vals`/`prices` ya vienen netos (varios canales con tasas distintas)."""
@@ -692,7 +694,9 @@ def evaluate(
         margin.append(rev - n_sold * unit - spend)
     n = len(cums)
     dl_idx = (deadline - days[0]).days
+    extra = {"profit_samples": profit} if samples else {}  # solo si se piden: no engorda las respuestas de siempre
     return {
+        **extra,
         "units": units,
         "n": n,
         "p_sold_out": len(sold_out) / n,

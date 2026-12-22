@@ -949,6 +949,7 @@ _SIMULATOR: dict[str, str] = {
     "Mapa de utilidad": "Profit map",
     "El pedido se calcula por producto: elige un SKU.": "The order is calculated per product: choose a SKU.",
     "Fija al menos una meta.": "Set at least one goal.",
+    "Para comparar planes elige la mezcla de canales o un canal, no la suma de canales.": "To compare plans pick the channel mix or one channel, not the channel sum.",
     "No hay ventas en ese rango de fechas (el historial llega al {date}).": "There are no sales in that date range (the history ends on {date}).",
     "La fecha de inicio no puede ser posterior a la de fin.": "The start date cannot be after the end date.",
     "El rango no puede pasar de {n} días.": "The range cannot exceed {n} days.",
