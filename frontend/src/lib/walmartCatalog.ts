@@ -12,6 +12,32 @@ const get = <T>(path: string, params: Params = {}) => {
   return authFetch(`${path}${query(asText)}`).then((r) => parse<T>(r))
 }
 
+// --- oportunidades por SKU (dinero que se escapa o está en riesgo) ---------------------------------------
+export type OpportunityIssue =
+  | { code: 'out_of_stock'; kind: 'leaking'; amount: number }
+  | { code: 'below_floor'; kind: 'leaking'; amount: number; gap: number }
+  | { code: 'low_stock'; kind: 'at_risk'; amount: number; cover_days: number }
+  | { code: 'unpublished'; kind: 'at_risk'; amount: number; status: string | null }
+  | { code: 'no_buybox'; kind: 'at_risk'; amount: number }
+  | { code: 'buybox_cheaper'; kind: 'at_risk'; amount: number; price: number; buybox_price: number }
+  | { code: 'low_rating'; kind: 'at_risk'; amount: number; rating: number }
+
+export interface OpportunityRow {
+  sku: string
+  product_name: string | null
+  units_week: number
+  profit_week: number
+  leaking_week: number
+  at_risk_week: number
+  issues: OpportunityIssue[]
+}
+
+export interface OpportunitiesResponse {
+  days: number
+  summary: { skus: number; with_issues: number; leaking_week: number; at_risk_week: number; profit_week: number }
+  rows: OpportunityRow[]
+}
+
 // --- repricer ---------------------------------------------------------------------------------------
 
 export type RepricerIssueType = 'realized_below_floor' | 'repricer_floor_below_min' | 'no_repricer_floor'
@@ -140,6 +166,7 @@ export interface ReportPreview {
 }
 
 export const walmartCatalog = {
+  opportunities: (days: number) => get<OpportunitiesResponse>('/api/walmart/opportunities', { days }),
   repricer: (days: number) => get<RepricerResponse>('/api/walmart/repricer', { days }),
   shippingTemplates: (days: number) => get<ShippingTemplatesResponse>('/api/walmart/shipping-templates', { days }),
   reports: (limit?: number) => get<ReportsResponse>('/api/walmart/reports', { limit }),

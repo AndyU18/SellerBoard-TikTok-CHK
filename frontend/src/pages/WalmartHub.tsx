@@ -13,6 +13,7 @@ import { WalmartOverview } from '@/pages/walmart/WalmartOverview'
 import { WalmartPayments } from '@/pages/walmart/WalmartPayments'
 import { WalmartPerformance } from '@/pages/walmart/WalmartPerformance'
 import { WalmartReports } from '@/pages/walmart/WalmartReports'
+import { WalmartOpportunities } from '@/pages/walmart/WalmartOpportunities'
 import { WalmartRepricer } from '@/pages/walmart/WalmartRepricer'
 import { WalmartShipping } from '@/pages/walmart/WalmartShipping'
 import { WalmartWfs } from '@/pages/walmart/WalmartWfs'
@@ -30,6 +31,7 @@ type TabId =
   | 'quality'
   | 'reports'
   | 'repricer'
+  | 'opportunities'
   | 'shipping'
   | 'feeds'
 
@@ -50,6 +52,7 @@ const TABS: Tab[] = [
   { id: 'inventory', label: t('Listados e inventario'), group: t('Catálogo'), kpis: false },
   { id: 'wfs', label: t('Inventario WFS'), group: t('Catálogo'), kpis: false },
   { id: 'quality', label: t('Calidad del listado'), group: t('Catálogo'), kpis: false },
+  { id: 'opportunities', label: t('Oportunidades'), group: t('Catálogo'), kpis: false },
   { id: 'repricer', label: t('Repricer'), group: t('Catálogo'), kpis: false },
   { id: 'reports', label: t('Reportes'), group: t('Catálogo'), kpis: false },
   { id: 'feeds', label: t('Estado de cargas'), group: t('Catálogo'), kpis: false },
@@ -80,6 +83,7 @@ const SCREENS: Record<TabId, ComponentType<{ onOpenTab?: (tab: string) => void }
   inventory: Inventory,
   wfs: WalmartWfs,
   quality: WalmartListingQuality,
+  opportunities: WalmartOpportunities,
   repricer: WalmartRepricer,
   reports: WalmartReports,
   feeds: WalmartFeeds,

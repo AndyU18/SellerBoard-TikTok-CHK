@@ -30,6 +30,7 @@ from app.walmart_analytics import (
     shipping_templates_report,
     wfs_inventory,
 )
+from app.walmart_opportunities import walmart_opportunities_report
 
 router = APIRouter(prefix="/api/walmart")
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -99,6 +100,12 @@ async def get_feeds(
 async def get_repricer(session: SessionDep, days: Annotated[int, Query(ge=7, le=365)] = 90) -> dict[str, Any]:
     """Estrategias del repricer y SKU asignados cruzados con el precio mínimo real."""
     return await repricer_report(session, days=days)
+
+
+@router.get("/opportunities", dependencies=VIEW)
+async def get_opportunities(session: SessionDep, days: Annotated[int, Query(ge=7, le=365)] = 30) -> dict[str, Any]:
+    """Dinero que se escapa o está en riesgo por SKU: stock WFS, Buy Box, precio bajo el mínimo y listado."""
+    return await walmart_opportunities_report(session, days=days)
 
 
 @router.get("/shipping-templates", dependencies=VIEW)

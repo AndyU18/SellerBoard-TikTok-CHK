@@ -236,6 +236,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/walmart/feeds": ('nav.walmart',),
     "/api/walmart/listing-quality": ('nav.walmart',),
     "/api/walmart/open-orders": ('nav.walmart',),
+    "/api/walmart/opportunities": ('nav.walmart',),
     "/api/walmart/overview": ('nav.walmart',),
     "/api/walmart/payments": ('nav.walmart',),
     "/api/walmart/reports": ('nav.walmart',),
