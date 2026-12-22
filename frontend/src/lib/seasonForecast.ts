@@ -84,3 +84,103 @@ export const seasonForecast = {
     return authFetch(`/api/season-forecast${query(params)}`).then((r) => parse<SeasonForecastResponse>(r))
   },
 }
+
+// --- Seguimiento contra lo real (backend: app/season_tracking.py, GET /api/season-forecast/tracking) ---
+
+export type TrackingStatus = 'below' | 'within' | 'above' | 'unforecast'
+export type TrackingVerdict = 'accurate' | 'fair' | 'off' | 'no_forecast'
+
+export interface TrackingRow {
+  sku: string
+  name: string | null
+  /** Unidades vendidas del 1 de octubre a ayer (todos los canales). */
+  actual: number
+  /** Lo esperado a la fecha en cada escenario. */
+  expected: ScenarioNumbers
+  /** Demanda de la temporada completa en cada escenario. */
+  season_demand: ScenarioNumbers
+  gap: number
+  /** (real − esperado) / esperado; null si no había pronóstico. */
+  deviation: number | null
+  status: TrackingStatus
+}
+
+export interface TrackingAlert {
+  sku: string
+  name: string | null
+  kind: 'above' | 'below' | 'unforecast'
+  severity: 'danger' | 'warning'
+  actual: number
+  expected: number
+  gap: number
+  deviation: number | null
+}
+
+export interface TrackingMonth {
+  month: number
+  forecast: ScenarioNumbers
+  expected_to_date: number
+  actual: number
+  /** Fracción del mes que ya pasó (0 a 1). */
+  elapsed: number
+}
+
+export interface TrackingResponse {
+  target_year: number
+  method: string
+  season_start: string
+  /** `not_started`: la temporada aún no empieza; `no_history`: no hay años anteriores para pronosticar. */
+  status: 'ok' | 'not_started' | 'no_history'
+  as_of?: string
+  complete?: boolean
+  share_elapsed?: ScenarioNumbers
+  summary?: {
+    actual: number
+    expected: ScenarioNumbers
+    season_forecast: ScenarioNumbers
+    /** Real / esperado a la fecha; null si no había nada esperado. */
+    pace: number | null
+    direction: 'above' | 'below' | null
+    verdict: TrackingVerdict
+    projected_total: number | null
+  }
+  accuracy?: {
+    wape: number | null
+    bias: number | null
+    skus: number
+    within_band: number
+    above: number
+    below: number
+    unforecast: number
+  }
+  monthly?: TrackingMonth[]
+  rows?: TrackingRow[]
+  alerts?: TrackingAlert[]
+}
+
+/** Descarga el Excel del pronóstico con su seguimiento y alertas. Devuelve el nombre del archivo guardado. */
+async function downloadExcel(f: SeasonForecastFilter, trackingYear?: number): Promise<string> {
+  const params: Record<string, string | undefined> = { tracking_year: trackingYear === undefined ? undefined : String(trackingYear) }
+  for (const [k, v] of Object.entries(f)) if (v !== undefined && !Number.isNaN(v)) params[k] = String(v)
+  const res = await authFetch(`/api/season-forecast/export${query(params)}`)
+  if (!res.ok) await parse<never>(res) // lanza ApiError con el detalle del backend
+  const filename = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'pronostico-temporada.xlsx'
+  const url = URL.createObjectURL(await res.blob())
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+  return filename
+}
+
+export const seasonTracking = {
+  report: (targetYear?: number) =>
+    authFetch(`/api/season-forecast/tracking${query({ target_year: targetYear === undefined ? undefined : String(targetYear) })}`).then((r) => parse<TrackingResponse>(r)),
+  downloadExcel,
+}

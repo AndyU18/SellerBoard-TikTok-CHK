@@ -4,12 +4,13 @@ import { ErrorAlert, Hint, pct1 } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { ForecastCharts } from '@/components/inventory/ForecastCharts'
+import { ForecastTracking } from '@/components/inventory/ForecastTracking'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { count, money } from '@/lib/format'
-import { SCENARIOS, seasonForecast, type Scenario, type SeasonForecastFilter } from '@/lib/seasonForecast'
+import { SCENARIOS, seasonForecast, seasonTracking, type Scenario, type SeasonForecastFilter } from '@/lib/seasonForecast'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -40,6 +41,8 @@ export function SeasonForecast() {
   const [draft, setDraft] = useState({ lead: '', safety: '', fob: '' })
   const [filter, setFilter] = useState<SeasonForecastFilter>({})
   const report = useAsync(() => seasonForecast.report(filter), [filter])
+  const tracking = useAsync(() => seasonTracking.report(), [])
+  const [xlsx, setXlsx] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null })
   const d = report.data
   const a = d?.assumptions
   const sum = d?.summary[scenario]
@@ -64,6 +67,16 @@ export function SeasonForecast() {
   const cashData = (sum?.cash_by_month ?? []).map((m) => ({ label: m.month, amount: m.amount }))
   const rows = (d?.rows ?? []).filter((r) => r.buy[scenario] > 0 || r.demand[scenario] > 0)
 
+  const downloadXlsx = async () => {
+    setXlsx({ busy: true, error: null })
+    try {
+      await seasonTracking.downloadExcel(filter, tracking.data?.target_year)
+      setXlsx({ busy: false, error: null })
+    } catch (e) {
+      setXlsx({ busy: false, error: e instanceof Error ? e.message : String(e) })
+    }
+  }
+
   const download = () => {
     const header = ['SKU', t('Producto'), ...years.map((y) => `${t('Unidades')} ${y}`), t('TikTok temporada anterior'), t('Disponible'), t('Demanda'), t('Comprar'), t('Costo unitario'), t('Efectivo')]
     const line = (r: (typeof rows)[number]) => [
@@ -85,7 +98,7 @@ export function SeasonForecast() {
       <Hint>
         {t('Cuánto comprar para Navidad, cuándo pedirlo y cuánto efectivo sale. Parte de las ventas de las temporadas anteriores (Amazon, Walmart y Wix) más lo que vendió TikTok Shop, descuenta lo que ya hay en bodega, canales, tránsito y producción, y usa los costos de aterrizaje. Es una proyección con los supuestos de abajo, no una orden de compra.')}
       </Hint>
-      <ErrorAlert message={report.error} />
+      <ErrorAlert message={report.error ?? xlsx.error} />
 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-4">
@@ -109,7 +122,8 @@ export function SeasonForecast() {
             <Input className="h-9 w-32" type="number" min={0} value={draft.fob} placeholder={a ? String(a.fob_days_before) : ''} onChange={(e) => setDraft({ ...draft, fob: e.target.value })} />
           </label>
           <Button variant="outline" onClick={apply}>{t('Recalcular')}</Button>
-          <Button onClick={download} disabled={rows.length === 0} className="sm:ml-auto">{t('Descargar (CSV)')}</Button>
+          <Button variant="outline" onClick={download} disabled={rows.length === 0} className="sm:ml-auto">{t('Descargar (CSV)')}</Button>
+          <Button onClick={downloadXlsx} disabled={!d || xlsx.busy}>{xlsx.busy ? t('Generando…') : t('Descargar Excel (con seguimiento)')}</Button>
         </CardContent>
       </Card>
 
@@ -162,6 +176,8 @@ export function SeasonForecast() {
       </div>
 
       {d && d.rows.length > 0 && <ForecastCharts d={d} scenario={scenario} />}
+
+      <ForecastTracking d={tracking.data} loading={tracking.loading} />
 
       {d && (
         <Card>

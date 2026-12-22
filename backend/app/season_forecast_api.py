@@ -2,19 +2,24 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import require
 from app.db import get_session
+from app.lang import LangDep
 from app.reorder import DEFAULT_LEAD_TIME_DAYS, DEFAULT_SAFETY_DAYS
 from app.season_forecast import DEFAULT_FOB_DAYS_BEFORE, season_forecast_report
+from app.season_forecast_export import forecast_xlsx
+from app.season_tracking import season_tracking_report
 
 router = APIRouter(prefix="/api/season-forecast")
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 VIEW = [Depends(require("profit.view"))]
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 @router.get("", dependencies=VIEW)
@@ -32,4 +37,41 @@ async def season_forecast(
         lead_days=lead_days,
         safety_days=safety_days,
         fob_days_before=fob_days_before,
+    )
+
+
+@router.get("/tracking", dependencies=VIEW)
+async def season_tracking(
+    session: SessionDep,
+    target_year: Annotated[int | None, Query(ge=2025, le=2100)] = None,
+) -> dict:
+    """Qué tanto acertó el pronóstico: lo vendido contra lo esperado a la fecha, por SKU, con alertas de desvío."""
+    return await season_tracking_report(session, target_year=target_year)
+
+
+@router.get("/export", dependencies=VIEW)
+async def season_export(
+    session: SessionDep,
+    lang: LangDep,
+    target_year: Annotated[int | None, Query(ge=2025, le=2100)] = None,
+    tracking_year: Annotated[int | None, Query(ge=2025, le=2100)] = None,
+    lead_days: Annotated[int, Query(ge=0, le=365)] = DEFAULT_LEAD_TIME_DAYS,
+    safety_days: Annotated[int, Query(ge=0, le=180)] = DEFAULT_SAFETY_DAYS,
+    fob_days_before: Annotated[int, Query(ge=0, le=180)] = DEFAULT_FOB_DAYS_BEFORE,
+) -> Response:
+    """Excel con el pronóstico y, si la temporada en curso ya empezó, su seguimiento y las alertas."""
+    forecast = await season_forecast_report(
+        session,
+        target_year=target_year,
+        lead_days=lead_days,
+        safety_days=safety_days,
+        fob_days_before=fob_days_before,
+    )
+    tracking = await season_tracking_report(session, target_year=tracking_year)
+    content = await asyncio.to_thread(forecast_xlsx, forecast, tracking, lang)
+    name = f"pronostico_temporada_{forecast['target_year']}.xlsx"
+    return Response(
+        content,
+        media_type=XLSX,
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )

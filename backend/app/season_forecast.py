@@ -245,19 +245,9 @@ def default_target_year(today: date) -> int:
     return today.year + 1 if today.month >= 10 else today.year
 
 
-async def season_forecast_report(
-    session: AsyncSession,
-    *,
-    target_year: int | None = None,
-    lead_days: int = DEFAULT_LEAD_TIME_DAYS,
-    safety_days: int = DEFAULT_SAFETY_DAYS,
-    fob_days_before: int = DEFAULT_FOB_DAYS_BEFORE,
-    today: date | None = None,
-) -> dict[str, Any]:
-    today = today or datetime.now(UTC).date()
-    target_year = target_year or default_target_year(today)
-
-    history = [
+async def load_history(session: AsyncSession) -> list[tuple[int, int, str, int, float]]:
+    """(año, mes, SKU base, unidades, ventas) de `ops.sales_history` para la familia de Navidad."""
+    return [
         (int(y), int(m), norm_sku(sku), int(u), float(s or 0))
         for y, m, sku, u, s in (
             await session.execute(
@@ -272,8 +262,10 @@ async def season_forecast_report(
         ).all()
     ]
 
-    prev = target_year - 1
-    new_channel: dict[str, int] = defaultdict(int)
+
+async def load_new_channel(session: AsyncSession, prev_year: int) -> dict[str, int]:
+    """SKU base -> unidades reales de oct-dic de `prev_year` en el canal nuevo (TikTok Shop)."""
+    out: dict[str, int] = defaultdict(int)
     for sku, units in (
         await session.execute(
             select(Product.sku, func.sum(OrderLine.units))
@@ -281,14 +273,31 @@ async def season_forecast_report(
             .join(Account, OrderLine.account_id == Account.id)
             .where(
                 Account.channel_code == NEW_CHANNEL,
-                OrderLine.order_date >= date(prev, SEASON_MONTHS[0], 1),
-                OrderLine.order_date <= date(prev, 12, 31),
+                OrderLine.order_date >= date(prev_year, SEASON_MONTHS[0], 1),
+                OrderLine.order_date <= date(prev_year, 12, 31),
                 func.upper(Product.sku).like(f"%{FAMILY}%"),
             )
             .group_by(Product.sku)
         )
     ).all():
-        new_channel[norm_sku(sku)] += int(units or 0)
+        out[norm_sku(sku)] += int(units or 0)
+    return dict(out)
+
+
+async def season_forecast_report(
+    session: AsyncSession,
+    *,
+    target_year: int | None = None,
+    lead_days: int = DEFAULT_LEAD_TIME_DAYS,
+    safety_days: int = DEFAULT_SAFETY_DAYS,
+    fob_days_before: int = DEFAULT_FOB_DAYS_BEFORE,
+    today: date | None = None,
+) -> dict[str, Any]:
+    today = today or datetime.now(UTC).date()
+    target_year = target_year or default_target_year(today)
+
+    history = await load_history(session)
+    new_channel = await load_new_channel(session, target_year - 1)
 
     data = await load_planner_data(session, today)
     costs = latest_unit_costs(
@@ -316,7 +325,7 @@ async def season_forecast_report(
 
     return build_season_forecast(
         history,
-        dict(new_channel),
+        new_channel,
         stock,
         target_year=target_year,
         today=today,

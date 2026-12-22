@@ -2,11 +2,13 @@
 
 from datetime import date
 from decimal import Decimal
+from io import BytesIO
 
 import httpx
 import pytest
 import pytest_asyncio
 from fastapi import FastAPI
+from openpyxl import load_workbook
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.db import create_dev_schema, get_session, make_engine
@@ -20,6 +22,12 @@ from app.season_forecast import (
     season_forecast_report,
 )
 from app.season_forecast_api import router
+from app.season_forecast_export import forecast_xlsx
+from app.season_tracking import (
+    build_tracking,
+    default_tracking_year,
+    season_tracking_report,
+)
 
 TODAY = date(2026, 12, 18)
 
@@ -252,3 +260,173 @@ async def test_endpoint(maker):
     assert r.status_code == 200
     assert r.json()["assumptions"]["lead_days"] == 90
     assert bad.status_code == 422
+
+
+# ------------------------------------------------------------------------------ seguimiento contra lo real
+
+
+HISTORY = [
+    (2024, 10, "XMAS-1", 50, 500.0),
+    (2024, 11, "XMAS-1", 100, 1000.0),
+    (2024, 12, "XMAS-1", 50, 500.0),
+    (2025, 10, "XMAS-1", 100, 1000.0),
+    (2025, 11, "XMAS-1", 200, 2000.0),
+    (2025, 12, "XMAS-1", 100, 1000.0),
+    (2025, 11, "XMAS-2", 400, 4000.0),
+]
+MID = date(2026, 11, 16)  # al día 15 de noviembre: octubre completo y la mitad de noviembre
+
+
+def _expected_to_date(today: date) -> dict[str, float]:
+    """Esperado base a la fecha por SKU, calculado con el mismo pronóstico que usa el seguimiento."""
+    out = build_tracking(HISTORY, {}, [], {}, target_year=2026, today=today)
+    return {r["sku"]: r["expected"]["base"] for r in out["rows"]}
+
+
+def test_default_tracking_year():
+    assert default_tracking_year(date(2026, 12, 22)) == 2026
+    assert default_tracking_year(date(2026, 10, 1)) == 2026
+    assert default_tracking_year(date(2027, 3, 1)) == 2026  # antes de octubre: la última que terminó
+
+
+def test_tracking_not_started_and_no_history():
+    early = build_tracking(
+        HISTORY, {}, [], {}, target_year=2026, today=date(2026, 10, 1)
+    )
+    assert early["status"] == "not_started"
+    none = build_tracking([], {}, [], {}, target_year=2026, today=MID)
+    assert none["status"] == "no_history"
+    only_future = build_tracking(
+        [(2026, 11, "XMAS-1", 5, 50.0)], {}, [], {}, target_year=2026, today=MID
+    )
+    assert only_future["status"] == "no_history"  # el año en curso no cuenta como historia previa
+
+
+def test_tracking_on_target_has_no_alerts():
+    exp = _expected_to_date(MID)
+    assert exp["XMAS-1"] > 0 and exp["XMAS-2"] > 0
+    daily = [
+        (date(2026, 10, 5), "XMAS-1", round(exp["XMAS-1"])),
+        (date(2026, 10, 6), "XMAS-2", round(exp["XMAS-2"])),
+    ]
+    out = build_tracking(HISTORY, {}, daily, {"XMAS-1": "Santa"}, target_year=2026, today=MID)
+    assert out["status"] == "ok" and out["as_of"] == "2026-11-15" and out["complete"] is False
+    assert out["summary"]["pace"] == pytest.approx(1.0, abs=0.02)
+    assert out["summary"]["verdict"] == "accurate"
+    assert out["alerts"] == []
+    assert out["accuracy"]["within_band"] == 2 and out["accuracy"]["wape"] < 0.05
+    assert out["rows"][0]["name"] in {"Santa", None}
+    # lo que ya pasó de la temporada: octubre entero y la mitad de noviembre
+    assert 0 < out["share_elapsed"]["base"] < 1
+    assert [m["month"] for m in out["monthly"]] == [10, 11, 12]
+    assert out["monthly"][0]["elapsed"] == 1.0
+    assert out["monthly"][1]["elapsed"] == pytest.approx(0.5)
+    assert out["monthly"][2]["elapsed"] == 0.0
+    assert out["summary"]["projected_total"] == pytest.approx(
+        out["summary"]["actual"] / out["share_elapsed"]["base"]
+    )
+
+
+def test_tracking_alerts_above_below_and_unforecast():
+    exp = _expected_to_date(MID)
+    daily = [
+        (date(2026, 10, 5), "XMAS-1", round(exp["XMAS-1"] * 3)),  # vende el triple
+        (date(2026, 10, 6), "XMAS-2", 0),  # no vendió nada de lo esperado
+        (date(2026, 10, 7), "XMAS-9", 40),  # vende sin pronóstico
+        (date(2026, 10, 8), "XMAS-8", 5),  # sin pronóstico pero muy pequeño: sin alerta
+        (date(2025, 11, 1), "XMAS-1", 999),  # otra temporada: se ignora
+    ]
+    out = build_tracking(HISTORY, {}, daily, {}, target_year=2026, today=MID)
+    by_sku = {a["sku"]: a for a in out["alerts"]}
+    assert by_sku["XMAS-1"]["kind"] == "above" and by_sku["XMAS-1"]["severity"] == "danger"
+    assert by_sku["XMAS-2"]["kind"] == "below" and by_sku["XMAS-2"]["gap"] < 0
+    assert by_sku["XMAS-9"]["kind"] == "unforecast" and by_sku["XMAS-9"]["deviation"] is None
+    assert "XMAS-8" not in by_sku
+    assert out["summary"]["verdict"] in {"fair", "off"}
+    rows = {r["sku"]: r for r in out["rows"]}
+    assert rows["XMAS-1"]["actual"] == round(exp["XMAS-1"] * 3)  # no suma 2025
+    assert rows["XMAS-9"]["status"] == "unforecast" and rows["XMAS-1"]["status"] == "above"
+    assert rows["XMAS-2"]["status"] == "below"
+
+
+def test_tracking_complete_season_projects_actual():
+    daily = [(date(2026, 11, 20), "XMAS-1", 300)]
+    out = build_tracking(HISTORY, {}, daily, {}, target_year=2026, today=date(2027, 1, 5))
+    assert out["complete"] is True and out["as_of"] == "2026-12-31"
+    assert out["summary"]["projected_total"] == 300.0
+    assert out["share_elapsed"]["base"] == pytest.approx(1.0)
+
+
+@pytest.mark.asyncio
+async def test_tracking_report_from_db(maker):
+    async with maker() as s:
+        out = await season_tracking_report(s, target_year=2026, today=date(2026, 12, 22))
+    assert out["status"] == "ok" and out["target_year"] == 2026
+    assert out["summary"]["actual"] == 0  # no hay ventas diarias cargadas
+    assert out["accuracy"]["below"] >= 1  # esperaba ventas y no hubo
+
+
+def test_forecast_xlsx_in_both_languages():
+    forecast = build_season_forecast(HISTORY, {}, {}, target_year=2027, today=TODAY)
+    exp = _expected_to_date(MID)
+    tracking = build_tracking(
+        HISTORY,
+        {},
+        [(date(2026, 10, 5), "XMAS-1", round(exp["XMAS-1"] * 3))],
+        {},
+        target_year=2026,
+        today=MID,
+    )
+    es = load_workbook(BytesIO(forecast_xlsx(forecast, tracking, "es")))
+    en = load_workbook(BytesIO(forecast_xlsx(forecast, tracking, "en")))
+    assert es.sheetnames == [
+        "Resumen",
+        "Por SKU",
+        "Curva mensual",
+        "Efectivo por mes",
+        "Seguimiento",
+        "Seguimiento por SKU",
+        "Alertas de desvío",
+    ]
+    assert en.sheetnames == [
+        "Summary",
+        "By SKU",
+        "Monthly curve",
+        "Cash by month",
+        "Tracking",
+        "Tracking by SKU",
+        "Deviation alerts",
+    ]
+    assert en["Deviation alerts"]["B2"].value == "Selling more than forecast"
+    assert es["Alertas de desvío"]["B2"].value == "Vende más de lo pronosticado"
+    # sin seguimiento solo salen las hojas del pronóstico
+    assert len(load_workbook(BytesIO(forecast_xlsx(forecast))).sheetnames) == 4
+    assert len(load_workbook(BytesIO(forecast_xlsx(forecast, {"status": "not_started"}))).sheetnames) == 4
+
+
+@pytest.mark.asyncio
+async def test_tracking_and_export_endpoints(maker):
+    app = FastAPI()
+    app.include_router(router)
+
+    async def override():
+        async with maker() as s:
+            yield s
+
+    app.dependency_overrides[get_session] = override
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://t"
+    ) as c:
+        t = await c.get("/api/season-forecast/tracking", params={"target_year": 2026})
+        bad = await c.get("/api/season-forecast/tracking", params={"target_year": 1999})
+        x = await c.get(
+            "/api/season-forecast/export",
+            params={"target_year": 2027, "tracking_year": 2026},
+            headers={"Accept-Language": "en"},
+        )
+    assert t.status_code == 200 and t.json()["target_year"] == 2026
+    assert bad.status_code == 422
+    assert x.status_code == 200
+    assert "spreadsheetml" in x.headers["content-type"]
+    assert "pronostico_temporada_2027.xlsx" in x.headers["content-disposition"]
+    assert load_workbook(BytesIO(x.content)).sheetnames[0] == "Summary"

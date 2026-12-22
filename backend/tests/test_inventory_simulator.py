@@ -1574,3 +1574,95 @@ def test_amazon_source_needs_credentials_and_errors_translate(monkeypatch):
     assert sync_jobs.is_configured("amazon_sales")
     assert platform_error("en", "Amazon 400: no se pudo obtener el token (revisa las variables AMZ_*)") == "Amazon 400: could not get the token (check the AMZ_* variables)"
     assert platform_error("es", "Amazon 400: x") == "Amazon 400: x"
+
+
+# ---------- reposiciones escalonadas y metas ----------
+
+import app.inventory_simulator_supply as supply
+
+
+def _supply_run(**kw):
+    cal = calibrated()
+    p = params(cal, units=300, n_sims=300, **kw)
+    return cal, p, sim._run(cal, p, cal["price_ref"])
+
+
+def test_staged_with_one_lot_matches_the_single_lot_engine():
+    _cal, p, run = _supply_run()  # sin anuncios, almacenaje ni costo fijo: la fórmula es la misma
+    deadline = date(2027, 12, 31)
+    one = supply.evaluate_staged(run, p, [(0, 300)], deadline)
+    ref = sim.evaluate(run["cums"], run["vals"], run["share"], run["prices"], run["days"], p, 300, deadline)
+    assert one["profit"]["mean"] == pytest.approx(ref["profit"]["mean"], rel=1e-6)
+    assert one["p_stockout"] == pytest.approx(ref["p_sold_out"], abs=0.02)
+    assert one["leftover"]["mean"] == pytest.approx(ref["leftover"]["mean"], rel=1e-6)
+
+
+def test_a_restock_cuts_stockouts_and_each_lot_pays_its_fixed_cost():
+    _cal, p, run = _supply_run(lot_fixed_cost=500.0, unit_cost=8.0)
+    deadline = date(2027, 12, 31)
+    alone = supply.evaluate_staged(run, p, [(0, 150)], deadline)
+    staged = supply.evaluate_staged(run, p, [(0, 150), (70, 300)], deadline)
+    assert staged["fill_rate"] > alone["fill_rate"] and staged["p_stockout"] <= alone["p_stockout"]
+    assert staged["lots"] == 2 and staged["units"] == 450
+    assert staged["capital"] == pytest.approx(450 * 8.0 + 2 * 500.0)
+    assert alone["capital"] == pytest.approx(150 * 8.0 + 500.0)
+
+
+def test_staged_plan_reports_inventory_curve_comparison_and_warnings():
+    cal = calibrated()
+    p = params(cal, units=200, n_sims=300)
+    start = date(2027, 9, 1)
+    out = supply.staged_plan(cal, p, [(start + timedelta(days=60), 250), (date(2030, 1, 1), 99), (start - timedelta(days=3), 40)])
+    assert out["params"]["total_units"] == 200 + 250 + 40 and len(out["lots"]) == 3
+    assert {w["code"] for w in out["warnings"]} == {"restock_after_horizon", "restock_before_start"}
+    assert out["lots"][0] == {"date": "2027-09-01", "units": 200}
+    inv = out["staged"]["inventory"]
+    assert len(inv) == len(sim.horizon_days(p)) and inv[0]["p50"] <= 240  # lo del inicio (200 + 40 que llegó antes) menos la venta del día
+    assert out["single"]["lots"] == 1 and out["single"]["units"] == 490
+    assert set(out["delta"]) == {"profit_mean", "profit_p10", "fill_rate", "p_stockout", "leftover_mean"}
+
+
+def test_goal_seek_recommends_the_smallest_lot_that_meets_every_goal():
+    cal = calibrated()
+    p = params(cal, units=300, n_sims=300)
+    loose = supply.goal_seek(cal, p, {"service_level": 0.6})
+    tight = supply.goal_seek(cal, p, {"service_level": 0.95})
+    assert loose["recommended"] and tight["recommended"]
+    assert tight["recommended"]["service_level"] >= 0.95
+    assert tight["recommended"]["units"] >= loose["recommended"]["units"]
+    smaller = [r for r in tight["curve"] if r["units"] < tight["recommended"]["units"]]
+    assert all(r["service_level"] < 0.95 for r in smaller)  # ningún lote menor la cumple
+    both = supply.goal_seek(cal, p, {"service_level": 0.9, "max_loss_prob": 0.3})
+    assert {g["key"] for g in both["goals"]} == {"service_level", "max_loss_prob"}
+    if both["recommended"]:
+        assert both["recommended"]["p_loss"] <= 0.3 and both["feasible"]["min_units"] <= both["recommended"]["units"]
+
+
+def test_goal_seek_without_a_feasible_lot_returns_the_closest_one():
+    cal = calibrated()
+    p = params(cal, units=300, n_sims=300)
+    out = supply.goal_seek(cal, p, {"min_profit": 1e9})
+    assert out["recommended"] is None and out["feasible"] is None and out["closest"]
+    assert out["goals"][0]["min_units"] is None and not out["goals"][0]["met_at_reference"]
+    assert out["best_profit"]["profit_mean"] == max(r["profit_mean"] for r in out["curve"])
+
+
+@pytest.mark.asyncio
+async def test_staged_and_goals_endpoints(maker):
+    base = {"sku": "XMAS-1", "units": 300, "start": "2027-09-01", "n_sims": 200}
+    async with _client(maker) as c:
+        ok = await c.post("/api/inventory-simulator/staged", json={**base, "restocks": [{"day": "2027-11-01", "units": 200}]})
+        assert ok.status_code == 200, ok.text
+        d = ok.json()
+        assert d["params"]["total_units"] == 500 and d["staged"]["lots"] == 2 and d["single"]["lots"] == 1
+        too_many = await c.post("/api/inventory-simulator/staged", json={**base, "restocks": [{"day": "2027-11-01", "units": 1}] * 7})
+        assert too_many.status_code == 422
+        goal = await c.post("/api/inventory-simulator/goals", json={**base, "service_level": 0.9})
+        assert goal.status_code == 200, goal.text
+        assert goal.json()["goals"][0]["key"] == "service_level" and goal.json()["curve"]
+        none = await c.post("/api/inventory-simulator/goals", json=base)
+        assert none.status_code == 422 and none.json()["detail"] == "Fija al menos una meta."
+        english = await c.post("/api/inventory-simulator/goals", json=base, headers={"Accept-Language": "en"})
+        assert english.json()["detail"] == "Set at least one goal."
+        missing = await c.post("/api/inventory-simulator/goals", json={**base, "sku": "NOPE", "service_level": 0.9})
+        assert missing.status_code == 404

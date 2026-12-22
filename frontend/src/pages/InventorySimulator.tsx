@@ -1,7 +1,7 @@
 // Simulador de inventario: cuántas unidades traer, en cuánto se agotan y con qué utilidad.
 // Importado por App.tsx. API: /api/inventory-simulator/{defaults,run,export} (ver lib/inventorySimulator.ts).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Download, Loader2, Play, Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, Loader2, Play, Plus, X } from 'lucide-react'
 import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { FanChart } from '@/components/charts/FanChart'
 import { ChartCard } from '@/components/charts/kit'
@@ -30,6 +30,9 @@ import { SimulatorLab } from '@/components/inventory/SimulatorLab'
 import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { DemandChart, LotCharts, SweepCharts, VerdictCard } from '@/components/inventory/SimulatorCharts'
 import { dl, t } from '@/i18n'
+
+/** Pasos del asistente de Simular: lo mínimo primero, lo opcional al final. */
+const STEPS: (() => string)[] = [() => t('Qué simular'), () => t('Lote y precio'), () => t('Costos y supuestos')]
 
 type PlanRow = { from: string; price: string }
 type ChannelForm = { price: string; ads: string; fee: string; refund: string; growth: string; elasticity: string }
@@ -254,6 +257,10 @@ export function InventorySimulator() {
   const [exportError, setExportError] = useState<string | null>(null)
   const [channel, setChannel] = useState<string>(ALL_CHANNELS) // suma de canales, un canal o la mezcla de siempre
   const [view, setView] = useState<'simulate' | 'backtest' | 'lab'>('simulate')
+  const [wizard, setWizard] = useState(true) // asistente paso a paso; apagado = formulario completo
+  const [step, setStep] = useState(0)
+  const formRef = useRef<HTMLDivElement>(null)
+  const resultsRef = useRef<HTMLDivElement>(null)
   const pendingPlan = useRef<SimulateBody | null>(null) // un escenario de otro producto o canal espera a que carguen sus valores calibrados
   const [backtestOpened, setBacktestOpened] = useState(false) // la prueba tarda unos segundos: solo se corre al abrirla
 
@@ -391,6 +398,13 @@ export function InventorySimulator() {
     setView('simulate')
   }
 
+  // un lote sugerido por las metas pasa al formulario
+  const applyUnits = (units: number) => {
+    setForm((f) => ({ ...f, units: String(units) }))
+    setSim((s) => ({ ...s, data: null, error: null }))
+    setView('simulate')
+  }
+
   // un escenario guardado vuelve al formulario; si es de otro producto o canal, primero se cargan sus valores calibrados
   const applyScenario = (plan: SimulateBody) => {
     const target = plan.channel ?? MIX
@@ -420,18 +434,24 @@ export function InventorySimulator() {
 
   const d = sim.data
   const r = d?.result
+  // En pantallas angostas el formulario ocupa todo: al terminar una simulación se baja a los resultados
+  useEffect(() => {
+    if (sim.data && !window.matchMedia('(min-width: 1024px)').matches) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [sim.data])
+  const backToForm = () => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const show = (n: number) => !wizard || step === n
   const cal = defs.data?.calibration
   const curve = useMemo(() => (d ? d.curve.map((c) => ({ date: c.date, p10: c.sold_p10, p50: c.sold_p50, p90: c.sold_p90 })) : []), [d])
   const marks = useMemo(() => (d ? d.events.map((e) => ({ date: e.date, label: eventLabel(e.key) })) : []), [d])
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${view === 'simulate' ? 'pb-20 lg:pb-0' : ''}`}>
       <h1 className="text-2xl font-semibold">{t('Simulador de inventario')}</h1>
       <Hint>
         {t('Pon cuántas unidades traerías, cuándo empiezas a venderlas, el precio y el presupuesto de anuncios: el simulador corre miles de temporadas posibles con el historial diario de Amazon, TikTok y Walmart (incluye Black Friday, Cyber Monday y los picos de diciembre) y te dice con qué probabilidad se agota, cuándo y con qué utilidad. Es un pronóstico: da probabilidades, no una fecha segura. Lo que no captures se calibra solo con el historial.')}
       </Hint>
 
-      <div className="flex gap-2" role="tablist">
+      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist">
         <Button role="tab" aria-selected={view === 'simulate'} size="sm" variant={view === 'simulate' ? 'default' : 'outline'} onClick={() => openView('simulate')}>
           {t('Simular')}
         </Button>
@@ -444,7 +464,7 @@ export function InventorySimulator() {
       </div>
 
       <div hidden={view !== 'lab'}>
-        <SimulatorLab body={body} sku={sku ?? ALL} onApply={applyOptimum} onLoadScenario={applyScenario} />
+        <SimulatorLab body={body} sku={sku ?? ALL} onApply={applyOptimum} onLoadScenario={applyScenario} onUseUnits={applyUnits} />
       </div>
 
       {backtestOpened && (
@@ -455,8 +475,36 @@ export function InventorySimulator() {
 
       <div hidden={view !== 'simulate'}>
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-        <Card className="h-fit">
+        <Card className="h-fit scroll-mt-4" ref={formRef}>
           <CardContent className="space-y-4 pt-6">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+                  {wizard ? t('Paso {{n}} de {{total}}', { n: step + 1, total: STEPS.length }) : t('Todos los datos')}
+                </span>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setWizard((w) => !w)}>
+                  {wizard ? t('Ver formulario completo') : t('Usar el asistente')}
+                </Button>
+              </div>
+              {wizard && (
+                <ol className="grid grid-cols-3 gap-1" aria-label={t('Pasos')}>
+                  {STEPS.map((label, i) => (
+                    <li key={label()}>
+                      <button
+                        type="button"
+                        aria-current={i === step ? 'step' : undefined}
+                        onClick={() => setStep(i)}
+                        className={`w-full rounded-md border px-2 py-1.5 text-left text-xs leading-tight ${i === step ? 'border-primary bg-primary/10 font-semibold' : i < step ? 'bg-muted/50' : ''}`}
+                      >
+                        <span className="text-muted-foreground block text-[10px]">{i + 1}</span>
+                        {label()}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+            <div hidden={!show(0)} className="space-y-4">
             <Field label={t('Producto')}>
               <select className="bg-background w-full rounded-md border px-2 py-1.5 text-sm" value={sku ?? ''} onChange={(e) => setSku(e.target.value)}>
                 {skus.map((s) => (
@@ -478,6 +526,8 @@ export function InventorySimulator() {
                 <option value={MIX}>{t('Mezcla de canales')}</option>
               </select>
             </Field>
+            </div>
+            <div hidden={!show(1)} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('Unidades a traer')}>
                 <Input inputMode="numeric" value={form.units} onChange={set('units')} />
@@ -554,7 +604,9 @@ export function InventorySimulator() {
               ))}
             </div>
 
-            <details className="rounded-md border p-3">
+            </div>
+            <div hidden={!show(2)} className="space-y-4">
+            <details className="rounded-md border p-3" open={wizard}>
               <summary className="cursor-pointer text-sm font-medium">{t('Costos puestos en bodega (opcional)')}</summary>
               <p className="text-muted-foreground mt-2 text-[11px]">{t('Lo que cuesta que el lote llegue a la bodega, además del costo por unidad. Vacío = 0.')}</p>
               <div className="mt-3 grid grid-cols-2 gap-3">
@@ -573,7 +625,7 @@ export function InventorySimulator() {
               </div>
             </details>
 
-            <details className="rounded-md border p-3">
+            <details className="rounded-md border p-3" open={wizard}>
               <summary className="cursor-pointer text-sm font-medium">{t('Supuestos (opcional)')}</summary>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {!summing && (
@@ -619,7 +671,20 @@ export function InventorySimulator() {
               </div>
             </details>
 
-            <Button className="w-full" disabled={!body || sim.loading || defs.loading} onClick={run}>
+            </div>
+            {wizard && (
+              <div className="flex items-center justify-between gap-2">
+                <Button type="button" variant="outline" size="sm" disabled={step === 0} onClick={() => setStep((n) => Math.max(0, n - 1))}>
+                  <ChevronLeft className="mr-1 size-4" />
+                  {t('Atrás')}
+                </Button>
+                <Button type="button" size="sm" variant={step === STEPS.length - 1 ? 'outline' : 'default'} disabled={step === STEPS.length - 1} onClick={() => setStep((n) => Math.min(STEPS.length - 1, n + 1))}>
+                  {t('Siguiente')}
+                  <ChevronRight className="ml-1 size-4" />
+                </Button>
+              </div>
+            )}
+            <Button className="hidden w-full lg:flex" disabled={!body || sim.loading || defs.loading} onClick={run}>
               {sim.loading ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Play className="mr-2 size-4" />}
               {sim.loading ? t('Simulando…') : t('Simular')}
             </Button>
@@ -627,7 +692,10 @@ export function InventorySimulator() {
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="scroll-mt-4 space-y-6" ref={resultsRef}>
+          <Button type="button" variant="outline" size="sm" className="lg:hidden" onClick={backToForm}>
+            {t('Cambiar los datos')}
+          </Button>
           <ErrorAlert message={sim.error} />
           {!d && !sim.loading && !sim.error && (
             <Card>
@@ -857,6 +925,15 @@ export function InventorySimulator() {
         </div>
       </div>
       </div>
+
+      {view === 'simulate' && (
+        <div className="bg-background/95 fixed inset-x-0 bottom-0 z-30 border-t p-3 backdrop-blur lg:hidden">
+          <Button className="w-full" disabled={!body || sim.loading || defs.loading} onClick={run}>
+            {sim.loading ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Play className="mr-2 size-4" />}
+            {sim.loading ? t('Simulando…') : t('Simular')}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

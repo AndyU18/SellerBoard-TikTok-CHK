@@ -29,7 +29,7 @@ const day = (iso: string | null | undefined) =>
   iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
-function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?: string; tone?: 'good' | 'bad' }) {
+export function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?: string; tone?: 'good' | 'bad' }) {
   const color = tone === 'good' ? 'text-emerald-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
@@ -40,7 +40,7 @@ function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?
   )
 }
 
-function Label({ children }: { children: ReactNode }) {
+export function Label({ children }: { children: ReactNode }) {
   return <span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{children}</span>
 }
 

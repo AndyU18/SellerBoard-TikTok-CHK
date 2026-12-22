@@ -7,6 +7,7 @@ import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { axisMoney, ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { OrderPlan, Scenarios } from '@/components/inventory/SimulatorPlan'
+import { GoalSeek, StagedPlan } from '@/components/inventory/SimulatorSupply'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -30,7 +31,7 @@ import {
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-type Section = 'optimize' | 'stress' | 'variables' | 'order' | 'scenarios'
+type Section = 'optimize' | 'goals' | 'staged' | 'stress' | 'variables' | 'order' | 'scenarios'
 type Run<T> = { data: T | null; loading: boolean; error: string | null }
 const IDLE = { data: null, loading: false, error: null }
 
@@ -708,15 +709,19 @@ export function SimulatorLab({
   sku,
   onApply,
   onLoadScenario,
+  onUseUnits,
 }: {
   body: SimulateBody | null
   sku: string
   onApply: (best: OptimizeResponse['best']) => void
   onLoadScenario: (plan: SimulateBody) => void
+  onUseUnits: (units: number) => void
 }) {
   const [section, setSection] = useState<Section>('optimize')
   const tabs: [Section, string][] = [
     ['optimize', t('Punto óptimo')],
+    ['goals', t('Metas')],
+    ['staged', t('Reposiciones')],
     ['stress', t('Casos extremos')],
     ['order', t('Pedido')],
     ['scenarios', t('Escenarios')],
@@ -734,6 +739,12 @@ export function SimulatorLab({
       </div>
       <div hidden={section !== 'optimize'}>
         <Optimizer body={body} onApply={onApply} />
+      </div>
+      <div hidden={section !== 'goals'}>
+        <GoalSeek body={body} onUseUnits={onUseUnits} />
+      </div>
+      <div hidden={section !== 'staged'}>
+        <StagedPlan body={body} />
       </div>
       <div hidden={section !== 'stress'}>
         <StressTest body={body} />

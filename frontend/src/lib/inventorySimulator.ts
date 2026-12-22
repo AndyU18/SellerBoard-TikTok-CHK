@@ -536,6 +536,10 @@ export const inventorySimulator = {
     authFetch(`${BASE}/run`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) =>
       parse<SimulationResponse>(r),
     ),
+  staged: (body: StagedBody) =>
+    authFetch(`${BASE}/staged`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<StagedResponse>(r)),
+  goals: (body: GoalsBody) =>
+    authFetch(`${BASE}/goals`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<GoalsResponse>(r)),
 }
 
 // ------------------------------------------------------------------------------------------ del lote al pedido
@@ -659,3 +663,95 @@ export const downloadSimulation = (body: SimulateBody) => downloadReport('/expor
 export const downloadOptimization = (body: OptimizeBody) => downloadReport('/optimize/export', body, 'optimo.xlsx')
 /** Descarga la prueba de estrés en Excel. */
 export const downloadStress = (body: SimulateBody & { cases?: number }) => downloadReport('/stress/export', body, 'estres.xlsx')
+
+// ------------------------------------------------------------------------------------------ reposiciones escalonadas y metas
+/** Máximo de reposiciones por plan (el backend rechaza más). */
+export const MAX_RESTOCKS = 6
+
+export interface Restock {
+  /** Día en que la reposición llega a la bodega (YYYY-MM-DD). */
+  day: string
+  units: number
+}
+
+/** `units` es el lote inicial (llega el día de inicio); `restocks` son las reposiciones durante la temporada. */
+export interface StagedBody extends SimulateBody {
+  restocks: Restock[]
+}
+
+export interface InventoryPoint {
+  date: string
+  p10: number
+  p50: number
+  p90: number
+}
+
+export interface StagedEval {
+  /** Lotes distintos que llegan (el inicial más las reposiciones). */
+  lots: number
+  units: number
+  /** Probabilidad de quedarse sin inventario en algún día de la temporada. */
+  p_stockout: number
+  /** Demanda atendida / demanda total. */
+  fill_rate: number
+  p_clear_deadline: number
+  /** Día típico del primer faltante; null si casi nunca ocurre. */
+  first_stockout: string | null
+  stockout_days: Quantiles
+  units_sold: Quantiles
+  leftover: Quantiles
+  lost_demand: Quantiles
+  revenue: Quantiles
+  ads_spent: Quantiles
+  profit: Quantiles
+  p_loss: number
+  capital: number
+  inventory: InventoryPoint[]
+}
+
+export type StagedWarning = { code: 'restock_after_horizon'; date: string } | { code: 'restock_before_start'; date: string }
+
+export interface StagedResponse {
+  scope: string
+  channel: string | null
+  params: { start: string; deadline: string; initial_units: number; total_units: number; n_sims: number }
+  /** El lote inicial y las reposiciones que sí caben en el horizonte, en orden de llegada. */
+  lots: { date: string; units: number }[]
+  staged: StagedEval
+  /** El mismo total de unidades, todo junto al inicio. */
+  single: StagedEval
+  delta: { profit_mean: number; profit_p10: number; fill_rate: number; p_stockout: number; leftover_mean: number }
+  warnings: StagedWarning[]
+}
+
+export type GoalKey = 'service_level' | 'fill_rate' | 'min_profit' | 'min_profit_p10' | 'max_loss_prob' | 'min_deadline_prob'
+export const GOAL_KEYS: GoalKey[] = ['service_level', 'fill_rate', 'min_profit', 'min_profit_p10', 'max_loss_prob', 'min_deadline_prob']
+
+/** Solo las metas con valor cuentan (al menos una). `units` es el lote de referencia. */
+export type GoalsBody = SimulateBody & Partial<Record<GoalKey, number>>
+
+export interface GoalRow {
+  units: number
+  service_level: number
+  fill_rate: number
+  p_sold_deadline: number
+  profit_mean: number
+  profit_p10: number
+  p_loss: number
+  leftover_mean: number
+  capital: number
+}
+
+export interface GoalsResponse {
+  scope: string
+  channel: string | null
+  params: { reference_units: number; deadline: string; n_sims: number }
+  goals: { key: GoalKey; target: number; min_units: number | null; max_units: number | null; met_at_reference: boolean }[]
+  /** El lote más chico que cumple todas las metas; null si ninguno las cumple juntas. */
+  recommended: GoalRow | null
+  /** Sin lote que cumpla todo: el que cumple más metas (y, a igualdad, más utilidad). */
+  closest: GoalRow | null
+  feasible: { min_units: number; max_units: number } | null
+  best_profit: GoalRow
+  curve: GoalRow[]
+}

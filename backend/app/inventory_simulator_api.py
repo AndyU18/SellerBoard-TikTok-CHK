@@ -28,6 +28,12 @@ from app.inventory_simulator_lab import (
 )
 from app.inventory_simulator_lab_export import optimization_xlsx, stress_xlsx
 from app.inventory_simulator_order import order_plan_for
+from app.inventory_simulator_supply import (
+    GOAL_KEYS,
+    MAX_RESTOCKS,
+    goals_for,
+    staged_for,
+)
 from app.lang import LangDep, tr
 
 router = APIRouter(prefix="/api/inventory-simulator")
@@ -105,6 +111,8 @@ class SimulateIn(BaseModel):
                 "use_optimum",
                 "name",
                 "lead_time_days",
+                "restocks",
+                *GOAL_KEYS,
             }
         )
         data["price_plan"] = [
@@ -137,6 +145,39 @@ class OrderPlanIn(OptimizeIn):
     lead_time_days: int = Field(
         default=60, ge=1, le=365
     )  # plazo de entrega: el mismo que el planificador
+
+
+class RestockIn(BaseModel):
+    """Una reposición: llega a la bodega el día `day` y desde ahí se puede vender."""
+
+    day: date
+    units: int = Field(ge=1, le=1_000_000)
+
+
+class StagedIn(SimulateIn):
+    """Plan escalonado: `units` es el lote inicial (llega el día de inicio) y `restocks` las reposiciones."""
+
+    restocks: list[RestockIn] = Field(default_factory=list, max_length=MAX_RESTOCKS)
+
+
+class GoalsIn(SimulateIn):
+    """Metas que debe cumplir el lote; `units` es solo el lote de referencia. Al menos una meta."""
+
+    service_level: float | None = Field(
+        default=None, ge=0.5, le=0.999
+    )  # prob. de NO agotarse en toda la temporada
+    fill_rate: float | None = Field(
+        default=None, ge=0.5, le=1.0
+    )  # demanda atendida / demanda total
+    min_profit: float | None = Field(default=None, ge=-1e9, le=1e9)
+    min_profit_p10: float | None = Field(default=None, ge=-1e9, le=1e9)
+    max_loss_prob: float | None = Field(default=None, ge=0, le=1)
+    min_deadline_prob: float | None = Field(default=None, ge=0, le=1)
+
+    def goals(self) -> dict[str, float]:
+        return {
+            k: getattr(self, k) for k in GOAL_KEYS if getattr(self, k) is not None
+        }
 
 
 class StressIn(SimulateIn):
@@ -289,6 +330,28 @@ async def optimize(
         ),
         lang,
     )
+
+
+@router.post("/staged", dependencies=VIEW)
+async def staged(body: StagedIn, session: SessionDep, lang: LangDep) -> dict[str, Any]:
+    """Lote inicial más reposiciones con fecha de llegada, contra traer todo junto al inicio."""
+    return _check(
+        await staged_for(
+            session,
+            restocks=[(r.day, r.units) for r in body.restocks],
+            **_run_args(body),
+        ),
+        lang,
+    )
+
+
+@router.post("/goals", dependencies=VIEW)
+async def goals(body: GoalsIn, session: SessionDep, lang: LangDep) -> dict[str, Any]:
+    """Lote más chico que cumple las metas (servicio, cumplimiento, utilidad, pérdida) y lo que exige cada una."""
+    wanted = body.goals()
+    if not wanted:
+        raise HTTPException(422, tr(lang, "Fija al menos una meta."))
+    return _check(await goals_for(session, goals=wanted, **_run_args(body)), lang)
 
 
 @router.post("/stress", dependencies=VIEW)
