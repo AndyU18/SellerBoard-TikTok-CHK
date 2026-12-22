@@ -166,13 +166,29 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   )
 }
 
-function Kpi({ title, value, hint, tone }: { title: string; value: string; hint?: string; tone?: 'good' | 'warn' | 'bad' }) {
+/** Indicador con ayuda en contexto: el "?" abre una explicación corta de qué mide y cómo leerlo. */
+function Kpi({ title, value, hint, tone, help }: { title: string; value: string; hint?: string; tone?: 'good' | 'warn' | 'bad'; help?: string }) {
+  const [open, setOpen] = useState(false)
   const color = tone === 'good' ? 'text-emerald-600' : tone === 'warn' ? 'text-amber-600' : tone === 'bad' ? 'text-red-600' : 'text-slate-900 dark:text-slate-100'
   return (
     <div className="rounded-lg border bg-white p-3 shadow-xs dark:bg-slate-900">
-      <div className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{title}</div>
+      <div className="text-muted-foreground flex items-start justify-between gap-1 text-[11px] font-semibold tracking-wide uppercase">
+        <span>{title}</span>
+        {help && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t('Qué significa: {{name}}', { name: title })}
+            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-4 shrink-0 items-center justify-center rounded-full border text-[10px] leading-none normal-case focus-visible:ring-2 focus-visible:outline-none"
+            onClick={() => setOpen((v) => !v)}
+          >
+            ?
+          </button>
+        )}
+      </div>
       <div className={`mt-1 text-xl font-bold tabular-nums ${color}`}>{value}</div>
       {hint && <div className="text-muted-foreground mt-0.5 text-[11px]">{hint}</div>}
+      {help && open && <p className="text-muted-foreground mt-1 border-t pt-1 text-[11px] leading-snug">{help}</p>}
     </div>
   )
 }
@@ -715,22 +731,25 @@ export function InventorySimulator() {
             <>
               <VerdictCard d={d} />
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <Kpi title={t('Prob. de agotarse antes del {{date}}', { date: day(r.deadline) })} value={pct0(r.p_sold_deadline)} tone={probTone(r.p_sold_deadline)} hint={t('Se agota en el horizonte: {{p}}', { p: pct0(r.p_sold_out) })} />
+                <Kpi title={t('Prob. de agotarse antes del {{date}}', { date: day(r.deadline) })} value={pct0(r.p_sold_deadline)} tone={probTone(r.p_sold_deadline)} hint={t('Se agota en el horizonte: {{p}}', { p: pct0(r.p_sold_out) })} help={t('De cada 100 temporadas simuladas, en cuántas vendes todo el lote antes de la fecha límite. Más alto es mejor, pero un 100 % puede significar que te quedaste corto de lote.')} />
                 <Kpi
                   title={t('Agotamiento típico')}
                   value={day(r.sellout.p50)}
+                  help={t('La fecha en que se agota el lote en la temporada típica (la mediana). El rango rápido–lento muestra qué tanto puede variar.')}
                   hint={t('Rápido (10 %) {{a}} · lento (90 %) {{b}}', { a: day(r.sellout.p10), b: day(r.sellout.p90) })}
                 />
                 <Kpi
                   title={t('Utilidad esperada')}
                   value={money(r.profit.mean)}
                   tone={r.profit.mean < 0 ? 'bad' : undefined}
+                  help={t('El promedio de la utilidad en todas las temporadas simuladas, después de pagar el lote completo y los anuncios. El escenario malo es el 10 % peor de los casos.')}
                   hint={t('Escenario malo {{a}} · bueno {{b}}', { a: money(r.profit.p10), b: money(r.profit.p90) })}
                 />
-                <Kpi title={t('Sobrante esperado')} value={t('{{n}} u.', { n: count(Math.round(r.leftover.mean)) })} hint={t('Capital invertido en el lote: {{c}}', { c: money(r.capital) })} />
-                <Kpi title={t('Prob. de pérdida')} value={pct0(r.p_loss)} tone={r.p_loss > 0.2 ? 'bad' : r.p_loss > 0.05 ? 'warn' : 'good'} hint={t('Utilidad = ingreso neto − lote completo − anuncios')} />
+                <Kpi title={t('Sobrante esperado')} value={t('{{n}} u.', { n: count(Math.round(r.leftover.mean)) })} hint={t('Capital invertido en el lote: {{c}}', { c: money(r.capital) })} help={t('Las unidades que en promedio no se venden. Quedan como capital atrapado: se pagaron pero no generan ingreso en la temporada.')} />
+                <Kpi title={t('Prob. de pérdida')} value={pct0(r.p_loss)} tone={r.p_loss > 0.2 ? 'bad' : r.p_loss > 0.05 ? 'warn' : 'good'} hint={t('Utilidad = ingreso neto − lote completo − anuncios')} help={t('De cada 100 temporadas simuladas, en cuántas terminas con utilidad negativa. Hasta 5 % se considera bajo; más de 20 % es alto.')} />
                 <Kpi
                   title={t('Demanda esperada de la temporada')}
+                  help={t('Las unidades que se venderían con inventario ilimitado. La diferencia con lo que vendes es la demanda perdida por quedarte sin stock.')}
                   value={t('{{n}} u.', { n: count(Math.round(d.expected_demand)) })}
                   hint={t('Sin anuncios: {{n}} u. · demanda perdida por faltante: {{lost}} u.', { n: count(Math.round(d.expected_demand_without_ads)), lost: count(Math.round(r.lost_demand.mean)) })}
                 />

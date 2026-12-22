@@ -223,6 +223,9 @@ export interface SweepRow {
   p_sold_deadline: number
   sellout_p50: string | null
   units_sold_mean: number
+  /** Ingreso neto esperado y gasto en anuncios de ese punto del barrido (para el ROAS). */
+  revenue_mean: number
+  ads_spent_mean: number
   profit_mean: number
   profit_p10: number
   p_loss: number
@@ -540,6 +543,8 @@ export const inventorySimulator = {
     authFetch(`${BASE}/staged`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<StagedResponse>(r)),
   suggestRestocks: (body: SuggestRestocksBody) =>
     authFetch(`${BASE}/restocks/suggest`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<SuggestRestocksResponse>(r)),
+  budget: (body: BudgetBody) =>
+    authFetch(`${BASE}/budget`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<BudgetResponse>(r)),
   goals: (body: GoalsBody) =>
     authFetch(`${BASE}/goals`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<GoalsResponse>(r)),
 }
@@ -784,4 +789,71 @@ export interface GoalsResponse {
   feasible: { min_units: number; max_units: number } | null
   best_profit: GoalRow
   curve: GoalRow[]
+}
+
+// ------------------------------------------------------------------------------------------ plan de compra con tope de efectivo
+/** Máximo de SKU por plan de compra (el backend rechaza más). */
+export const MAX_BUDGET_SKUS = 30
+
+export interface BudgetBody {
+  /** Vacío = los de mayor venta de la última temporada. */
+  skus?: string[]
+  channel?: string
+  channel_corr?: number
+  cash_cap: number
+  objective?: Objective
+  max_p_loss?: number
+  start?: string
+  deadline?: string
+  growth_damping?: number
+  n_sims?: number
+  seed?: number
+}
+
+export interface BudgetRow {
+  sku: string
+  units: number
+  capital: number
+  profit_mean: number
+  profit_p10: number
+  p_loss: number
+  p_sold_deadline: number
+  leftover_mean: number
+  /** Lo que se compraría con efectivo ilimitado. */
+  free_units: number
+  free_capital: number
+  free_profit_mean: number
+  /** El tope recortó este SKU. */
+  capped: boolean
+}
+
+export interface BudgetFrontierPoint {
+  cap: number
+  capital: number
+  profit: number
+}
+
+export interface BudgetTotals {
+  cap: number
+  capital: number
+  unspent: number
+  profit_mean: number
+  profit_p10: number
+  free_capital: number
+  free_profit: number
+  lost_profit: number
+  /** True si el tope de efectivo de verdad limita el plan. */
+  binding: boolean
+  objective: Objective
+}
+
+export type BudgetSkipReason = 'unknown_sku' | 'no_sales_in_channel' | 'no_cost' | string
+
+export interface BudgetResponse {
+  rows: BudgetRow[]
+  totals: BudgetTotals
+  frontier: BudgetFrontierPoint[]
+  skipped: { sku: string; reason: BudgetSkipReason }[]
+  channel: string | null
+  params: { max_p_loss: number; skus: number }
 }

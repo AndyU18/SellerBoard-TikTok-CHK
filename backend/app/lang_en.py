@@ -949,6 +949,7 @@ _SIMULATOR: dict[str, str] = {
     "Mapa de utilidad": "Profit map",
     "El pedido se calcula por producto: elige un SKU.": "The order is calculated per product: choose a SKU.",
     "Fija al menos una meta.": "Set at least one goal.",
+    "Ninguno de esos SKU tiene historial y costo para planear la compra.": "None of those SKUs has the history and cost needed to plan the purchase.",
     "Al {date} se vendió {actual} u. contra {expected} esperadas ({pct} del ritmo).": "As of {date}, {actual} u. were sold against {expected} expected ({pct} of the pace).",
     "La temporada va por debajo del pronóstico": "The season is running below the forecast",
     "La temporada va por encima del pronóstico": "The season is running above the forecast",

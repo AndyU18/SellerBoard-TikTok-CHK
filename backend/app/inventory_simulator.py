@@ -885,6 +885,8 @@ def run_simulation(
             "p_sold_deadline": ev["p_sold_deadline"],
             "sellout_p50": _sellout_dates(ev, r["days"])["p50"],
             "units_sold_mean": ev["units_sold"]["mean"],
+            "revenue_mean": ev["revenue"]["mean"],
+            "ads_spent_mean": ev["ads_spent"]["mean"],
             "profit_mean": ev["profit"]["mean"],
             "profit_p10": ev["profit"]["p10"],
             "p_loss": ev["p_loss"],

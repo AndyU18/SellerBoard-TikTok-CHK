@@ -1713,3 +1713,73 @@ async def test_delay_and_suggest_endpoints(maker):
         assert sug.status_code == 200, sug.text
         assert "suggested" in sug.json() and sug.json()["search"]["step_days"] == 14
         assert (await c.post("/api/inventory-simulator/restocks/suggest", json={**base, "max_restocks": 9})).status_code == 422
+
+
+# ----------------------------------------------------------------------------------------------- plan de compra con tope
+import app.inventory_simulator_budget as bud
+
+
+def _pt(units, capital, mean, p10=None, loss=0.0):
+    return {"units": units, "capital": float(capital), "profit_mean": float(mean), "profit_p10": float(mean if p10 is None else p10), "p_loss": loss, "p_sold_deadline": 0.9, "leftover_mean": 0.0}
+
+
+def _curves():
+    # A rinde 3 y luego 2 dólares de utilidad por dólar; B rinde 1.5 y luego 1
+    return {
+        "A": [bud.ZERO_POINT, _pt(10, 100, 300), _pt(20, 200, 500)],
+        "B": [bud.ZERO_POINT, _pt(10, 100, 150), _pt(20, 200, 250)],
+    }
+
+
+def test_budget_buys_the_best_return_per_dollar_first():
+    plan = bud.allocate(_curves(), 200)
+    assert (plan["A"]["units"], plan["B"]["units"]) == (20, 0)  # A completo (500) le gana a A+B a medias (450)
+    tight = bud.allocate(_curves(), 150)
+    assert (tight["A"]["units"], tight["B"]["units"]) == (10, 0)  # el siguiente tramo de A ya no cabe y B tampoco
+    assert sum(p["capital"] for p in tight.values()) <= 150
+    rich = bud.allocate(_curves(), 10_000)
+    assert (rich["A"]["units"], rich["B"]["units"]) == (20, 20)
+
+
+def test_budget_uses_leftover_cash_on_a_non_concave_jump():
+    curves = {"A": [bud.ZERO_POINT, _pt(10, 100, 300)], "C": [bud.ZERO_POINT, _pt(5, 40, 60), _pt(30, 250, 400)]}
+    plan = bud.allocate(curves, 350)  # A (100) + el lote grande de C (250) = 700 de utilidad
+    assert (plan["A"]["units"], plan["C"]["units"]) == (10, 30)
+    assert sum(p["capital"] for p in plan.values()) == 350
+
+
+def test_budget_respects_the_loss_probability_limit_and_the_objective():
+    risky = {"A": [bud.ZERO_POINT, _pt(10, 100, 300), _pt(20, 200, 500, p10=-50, loss=0.4)]}
+    assert bud.allocate(risky, 1000, max_p_loss=0.25)["A"]["units"] == 10
+    assert bud.allocate(risky, 1000)["A"]["units"] == 20
+    assert bud.allocate(risky, 1000, objective="p10")["A"]["units"] == 10  # en el escenario malo el lote grande pierde
+
+
+def test_budget_plan_reports_what_the_cap_costs_and_the_frontier():
+    tight = bud.budget_plan(_curves(), 150)
+    assert tight["totals"]["binding"] is True and tight["totals"]["unspent"] == 50
+    assert tight["totals"]["lost_profit"] == pytest.approx(450)  # sin tope: 500 (A) + 250 (B) = 750; con 150: 300
+    assert [r["sku"] for r in tight["rows"]][0] == "A" and tight["rows"][1]["capped"] is True
+    free = bud.budget_plan(_curves(), 10_000)
+    assert free["totals"]["binding"] is False and free["totals"]["lost_profit"] == 0
+    profits = [x["profit"] for x in tight["frontier"]]
+    assert profits == sorted(profits) and any(x["cap"] == 150 for x in tight["frontier"])
+
+
+@pytest.mark.asyncio
+async def test_budget_endpoint_splits_cash_across_skus(maker):
+    async with maker() as s:
+        for r in season_rows(2024, 1, sku="XMAS-2") + season_rows(2025, 2, sku="XMAS-2") + season_rows(2026, 5, sku="XMAS-2", last=date(2026, 12, 17)):
+            s.add(SalesHistoryDaily(day=r.day, channel=r.channel, sku=r.sku, units=r.units, sales=r.sales, refunds=r.refunds, fees=r.fees, cogs=r.cogs))
+        await s.commit()
+    body = {"skus": ["XMAS-1", "XMAS-2", "NOPE"], "cash_cap": 3000, "start": "2027-09-01", "n_sims": 200}
+    async with _client(maker) as c:
+        ok = await c.post("/api/inventory-simulator/budget", json=body)
+        assert ok.status_code == 200, ok.text
+        out = ok.json()
+        assert {r["sku"] for r in out["rows"]} == {"XMAS-1", "XMAS-2"}
+        assert out["totals"]["capital"] <= 3000 + 1e-6
+        assert out["skipped"] == [{"sku": "NOPE", "reason": "unknown_sku"}]
+        assert (await c.post("/api/inventory-simulator/budget", json={**body, "cash_cap": 0})).status_code == 422
+        assert (await c.post("/api/inventory-simulator/budget", json={**body, "skus": ["NOPE"]})).status_code == 409
+        assert (await c.post("/api/inventory-simulator/budget", json={**body, "channel": "nope"})).status_code == 404

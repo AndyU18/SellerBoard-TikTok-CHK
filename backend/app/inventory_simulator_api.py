@@ -18,6 +18,7 @@ from app.inventory_simulator import (
     DEFAULT_SIGMA,
 )
 from app.inventory_simulator_backtest import BACKTEST_SIMS, backtest_report
+from app.inventory_simulator_budget import MAX_SKUS, budget_for
 from app.inventory_simulator_channels import defaults_for, report_for
 from app.inventory_simulator_export import simulation_xlsx
 from app.inventory_simulator_lab import (
@@ -201,7 +202,33 @@ class StressIn(SimulateIn):
     cases: int = Field(default=STRESS_CASES, ge=20, le=200)
 
 
+class BudgetIn(BaseModel):
+    """Plan de compra con tope de efectivo. Cada SKU usa sus valores calibrados; aquí solo se fija lo común."""
+
+    skus: list[Annotated[str, Field(min_length=1, max_length=64)]] = Field(
+        default_factory=list, max_length=MAX_SKUS
+    )
+    channel: str | None = Field(default=None, min_length=1, max_length=32)
+    channel_corr: float = Field(default=0.5, ge=0, le=1)
+    cash_cap: float = Field(gt=0, le=1_000_000_000)
+    objective: Literal["mean", "p10"] = "mean"
+    max_p_loss: float = Field(default=0.25, ge=0, le=1)
+    start: date | None = None
+    deadline: date | None = None
+    growth_damping: float = Field(default=DEFAULT_GROWTH_DAMPING, ge=0, le=1)
+    n_sims: int = Field(default=600, ge=200, le=2000)
+    seed: int = Field(default=7, ge=0, le=2**31 - 1)
+
+
 def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
+    if report.get("error") == "nothing_to_plan":
+        raise HTTPException(
+            409,
+            tr(
+                lang,
+                "Ninguno de esos SKU tiene historial y costo para planear la compra.",
+            ),
+        )
     if report.get("error") == "unknown_sku":
         raise HTTPException(
             404, tr(lang, "Ese SKU no tiene historial de ventas diarias.")
@@ -374,6 +401,30 @@ async def restocks_suggest(
             earliest=body.earliest,
             delay_days=body.delay_days,
             **_run_args(body),
+        ),
+        lang,
+    )
+
+
+@router.post("/budget", dependencies=VIEW)
+async def budget(body: BudgetIn, session: SessionDep, lang: LangDep) -> dict[str, Any]:
+    """Reparte un tope de efectivo entre varios SKU para maximizar la utilidad esperada (o la del escenario malo)."""
+    return _check(
+        await budget_for(
+            session,
+            skus=body.skus,
+            channel=body.channel,
+            cash_cap=body.cash_cap,
+            objective=body.objective,
+            max_p_loss=body.max_p_loss,
+            params={
+                "start": body.start,
+                "deadline": body.deadline,
+                "n_sims": body.n_sims,
+                "seed": body.seed,
+            },
+            growth_damping=body.growth_damping,
+            channel_corr=body.channel_corr,
         ),
         lang,
     )

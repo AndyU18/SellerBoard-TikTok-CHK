@@ -166,7 +166,48 @@ export function SweepCharts({ d }: { d: SimulationResponse }) {
     <div className="grid gap-4 xl:grid-cols-2">
       <SweepChart title={t('Utilidad según el precio')} rows={d.price_sweep} label={(r) => `${money((r as (typeof d.price_sweep)[number]).price)} (${rel(r.factor)})`} filename="simulador-precio" />
       <SweepChart title={t('Utilidad según los anuncios')} rows={d.ads_sweep} label={(r) => `${money((r as (typeof d.ads_sweep)[number]).budget)} (${rel(r.factor)})`} filename="simulador-anuncios" />
+      <AdsRoasChart d={d} className="xl:col-span-2" />
     </div>
+  )
+}
+
+/**
+ * Retorno de los anuncios según el gasto: ROAS promedio (ingreso neto por dólar de anuncio) y ROAS marginal (lo que rinde
+ * el último escalón de gasto). Donde el marginal cae por debajo de 1 cada dólar extra ya no se paga solo.
+ */
+export function AdsRoasChart({ d, className }: { d: SimulationResponse; className?: string }) {
+  const rows = d.ads_sweep.filter((r) => r.ads_spent_mean > 0)
+  if (rows.length < 2) return null
+  const data = rows.map((r, i) => {
+    const prev = rows[i - 1]
+    const extra = prev ? r.ads_spent_mean - prev.ads_spent_mean : 0
+    return {
+      label: money(r.budget),
+      roas: Number((r.revenue_mean / r.ads_spent_mean).toFixed(2)),
+      marginal: prev && extra > 0 ? Number(((r.revenue_mean - prev.revenue_mean) / extra).toFixed(2)) : null,
+      spend: Math.round(r.ads_spent_mean),
+    }
+  })
+  const fmt = (v: number) => `${v.toFixed(2)}x`
+  return (
+    <ChartCard
+      className={className}
+      title={t('Retorno de los anuncios (ROAS)')}
+      subtitle={t('Línea azul: ingreso neto por cada dólar de anuncios. Línea ámbar: lo que rinde el último escalón de gasto; cuando baja de 1,00x, ese gasto extra ya no se recupera.')}
+      filename="simulador-roas"
+      csv={data.map((x) => ({ gasto_anuncios: x.spend, roas: x.roas, roas_marginal: x.marginal }))}
+    >
+      <ComboChart
+        data={data}
+        xKey="label"
+        height={240}
+        leftFormat={fmt}
+        series={[
+          { key: 'roas', label: t('ROAS'), type: 'line', color: COLOR.blue, format: fmt },
+          { key: 'marginal', label: t('ROAS marginal'), type: 'line', color: COLOR.amber, format: fmt },
+        ]}
+      />
+    </ChartCard>
   )
 }
 
