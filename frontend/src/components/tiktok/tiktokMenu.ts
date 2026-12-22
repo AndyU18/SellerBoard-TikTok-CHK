@@ -15,6 +15,7 @@ export type TikTokTab =
   | 'samples'
   | 'sampleStrategy'
   | 'creatorProfit'
+  | 'contentSales'
   | 'settlements'
   | 'settlementAging'
   | 'reconciliation'
@@ -82,6 +83,7 @@ export const TIKTOK_MENU: TikTokMenuItem[] = [
   { id: 'samples', label: t('Muestras'), group: t('Creadores y contenido') },
   { id: 'sampleStrategy', label: t('Política de muestras'), group: t('Creadores y contenido') },
   { id: 'creatorProfit', label: t('Rentabilidad por creador'), group: t('Creadores y contenido') },
+  { id: 'contentSales', label: t('Contenido → ventas'), group: t('Creadores y contenido') },
 
   { id: 'settlements', label: t('Desglose de liquidación'), group: t('Dinero'), kpis: true },
   { id: 'settlementAging', label: t('Dinero atorado'), group: t('Dinero') },

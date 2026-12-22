@@ -48,6 +48,7 @@ TRANSLATED_MODULES = (
     "token_alerts.py",
     "affiliate_alerts.py",
     "inventory_simulator_monitor.py",
+    "content_sales_api.py",
     "tiktok_monthly_report.py",
     "digest.py",
     "notify.py",

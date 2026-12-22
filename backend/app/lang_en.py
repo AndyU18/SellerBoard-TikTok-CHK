@@ -949,6 +949,7 @@ _SIMULATOR: dict[str, str] = {
     "Mapa de utilidad": "Profit map",
     "El pedido se calcula por producto: elige un SKU.": "The order is calculated per product: choose a SKU.",
     "Fija al menos una meta.": "Set at least one goal.",
+    "El rango de fechas no es válido (máximo un año).": "The date range is not valid (one year at most).",
     "el rango de 10 % a 90 % contuvo lo real solo en {pct} de los productos (esperado 80 %)": "the 10 %–90 % range held the actual result for only {pct} of products (expected 80 %)",
     "el rango de 10 % a 90 % contuvo lo real en {pct} de los productos: el rango sobra": "the 10 %–90 % range held the actual result for {pct} of products: the range is wider than needed",
     "el modelo tiene un sesgo de {pct} frente a lo vendido": "the model is biased by {pct} against what sold",

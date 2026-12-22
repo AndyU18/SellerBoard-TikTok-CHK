@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { TIKTOK_MENU, type TikTokTab } from '@/components/tiktok/tiktokMenu'
 import { t } from '@/i18n'
 import { ForcedChannel } from '@/lib/scope'
+import { ContentSales } from '@/pages/ContentSales'
 import { CreatorProfit } from '@/pages/CreatorProfit'
 import { Creatives } from '@/pages/Creatives'
 import { Funnel } from '@/pages/Funnel'
@@ -76,6 +77,7 @@ const SCREENS: Record<TikTokTab, Screen> = {
   samples: Samples,
   sampleStrategy: SampleStrategy,
   creatorProfit: CreatorProfit,
+  contentSales: ContentSales,
   settlements: SettlementBreakdown,
   settlementAging: SettlementAging,
   reconciliation: Reconciliation,
