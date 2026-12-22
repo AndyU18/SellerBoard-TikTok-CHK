@@ -181,6 +181,55 @@ def _sims(p: SimParams, single: int, multi: int) -> SimParams:
     )
 
 
+def plan_lots(
+    days: list[date],
+    units: int,
+    restocks: list[tuple[date, int]],
+    delay_days: int = 0,
+    initial_delay_days: int = 0,
+) -> tuple[
+    list[tuple[int, int, int]],
+    list[tuple[int, int]],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+]:
+    """Lotes del plan: (plan = [(día planeado, unidades, retraso)], lotes = [(día de llegada, unidades)], lotes mostrados,
+    avisos). Una reposición fuera del horizonte se descarta; una anterior al inicio se mueve al día 1; con retraso que la
+    pasa del horizonte, no llega."""
+    warnings: list[dict[str, Any]] = []
+    plan: list[tuple[int, int, int]] = [
+        (0, units, initial_delay_days)
+    ]  # (día, unidades, retraso)
+    for when, qty in sorted(restocks):
+        idx = (when - days[0]).days
+        if idx >= len(days):
+            warnings.append({"code": "restock_after_horizon", "date": when.isoformat()})
+            continue
+        if idx < 0:
+            warnings.append({"code": "restock_before_start", "date": when.isoformat()})
+            idx = 0
+        plan.append((idx, qty, delay_days))
+    last = len(days) - 1
+    lots: list[tuple[int, int]] = []
+    shown: list[dict[str, Any]] = []
+    for idx, qty, delay in plan:
+        arrival = idx + delay
+        if arrival > last:
+            warnings.append(
+                {"code": "delayed_past_horizon", "date": days[idx].isoformat()}
+            )
+            continue
+        lots.append((arrival, qty))
+        shown.append(
+            {
+                "date": days[arrival].isoformat(),
+                "units": qty,
+                "planned": days[idx].isoformat(),
+            }
+        )
+    return plan, lots, shown, warnings
+
+
 def staged_plan(
     cal: dict[str, Any],
     p: SimParams,
@@ -198,37 +247,9 @@ def staged_plan(
     run = _runner(q)(cal, q, cal["price_ref"])
     days = run["days"]
     deadline = _deadline(q)
-    warnings: list[dict[str, Any]] = []
-    plan: list[tuple[int, int, int]] = [
-        (0, p.units, initial_delay_days)
-    ]  # (día, unidades, retraso)
-    for when, units in sorted(restocks):
-        idx = (when - days[0]).days
-        if idx >= len(days):
-            warnings.append({"code": "restock_after_horizon", "date": when.isoformat()})
-            continue
-        if idx < 0:
-            warnings.append({"code": "restock_before_start", "date": when.isoformat()})
-            idx = 0
-        plan.append((idx, units, delay_days))
-    last = len(days) - 1
-    lots: list[tuple[int, int]] = []
-    shown: list[dict[str, Any]] = []
-    for idx, units, delay in plan:
-        arrival = idx + delay
-        if arrival > last:
-            warnings.append(
-                {"code": "delayed_past_horizon", "date": days[idx].isoformat()}
-            )
-            continue
-        lots.append((arrival, units))
-        shown.append(
-            {
-                "date": days[arrival].isoformat(),
-                "units": units,
-                "planned": days[idx].isoformat(),
-            }
-        )
+    plan, lots, shown, warnings = plan_lots(
+        days, p.units, restocks, delay_days, initial_delay_days
+    )
     total = sum(u for _, u, _ in plan)
     staged = evaluate_staged(run, q, lots, deadline, curve=True)
     single = evaluate_staged(run, q, [(0, total)], deadline, curve=True)

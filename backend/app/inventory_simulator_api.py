@@ -7,7 +7,7 @@ from datetime import date
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import require
@@ -19,7 +19,15 @@ from app.inventory_simulator import (
 )
 from app.inventory_simulator_backtest import BACKTEST_SIMS, backtest_report
 from app.inventory_simulator_budget import MAX_SKUS, budget_for
+from app.inventory_simulator_cannibalization import cannibalization_report
 from app.inventory_simulator_channels import defaults_for, report_for
+from app.inventory_simulator_events import (
+    DISCOUNT_MAX,
+    LIFT_MAX,
+    LIFT_MIN,
+    MAX_EVENTS,
+    NAME_MAX,
+)
 from app.inventory_simulator_export import simulation_xlsx
 from app.inventory_simulator_lab import (
     STRESS_CASES,
@@ -37,6 +45,7 @@ from app.inventory_simulator_supply import (
     staged_for,
     suggest_for,
 )
+from app.inventory_simulator_timeline import timeline_for
 from app.inventory_simulator_validation import channel_validation_report
 from app.lang import LangDep, tr
 
@@ -53,6 +62,22 @@ class PricePoint(BaseModel):
 
     from_: date = Field(alias="from")
     price: float = Field(gt=0, le=100_000)
+
+
+class EventIn(BaseModel):
+    """Un evento propio: promoción, pico o caída entre dos fechas (ver inventory_simulator_events.py)."""
+
+    name: str = Field(default="", max_length=NAME_MAX)
+    start: date
+    end: date
+    lift: float = Field(default=1.0, ge=LIFT_MIN, le=LIFT_MAX)  # factor de demanda: 1.5 = +50 %
+    discount: float = Field(default=0.0, ge=0, le=DISCOUNT_MAX)  # descuento de precio en esos días
+
+    @model_validator(mode="after")
+    def _dates(self) -> EventIn:
+        if self.end < self.start:
+            raise ValueError("end must not be before start")
+        return self
 
 
 class ChannelInput(BaseModel):
@@ -96,6 +121,7 @@ class SimulateIn(BaseModel):
     leftover_recovery: float | None = Field(default=None, ge=0, le=1)
     season_demand: float | None = Field(default=None, gt=0, le=10_000_000)
     price_plan: list[PricePoint] = Field(default_factory=list, max_length=6)
+    events: list[EventIn] = Field(default_factory=list, max_length=MAX_EVENTS)
     n_sims: int = Field(default=2000, ge=200, le=5000)
     seed: int = Field(default=7, ge=0, le=2**31 - 1)
 
@@ -126,6 +152,7 @@ class SimulateIn(BaseModel):
         data["price_plan"] = [
             {"from": x.from_, "price": x.price} for x in self.price_plan
         ]
+        data["events"] = [e.model_dump() for e in self.events]
         return data
 
     def channel_inputs(self) -> dict[str, dict[str, Any]]:
@@ -300,6 +327,12 @@ async def channel_validation(session: SessionDep) -> dict[str, Any]:
     return await channel_validation_report(session)
 
 
+@router.get("/cannibalization", dependencies=VIEW)
+async def cannibalization(session: SessionDep) -> dict[str, Any]:
+    """Cuánto vende cada producto a costa de otros cuando se promociona (observado en el historial, con descuento >= 10 %)."""
+    return await cannibalization_report(session)
+
+
 @router.get("/reliability", dependencies=VIEW)
 async def reliability(session: SessionDep) -> dict[str, Any]:
     """Qué tan fiable es el pronóstico de cada producto: puntaje, motivos y cómo le fue en el último backtest semanal."""
@@ -393,6 +426,21 @@ async def staged(body: StagedIn, session: SessionDep, lang: LangDep) -> dict[str
     """Lote inicial más reposiciones con fecha de llegada, contra traer todo junto al inicio."""
     return _check(
         await staged_for(
+            session,
+            restocks=[(r.day, r.units) for r in body.restocks],
+            delay_days=body.delay_days,
+            initial_delay_days=body.initial_delay_days,
+            **_run_args(body),
+        ),
+        lang,
+    )
+
+
+@router.post("/timeline", dependencies=VIEW)
+async def timeline(body: StagedIn, session: SessionDep, lang: LangDep) -> dict[str, Any]:
+    """Día a día del plan (lote inicial y reposiciones): llegadas, stock, probabilidad de quiebre y lo que se pierde."""
+    return _check(
+        await timeline_for(
             session,
             restocks=[(r.day, r.units) for r in body.restocks],
             delay_days=body.delay_days,

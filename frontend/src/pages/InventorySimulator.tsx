@@ -18,6 +18,7 @@ import {
   type ChannelInput,
   type OptimizeResponse,
   type CheckpointKey,
+  type SimMarker,
   type SimulateBody,
   type SimulationResponse,
   type SimWarning,
@@ -25,11 +26,13 @@ import {
   type SweepRow,
 } from '@/lib/inventorySimulator'
 import { readRemembered, writeRemembered } from '@/lib/rememberedSimulator'
+import { eventsToBody, eventsToRows, type EventRow } from '@/lib/simEvents'
 import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
 import { SimulatorChannelValidation } from '@/components/inventory/SimulatorChannelValidation'
 import { SimulatorReliability } from '@/components/inventory/SimulatorReliability'
 import { SimulatorLab } from '@/components/inventory/SimulatorLab'
+import { EventImpactCard, EventsEditor } from '@/components/inventory/SimulatorEvents'
 import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { DemandChart, LotCharts, ProfitWaterfall, SweepCharts, VerdictCard } from '@/components/inventory/SimulatorCharts'
 import { dl, t } from '@/i18n'
@@ -60,6 +63,7 @@ type Form = {
   seasonDemand: string
   corr: string
   plan: PlanRow[]
+  events: EventRow[]
   chan: Record<string, ChannelForm>
 }
 
@@ -84,6 +88,7 @@ const EMPTY: Form = {
   seasonDemand: '',
   corr: '50',
   plan: [],
+  events: [],
   chan: {},
 }
 
@@ -115,8 +120,10 @@ const checkpointLabel = (k: CheckpointKey) =>
     horizon_end: t('Fin del horizonte'),
   })[k]
 
-const eventLabel = (k: 'thanksgiving' | 'black_friday' | 'cyber_monday' | 'peak') =>
-  ({ thanksgiving: t('Thanksgiving'), black_friday: t('Black Friday'), cyber_monday: t('Cyber Monday'), peak: t('Pico histórico') })[k]
+const eventLabel = (e: SimMarker) =>
+  e.key === 'custom'
+    ? e.name || t('Evento propio')
+    : ({ thanksgiving: t('Thanksgiving'), black_friday: t('Black Friday'), cyber_monday: t('Cyber Monday'), peak: t('Pico histórico') })[e.key]
 
 const scenarioLabel = (k: 'none' | 'damped' | 'observed') =>
   ({ none: t('Sin crecimiento'), damped: t('Crecimiento frenado'), observed: t('Crecimiento observado completo') })[k]
@@ -254,6 +261,7 @@ function planToForm(plan: SimulateBody, f: Form): Form {
     seasonDemand: n(plan.season_demand, ''),
     corr: p(plan.channel_corr, f.corr),
     plan: (plan.price_plan ?? []).map((x) => ({ from: x.from, price: String(x.price) })),
+    events: eventsToRows(plan.events),
     chan: Object.fromEntries(
       Object.entries(f.chan).map(([c, v]) => {
         const x = plan.channels?.[c]
@@ -322,6 +330,7 @@ export function InventorySimulator() {
       sigma: toPct(x.sigma),
       recovery: toPct(x.leftover_recovery),
       plan: f.plan,
+      events: f.events, // los eventos propios se repiten de un producto a otro, como el plan de precios
       corr: f.corr,
       // costos de llegada: se repiten de un producto a otro, así que no se borran al cambiar de producto
       freight: f.freight,
@@ -381,6 +390,7 @@ export function InventorySimulator() {
       leftover_recovery: fromPct(form.recovery),
       season_demand: num(form.seasonDemand),
       price_plan: plan,
+      events: eventsToBody(form.events),
     }
   }, [form, sku, channel])
 
@@ -473,7 +483,7 @@ export function InventorySimulator() {
   const show = (n: number) => !wizard || step === n
   const cal = defs.data?.calibration
   const curve = useMemo(() => (d ? d.curve.map((c) => ({ date: c.date, p10: c.sold_p10, p50: c.sold_p50, p90: c.sold_p90 })) : []), [d])
-  const marks = useMemo(() => (d ? d.events.map((e) => ({ date: e.date, label: eventLabel(e.key) })) : []), [d])
+  const marks = useMemo(() => (d ? d.events.map((e) => ({ date: e.date, label: eventLabel(e) })) : []), [d])
 
   return (
     <div className={`space-y-6 ${view === 'simulate' ? 'pb-20 lg:pb-0' : ''}`}>
@@ -644,6 +654,8 @@ export function InventorySimulator() {
                 </div>
               ))}
             </div>
+
+            <EventsEditor rows={form.events} start={form.start} onChange={(events) => setForm((f) => ({ ...f, events }))} />
 
             </div>
             <div hidden={!show(2)} className="space-y-4">
@@ -831,6 +843,8 @@ export function InventorySimulator() {
                 </CardContent>
               </Card>
 
+              <EventImpactCard impact={d.event_impact ?? []} />
+
               <Card>
                 <CardContent className="space-y-3 pt-6">
                   <div>
@@ -942,8 +956,8 @@ export function InventorySimulator() {
                     <li>
                       {t('Forma de la temporada: días relativos al Thanksgiving, mezclando años con más peso al reciente; los picos históricos más altos son {{peaks}}.', {
                         peaks: d.events
-                          .filter((e) => e.key !== 'thanksgiving')
-                          .map((e) => `${eventLabel(e.key)} (${shortDay(e.date)})`)
+                          .filter((e) => e.key !== 'thanksgiving' && e.key !== 'custom')
+                          .map((e) => `${eventLabel(e)} (${shortDay(e.date)})`)
                           .join(', '),
                       })}
                     </li>

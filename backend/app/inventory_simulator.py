@@ -47,6 +47,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.inventory_simulator_elasticity import fit_elasticity
+from app.inventory_simulator_events import (
+    SimEvent,
+    event_lift,
+    event_price_factor,
+    events_to_json,
+    impact,
+    parse_events,
+)
 from app.inventory_simulator_lost import MIN_SHARE_TO_WARN, estimate_lost
 from app.models import AdsCampaignHistory, SalesHistoryDaily
 from app.price_elasticity import ols
@@ -527,6 +535,9 @@ class SimParams:
     price_plan: list[tuple[date, float]] = field(
         default_factory=list
     )  # (desde, precio)
+    events: list[SimEvent] = field(
+        default_factory=list
+    )  # promociones, picos o caídas con fecha y efecto (ver inventory_simulator_events.py)
     n_sims: int = DEFAULT_SIMS
     seed: int = 7
     # --- varios canales (ver inventory_simulator_channels.py): un SimParams completo por canal y factores globales ---
@@ -585,7 +596,9 @@ def expected_daily(
     else:
         base, off = cal["base_units"], cal["off_rate"]
     base, off = base * (1 + p.growth), off * (1 + p.growth)
-    prices = [price_on(p, d) * p.price_factor for d in days]
+    prices = [
+        price_on(p, d) * p.price_factor * event_price_factor(p.events, d) for d in days
+    ]
     pmult = [
         (max(pr, 0.01) / price_ref) ** p.price_elasticity if price_ref > 0 else 1.0
         for pr in prices
@@ -593,7 +606,7 @@ def expected_daily(
     raw = []
     for d, m in zip(days, pmult, strict=True):
         k = (d - t).days
-        raw.append((base * shape[k] if k in shape else off) * m)
+        raw.append((base * shape[k] if k in shape else off) * m * event_lift(p.events, d))
     rho_ref, total = cal["ads"]["rho_ref"], sum(raw)
     mult = 1.0
     if rho_ref > 0 and total > 0:
@@ -752,6 +765,43 @@ def _events(cal: dict[str, Any], t: date) -> list[dict[str, str]]:
         if pk["offset"] not in (0, 1, 4)
     ]
     return out
+
+
+def _plan_demand(
+    cal: dict[str, Any], p: SimParams, days: list[date], price_ref: float
+) -> tuple[list[float], list[float]]:
+    """Demanda esperada y precio medio por día del plan completo (suma de canales si los hay), sin simular."""
+    if not p.by_channel:
+        return expected_daily(cal, p, days, price_ref)
+    mu = [0.0] * len(days)
+    revenue = [0.0] * len(days)
+    for c, pc in p.by_channel.items():
+        sub = cal["channels"][c]
+        q = replace(pc, price_factor=p.price_factor, ads_factor=p.ads_factor)
+        m, pr = expected_daily(sub, q, days, sub["price_ref"])
+        for i, (x, y) in enumerate(zip(m, pr, strict=True)):
+            mu[i] += x
+            revenue[i] += x * y
+    return mu, [r / m if m > 0 else 0.0 for r, m in zip(revenue, mu, strict=True)]
+
+
+def event_impact(
+    cal: dict[str, Any], p: SimParams, days: list[date], price_ref: float
+) -> list[dict[str, Any]]:
+    """Unidades y dinero que agrega cada evento configurado contra el mismo plan sin él."""
+    if not p.events:
+        return []
+    mu, pr = _plan_demand(cal, p, days, price_ref)
+    without: dict[int, tuple[list[float], list[float]]] = {}
+    for i in range(len(p.events)):
+        rest = [e for j, e in enumerate(p.events) if j != i]
+        q = replace(
+            p,
+            events=rest,
+            by_channel={c: replace(pc, events=rest) for c, pc in p.by_channel.items()},
+        )
+        without[i] = _plan_demand(cal, q, days, price_ref)
+    return impact(p.events, days, mu, pr, without)
 
 
 def _share(mu: list[float]) -> list[float]:
@@ -952,6 +1002,7 @@ def run_simulation(
             "price_plan": [
                 {"from": d.isoformat(), "price": v} for d, v in sorted(p.price_plan)
             ],
+            "events": events_to_json(p.events),
             "n_sims": p.n_sims,
             "seed": p.seed,
         },
@@ -960,7 +1011,12 @@ def run_simulation(
         "expected_demand": sum(run["mu"]),
         "expected_demand_without_ads": run["demand_no_ads"],
         "curve": _curve(run, p.units, t),
-        "events": _events(cal, t),
+        "events": _events(cal, t)
+        + [
+            {"date": e.start.isoformat(), "key": "custom", "name": e.name, "end": e.end.isoformat()}
+            for e in p.events
+        ],
+        "event_impact": event_impact(cal, p, days, price_ref),
         "risk_by_units": risk,
         "best": {
             "max_profit_units": best["units"],
@@ -1092,7 +1148,7 @@ def default_params(cal: dict[str, Any]) -> dict[str, Any]:
 def params_to_sim(cal: dict[str, Any], raw: dict[str, Any]) -> SimParams:
     """Completa con los valores calibrados lo que el usuario no fijó."""
     merged = {**default_params(cal), **{k: v for k, v in raw.items() if v is not None}}
-    keep = set(SimParams.__dataclass_fields__) - {"price_plan"}
+    keep = set(SimParams.__dataclass_fields__) - {"price_plan", "events"}
     out = {k: v for k, v in merged.items() if k in keep}
     for key in ("start", "deadline"):
         if isinstance(out.get(key), str):
@@ -1104,7 +1160,7 @@ def params_to_sim(cal: dict[str, Any], raw: dict[str, Any]) -> SimParams:
         )
         for x in raw.get("price_plan") or []
     ]
-    return SimParams(**out, price_plan=plan)
+    return SimParams(**out, price_plan=plan, events=parse_events(raw.get("events")))
 
 
 async def simulator_defaults(

@@ -137,6 +137,19 @@ export interface PricePoint {
   price: number
 }
 
+/** Evento propio (promoción, pico…): del `start` al `end`, la demanda se multiplica por `lift` y el precio baja `discount`. */
+export interface SimEventIn {
+  name: string
+  start: string
+  end: string
+  /** Factor de demanda (1 = sin efecto, 1.5 = +50 %). */
+  lift?: number
+  /** Descuento de precio (0–0.9); la demanda responde con la elasticidad. */
+  discount?: number
+}
+
+export const MAX_EVENTS = 8
+
 /** Lo que el usuario fija; lo omitido se calibra con el historial. */
 export interface SimulateBody {
   sku: string
@@ -166,7 +179,25 @@ export interface SimulateBody {
   leftover_recovery?: number
   season_demand?: number
   price_plan?: PricePoint[]
+  events?: SimEventIn[]
   n_sims?: number
+}
+
+export interface SimMarker {
+  date: string
+  key: 'thanksgiving' | 'black_friday' | 'cyber_monday' | 'peak' | 'custom'
+  /** Solo los eventos propios (`custom`). */
+  name?: string
+  end?: string
+}
+
+export interface EventImpact {
+  name: string
+  start: string
+  end: string
+  in_horizon_days: number
+  extra_units: number
+  extra_revenue: number
 }
 
 export interface Quantiles {
@@ -292,7 +323,9 @@ export interface SimulationResponse {
   expected_demand: number
   expected_demand_without_ads: number
   curve: CurvePoint[]
-  events: { date: string; key: 'thanksgiving' | 'black_friday' | 'cyber_monday' | 'peak' }[]
+  events: SimMarker[]
+  /** Lo que agrega cada evento propio contra el mismo plan sin él (supuesto del usuario, no una medición). */
+  event_impact: EventImpact[]
   risk_by_units: RiskRow[]
   best: { max_profit_units: number; safe_units: number | null; safe_probability: number }
   price_sweep: (SweepRow & { factor: number; price: number })[]
@@ -559,6 +592,9 @@ export const inventorySimulator = {
     ),
   backtest: () => authFetch(`${BASE}/backtest`).then((r) => parse<BacktestResponse>(r)),
   reliability: () => authFetch(`${BASE}/reliability`).then((r) => parse<ReliabilityResponse>(r)),
+  timeline: (body: StagedBody) =>
+    authFetch(`${BASE}/timeline`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<TimelineResponse>(r)),
+  cannibalization: () => authFetch(`${BASE}/cannibalization`).then((r) => parse<CannibalizationResponse>(r)),
   channelValidation: () => authFetch(`${BASE}/channel-validation`).then((r) => parse<ChannelValidationResponse>(r)),
   variables: (sku: string) => authFetch(`${BASE}/variables?sku=${encodeURIComponent(sku)}`).then((r) => parse<VariablesResponse>(r)),
   optimize: (body: OptimizeBody) =>
@@ -947,4 +983,96 @@ export interface ChannelValidationResponse {
   season_from?: string
   horizons: number[]
   channels: { channel: string; last_day: string; horizons: Record<string, ChannelValidationBlock> }[]
+}
+
+// --- Línea de tiempo de inventario: día a día cuándo entra stock, cuándo se agota y cuánto se pierde ---
+export interface TimelineRow {
+  date: string
+  /** Unidades que llegan ese día. */
+  arrivals: number
+  /** Demanda esperada del día. */
+  demand: number
+  sold_mean: number
+  lost_mean: number
+  /** Venta neta que se pierde ese día por falta de stock (promedio de las simulaciones). */
+  lost_revenue_mean: number
+  /** Inventario al cierre del día (rango de las simulaciones). */
+  inv_p10: number
+  inv_p50: number
+  inv_p90: number
+  /** Probabilidad de que ese día falte producto. */
+  p_out: number
+  price: number
+}
+
+export interface StockoutWindow {
+  start: string
+  end: string
+  days: number
+  lost_units: number
+  lost_revenue: number
+}
+
+export interface TimelineResponse {
+  scope: string
+  channel: string | null
+  params: { start: string; end: string; deadline: string; initial_units: number; total_units: number; n_sims: number; delay_days: number; initial_delay_days: number }
+  lots: { date: string; units: number; planned: string }[]
+  warnings: StagedWarning[]
+  events: SimMarker[]
+  configured_events: SimEventIn[]
+  rows: TimelineRow[]
+  summary: {
+    units: number
+    p_stockout: number
+    /** Día del primer faltante en el escenario favorable (p10), típico (p50) y desfavorable (p90 de las simulaciones). */
+    first_stockout: { p10: string; p50: string; p90: string } | null
+    days_out: Quantiles
+    lost_units: Quantiles
+    lost_revenue: Quantiles
+    windows: StockoutWindow[]
+    peak_stock: number
+    stock_at_deadline: number
+  }
+}
+
+// --- Canibalización entre SKU: observada en el historial (días con descuento) ---
+export type CannibalVerdict = 'cannibal' | 'halo' | 'none' | 'unclear' | 'insufficient'
+
+export interface CannibalPair {
+  from: string
+  to: string
+  /** Días en promoción de `from` que se pudieron comparar. */
+  days: number
+  /** Unidades por día de `to` frente a lo esperado (negativo = le quita ventas). */
+  units_per_day: number
+  effect_pct: number
+  t: number
+  base_per_day: number
+  verdict: CannibalVerdict
+}
+
+export interface CannibalSku {
+  sku: string
+  promo_days: number
+  discount_mean: number
+  own_uplift_pct: number | null
+  own_extra_per_day: number
+  own_t: number | null
+  cannibalized_per_day: number
+  halo_per_day: number
+  net_per_day: number
+  own_significant: boolean
+  /** Unidades que quita a otros por cada unidad extra propia; null si el alza propia no se distingue del ruido. */
+  rate: number | null
+  cannibal_skus: number
+}
+
+export interface CannibalizationResponse {
+  as_of: string
+  params: { discount: number; window_days: number; min_promo_days: number; t_min: number; effect_min: number; history_days: number }
+  skus: CannibalSku[]
+  pairs: CannibalPair[]
+  pairs_tested: number
+  skus_total: number
 }

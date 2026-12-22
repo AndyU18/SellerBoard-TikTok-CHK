@@ -9,6 +9,8 @@ import { channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { OrderPlan, Scenarios } from '@/components/inventory/SimulatorPlan'
 import { BudgetPlan } from '@/components/inventory/SimulatorBudget'
 import { GoalSeek, StagedPlan } from '@/components/inventory/SimulatorSupply'
+import { SimulatorCannibalization } from '@/components/inventory/SimulatorCannibalization'
+import { InventoryTimeline } from '@/components/inventory/SimulatorTimeline'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -32,7 +34,7 @@ import {
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
-type Section = 'optimize' | 'goals' | 'staged' | 'budget' | 'stress' | 'variables' | 'order' | 'scenarios'
+type Section = 'optimize' | 'goals' | 'staged' | 'timeline' | 'cannibal' | 'budget' | 'stress' | 'variables' | 'order' | 'scenarios'
 type Run<T> = { data: T | null; loading: boolean; error: string | null }
 const IDLE = { data: null, loading: false, error: null }
 
@@ -723,6 +725,8 @@ export function SimulatorLab({
     ['optimize', t('Punto óptimo')],
     ['goals', t('Metas')],
     ['staged', t('Reposiciones')],
+    ['timeline', t('Línea de tiempo')],
+    ['cannibal', t('Canibalización')],
     ['budget', t('Presupuesto')],
     ['stress', t('Casos extremos')],
     ['order', t('Pedido')],
@@ -748,6 +752,10 @@ export function SimulatorLab({
       <div hidden={section !== 'staged'}>
         <StagedPlan body={body} />
       </div>
+      <div hidden={section !== 'timeline'}>
+        <InventoryTimeline body={body} />
+      </div>
+      {section === 'cannibal' && <SimulatorCannibalization sku={sku} />}
       <div hidden={section !== 'budget'}>
         <BudgetPlan body={body} />
       </div>

@@ -277,6 +277,7 @@ def params_to_multi(
         pc = params_to_sim(cal, pc_raw)
         pc.unit_cost = top.unit_cost
         pc.units = top.units
+        pc.events = top.events  # los eventos valen para todos los canales
         by_channel[c] = pc
 
     blended = sum(by_channel[c].price * expected[c] for c in by_channel) / total

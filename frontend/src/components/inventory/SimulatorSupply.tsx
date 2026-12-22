@@ -39,13 +39,13 @@ const shortDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const addDays = (from: string | undefined, n: number) => {
+export const addDays = (from: string | undefined, n: number) => {
   const d = from ? new Date(`${from}T00:00:00`) : new Date()
   d.setDate(d.getDate() + n)
   return iso(d)
 }
 
-function stagedWarning(w: StagedWarning): string {
+export function stagedWarning(w: StagedWarning): string {
   switch (w.code) {
     case 'restock_after_horizon':
       return t('La reposición del {{date}} llega después del fin del horizonte: no se tomó en cuenta.', { date: day(w.date) })
@@ -57,7 +57,7 @@ function stagedWarning(w: StagedWarning): string {
 }
 
 // ------------------------------------------------------------------------------------------ reposiciones
-interface RestockRow {
+export interface RestockRow {
   day: string
   units: string
 }
