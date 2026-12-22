@@ -71,7 +71,6 @@ export function BudgetPlan({ body }: { body: SimulateBody | null }) {
         channel_corr: body?.channel_corr,
         start: body?.start,
         deadline: body?.deadline,
-        growth_damping: body?.growth_damping,
         n_sims: body?.n_sims,
       })
       setRun({ data, loading: false, error: null })
