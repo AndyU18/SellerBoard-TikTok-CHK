@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ErrorAlert, Hint, pct1 } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
+import { ForecastCharts } from '@/components/inventory/ForecastCharts'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -159,6 +160,8 @@ export function SeasonForecast() {
           )}
         </ChartCard>
       </div>
+
+      {d && d.rows.length > 0 && <ForecastCharts d={d} scenario={scenario} />}
 
       {d && (
         <Card>

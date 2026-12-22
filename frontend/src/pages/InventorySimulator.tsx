@@ -28,6 +28,7 @@ import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
 import { SimulatorLab } from '@/components/inventory/SimulatorLab'
 import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
+import { DemandChart, LotCharts, SweepCharts, VerdictCard } from '@/components/inventory/SimulatorCharts'
 import { dl, t } from '@/i18n'
 
 type PlanRow = { from: string; price: string }
@@ -644,6 +645,7 @@ export function InventorySimulator() {
 
           {d && r && (
             <>
+              <VerdictCard d={d} />
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <Kpi title={t('Prob. de agotarse antes del {{date}}', { date: day(r.deadline) })} value={pct0(r.p_sold_deadline)} tone={probTone(r.p_sold_deadline)} hint={t('Se agota en el horizonte: {{p}}', { p: pct0(r.p_sold_out) })} />
                 <Kpi
@@ -694,6 +696,8 @@ export function InventorySimulator() {
               >
                 <FanChart data={curve} limit={d.params.units} limitLabel={t('Lote: {{n}} u.', { n: count(d.params.units) })} marks={marks} xFormat={shortDay} />
               </ChartCard>
+
+              <DemandChart d={d} />
 
               <Card>
                 <CardContent className="space-y-3 pt-6">
@@ -757,6 +761,10 @@ export function InventorySimulator() {
                   </Table>
                 </CardContent>
               </Card>
+
+              <LotCharts d={d} />
+
+              <SweepCharts d={d} />
 
               <Card>
                 <CardContent className="space-y-5 pt-6">
