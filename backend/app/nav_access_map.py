@@ -36,6 +36,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/creators/decisions": ('nav.samples', 'nav.tiktok.samples',),
     "/api/creators/profit": ('nav.creatorProfit', 'nav.tiktok.creatorProfit',),
     "/api/data-quality": ('nav.quality', 'nav.skus',),
+    "/api/data-trust": ('*',),
     "/api/dayparting": ('nav.dayparting',),
     "/api/digest/preview": ('nav.notifications',),
     "/api/distribution": ('nav.distribution',),

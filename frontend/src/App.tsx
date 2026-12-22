@@ -1,5 +1,6 @@
 import {
   Activity,
+  BadgeCheck,
   BadgeDollarSign,
   BarChart3,
   Banknote,
@@ -72,6 +73,7 @@ import { Assistant } from '@/pages/Assistant'
 import { Cashflow } from '@/pages/Cashflow'
 import { Anomalies } from '@/pages/Anomalies'
 import { DataQuality } from '@/pages/DataQuality'
+import { DataTrust } from '@/pages/DataTrust'
 import { ExportCenter } from '@/pages/Export'
 import { TikTokMonthlyReport } from '@/pages/TikTokMonthlyReport'
 import { Notifications } from '@/pages/Notifications'
@@ -147,6 +149,7 @@ type Page =
   | 'skus'
   | 'quality'
   | 'anomalies'
+  | 'dataTrust'
   | 'notifications'
   | 'export'
   | 'tiktokReport'
@@ -267,6 +270,7 @@ const NAV: NavItem[] = [
   { group: t('Reportes'), id: 'tiktokReport', label: t('Reporte mensual TikTok'), icon: <FileSpreadsheet className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'products', label: t('Productos'), icon: <Package className={icon} />, permission: 'catalog.view' },
   { group: t('Catálogo y datos'), id: 'skus', label: t('Gestor de SKU'), icon: <Link2 className={icon} />, permission: 'catalog.view' },
+  { group: t('Catálogo y datos'), id: 'dataTrust', label: t('Confianza en las cifras'), icon: <BadgeCheck className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'anomalies', label: t('Anomalías'), icon: <Activity className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'quality', label: t('Calidad de datos'), icon: <ShieldCheck className={icon} />, permission: 'profit.view' },
   { group: t('Catálogo y datos'), id: 'notifications', label: t('Notificaciones'), icon: <Mail className={icon} />, permission: 'settings.view' },
@@ -281,7 +285,7 @@ const NAV: NavItem[] = [
 const NAV_IDS = NAV.map((n) => n.id) as Page[]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'actionOutcomes', 'tiktokAds']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge() {
@@ -473,6 +477,7 @@ export default function App() {
           {current === 'forecast' && <Forecast />}
           {current === 'skus' && <SkuManager />}
           {current === 'anomalies' && <Anomalies />}
+          {current === 'dataTrust' && <DataTrust onNavigate={(p) => navigate(p)} />}
           {current === 'quality' && <DataQuality onNavigate={(p) => navigate(p)} />}
           {current === 'notifications' && <Notifications />}
           {current === 'export' && <ExportCenter />}

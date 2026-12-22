@@ -50,6 +50,7 @@ TRANSLATED_MODULES = (
     "inventory_simulator_monitor.py",
     "content_sales_api.py",
     "anomalies.py",
+    "data_trust_api.py",
     "tiktok_monthly_report.py",
     "digest.py",
     "notify.py",

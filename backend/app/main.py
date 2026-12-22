@@ -22,6 +22,7 @@ from app.config import settings
 from app.cost_risk_api import router as cost_risk_router
 from app.anomalies_api import router as anomalies_router
 from app.content_sales_api import router as content_sales_router
+from app.data_trust_api import router as data_trust_router
 from app.creator_profit_api import router as creator_profit_router
 from app.creator_return_api import router as creator_return_router
 from app.credential_audit_api import router as security_router
@@ -137,6 +138,7 @@ app.include_router(settlement_router)
 app.include_router(creator_profit_router)
 app.include_router(content_sales_router)
 app.include_router(anomalies_router)
+app.include_router(data_trust_router)
 app.include_router(simulator_router)
 app.include_router(chartdata_pedidos_router)
 app.include_router(chartdata_productos_router)
