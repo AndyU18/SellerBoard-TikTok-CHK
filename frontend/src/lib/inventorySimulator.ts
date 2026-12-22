@@ -559,6 +559,7 @@ export const inventorySimulator = {
     ),
   backtest: () => authFetch(`${BASE}/backtest`).then((r) => parse<BacktestResponse>(r)),
   reliability: () => authFetch(`${BASE}/reliability`).then((r) => parse<ReliabilityResponse>(r)),
+  channelValidation: () => authFetch(`${BASE}/channel-validation`).then((r) => parse<ChannelValidationResponse>(r)),
   variables: (sku: string) => authFetch(`${BASE}/variables?sku=${encodeURIComponent(sku)}`).then((r) => parse<VariablesResponse>(r)),
   optimize: (body: OptimizeBody) =>
     authFetch(`${BASE}/optimize`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<OptimizeResponse>(r)),
@@ -895,4 +896,55 @@ export interface BudgetResponse {
   skipped: { sku: string; reason: BudgetSkipReason }[]
   channel: string | null
   params: { max_p_loss: number; skus: number }
+}
+
+// ---- Validación del pronóstico por canal (backend: app/inventory_simulator_validation.py) ----
+export type ValidationLevel = 'good' | 'fair' | 'poor' | 'unknown'
+
+export interface ValidationRecord {
+  cutoff: string
+  predicted: number
+  p10: number
+  p50: number
+  p90: number
+  real: number
+  naive: number
+  in_band: boolean
+}
+
+export interface ValidationSummary {
+  n: number
+  real: number
+  predicted: number
+  bias: number | null
+  wape: number | null
+  wape_naive: number | null
+  skill: number | null
+  coverage: number | null
+  level: ValidationLevel
+  bias_early: number | null
+  bias_late: number | null
+  correction: number | null
+}
+
+export type ValidationFinding =
+  | { code: 'too_few'; n: number; min: number }
+  | { code: 'season_shifted'; early: number; late: number }
+  | { code: 'overforecast'; bias: number }
+  | { code: 'underforecast'; bias: number }
+  | { code: 'narrow_band'; coverage: number; nominal: number }
+  | { code: 'beats_naive' | 'worse_than_naive'; skill: number; wape: number | null; wape_naive: number | null }
+  | { code: 'correction'; factor: number }
+
+export interface ChannelValidationBlock {
+  summary: ValidationSummary
+  findings: ValidationFinding[]
+  records: ValidationRecord[]
+}
+
+export interface ChannelValidationResponse {
+  today: string
+  season_from?: string
+  horizons: number[]
+  channels: { channel: string; last_day: string; horizons: Record<string, ChannelValidationBlock> }[]
 }

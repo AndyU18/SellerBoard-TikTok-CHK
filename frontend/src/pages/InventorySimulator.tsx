@@ -27,6 +27,7 @@ import {
 import { readRemembered, writeRemembered } from '@/lib/rememberedSimulator'
 import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
+import { SimulatorChannelValidation } from '@/components/inventory/SimulatorChannelValidation'
 import { SimulatorReliability } from '@/components/inventory/SimulatorReliability'
 import { SimulatorLab } from '@/components/inventory/SimulatorLab'
 import { ChannelBreakdown, channelLabel } from '@/components/inventory/ChannelBreakdown'
@@ -275,13 +276,14 @@ export function InventorySimulator() {
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
   const [channel, setChannel] = useState<string>(ALL_CHANNELS) // suma de canales, un canal o la mezcla de siempre
-  const [view, setView] = useState<'simulate' | 'backtest' | 'lab'>('simulate')
+  const [view, setView] = useState<'simulate' | 'backtest' | 'channels' | 'lab'>('simulate')
   const [wizard, setWizard] = useState(saved.wizard ?? true) // asistente paso a paso; apagado = formulario completo
   const [step, setStep] = useState(0)
   const formRef = useRef<HTMLDivElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
   const pendingPlan = useRef<SimulateBody | null>(null) // un escenario de otro producto o canal espera a que carguen sus valores calibrados
   const [backtestOpened, setBacktestOpened] = useState(false) // la prueba tarda unos segundos: solo se corre al abrirla
+  const [channelsOpened, setChannelsOpened] = useState(false) // la validación por canal también tarda: solo al abrirla
 
   const defs = useAsync(() => inventorySimulator.defaults(sku ?? ALL, channel === MIX ? undefined : channel), [sku, channel])
   const channels = defs.data?.channels ?? []
@@ -392,9 +394,10 @@ export function InventorySimulator() {
     }
   }
 
-  const openView = (v: 'simulate' | 'backtest' | 'lab') => {
+  const openView = (v: 'simulate' | 'backtest' | 'channels' | 'lab') => {
     setView(v)
     if (v === 'backtest') setBacktestOpened(true)
+    if (v === 'channels') setChannelsOpened(true)
   }
 
   // la prueba a ciegas sugiere incertidumbre y freno al crecimiento: se pasan al formulario
@@ -486,6 +489,9 @@ export function InventorySimulator() {
         <Button role="tab" aria-selected={view === 'backtest'} size="sm" variant={view === 'backtest' ? 'default' : 'outline'} onClick={() => openView('backtest')}>
           {t('Confiabilidad del modelo')}
         </Button>
+        <Button role="tab" aria-selected={view === 'channels'} size="sm" variant={view === 'channels' ? 'default' : 'outline'} onClick={() => openView('channels')}>
+          {t('Validación por canal')}
+        </Button>
         <Button role="tab" aria-selected={view === 'lab'} size="sm" variant={view === 'lab' ? 'default' : 'outline'} onClick={() => openView('lab')}>
           {t('Laboratorio')}
         </Button>
@@ -499,6 +505,12 @@ export function InventorySimulator() {
         <div hidden={view !== 'backtest'} className="space-y-6">
           <SimulatorReliability />
           <SimulatorBacktest onApply={applyBacktest} />
+        </div>
+      )}
+
+      {channelsOpened && (
+        <div hidden={view !== 'channels'}>
+          <SimulatorChannelValidation />
         </div>
       )}
 

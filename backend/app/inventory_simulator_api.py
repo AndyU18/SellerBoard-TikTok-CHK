@@ -37,6 +37,7 @@ from app.inventory_simulator_supply import (
     staged_for,
     suggest_for,
 )
+from app.inventory_simulator_validation import channel_validation_report
 from app.lang import LangDep, tr
 
 router = APIRouter(prefix="/api/inventory-simulator")
@@ -291,6 +292,12 @@ async def backtest(
         ),
         lang,
     )
+
+
+@router.get("/channel-validation", dependencies=VIEW)
+async def channel_validation(session: SessionDep) -> dict[str, Any]:
+    """Pronósticos de 7 y 14 días de cada canal (TikTok, Walmart, Amazon) contra lo que de verdad vendieron, semana a semana."""
+    return await channel_validation_report(session)
 
 
 @router.get("/reliability", dependencies=VIEW)
