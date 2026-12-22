@@ -64,6 +64,8 @@ import { loadSession, saveSession } from '@/lib/persistedState'
 import { Button } from '@/components/ui/button'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { TourButton } from '@/components/TourButton'
+import { TablePageContext } from '@/components/ui/TableToolbar'
+import { setFilterOwner } from '@/lib/savedTableFilters'
 import { ScopeBar } from '@/components/ScopeBar'
 import { loadAlerts } from '@/lib/alerts'
 import { useAuth } from '@/lib/auth'
@@ -311,6 +313,7 @@ function Centered({ children }: { children: ReactNode }) {
 
 export default function App() {
   const { session, me, accessError, signOut } = useAuth()
+  setFilterOwner(me?.id ?? me?.email) // las búsquedas guardadas de las tablas son de cada usuario
   // La pantalla abierta se recuerda entre recargas (p. ej. al cambiar de idioma): no se vuelve al Dashboard.
   const [page, setPageState] = useState<Page>(() => loadSession<Page>('page', NAV_IDS, 'dashboard'))
   const setPage = (next: Page) => {
@@ -474,6 +477,7 @@ export default function App() {
           />
         )}
         {/* El espacio Walmart trae su propia barra, encabezado y pestañas (todo filtrado a Walmart). */}
+        <TablePageContext.Provider value={current}>
         <div data-tour="content" className="flex min-w-0 flex-1 flex-col">
         <ErrorBoundary key={`${current}:${tiktokTab}`}>
         {current === 'walmart' && <WalmartHub />}
@@ -547,6 +551,7 @@ export default function App() {
         </main>
         </ErrorBoundary>
         </div>
+        </TablePageContext.Provider>
       </div>
     </div>
     </ScopeProvider>

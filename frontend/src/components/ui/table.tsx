@@ -1,18 +1,29 @@
 import * as React from "react"
 import { cn } from "cn"
+import { TableToolbar } from "@/components/ui/TableToolbar"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+/** `searchable={false}` quita la barra de búsqueda (que sale sola en tablas con 10 filas o más). */
+function Table({
+  className,
+  searchable = true,
+  ...props
+}: React.ComponentProps<"table"> & { searchable?: boolean }) {
+  const ref = React.useRef<HTMLTableElement>(null)
   return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
+    <>
+      {searchable && <TableToolbar tableRef={ref} />}
+      <div
+        data-slot="table-container"
+        className="relative w-full overflow-x-auto"
+      >
+        <table
+          ref={ref}
+          data-slot="table"
+          className={cn("w-full caption-bottom text-sm", className)}
+          {...props}
+        />
+      </div>
+    </>
   )
 }
 

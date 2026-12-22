@@ -1046,6 +1046,17 @@ const inventorySimulator: Record<string, string> = {
   'Tour de cada pantalla': 'Tour of each screen',
   'Abre cualquier pantalla y toca «Tour de esta pantalla»: explica para qué sirve, cómo leerla y cada filtro, gráfico y tabla que contiene.': 'Open any screen and tap "Tour of this screen": it explains what it is for, how to read it, and every filter, chart and table it contains.',
   'Ya conoces la aplicación. Abre una pantalla y usa su tour para ver el detalle.': 'You now know the app. Open a screen and use its tour to see the detail.',
+  'Buscar en la tabla': 'Search the table',
+  'Buscar en la tabla…': 'Search the table…',
+  'Palabras sueltas (todas deben aparecer), "frase exacta", -excluir, columna:valor o columna:>100. No distingue mayúsculas ni acentos.': 'Loose words (all must appear), "exact phrase", -exclude, column:value or column:>100. Not case or accent sensitive.',
+  '{{shown}} de {{total}} filas': '{{shown}} of {{total}} rows',
+  'Limpiar búsqueda': 'Clear search',
+  'Búsquedas guardadas': 'Saved searches',
+  'Nombre de la búsqueda': 'Search name',
+  'Guardar búsqueda': 'Save search',
+  'Eliminar «{{name}}»': 'Delete "{{name}}"',
+  'Búsqueda en la tabla': 'Table search',
+  'Escribe para filtrar las filas. Puedes combinar palabras, usar "frases exactas", excluir con -palabra, limitar a una columna (canal:walmart) o comparar números (ventas:>100). Guarda una búsqueda con nombre para repetirla después.': 'Type to filter the rows. You can combine words, use "exact phrases", exclude with -word, limit to a column (channel:walmart) or compare numbers (sales:>100). Save a named search to repeat it later.',
 }
 
 export default inventorySimulator

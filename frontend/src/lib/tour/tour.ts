@@ -80,12 +80,24 @@ function discover(root: Element): { el: Element; step: DriveStep }[] {
       add(el, step(el, t('Pestañas'), t('Esta pantalla tiene varias vistas: {{names}}. Cambia de una a otra con estos botones.', { names: names.join(', ') })))
   })
 
+  root.querySelectorAll('[role=search]').forEach((el) =>
+    add(
+      el,
+      step(
+        el,
+        t('Búsqueda en la tabla'),
+        t('Escribe para filtrar las filas. Puedes combinar palabras, usar "frases exactas", excluir con -palabra, limitar a una columna (canal:walmart) o comparar números (ventas:>100). Guarda una búsqueda con nombre para repetirla después.'),
+      ),
+    ),
+  )
+
   root.querySelectorAll('[role=group][aria-label]').forEach((el) => {
     const name = clean(el.getAttribute('aria-label'))
     if (name && !/language|idioma/i.test(name))
       add(el, step(el, t('Filtro: {{name}}', { name }), t('Elige una opción y los datos de esta pantalla se recalculan.')))
   })
   root.querySelectorAll('[role=combobox], input[type=search], input[type=date], select').forEach((el) => {
+    if (el.closest('[role=search]')) return // la barra de tablas tiene su propio paso
     const name = clean(el.getAttribute('aria-label') || (el as HTMLInputElement).placeholder)
     add(el, step(el, name ? t('Filtro: {{name}}', { name }) : t('Filtro'), t('Cambia este valor para acotar lo que ves; la pantalla se actualiza sola.')))
   })
