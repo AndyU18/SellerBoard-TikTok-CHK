@@ -4,8 +4,10 @@ import { ErrorAlert, Hint, pct1 } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { ForecastCharts } from '@/components/inventory/ForecastCharts'
+import { ForecastActions } from '@/components/inventory/ForecastActions'
 import { ForecastAccuracy } from '@/components/inventory/ForecastAccuracy'
 import { ForecastTracking } from '@/components/inventory/ForecastTracking'
+import { ForecastWeekly } from '@/components/inventory/ForecastWeekly'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -44,6 +46,7 @@ export function SeasonForecast() {
   const report = useAsync(() => seasonForecast.report(filter), [filter])
   const tracking = useAsync(() => seasonTracking.report(undefined, filter.lead_days), [filter.lead_days])
   const accuracy = useAsync(() => seasonTracking.accuracy(), [])
+  const weekly = useAsync(() => seasonTracking.weekly(), [])
   const [xlsx, setXlsx] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null })
   const d = report.data
   const a = d?.assumptions
@@ -101,6 +104,8 @@ export function SeasonForecast() {
         {t('Cuánto comprar para Navidad, cuándo pedirlo y cuánto efectivo sale. Parte de las ventas de las temporadas anteriores (Amazon, Walmart y Wix) más lo que vendió TikTok Shop, descuenta lo que ya hay en bodega, canales, tránsito y producción, y usa los costos de aterrizaje. Es una proyección con los supuestos de abajo, no una orden de compra.')}
       </Hint>
       <ErrorAlert message={report.error ?? xlsx.error} />
+
+      <ForecastActions forecast={d} tracking={tracking.data} weekly={weekly.data} accuracy={accuracy.data} />
 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-4">
@@ -180,6 +185,7 @@ export function SeasonForecast() {
       {d && d.rows.length > 0 && <ForecastCharts d={d} scenario={scenario} />}
 
       <ForecastTracking d={tracking.data} loading={tracking.loading} />
+      <ForecastWeekly d={weekly.data} loading={weekly.loading} />
       <ForecastAccuracy d={accuracy.data} loading={accuracy.loading} />
 
       {d && (

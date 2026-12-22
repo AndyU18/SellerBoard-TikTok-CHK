@@ -24,6 +24,7 @@ import {
   type ElasticitySource,
   type SweepRow,
 } from '@/lib/inventorySimulator'
+import { readRemembered, writeRemembered } from '@/lib/rememberedSimulator'
 import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
 import { SimulatorLab } from '@/components/inventory/SimulatorLab'
@@ -267,13 +268,14 @@ function planToForm(plan: SimulateBody, f: Form): Form {
 
 export function InventorySimulator() {
   const [sku, setSku] = useState<string | null>(null)
-  const [form, setForm] = useState<Form>(EMPTY)
+  const [saved] = useState(readRemembered) // lo que se recuerda de la visita anterior (ver lib/rememberedSimulator.ts)
+  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...Object.fromEntries(Object.entries(saved.landed ?? {}).filter(([, v]) => v !== undefined)) }))
   const [sim, setSim] = useState<{ data: SimulationResponse | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null })
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
   const [channel, setChannel] = useState<string>(ALL_CHANNELS) // suma de canales, un canal o la mezcla de siempre
   const [view, setView] = useState<'simulate' | 'backtest' | 'lab'>('simulate')
-  const [wizard, setWizard] = useState(true) // asistente paso a paso; apagado = formulario completo
+  const [wizard, setWizard] = useState(saved.wizard ?? true) // asistente paso a paso; apagado = formulario completo
   const [step, setStep] = useState(0)
   const formRef = useRef<HTMLDivElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
@@ -286,8 +288,8 @@ export function InventorySimulator() {
 
   // al abrir: el producto que más vendió la última temporada; al cambiar de producto el formulario se recalibra
   useEffect(() => {
-    if (sku === null && skus.length) setSku(skus[0].sku)
-  }, [sku, skus])
+    if (sku === null && skus.length) setSku(saved.sku && skus.some((x) => x.sku === saved.sku) ? saved.sku : skus[0].sku)
+  }, [sku, skus, saved.sku])
   useEffect(() => {
     const d = defs.data
     if (!d || sku === null || d.calibration.scope !== sku || (d.channel ?? MIX) !== channel) return
@@ -318,12 +320,21 @@ export function InventorySimulator() {
       recovery: toPct(x.leftover_recovery),
       plan: f.plan,
       corr: f.corr,
+      // costos de llegada: se repiten de un producto a otro, así que no se borran al cambiar de producto
+      freight: f.freight,
+      duty: f.duty,
+      lotFixed: f.lotFixed,
+      storage: f.storage,
       chan,
       }
       return wanted ? planToForm(wanted, base) : base
     })
     setSim({ data: null, loading: false, error: null })
   }, [defs.data, sku, channel])
+
+  useEffect(() => {
+    if (sku !== null) writeRemembered({ sku, wizard, landed: { freight: form.freight, duty: form.duty, lotFixed: form.lotFixed, storage: form.storage } })
+  }, [sku, wizard, form.freight, form.duty, form.lotFixed, form.storage])
 
   const set = (k: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
 

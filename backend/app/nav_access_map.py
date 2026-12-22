@@ -135,6 +135,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/season-forecast/accuracy": ('nav.seasonForecast',),
     "/api/season-forecast/export": ('nav.seasonForecast',),
     "/api/season-forecast/tracking": ('nav.seasonForecast',),
+    "/api/season-forecast/weekly": ('nav.seasonForecast',),
     "/api/security/credentials": ('nav.security',),
     "/api/security/overview": ('nav.security',),
     "/api/security/rotation": ('nav.security',),

@@ -31,6 +31,7 @@ from app.season_tracking import (
     reorder_advice,
     season_tracking_report,
 )
+from app.season_weekly import build_weekly, day_shares, season_weeks
 
 TODAY = date(2026, 12, 18)
 
@@ -534,3 +535,94 @@ async def test_accuracy_endpoint_and_tracking_reorder(maker):
         trk = await c.get("/api/season-forecast/tracking", params={"target_year": 2026, "lead_days": 20})
     assert acc.status_code == 200 and "seasons" in acc.json() and "worst_skus" in acc.json()
     assert trk.status_code == 200
+
+
+# ------------------------------------------------------------------------------------------ por semana y por canal
+HIST_CH = [
+    (2024, "XMAS-1", "amazon", 200),
+    (2025, "XMAS-1", "amazon", 300),
+    (2025, "XMAS-1", "walmart", 100),
+    (2025, "XMAS-2", "amazon", 400),
+]
+
+
+def _weekly(daily=(), today=MID, new_channel=None, tracked=("amazon", "tiktok_shop", "walmart")):
+    return build_weekly(HISTORY, HIST_CH, new_channel or {}, list(daily), set(tracked), {}, target_year=2026, today=today)
+
+
+def test_season_weeks_cover_the_92_days_from_monday_to_sunday():
+    weeks = season_weeks(2026)
+    assert weeks[0]["start"] == "2026-09-28" and weeks[0]["first"] == date(2026, 10, 1) and weeks[0]["days"] == 4
+    assert weeks[-1]["last"] == date(2026, 12, 31) and len(weeks) == 14
+    assert sum(w["days"] for w in weeks) == 92
+    assert all(date.fromisoformat(w["start"]).weekday() == 0 for w in weeks)
+
+
+def test_day_shares_sum_to_one_per_scenario():
+    curve = build_season_forecast(HISTORY, {}, {}, target_year=2026, today=TODAY)["curve"]
+    for scenario, shares in day_shares(curve, 2026).items():
+        assert sum(shares.values()) == pytest.approx(1.0), scenario
+
+
+def test_weekly_forecast_adds_up_to_the_season_and_splits_by_channel():
+    out = _weekly(new_channel={"XMAS-1": 40})
+    assert out["status"] == "ok" and len(out["weeks"]) == 14
+    total = out["totals"]["expected"]
+    assert sum(w["expected"]["base"] for w in out["weeks"]) == pytest.approx(total, abs=1.5)
+    assert sum(r["total_expected"] for r in out["skus"]) == pytest.approx(total, abs=1.5)
+    channels = {c["channel"]: c for c in out["channels"]}
+    assert set(channels) == {"amazon", "walmart", "tiktok_shop"}
+    assert sum(c["total_expected"] for c in channels.values()) == pytest.approx(total, abs=1.5)
+    assert channels["tiktok_shop"]["total_expected"] == pytest.approx(40, abs=1.5)  # el canal nuevo es lo que ya suma el pronóstico
+    lows = sum(w["expected"]["low"] for w in out["weeks"])
+    highs = sum(w["expected"]["high"] for w in out["weeks"])
+    assert lows <= total <= highs
+
+
+def test_weekly_actuals_stop_at_yesterday_and_untracked_channels_stay_unknown():
+    daily = [
+        (date(2026, 10, 5), "amazon", "XMAS-1", 30),
+        (date(2026, 10, 6), "walmart", "XMAS-2", 5),
+        (date(2026, 11, 2), "amazon", "XMAS-1", 9),  # hoy es 16/11: la semana del 2/11 ya pasó
+        (date(2026, 11, 20), "amazon", "XMAS-1", 99),  # futuro respecto de MID: no cuenta
+    ]
+    out = _weekly(daily, tracked=("amazon", "tiktok_shop"))  # walmart sin ventas diarias en el sistema
+    weeks = {w["start"]: w for w in out["weeks"]}
+    assert weeks["2026-10-05"]["actual"] == 35 and weeks["2026-11-02"]["actual"] == 9
+    assert weeks["2026-11-16"]["actual"] is None and weeks["2026-11-16"]["covered_days"] == 0
+    assert weeks["2026-11-09"]["covered_days"] == 7 and weeks["2026-11-09"]["actual"] == 0
+    assert out["totals"]["actual"] == 44
+    sku = {r["sku"]: r for r in out["skus"]}["XMAS-1"]
+    assert sku["total_actual"] == 39 and sku["actual"][-1] is None
+    walmart = {c["channel"]: c for c in out["channels"]}["walmart"]
+    assert walmart["tracked"] is False and walmart["total_actual"] is None and set(walmart["actual"]) == {None}
+
+
+def test_weekly_partial_week_compares_only_the_days_that_passed():
+    today = date(2026, 10, 8)  # ayer = jueves 7: la semana del 5/10 lleva 3 de 7 días
+    out = _weekly(today=today)
+    week = {w["start"]: w for w in out["weeks"]}["2026-10-05"]
+    assert week["covered_days"] == 3
+    assert 0 < week["expected_to_date"] < week["expected"]["base"]
+
+
+def test_weekly_without_prior_history_is_reported():
+    out = build_weekly([], [], {}, [], set(), {}, target_year=2026, today=TODAY)
+    assert out["status"] == "no_history"
+
+
+@pytest.mark.asyncio
+async def test_weekly_endpoint(maker):
+    app = FastAPI()
+    app.include_router(router)
+
+    async def override():
+        async with maker() as s:
+            yield s
+
+    app.dependency_overrides[get_session] = override
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        ok = await c.get("/api/season-forecast/weekly", params={"target_year": 2026})
+        bad = await c.get("/api/season-forecast/weekly", params={"target_year": 1999})
+    assert ok.status_code == 200 and ok.json()["status"] in {"ok", "no_history"}
+    assert bad.status_code == 422

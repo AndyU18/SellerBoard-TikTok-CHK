@@ -235,7 +235,65 @@ async function downloadExcel(f: SeasonForecastFilter, trackingYear?: number): Pr
   return filename
 }
 
+// ------------------------------------------------------------------------------------------ por semana y por canal
+export interface WeeklyWeek {
+  /** Lunes de la semana (ISO). */
+  start: string
+  /** Primer y último día de la semana dentro de la temporada. */
+  first: string
+  last: string
+  days: number
+  /** Días de la semana con venta completa (hasta ayer). 0 = la semana aún no empieza. */
+  covered_days: number
+  expected: Record<Scenario, number>
+  expected_to_date: number
+  actual: number | null
+}
+
+export interface WeeklySku {
+  sku: string
+  name: string | null
+  expected: number[]
+  expected_to_date: number[]
+  /** Por semana; null si la semana aún no empieza. */
+  actual: (number | null)[]
+  total_expected: number
+  total_expected_to_date: number
+  total_actual: number
+  ratio: number | null
+}
+
+export interface WeeklyChannel {
+  channel: string
+  /** False: el canal no tiene ventas diarias en el sistema, así que su real es desconocido (no cero). */
+  tracked: boolean
+  expected: number[]
+  actual: (number | null)[]
+  total_expected: number
+  total_expected_to_date: number
+  total_actual: number | null
+  ratio: number | null
+}
+
+export type WeeklyResponse =
+  | { status: 'no_history'; target_year: number; method: string }
+  | {
+      status: 'ok'
+      target_year: number
+      method: string
+      as_of: string | null
+      weeks: WeeklyWeek[]
+      skus: WeeklySku[]
+      skus_total: number
+      channels: WeeklyChannel[]
+      totals: { expected: number; expected_to_date: number; actual: number }
+    }
+
 export const seasonTracking = {
+  weekly: (targetYear?: number) =>
+    authFetch(`/api/season-forecast/weekly${query({ target_year: targetYear === undefined ? undefined : String(targetYear) })}`).then((r) =>
+      parse<WeeklyResponse>(r),
+    ),
   report: (targetYear?: number, leadDays?: number) =>
     authFetch(
       `/api/season-forecast/tracking${query({
