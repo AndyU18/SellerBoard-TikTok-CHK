@@ -36,3 +36,26 @@ export function usePersistedState<T extends string>(key: string, allowed: readon
   )
   return [value, update]
 }
+
+/**
+ * Preferencia de interfaz que sobrevive a cerrar la pestaña (p. ej. el menú lateral contraído): vive en `localStorage`.
+ * Un valor ausente o dañado vuelve al `fallback`.
+ */
+const PREF_PREFIX = 'chk.pref.'
+
+export function loadFlag(key: string, fallback: boolean): boolean {
+  try {
+    const raw = localStorage.getItem(PREF_PREFIX + key)
+    return raw === '1' ? true : raw === '0' ? false : fallback
+  } catch {
+    return fallback
+  }
+}
+
+export function saveFlag(key: string, value: boolean): void {
+  try {
+    localStorage.setItem(PREF_PREFIX + key, value ? '1' : '0')
+  } catch {
+    /* sin almacenamiento: la preferencia vale solo hasta recargar */
+  }
+}

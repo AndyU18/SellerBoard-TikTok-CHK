@@ -8,8 +8,6 @@ import {
   Boxes,
   Calculator,
   CheckCheck,
-  ChevronDown,
-  ChevronRight,
   CircleAlert,
   ClipboardList,
   Clock,
@@ -64,7 +62,7 @@ import { loadSession, saveSession } from '@/lib/persistedState'
 import { Button } from '@/components/ui/button'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { TourButton } from '@/components/TourButton'
+import { AppSidebar } from '@/components/AppSidebar'
 import { TablePageContext } from '@/components/ui/TableToolbar'
 import { setFilterOwner } from '@/lib/savedTableFilters'
 import { ScopeBar } from '@/components/ScopeBar'
@@ -319,7 +317,7 @@ const NAV_IDS = NAV.map((n) => n.id) as Page[]
 const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds', 'inventoryWhatIf', 'inventoryPlans', 'inventoryPeaks', 'inventoryPricePoint', 'inventoryHistory', 'inventoryAds', 'inventoryJoint', 'inventoryExtremes', 'inventoryBase']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
-function AlertBadge() {
+function AlertBadge({ compact = false }: { compact?: boolean }) {
   const alerts = useAsync(() => loadAlerts(), [])
   const counts = alerts.data?.counts
   const critical = counts?.critical ?? 0
@@ -327,7 +325,7 @@ function AlertBadge() {
   if (!total) return null
   return (
     <span
-      className={`ml-auto rounded-full px-2 py-0.5 text-xs font-medium text-white ${critical ? 'bg-red-600' : 'bg-amber-500'}`}
+      className={`rounded-full font-medium text-white ${compact ? 'absolute -top-0.5 -right-0.5 min-w-4 px-1 text-center text-[10px] leading-4' : 'ml-auto px-2 py-0.5 text-xs'} ${critical ? 'bg-red-600' : 'bg-amber-500'}`}
       title={critical ? t('{{critical}} alertas críticas', { critical }) : t('{{total}} alertas de atención', { total })}
     >
       {total}
@@ -411,76 +409,20 @@ export default function App() {
   return (
     <ScopeProvider>
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col bg-slate-800 p-4 text-slate-100 md:flex">
-        <div className="mb-4 text-lg font-bold tracking-tight">
-          CHK <span className="text-amber-400">{t('Profit')}</span>
-        </div>
-        <nav data-tour="nav" className="flex-1 space-y-0.5 overflow-y-auto pr-1" aria-label={t('Secciones')}>
-          {nav.map((n, i) => (
-            <div key={n.id}>
-              {(i === 0 || nav[i - 1].group !== n.group) && (
-                <div data-tour-group={n.group} className="mt-3 mb-1 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase first:mt-0">
-                  {t(n.group)}
-                </div>
-              )}
-              <button
-                data-nav-id={n.id}
-                data-nav-group={n.group}
-                onClick={() => {
-                  if (n.id === 'tiktok') setTiktokOpen(current === 'tiktok' ? !tiktokOpen : true)
-                  setPage(n.id)
-                }}
-                aria-current={current === n.id ? 'page' : undefined}
-                aria-expanded={n.id === 'tiktok' ? tiktokOpen : undefined}
-                className={`flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm transition-colors ${
-                  current === n.id ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-700/60'
-                }`}
-              >
-                {n.icon}
-                {t(n.label)}
-                {n.id === 'alerts' && <AlertBadge />}
-                {n.id === 'tiktok' && (tiktokOpen ? <ChevronDown className="ml-auto size-4" /> : <ChevronRight className="ml-auto size-4" />)}
-              </button>
-              {n.id === 'tiktok' && tiktokOpen && (
-                <div className="mt-0.5 mb-1 ml-3 space-y-0.5 border-l border-slate-600 pl-2" role="group" aria-label={t('Secciones de TikTok')}>
-                  {tiktokMenu.map((item, j) => (
-                    <div key={item.id}>
-                      {(j === 0 || tiktokMenu[j - 1].group !== item.group) && (
-                        <div className="mt-2 mb-0.5 px-2 text-[10px] font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">{t(item.group)}</div>
-                      )}
-                      <button
-                        onClick={() => openTikTok(item.id)}
-                        aria-current={current === 'tiktok' && activeTikTokTab === item.id ? 'page' : undefined}
-                        className={`block w-full rounded px-2 py-1 text-left text-[13px] transition-colors ${
-                          current === 'tiktok' && activeTikTokTab === item.id ? 'bg-slate-600 text-white' : 'text-slate-300 hover:bg-slate-700/60'
-                        }`}
-                      >
-                        {t(item.label)}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className="border-t border-slate-700 pt-3 text-xs text-slate-300">
-          <div data-tour="account">
-          <div className="truncate" title={me.email ?? ''}>
-            {me.email}
-          </div>
-          <div className="text-slate-400">{me.roles.join(', ') || t('sin rol')}</div>
-          <button onClick={signOut} className="mt-2 flex items-center gap-1 text-slate-300 hover:text-white">
-            <LogOut className="size-3" /> {t('Salir')}
-          </button>
-          </div>
-          <TourButton pageId={current} pageTitle={t(nav.find((n) => n.id === current)?.label ?? '')} />
-          <div data-tour="language" className="mt-3 flex flex-wrap items-center gap-2">
-            <LanguageToggle />
-            <ThemeToggle />
-          </div>
-        </div>
-      </aside>
+      <AppSidebar
+        items={nav}
+        current={current}
+        onSelect={(id, expand) => {
+          // Con la barra contraída, el clic en TikTok la abre y deja su submenú desplegado (no lo alterna).
+          if (id === 'tiktok') setTiktokOpen(expand ? true : current === 'tiktok' ? !tiktokOpen : true)
+          setPage(id as Page)
+        }}
+        submenu={{ parent: 'tiktok', items: tiktokMenu, active: activeTikTokTab, open: tiktokOpen, onSelect: (id) => openTikTok(id as TikTokTab) }}
+        badge={(id, compact) => (id === 'alerts' ? <AlertBadge compact={compact} /> : null)}
+        email={me.email ?? ''}
+        roles={me.roles.join(', ')}
+        onSignOut={signOut}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <nav className="flex items-center gap-1 overflow-x-auto border-b bg-slate-800 p-2 md:hidden">

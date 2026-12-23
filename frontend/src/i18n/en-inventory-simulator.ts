@@ -1590,6 +1590,8 @@ const inventorySimulator: Record<string, string> = {
   'Fórmula': 'Formula',
   'Precio / Volumen': 'Price / Volume',
   'y {{n}} productos más con menos venta.': 'and {{n}} more products with lower sales.',
+  'Expandir el menú': 'Expand the menu',
+  'Contraer el menú': 'Collapse the menu',
 }
 
 export default inventorySimulator
