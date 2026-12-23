@@ -1113,6 +1113,175 @@ export interface AdsElasticityResponse {
   notes: AdsNote[]
 }
 
+/** Punto óptimo conjunto de precio, anuncios y lote (POST /optimal-point; backend: inventory_simulator_joint.py) */
+export type JointObjective = 'mean' | 'p10' | 'roi'
+
+export interface JointCell {
+  price_factor: number
+  ads_factor: number
+  price: number
+  ads_budget: number
+  units: number
+  profit_mean: number
+  profit_p10: number
+  p_loss: number
+  p_sold_deadline: number
+  roi: number | null
+  capital: number
+  leftover: number
+  lost: number
+  sellout_p50: string | null
+}
+
+export interface JointVersus extends JointCell {
+  d_profit_mean: number
+  d_profit_p10: number
+  clear: boolean
+}
+
+export interface JointHeat {
+  rows: number[]
+  lots: number[]
+  cells: { profit_mean: number; profit_p10: number; score: number; feasible: boolean }[][]
+}
+
+export interface OptimalPointBody {
+  sku: string
+  channel?: string
+  units: number
+  start?: string
+  deadline?: string
+  unit_cost?: number
+  price?: number
+  ads_budget?: number
+  n_sims?: number
+  objective?: JointObjective
+  max_p_loss?: number
+  min_p_deadline?: number
+  max_capital?: number
+}
+
+export interface OptimalPointResponse {
+  objective: JointObjective
+  constraints: { max_p_loss: number; min_p_deadline: number; max_capital: number | null }
+  params: {
+    units: number
+    price: number
+    ads_budget: number
+    start: string
+    deadline: string
+    n_sims: number
+    unit_cost: number
+    fee_rate: number
+    refund_rate: number
+    price_elasticity: number
+    ads_beta: number
+    ads_curvature: number
+    price_ref: number
+  }
+  n_runs: number
+  feasible_found: boolean
+  best: JointCell
+  current: JointCell
+  gain_mean: number
+  gain_p10: number
+  clear: boolean
+  edges: { price: boolean; ads: boolean; lot: boolean }
+  alternatives: Record<JointObjective, JointCell | null>
+  top: JointVersus[]
+  frontier: JointVersus[]
+  slices: { price: JointCell[]; ads: JointCell[]; lot: JointCell[] }
+  heat: { price_lot: JointHeat; ads_lot: JointHeat }
+  notes: ('no_ads_lever' | 'none_feasible')[]
+  scope: string
+  channel: string | null
+}
+
+/** 100 casos extremos (POST /extreme-cases; backend: inventory_simulator_extremes.py) */
+export type ExtremeLever = 'level' | 'elasticity' | 'price' | 'ads' | 'ads_beta' | 'refunds' | 'cost' | 'delay'
+export type ExtremeBreak = 'loss' | 'stall'
+
+export interface ExtremeCaseMetrics {
+  units: number
+  profit_mean: number
+  profit_p10: number
+  p_loss: number
+  p_sold_deadline: number
+  leftover_mean: number
+  lost_mean: number
+  capital: number
+  sellout_p50: string | null
+}
+
+export interface ExtremeCase {
+  id: number
+  kind: 'baseline' | 'single' | 'collapse' | 'boom' | 'mixed'
+  param: string | null
+  side: 'low' | 'high' | null
+  severity: Record<string, number>
+  values: Record<string, number>
+  metrics: ExtremeCaseMetrics
+  breaks: ExtremeBreak[]
+}
+
+export interface ExtremeBreakpoint {
+  param: ExtremeLever
+  base: number
+  min: number
+  max: number
+  points: { severity: number; value: number; profit_mean: number; profit_p10: number; p_loss: number; p_sold_deadline: number }[]
+  already_losing: boolean
+  already_stalled: boolean
+  loss_low: number | null
+  loss_high: number | null
+  stall_low: number | null
+  stall_high: number | null
+}
+
+export interface ExtremeBody {
+  sku: string
+  channel?: string
+  units: number
+  start?: string
+  deadline?: string
+  unit_cost?: number
+  price?: number
+  ads_budget?: number
+  n_sims?: number
+  cases?: number
+}
+
+export interface ExtremeCasesResponse {
+  n_cases: number
+  n_sims: number
+  units: number
+  price: number
+  ads_budget: number
+  unit_cost: number
+  deadline: string
+  ranges: Record<string, [number, number]>
+  neutral: Record<string, number>
+  cases: ExtremeCase[]
+  summary: {
+    share_losing: number
+    share_stalled: number
+    share_broken: number
+    share_holding: number
+    n_losing: number
+    n_stalled: number
+    n_broken: number
+    profit: { worst: number; p5: number; p25: number; p50: number; p75: number; p95: number; best: number }
+    worst_case: number
+    best_case: number
+  }
+  drivers: { param: ExtremeLever; corr: number }[]
+  breakpoints: ExtremeBreakpoint[]
+  by_size: { units: number; profit_mean: number; profit_p10: number; profit_worst: number; share_losing: number; share_broken: number; current: boolean }[]
+  robust: { max_p10_units: number; max_mean_units: number; min_broken_units: number }
+  scope: string
+  channel: string | null
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -1161,6 +1330,10 @@ export const inventorySimulator = {
     if (q.top) p.set('top', String(q.top))
     return authFetch(`${BASE}/ads-elasticity?${p}`).then((r) => parse<AdsElasticityResponse>(r))
   },
+  optimalPoint: (body: OptimalPointBody) =>
+    authFetch(`${BASE}/optimal-point`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<OptimalPointResponse>(r)),
+  extremeCases: (body: ExtremeBody) =>
+    authFetch(`${BASE}/extreme-cases`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ExtremeCasesResponse>(r)),
   comparePlans: (body: ComparePlansBody) =>
     authFetch(`${BASE}/compare-plans`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ComparePlansResponse>(r)),
   whatif: (q: { start: string; end: string; sku?: string; channel?: string | null }) =>

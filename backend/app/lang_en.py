@@ -953,6 +953,8 @@ _SIMULATOR: dict[str, str] = {
     "No hay ventas en ese rango de fechas (el historial llega al {date}).": "There are no sales in that date range (the history ends on {date}).",
     "La fecha de inicio no puede ser posterior a la de fin.": "The start date cannot be after the end date.",
     "El rango no puede pasar de {n} días.": "The range cannot exceed {n} days.",
+    "Para buscar el punto óptimo elige la mezcla de canales o un canal, no la suma de canales.": "To find the optimal point pick the channel mix or a single channel, not the sum of channels.",
+    "Para probar casos extremos elige la mezcla de canales o un canal, no la suma de canales.": "To test extreme cases pick the channel mix or a single channel, not the sum of channels.",
     "Aún no hay campañas de anuncios cargadas.": "No ad campaigns have been loaded yet.",
     "Ese canal no tiene campañas de anuncios.": "That channel has no ad campaigns.",
     "Ese producto no tiene campañas de anuncios.": "That product has no ad campaigns.",

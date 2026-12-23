@@ -85,6 +85,10 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Histórico de ventas: la venta por día, semana o mes, por producto y por canal, contra el período anterior.'), use: t('Elige la vista (general o un canal), un período y el nivel, y pulsa Consultar; pulsa un producto de la tabla para ver solo su historial.') }
     case 'inventoryAds':
       return { what: t('Elasticidad de anuncios: cuánto suben las unidades con el gasto en anuncios, qué rinde cada dólar extra y qué nivel de gasto deja más utilidad.'), use: t('Elige la vista (general o un canal), un período y un producto, y pulsa Consultar; revisa si la elasticidad es medida o típica y compara los niveles de gasto en la tabla.') }
+    case 'inventoryJoint':
+      return { what: t('Punto óptimo conjunto: la mejor combinación de precio, gasto en anuncios y tamaño del lote a la vez.'), use: t('Elige la vista (general o un canal) y un producto, fija el criterio y los límites de riesgo y pulsa Buscar el punto óptimo; revisa si el mejor punto queda en el borde de lo probado y compara las alternativas.') }
+    case 'inventoryExtremes':
+      return { what: t('100 casos extremos: tu plan probado contra escenarios límite de demanda, precio, anuncios, costos y retraso de entrega, para ver dónde se rompe.'), use: t('Elige la vista (general o un canal) y un producto, escribe el plan y pulsa Probar los casos; revisa cuántos casos rompen el plan, qué palanca pesa más y qué lote aguanta mejor.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':

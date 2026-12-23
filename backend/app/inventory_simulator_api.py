@@ -31,7 +31,10 @@ from app.inventory_simulator_events import (
     NAME_MAX,
 )
 from app.inventory_simulator_export import simulation_xlsx
+from app.inventory_simulator_extremes import CASES as EXTREME_CASES
+from app.inventory_simulator_extremes import extremes_for
 from app.inventory_simulator_history import TOP_PRODUCTS, history_report
+from app.inventory_simulator_joint import joint_for
 from app.inventory_simulator_lab import (
     STRESS_CASES,
     optimize_for,
@@ -149,6 +152,7 @@ class SimulateIn(BaseModel):
                 "objective",
                 "max_p_loss",
                 "min_p_deadline",
+                "max_capital",
                 "cases",
                 "use_optimum",
                 "name",
@@ -227,6 +231,18 @@ class OptimizeIn(SimulateIn):
     )  # mínimo de probabilidad de agotarse a tiempo
 
 
+class OptimalPointIn(SimulateIn):
+    """Punto óptimo conjunto de precio, anuncios y lote. `units` es el lote de referencia (la rejilla va de 0.25x a 2.5x)."""
+
+    objective: Literal["mean", "p10", "roi"] = (
+        "mean"  # utilidad promedio, utilidad del escenario malo (10 %) o retorno sobre el capital
+    )
+    max_p_loss: float = Field(default=1.0, ge=0, le=1)
+    min_p_deadline: float = Field(default=0.0, ge=0, le=1)
+    max_capital: float | None = Field(default=None, gt=0, le=1_000_000_000)
+    n_sims: int = Field(default=250, ge=200, le=2000)
+
+
 class OrderPlanIn(OptimizeIn):
     """Lote (el óptimo o el del plan) contra lo que ya tiene el planificador: pedido neto y fecha límite."""
 
@@ -283,6 +299,12 @@ class StressIn(SimulateIn):
     """Casos extremos: el lote y el plan de `units`, `price`, etc. se prueban contra `cases` escenarios adversos."""
 
     cases: int = Field(default=STRESS_CASES, ge=20, le=200)
+
+
+class ExtremeCasesIn(SimulateIn):
+    """100 casos extremos contra el plan de `units`, `price` y `ads_budget`: demanda, precio, anuncios, costos y retraso."""
+
+    cases: int = Field(default=EXTREME_CASES, ge=20, le=200)
 
 
 class BudgetIn(BaseModel):
@@ -676,6 +698,51 @@ async def optimize(
             **_run_args(body),
         ),
         lang,
+    )
+
+
+@router.post("/optimal-point", dependencies=VIEW)
+async def optimal_point(
+    body: OptimalPointIn, session: SessionDep, lang: LangDep
+) -> dict[str, Any]:
+    """La mejor combinación de precio, anuncios y lote a la vez, con sus cortes, mapas y la frontera de riesgo."""
+    if body.channel == ALL:
+        raise HTTPException(
+            422,
+            tr(
+                lang,
+                "Para buscar el punto óptimo elige la mezcla de canales o un canal, no la suma de canales.",
+            ),
+        )
+    return _check(
+        await joint_for(
+            session,
+            objective=body.objective,
+            max_p_loss=body.max_p_loss,
+            min_p_deadline=body.min_p_deadline,
+            max_capital=body.max_capital,
+            **_run_args(body),
+        ),
+        lang,
+    )
+
+
+@router.post("/extreme-cases", dependencies=VIEW)
+async def extreme_cases(
+    body: ExtremeCasesIn, session: SessionDep, lang: LangDep
+) -> dict[str, Any]:
+    """Dónde se rompe el plan: `cases` escenarios límite (incluido el retraso de entrega), puntos de quiebre por palanca y
+    el lote que más aguanta."""
+    if body.channel == ALL:
+        raise HTTPException(
+            422,
+            tr(
+                lang,
+                "Para probar casos extremos elige la mezcla de canales o un canal, no la suma de canales.",
+            ),
+        )
+    return _check(
+        await extremes_for(session, cases=body.cases, **_run_args(body)), lang
     )
 
 
