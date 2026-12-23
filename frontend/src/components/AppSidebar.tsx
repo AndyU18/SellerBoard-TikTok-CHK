@@ -89,7 +89,7 @@ export function AppSidebar({ items, current, onSelect, submenu, badge, email, ro
         </button>
       </div>
 
-      <nav data-tour="nav" onScroll={() => setTip(null)} className={`flex-1 space-y-0.5 overflow-x-hidden overflow-y-auto ${collapsed ? '' : 'pr-1'}`} aria-label={t('Secciones')}>
+      <nav data-tour="nav" onScroll={() => setTip(null)} className={`sidebar-scroll flex-1 space-y-0.5 overflow-x-hidden overflow-y-auto ${collapsed ? 'sidebar-scroll-hidden' : 'pr-1'}`} aria-label={t('Secciones')}>
         {items.map((n, i) => {
           const newGroup = i === 0 || items[i - 1].group !== n.group
           const hasSub = n.id === submenu.parent
