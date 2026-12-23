@@ -83,6 +83,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Precio z y óptimo: cuánto se hubiera vendido a otro precio y cuál deja más utilidad, sobre lo ocurrido y para el próximo lote.'), use: t('Elige la vista (general o un canal) y un producto, escribe precios z o cambios en % y pulsa Calcular; en Para el próximo lote barre los precios con las simulaciones. Revisa la elasticidad usada y si el óptimo queda en el borde.') }
     case 'inventoryHistory':
       return { what: t('Histórico de ventas: la venta por día, semana o mes, por producto y por canal, contra el período anterior.'), use: t('Elige la vista (general o un canal), un período y el nivel, y pulsa Consultar; pulsa un producto de la tabla para ver solo su historial.') }
+    case 'inventoryAds':
+      return { what: t('Elasticidad de anuncios: cuánto suben las unidades con el gasto en anuncios, qué rinde cada dólar extra y qué nivel de gasto deja más utilidad.'), use: t('Elige la vista (general o un canal), un período y un producto, y pulsa Consultar; revisa si la elasticidad es medida o típica y compara los niveles de gasto en la tabla.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':

@@ -17,6 +17,8 @@ from app.inventory_simulator import (
     DEFAULT_GROWTH_DAMPING,
     DEFAULT_SIGMA,
 )
+from app.inventory_simulator_ads import TOP_PRODUCTS as ADS_TOP_PRODUCTS
+from app.inventory_simulator_ads import ads_report
 from app.inventory_simulator_backtest import BACKTEST_SIMS, backtest_report
 from app.inventory_simulator_budget import MAX_SKUS, budget_for
 from app.inventory_simulator_cannibalization import cannibalization_report
@@ -362,6 +364,21 @@ def _check(report: dict[str, Any], lang: Any) -> dict[str, Any]:
                 date=report.get("last_day"),
             ),
         )
+    if report.get("error") == "no_ads":
+        raise HTTPException(404, tr(lang, "Aún no hay campañas de anuncios cargadas."))
+    if report.get("error") == "no_ads_in_channel":
+        raise HTTPException(404, tr(lang, "Ese canal no tiene campañas de anuncios."))
+    if report.get("error") == "no_ads_for_sku":
+        raise HTTPException(404, tr(lang, "Ese producto no tiene campañas de anuncios."))
+    if report.get("error") == "no_ads_in_range":
+        raise HTTPException(
+            404,
+            tr(
+                lang,
+                "No hay campañas en ese rango de fechas (las campañas llegan al {date}).",
+                date=report.get("last_day"),
+            ),
+        )
     if report.get("error"):
         raise HTTPException(
             409,
@@ -452,6 +469,27 @@ async def sales_history(
     Sin fechas, el último año de historia."""
     return _check(
         await history_report(
+            session, start=start, end=end, sku=sku, channel=channel, grain=grain, top=top
+        ),
+        lang,
+    )
+
+
+@router.get("/ads-elasticity", dependencies=VIEW)
+async def ads_elasticity(
+    session: SessionDep,
+    lang: LangDep,
+    start: date | None = None,
+    end: date | None = None,
+    sku: str = "ALL",
+    channel: str | None = None,
+    grain: Literal["auto", "day", "week", "month"] = "auto",
+    top: Annotated[int, Query(ge=5, le=100)] = ADS_TOP_PRODUCTS,
+) -> dict[str, Any]:
+    """Elasticidad de anuncios: resumen de campañas, respuesta de las ventas al gasto y curva de gasto con su utilidad,
+    por producto, canal o general. Sin fechas, todo el periodo con campañas."""
+    return _check(
+        await ads_report(
             session, start=start, end=end, sku=sku, channel=channel, grain=grain, top=top
         ),
         lang,

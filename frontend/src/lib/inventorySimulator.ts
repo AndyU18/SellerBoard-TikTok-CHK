@@ -1033,6 +1033,86 @@ export interface PriceSweepBody {
   prices: number[]
 }
 
+/** Elasticidad de anuncios (GET /ads-elasticity): resumen de campañas, respuesta de las ventas al gasto y curva de gasto. */
+export interface AdsMetrics {
+  spend: number
+  sales: number
+  units: number
+  impressions: number
+  clicks: number
+  campaigns: number
+  ctr: number | null
+  cpc: number | null
+  conversion: number | null
+  acos: number | null
+  roas: number | null
+  cost_per_unit: number | null
+}
+
+export interface AdsElasticity {
+  n: number
+  enough: boolean
+  beta: number
+  beta_raw: number | null
+  se: number | null
+  t: number | null
+  r2: number | null
+  ci: [number, number] | null
+  source: 'campaigns' | 'prior'
+  curvature: number
+  curvature_t: number | null
+  curvature_source: 'campaigns' | 'prior'
+  own_n?: number
+}
+
+export interface AdsCurvePoint {
+  factor: number
+  spend: number
+  units: number
+  sales: number
+  profit: number
+  acos: number | null
+  marginal: number | null
+}
+
+export interface AdsEconomics {
+  price: number
+  fee_rate: number
+  refund_rate: number
+  unit_cost: number
+  unit_margin: number
+  breakeven_acos: number
+  cogs_missing_share: number
+}
+
+export type AdsNote =
+  | 'unattributed_channel'
+  | 'campaigns_without_product'
+  | 'prior_elasticity'
+  | 'brand_elasticity'
+  | 'beta_not_saturating'
+  | 'no_margin'
+  | 'cost_missing'
+  | 'no_units_attributed'
+  | 'no_attribution'
+
+export interface AdsElasticityResponse {
+  range: { start: string; end: string; days: number; grain: 'day' | 'week' | 'month' }
+  scope: { sku: string; channel: string | null }
+  data: { first_day: string; last_day: string }
+  totals: AdsMetrics
+  channels: (AdsMetrics & { channel: string })[]
+  products: (AdsMetrics & { sku: string })[]
+  products_total: number
+  series: { start: string; spend: number; sales: number; units: number; acos: number | null }[]
+  elasticity: AdsElasticity | null
+  fit_scope: 'selection' | 'brand' | 'prior' | null
+  economics: AdsEconomics | null
+  curve: AdsCurvePoint[]
+  best: { factor: number; profit: number; at_edge: boolean; current_profit: number } | null
+  notes: AdsNote[]
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -1072,6 +1152,14 @@ export const inventorySimulator = {
     if (q.channel) p.set('channel', q.channel)
     if (q.top) p.set('top', String(q.top))
     return authFetch(`${BASE}/sales-history?${p}`).then((r) => parse<SalesHistoryResponse>(r))
+  },
+  adsElasticity: (q: { start?: string; end?: string; sku?: string; channel?: string | null; grain?: HistoryGrain; top?: number }) => {
+    const p = new URLSearchParams({ sku: q.sku ?? 'ALL', grain: q.grain ?? 'auto' })
+    if (q.start) p.set('start', q.start)
+    if (q.end) p.set('end', q.end)
+    if (q.channel) p.set('channel', q.channel)
+    if (q.top) p.set('top', String(q.top))
+    return authFetch(`${BASE}/ads-elasticity?${p}`).then((r) => parse<AdsElasticityResponse>(r))
   },
   comparePlans: (body: ComparePlansBody) =>
     authFetch(`${BASE}/compare-plans`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ComparePlansResponse>(r)),
