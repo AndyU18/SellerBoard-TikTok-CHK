@@ -9,13 +9,14 @@ import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
+import { SaveGoalScenario } from '@/components/inventory/SaveGoalScenario'
 import { Kpi, Label } from '@/components/inventory/SimulatorPlan'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { count, money } from '@/lib/format'
-import { inventorySimulator, type JointHeat, type JointObjective, type JointVersus, type OptimalPointResponse } from '@/lib/inventorySimulator'
+import { inventorySimulator, type JointHeat, type JointObjective, type JointVersus, type OptimalPointBody, type OptimalPointResponse } from '@/lib/inventorySimulator'
 import { useAsync } from '@/lib/useAsync'
 import { dl, t } from '@/i18n'
 
@@ -33,7 +34,7 @@ const day = (iso: string | null) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:0
 
 const objectiveName = (o: JointObjective) => (o === 'mean' ? t('Utilidad promedio') : o === 'p10' ? t('Escenario malo (10 %)') : t('Retorno sobre el capital'))
 
-export function InventoryJoint() {
+export function InventoryJoint({ onNavigate }: { onNavigate?: (page: string) => void }) {
   const [channel, setChannel] = useState<string | null>(null) // null = general (mezcla de canales)
   const [sku, setSku] = useState(ALL)
   const [units, setUnits] = useState('')
@@ -47,6 +48,7 @@ export function InventoryJoint() {
   const [minDeadline, setMinDeadline] = useState('')
   const [maxCapital, setMaxCapital] = useState('')
   const [run, setRun] = useState<{ data: OptimalPointResponse | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null })
+  const [ran, setRan] = useState<OptimalPointBody | null>(null) // lo que se mandó en la última corrida: lo que se guarda como escenario
 
   const defs = useAsync(() => inventorySimulator.defaults(sku, channel ?? undefined), [sku, channel])
   const skus = defs.data?.skus ?? []
@@ -56,6 +58,7 @@ export function InventoryJoint() {
     setChannel(c)
     setSku(ALL)
     setRun({ data: null, loading: false, error: null })
+    setRan(null)
   }
   const num = (s: string): number | undefined => {
     const v = s.trim() === '' ? NaN : Number(s)
@@ -70,8 +73,9 @@ export function InventoryJoint() {
     if ((loss !== undefined && loss > 100) || (dead !== undefined && dead > 100)) return setRun({ data: null, loading: false, error: t('Las probabilidades van de 0 a 100 %.') })
     const cap = num(maxCapital)
     setRun({ data: null, loading: true, error: null })
+    setRan(null)
     try {
-      const data = await inventorySimulator.optimalPoint({
+      const body: OptimalPointBody = {
         sku,
         channel: channel ?? undefined,
         units: Math.round(lot),
@@ -84,8 +88,10 @@ export function InventoryJoint() {
         max_p_loss: loss === undefined ? undefined : loss / 100,
         min_p_deadline: dead === undefined ? undefined : dead / 100,
         max_capital: cap && cap > 0 ? cap : undefined,
-      })
+      }
+      const data = await inventorySimulator.optimalPoint(body)
       setRun({ data, loading: false, error: null })
+      setRan(body)
     } catch (e) {
       setRun({ data: null, loading: false, error: e instanceof Error ? e.message : String(e) })
     }
@@ -189,6 +195,7 @@ export function InventoryJoint() {
           <CardContent className="text-muted-foreground py-12 text-center text-sm">{t('Ajusta el plan y pulsa Buscar el punto óptimo.')}</CardContent>
         </Card>
       )}
+      {run.data && <SaveGoalScenario tool="optimal" params={ran} onNavigate={onNavigate} />}
       {run.data && <Results d={run.data} />}
     </div>
   )

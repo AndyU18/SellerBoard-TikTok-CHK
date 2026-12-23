@@ -91,6 +91,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('100 casos extremos: tu plan probado contra escenarios límite de demanda, precio, anuncios, costos y retraso de entrega, para ver dónde se rompe.'), use: t('Elige la vista (general o un canal) y un producto, escribe el plan y pulsa Probar los casos; revisa cuántos casos rompen el plan, qué palanca pesa más y qué lote aguanta mejor.') }
     case 'inventoryBase':
       return { what: t('Simulador base: el estado de resultados de un período con el precio, el costo y el volumen cambiados a mano, con cada fórmula a la vista.'), use: t('Elige la vista (general o un canal), un período y un producto, escribe los cambios en % y pulsa Calcular; revisa la utilidad del escenario, el volumen que la mantiene y la tabla de precio por volumen.') }
+    case 'inventoryGoals':
+      return { what: t('Escenarios con metas: los planes guardados de Punto óptimo conjunto, Casos extremos y Simulador base, con sus cifras y las metas que debe cumplir cada uno.'), use: t('Filtra por herramienta, canal y producto; abre un escenario y pulsa Volver a evaluar para ver si sus metas se siguen cumpliendo con los datos de hoy, cambia las metas o marca de 2 a 6 de la misma herramienta y pulsa Comparar.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':

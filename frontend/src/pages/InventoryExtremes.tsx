@@ -8,13 +8,14 @@ import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
+import { SaveGoalScenario } from '@/components/inventory/SaveGoalScenario'
 import { Kpi, Label } from '@/components/inventory/SimulatorPlan'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { count, money } from '@/lib/format'
-import { inventorySimulator, type ExtremeBreakpoint, type ExtremeCase, type ExtremeCasesResponse } from '@/lib/inventorySimulator'
+import { inventorySimulator, type ExtremeBody, type ExtremeBreakpoint, type ExtremeCase, type ExtremeCasesResponse } from '@/lib/inventorySimulator'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -68,7 +69,7 @@ function caseName(c: ExtremeCase): string {
   }
 }
 
-export function InventoryExtremes() {
+export function InventoryExtremes({ onNavigate }: { onNavigate?: (page: string) => void }) {
   const [channel, setChannel] = useState<string | null>(null) // null = general (mezcla de canales)
   const [sku, setSku] = useState(ALL)
   const [units, setUnits] = useState('')
@@ -79,6 +80,7 @@ export function InventoryExtremes() {
   const [ads, setAds] = useState('')
   const [cases, setCases] = useState<number>(100)
   const [run, setRun] = useState<{ data: ExtremeCasesResponse | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null })
+  const [ran, setRan] = useState<ExtremeBody | null>(null) // lo que se mandó en la última corrida: lo que se guarda como escenario
 
   const defs = useAsync(() => inventorySimulator.defaults(sku, channel ?? undefined), [sku, channel])
   const skus = defs.data?.skus ?? []
@@ -88,6 +90,7 @@ export function InventoryExtremes() {
     setChannel(c)
     setSku(ALL)
     setRun({ data: null, loading: false, error: null })
+    setRan(null)
   }
   const num = (s: string): number | undefined => {
     const v = s.trim() === '' ? NaN : Number(s)
@@ -98,8 +101,9 @@ export function InventoryExtremes() {
     const lot = num(units) ?? cal?.units
     if (!lot || lot < 1) return setRun({ data: null, loading: false, error: t('El lote necesita al menos 1 unidad.') })
     setRun({ data: null, loading: true, error: null })
+    setRan(null)
     try {
-      const data = await inventorySimulator.extremeCases({
+      const body: ExtremeBody = {
         sku,
         channel: channel ?? undefined,
         units: Math.round(lot),
@@ -109,8 +113,10 @@ export function InventoryExtremes() {
         price: num(price),
         ads_budget: num(ads),
         cases,
-      })
+      }
+      const data = await inventorySimulator.extremeCases(body)
       setRun({ data, loading: false, error: null })
+      setRan(body)
     } catch (e) {
       setRun({ data: null, loading: false, error: e instanceof Error ? e.message : String(e) })
     }
@@ -202,6 +208,7 @@ export function InventoryExtremes() {
           <CardContent className="text-muted-foreground py-12 text-center text-sm">{t('Ajusta el plan y pulsa Probar los casos.')}</CardContent>
         </Card>
       )}
+      {run.data && <SaveGoalScenario tool="extremes" params={ran} onNavigate={onNavigate} />}
       {run.data && <Results d={run.data} />}
     </div>
   )

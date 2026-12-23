@@ -41,6 +41,12 @@ METRICS: tuple[tuple[str, bool | None], ...] = (
 )
 
 
+def _is_original():
+    """Los escenarios de este simulador no traen `tool` en su plan; los de las herramientas con metas sí (ver
+    inventory_simulator_goals.py) y no se mezclan aquí."""
+    return SimulatorScenario.body["tool"].as_string().is_(None)
+
+
 class ScenarioError(ValueError):
     """Un escenario que no se puede guardar o comparar. El mensaje es un código; el API lo traduce."""
 
@@ -124,7 +130,7 @@ async def save_scenario(
     taken = await session.scalar(
         select(func.count())
         .select_from(SimulatorScenario)
-        .where(SimulatorScenario.sku == sku)
+        .where(SimulatorScenario.sku == sku, _is_original())
     )
     if (taken or 0) >= MAX_PER_SKU:
         raise ScenarioError("limit")
@@ -147,6 +153,7 @@ async def list_scenarios(
     q = select(SimulatorScenario).order_by(
         SimulatorScenario.created_at.desc(), SimulatorScenario.id.desc()
     )
+    q = q.where(_is_original())
     if sku:
         q = q.where(SimulatorScenario.sku == sku)
     return list((await session.scalars(q.limit(200))).all())

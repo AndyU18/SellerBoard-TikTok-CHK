@@ -8,6 +8,7 @@ import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
 import { ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
+import { SaveGoalScenario } from '@/components/inventory/SaveGoalScenario'
 import { Kpi, Label } from '@/components/inventory/SimulatorPlan'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -43,7 +44,7 @@ const num = (s: string): number => {
   return s.trim() !== '' && Number.isFinite(v) ? v : 0
 }
 
-export function InventoryBase() {
+export function InventoryBase({ onNavigate }: { onNavigate?: (page: string) => void }) {
   const [channel, setChannel] = useState<string | null>(null) // null = general
   const [sku, setSku] = useState(ALL)
   const [form, setForm] = useState<Form>(EMPTY)
@@ -77,6 +78,17 @@ export function InventoryBase() {
     setApplied(f)
   }
   const d = res.data
+  // Lo que se guarda como escenario: la consulta aplicada (con el período vacío si es el último año, para que siga rodando).
+  const savedParams = {
+    start: applied.start || undefined,
+    end: applied.end || undefined,
+    sku,
+    channel: channel ?? undefined,
+    price: frac(applied.price),
+    volume: frac(applied.volume),
+    cost: frac(applied.cost),
+    elasticity: num(applied.elasticity),
+  }
 
   return (
     <div className="space-y-6">
@@ -183,6 +195,7 @@ export function InventoryBase() {
           </CardContent>
         </Card>
       )}
+      {d && !res.loading && <SaveGoalScenario tool="base" onNavigate={onNavigate} params={savedParams} />}
       {d && <Results d={d} />}
     </div>
   )

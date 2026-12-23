@@ -58,6 +58,7 @@ TRANSLATED_MODULES = (
     "inventory_simulator_export.py",
     "inventory_simulator_lab_export.py",
     "inventory_simulator_scenarios_api.py",
+    "inventory_simulator_goals_api.py",
     "season_forecast_export.py",
     "season_alerts.py",
 )

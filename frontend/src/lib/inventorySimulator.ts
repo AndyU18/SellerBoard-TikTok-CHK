@@ -1340,6 +1340,62 @@ export interface BaseSimulatorQuery {
   top?: number
 }
 
+// Escenarios con metas (backend: inventory_simulator_goals.py y _goals_api.py).
+export type GoalTool = 'optimal' | 'extremes' | 'base'
+export type GoalStatus = 'none' | 'met' | 'partial' | 'unmet'
+export interface GoalDef {
+  metric: string
+  target: number
+}
+export interface GoalEval extends GoalDef {
+  value: number | null
+  met: boolean
+  gap: number | null
+  near: boolean
+  unknown: boolean
+}
+export interface GoalScenario {
+  id: number
+  name: string
+  tool: GoalTool
+  sku: string
+  channel: string | null
+  metrics: Record<string, number | null>
+  goals: GoalDef[]
+  evaluation: GoalEval[]
+  status: GoalStatus
+  cutoff: string | null
+  created_by: string | null
+  created_at: string | null
+  params?: Record<string, unknown>
+}
+export interface GoalToolMeta {
+  goals: { metric: string; higher_is_better: boolean }[]
+  info: string[]
+}
+export interface GoalScenarioList {
+  scenarios: GoalScenario[]
+  limit: number
+  max_goals: number
+  tools: Record<GoalTool, GoalToolMeta>
+}
+export interface GoalRefresh {
+  scenario: GoalScenario
+  current: { metrics: Record<string, number | null>; evaluation: GoalEval[]; status: GoalStatus }
+  change: Record<string, number | null>
+}
+export interface GoalCompare {
+  tool: GoalTool
+  scenarios: GoalScenario[]
+  metrics: { key: string; values: (number | null)[]; best: number | null; info: boolean }[]
+}
+export interface GoalScenarioBody {
+  name: string
+  tool: GoalTool
+  params: object
+  goals: GoalDef[]
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -1387,6 +1443,22 @@ export const inventorySimulator = {
     if (q.channel) p.set('channel', q.channel)
     for (const k of ['price', 'volume', 'cost', 'elasticity', 'top'] as const) if (q[k] != null) p.set(k, String(q[k]))
     return authFetch(`${BASE}/base-simulator?${p}`).then((r) => parse<BaseSimulatorResponse>(r))
+  },
+  goalScenarios: {
+    list: (q: { tool?: GoalTool; sku?: string } = {}) => {
+      const p = new URLSearchParams()
+      if (q.tool) p.set('tool', q.tool)
+      if (q.sku) p.set('sku', q.sku)
+      return authFetch(`${BASE}/goal-scenarios?${p}`).then((r) => parse<GoalScenarioList>(r))
+    },
+    get: (id: number) => authFetch(`${BASE}/goal-scenarios/${id}`).then((r) => parse<GoalScenario>(r)),
+    compare: (ids: number[]) => authFetch(`${BASE}/goal-scenarios/compare?${ids.map((i) => `ids=${i}`).join('&')}`).then((r) => parse<GoalCompare>(r)),
+    refresh: (id: number) => authFetch(`${BASE}/goal-scenarios/${id}/refresh`, { method: 'POST' }).then((r) => parse<GoalRefresh>(r)),
+    save: (body: GoalScenarioBody) =>
+      authFetch(`${BASE}/goal-scenarios`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<GoalScenario>(r)),
+    setGoals: (id: number, goals: GoalDef[]) =>
+      authFetch(`${BASE}/goal-scenarios/${id}/goals`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ goals }) }).then((r) => parse<GoalScenario>(r)),
+    remove: (id: number) => authFetch(`${BASE}/goal-scenarios/${id}`, { method: 'DELETE' }).then((r) => parse<{ id: number; removed: boolean }>(r)),
   },
   adsElasticity: (q: { start?: string; end?: string; sku?: string; channel?: string | null; grain?: HistoryGrain; top?: number }) => {
     const p = new URLSearchParams({ sku: q.sku ?? 'ALL', grain: q.grain ?? 'auto' })

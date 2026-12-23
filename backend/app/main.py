@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.action_api import router as action_router
 from app.ads_api import router as ads_router
 from app.analytics_api import router as analytics_router
+from app.anomalies_api import router as anomalies_router
 from app.api import router
 from app.assistant_api import router as assistant_router
 from app.cancellations_api import router as cancellations_router
@@ -19,18 +20,18 @@ from app.chartdata_precios import router as chartdata_precios_router
 from app.chartdata_productos import router as chartdata_productos_router
 from app.chartdata_resumen import router as chartdata_resumen_router
 from app.config import settings
-from app.cost_risk_api import router as cost_risk_router
-from app.anomalies_api import router as anomalies_router
 from app.content_sales_api import router as content_sales_router
-from app.data_trust_api import router as data_trust_router
+from app.cost_risk_api import router as cost_risk_router
 from app.creator_profit_api import router as creator_profit_router
 from app.creator_return_api import router as creator_return_router
 from app.credential_audit_api import router as security_router
+from app.data_trust_api import router as data_trust_router
 from app.db import SessionLocal, init_db
 from app.distribution_api import router as distribution_router
 from app.export_api import router as export_router
 from app.insights_api import router as insights_router
 from app.inventory_simulator_api import router as inventory_simulator_router
+from app.inventory_simulator_goals_api import router as inventory_simulator_goals_router
 from app.inventory_simulator_scenarios_api import (
     router as inventory_simulator_scenarios_router,
 )
@@ -132,6 +133,7 @@ app.include_router(price_elasticity_router)
 app.include_router(creator_return_router)
 app.include_router(inventory_simulator_router)
 app.include_router(inventory_simulator_scenarios_router)
+app.include_router(inventory_simulator_goals_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)
 app.include_router(settlement_router)
