@@ -504,6 +504,11 @@ class DailyUnits:
             if product_id is not None:
                 self._by_product[product_id][day] = (units, sales)
 
+    @property
+    def total(self) -> dict[date, tuple[float, float]]:
+        """Unidades y ventas por día de toda la tienda."""
+        return self._total
+
     @classmethod
     async def load(cls, session: AsyncSession, start: date, end: date) -> DailyUnits:
         q = (

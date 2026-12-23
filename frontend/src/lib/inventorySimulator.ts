@@ -1396,6 +1396,66 @@ export interface GoalScenarioBody {
   goals: GoalDef[]
 }
 
+// Eventos desde promociones reales de TikTok (backend: inventory_simulator_promo_events.py).
+export type PromoVerdict = 'measured' | 'not_started' | 'open_ended' | 'too_short' | 'too_long' | 'no_history' | 'thin_base' | 'overlap'
+export interface PromoSuggestion {
+  name: string
+  /** Fechas reales si la promoción sigue vigente; null en una plantilla (la fecha la elige el usuario). */
+  start: string | null
+  end: string | null
+  /** Factor de demanda ya sin la temporada (1.4 = +40 %). */
+  lift: number
+  source: 'measured' | 'typical'
+  template: boolean
+  days: number
+  activity_id?: string
+}
+export interface PromoActivity {
+  activity_id: string
+  title: string
+  type: string
+  status: string
+  begin: string | null
+  end: string | null
+  days: number | null
+  products: number
+  scope: 'shop' | 'products'
+  verdict: PromoVerdict
+  raw_uplift: number | null
+  season_ratio: number | null
+  lift: number | null
+  season_adjusted: boolean
+  base_units: number | null
+  units_per_day_before: number | null
+  units_per_day_during: number | null
+  suggestion: PromoSuggestion | null
+}
+export interface PromoPool {
+  type: string
+  n: number
+  median: number
+  p25: number
+  p75: number
+  typical: boolean
+}
+export interface PromoFinding {
+  code: 'thin_history' | 'few_measured' | 'season_unadjusted' | 'overlap' | 'no_typical'
+  days?: number
+  n?: number
+  total?: number
+}
+export interface PromoEventsResponse {
+  available: boolean
+  today: string
+  history: { first_day: string | null; days: number }
+  summary: { activities: number; measured: number; by_verdict: Record<PromoVerdict, number> }
+  pools: PromoPool[]
+  limits: { baseline_days: number; min_base_units: number; min_base_days: number; min_days: number; max_days: number; min_pool: number; max_events: number }
+  activities: PromoActivity[]
+  suggestions: PromoSuggestion[]
+  findings: PromoFinding[]
+}
+
 // Calibración del pronóstico (backend: inventory_simulator_calibration.py).
 export type CalVerdict = 'helps' | 'hurts' | 'neutral' | 'too_few'
 export interface CalPoint {
@@ -1525,6 +1585,7 @@ export const inventorySimulator = {
     return authFetch(`${BASE}/base-simulator?${p}`).then((r) => parse<BaseSimulatorResponse>(r))
   },
   calibration: () => authFetch(`${BASE}/calibration`).then((r) => parse<CalibrationResponse>(r)),
+  promoEvents: () => authFetch(`${BASE}/promo-events`).then((r) => parse<PromoEventsResponse>(r)),
   goalScenarios: {
     list: (q: { tool?: GoalTool; sku?: string } = {}) => {
       const p = new URLSearchParams()

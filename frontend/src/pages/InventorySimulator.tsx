@@ -27,6 +27,7 @@ import {
 } from '@/lib/inventorySimulator'
 import { readRemembered, writeRemembered } from '@/lib/rememberedSimulator'
 import { eventsToBody, eventsToRows, type EventRow } from '@/lib/simEvents'
+import { clearQueuedEvents, peekQueuedEvents } from '@/lib/simEventsHandoff'
 import { useAsync } from '@/lib/useAsync'
 import { SimulatorBacktest } from '@/components/inventory/SimulatorBacktest'
 import { SimulatorChannelValidation } from '@/components/inventory/SimulatorChannelValidation'
@@ -279,7 +280,8 @@ function planToForm(plan: SimulateBody, f: Form): Form {
 export function InventorySimulator() {
   const [sku, setSku] = useState<string | null>(null)
   const [saved] = useState(readRemembered) // lo que se recuerda de la visita anterior (ver lib/rememberedSimulator.ts)
-  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...Object.fromEntries(Object.entries(saved.landed ?? {}).filter(([, v]) => v !== undefined)) }))
+  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...Object.fromEntries(Object.entries(saved.landed ?? {}).filter(([, v]) => v !== undefined)), events: peekQueuedEvents() })) // eventos elegidos en Eventos desde promociones
+  useEffect(() => clearQueuedEvents(), []) // ya se tomaron: no se repiten en la próxima visita
   const [sim, setSim] = useState<{ data: SimulationResponse | null; loading: boolean; error: string | null }>({ data: null, loading: false, error: null })
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)

@@ -95,6 +95,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Escenarios con metas: los planes guardados de Punto óptimo conjunto, Casos extremos y Simulador base, con sus cifras y las metas que debe cumplir cada uno.'), use: t('Filtra por herramienta, canal y producto; abre un escenario y pulsa Volver a evaluar para ver si sus metas se siguen cumpliendo con los datos de hoy, cambia las metas o marca de 2 a 6 de la misma herramienta y pulsa Comparar.') }
     case 'inventoryCalibration':
       return { what: t('Calibración del pronóstico: prueba si corregir el sesgo y ensanchar los rangos habría acertado más, y muestra la tasa de devolución por canal.'), use: t('Revisa el veredicto de cada canal y horizonte (solo conviene aplicar lo que ayuda), toca una fila para ver sus cortes y compara la devolución de Amazon, TikTok Shop y Walmart.') }
+    case 'inventoryPromoEvents':
+      return { what: t('Eventos desde promociones reales: mide el efecto de cada promoción de TikTok Shop y propone eventos para el simulador solo cuando la medición es creíble.'), use: t('Revisa por qué cada promoción se mide o no, elige una propuesta, ponle la fecha en que se repetiría y pulsa Llevar al simulador; luego abre el simulador y ahí estarán tus eventos.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':

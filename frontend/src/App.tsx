@@ -130,6 +130,7 @@ import { InventoryExtremes } from '@/pages/InventoryExtremes'
 import { InventoryBase } from '@/pages/InventoryBase'
 import { InventoryCalibration } from '@/pages/InventoryCalibration'
 import { InventoryGoals } from '@/pages/InventoryGoals'
+import { InventoryPromoEvents } from '@/pages/InventoryPromoEvents'
 import { InventoryHistory } from '@/pages/InventoryHistory'
 import { InventoryPeaks } from '@/pages/InventoryPeaks'
 import { InventoryPlans } from '@/pages/InventoryPlans'
@@ -193,6 +194,7 @@ type Page =
   | 'inventoryBase'
   | 'inventoryGoals'
   | 'inventoryCalibration'
+  | 'inventoryPromoEvents'
   | 'creatorReturn'
   | 'ads'
   | 'walmart'
@@ -280,6 +282,7 @@ const NAV: NavItem[] = [
   { group: t('Operación'), id: 'inventoryBase', label: t('Simulador base'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'inventoryGoals', label: t('Escenarios con metas'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'inventoryCalibration', label: t('Calibración del pronóstico'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
+  { group: t('Operación'), id: 'inventoryPromoEvents', label: t('Eventos desde promociones'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'logistics', label: t('Logística'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'carrierDelivery', label: t('Entrega por transportista'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'returns', label: t('Devoluciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
@@ -320,7 +323,7 @@ const NAV: NavItem[] = [
 const NAV_IDS = NAV.map((n) => n.id) as Page[]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds', 'inventoryWhatIf', 'inventoryPlans', 'inventoryPeaks', 'inventoryPricePoint', 'inventoryHistory', 'inventoryAds', 'inventoryJoint', 'inventoryExtremes', 'inventoryBase', 'inventoryGoals', 'inventoryCalibration']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds', 'inventoryWhatIf', 'inventoryPlans', 'inventoryPeaks', 'inventoryPricePoint', 'inventoryHistory', 'inventoryAds', 'inventoryJoint', 'inventoryExtremes', 'inventoryBase', 'inventoryGoals', 'inventoryCalibration', 'inventoryPromoEvents']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge({ compact = false }: { compact?: boolean }) {
@@ -499,6 +502,7 @@ export default function App() {
           {current === 'inventoryBase' && <InventoryBase onNavigate={navigate} />}
           {current === 'inventoryGoals' && <InventoryGoals onNavigate={navigate} />}
           {current === 'inventoryCalibration' && <InventoryCalibration />}
+          {current === 'inventoryPromoEvents' && <InventoryPromoEvents onNavigate={navigate} />}
           {current === 'creatorReturn' && <CreatorReturn />}
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}
