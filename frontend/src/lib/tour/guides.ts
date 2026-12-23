@@ -93,6 +93,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Simulador base: el estado de resultados de un período con el precio, el costo y el volumen cambiados a mano, con cada fórmula a la vista.'), use: t('Elige la vista (general o un canal), un período y un producto, escribe los cambios en % y pulsa Calcular; revisa la utilidad del escenario, el volumen que la mantiene y la tabla de precio por volumen.') }
     case 'inventoryGoals':
       return { what: t('Escenarios con metas: los planes guardados de Punto óptimo conjunto, Casos extremos y Simulador base, con sus cifras y las metas que debe cumplir cada uno.'), use: t('Filtra por herramienta, canal y producto; abre un escenario y pulsa Volver a evaluar para ver si sus metas se siguen cumpliendo con los datos de hoy, cambia las metas o marca de 2 a 6 de la misma herramienta y pulsa Comparar.') }
+    case 'inventoryCalibration':
+      return { what: t('Calibración del pronóstico: prueba si corregir el sesgo y ensanchar los rangos habría acertado más, y muestra la tasa de devolución por canal.'), use: t('Revisa el veredicto de cada canal y horizonte (solo conviene aplicar lo que ayuda), toca una fila para ver sus cortes y compara la devolución de Amazon, TikTok Shop y Walmart.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':

@@ -1396,6 +1396,86 @@ export interface GoalScenarioBody {
   goals: GoalDef[]
 }
 
+// Calibración del pronóstico (backend: inventory_simulator_calibration.py).
+export type CalVerdict = 'helps' | 'hurts' | 'neutral' | 'too_few'
+export interface CalPoint {
+  cutoff: string
+  real: number
+  predicted: number
+  corrected: number
+  factor: number
+  width: number
+  raw_lo: number
+  raw_hi: number
+  lo: number
+  hi: number
+  in_raw: boolean
+  in_calibrated: boolean
+}
+export interface CalError {
+  wape: number
+  bias: number
+}
+export interface CalChannel {
+  channel: string
+  horizon: number
+  n_records: number
+  n: number
+  raw: CalError | null
+  corrected: CalError | null
+  coverage: { raw: number; calibrated: number; nominal: number; width_ratio: number | null } | null
+  verdict_bias: CalVerdict
+  verdict_band: CalVerdict
+  now: { factor: number | null; width: number | null; apply_bias: boolean; apply_band: boolean }
+  shifted: boolean
+  points: CalPoint[]
+}
+export interface CalSeason {
+  year: number
+  n: number
+  sigma_used: number | null
+  sigma_suggested: number | null
+  coverage_80: number | null
+  coverage_80_suggested: number | null
+  bias: number | null
+  wape: number | null
+}
+export interface CalStep {
+  from: number
+  to: number
+  n: number
+  factor: number
+  raw: CalError
+  corrected: CalError
+  verdict: CalVerdict
+}
+export interface CalRefundChannel {
+  channel: string
+  sales: number
+  refunds: number
+  units: number
+  rate_year: number | null
+  rate_season: number | null
+  per_unit: number | null
+  estimated_share: number
+  source: 'real' | 'mixed' | 'estimated'
+  recommended: number | null
+  mix_sales: number
+  months: { month: string; sales: number; rate: number | null }[]
+}
+export interface CalFinding {
+  code: string
+  [key: string]: string | number | undefined
+}
+export interface CalibrationResponse {
+  today: string
+  season_from: string | null
+  channels: CalChannel[]
+  seasons: { seasons: CalSeason[]; steps: CalStep[] }
+  refunds: { channels: CalRefundChannel[]; blended: number | null; mix: number | null; findings: CalFinding[] }
+  findings: CalFinding[]
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -1444,6 +1524,7 @@ export const inventorySimulator = {
     for (const k of ['price', 'volume', 'cost', 'elasticity', 'top'] as const) if (q[k] != null) p.set(k, String(q[k]))
     return authFetch(`${BASE}/base-simulator?${p}`).then((r) => parse<BaseSimulatorResponse>(r))
   },
+  calibration: () => authFetch(`${BASE}/calibration`).then((r) => parse<CalibrationResponse>(r)),
   goalScenarios: {
     list: (q: { tool?: GoalTool; sku?: string } = {}) => {
       const p = new URLSearchParams()

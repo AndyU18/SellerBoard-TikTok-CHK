@@ -31,6 +31,9 @@ from app.distribution_api import router as distribution_router
 from app.export_api import router as export_router
 from app.insights_api import router as insights_router
 from app.inventory_simulator_api import router as inventory_simulator_router
+from app.inventory_simulator_calibration_api import (
+    router as inventory_simulator_calibration_router,
+)
 from app.inventory_simulator_goals_api import router as inventory_simulator_goals_router
 from app.inventory_simulator_scenarios_api import (
     router as inventory_simulator_scenarios_router,
@@ -134,6 +137,7 @@ app.include_router(creator_return_router)
 app.include_router(inventory_simulator_router)
 app.include_router(inventory_simulator_scenarios_router)
 app.include_router(inventory_simulator_goals_router)
+app.include_router(inventory_simulator_calibration_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)
 app.include_router(settlement_router)
