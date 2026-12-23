@@ -820,6 +820,73 @@ export interface PeaksResponse {
   series: { date: string; units: number; sales: number; price: number | null; price_index: number | null; peak: boolean }[]
 }
 
+/** Histórico de ventas por producto, día y canal (GET /sales-history; backend: inventory_simulator_history.py) */
+export type HistoryGrain = 'auto' | 'day' | 'week' | 'month'
+
+export interface HistoryTotals {
+  units: number
+  sales: number
+  refunds: number
+  profit: number
+  avg_price: number | null
+  refund_rate: number | null
+  margin: number | null
+  days: number
+}
+
+export interface HistoryPoint {
+  start: string
+  units: number
+  sales: number
+  profit: number
+  avg_price: number | null
+  days: number
+  /** Venta por canal (solo en la vista general). */
+  channels: Record<string, number>
+}
+
+export interface HistoryProduct extends HistoryTotals {
+  sku: string
+  share: number | null
+  change_units: number | null
+  best_day: string
+  best_day_units: number
+  first_day: string | null
+  last_day: string | null
+  channels: Record<string, number>
+}
+
+export interface HistoryChannel extends HistoryTotals {
+  channel: string
+  share: number | null
+  products: number
+  change_sales: number | null
+}
+
+export interface SalesHistoryResponse {
+  params: {
+    start: string
+    end: string
+    end_effective: string
+    first_day: string
+    last_day: string
+    sku: string
+    channel: string | null
+    channels: string[]
+    range_days: number
+    grain: Exclude<HistoryGrain, 'auto'>
+    top: number
+  }
+  totals: HistoryTotals
+  previous: (HistoryTotals & { start: string; end: string; partial: boolean }) | null
+  series: HistoryPoint[]
+  products: HistoryProduct[]
+  products_total: number
+  other: { count: number; units: number; sales: number } | null
+  channels: HistoryChannel[]
+  weekdays: { weekday: number; days: number; avg_units: number | null; sales: number }[]
+}
+
 /** Precio z y precio óptimo (GET /price-point y POST /price-sweep; backend: inventory_simulator_pricing.py) */
 export type PriceElasticitySource = 'own' | 'blend' | 'typical' | 'manual'
 
@@ -998,6 +1065,14 @@ export const inventorySimulator = {
   },
   priceSweep: (body: PriceSweepBody) =>
     authFetch(`${BASE}/price-sweep`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<PriceSweepResponse>(r)),
+  salesHistory: (q: { start?: string; end?: string; sku?: string; channel?: string | null; grain?: HistoryGrain; top?: number }) => {
+    const p = new URLSearchParams({ sku: q.sku ?? 'ALL', grain: q.grain ?? 'auto' })
+    if (q.start) p.set('start', q.start)
+    if (q.end) p.set('end', q.end)
+    if (q.channel) p.set('channel', q.channel)
+    if (q.top) p.set('top', String(q.top))
+    return authFetch(`${BASE}/sales-history?${p}`).then((r) => parse<SalesHistoryResponse>(r))
+  },
   comparePlans: (body: ComparePlansBody) =>
     authFetch(`${BASE}/compare-plans`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }).then((r) => parse<ComparePlansResponse>(r)),
   whatif: (q: { start: string; end: string; sku?: string; channel?: string | null }) =>

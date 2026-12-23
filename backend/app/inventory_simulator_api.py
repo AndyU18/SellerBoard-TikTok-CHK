@@ -29,6 +29,7 @@ from app.inventory_simulator_events import (
     NAME_MAX,
 )
 from app.inventory_simulator_export import simulation_xlsx
+from app.inventory_simulator_history import TOP_PRODUCTS, history_report
 from app.inventory_simulator_lab import (
     STRESS_CASES,
     optimize_for,
@@ -432,6 +433,27 @@ async def whatif(
         )
     return _check(
         await whatif_report(session, start=start, end=end, sku=sku, channel=channel),
+        lang,
+    )
+
+
+@router.get("/sales-history", dependencies=VIEW)
+async def sales_history(
+    session: SessionDep,
+    lang: LangDep,
+    start: date | None = None,
+    end: date | None = None,
+    sku: str = "ALL",
+    channel: str | None = None,
+    grain: Literal["auto", "day", "week", "month"] = "auto",
+    top: Annotated[int, Query(ge=5, le=100)] = TOP_PRODUCTS,
+) -> dict[str, Any]:
+    """Histórico de ventas por día, semana o mes, por producto y por canal, contra el rango anterior de la misma duración.
+    Sin fechas, el último año de historia."""
+    return _check(
+        await history_report(
+            session, start=start, end=end, sku=sku, channel=channel, grain=grain, top=top
+        ),
         lang,
     )
 
