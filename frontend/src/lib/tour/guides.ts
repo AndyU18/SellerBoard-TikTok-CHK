@@ -89,6 +89,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Punto óptimo conjunto: la mejor combinación de precio, gasto en anuncios y tamaño del lote a la vez.'), use: t('Elige la vista (general o un canal) y un producto, fija el criterio y los límites de riesgo y pulsa Buscar el punto óptimo; revisa si el mejor punto queda en el borde de lo probado y compara las alternativas.') }
     case 'inventoryExtremes':
       return { what: t('100 casos extremos: tu plan probado contra escenarios límite de demanda, precio, anuncios, costos y retraso de entrega, para ver dónde se rompe.'), use: t('Elige la vista (general o un canal) y un producto, escribe el plan y pulsa Probar los casos; revisa cuántos casos rompen el plan, qué palanca pesa más y qué lote aguanta mejor.') }
+    case 'inventoryBase':
+      return { what: t('Simulador base: el estado de resultados de un período con el precio, el costo y el volumen cambiados a mano, con cada fórmula a la vista.'), use: t('Elige la vista (general o un canal), un período y un producto, escribe los cambios en % y pulsa Calcular; revisa la utilidad del escenario, el volumen que la mantiene y la tabla de precio por volumen.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':

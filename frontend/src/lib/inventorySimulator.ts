@@ -1282,6 +1282,64 @@ export interface ExtremeCasesResponse {
   channel: string | null
 }
 
+/** Estado de resultados de un grupo (un rango, un producto o un canal) en el simulador base. */
+export interface BaseLine {
+  units: number
+  sales: number
+  refunds: number
+  fees: number
+  cogs: number
+  profit: number
+  price: number | null
+  unit_cost: number | null
+  margin: number | null
+}
+export interface BaseGroup {
+  sku?: string
+  channel?: string
+  base: BaseLine
+  scenario: BaseLine
+  delta_profit: number
+  share: number | null
+}
+export interface BaseGridCell {
+  price: number
+  volume: number
+  profit: number
+  delta: number
+}
+export interface BaseSimulatorResponse {
+  start: string
+  end: string
+  days: number
+  last_day: string
+  sku: string
+  channel: string | null
+  inputs: { price: number; volume: number; cost: number; elasticity: number; volume_effective: number }
+  base: BaseLine
+  scenario: BaseLine
+  delta: Record<string, number | null>
+  breakeven_volume: number | null
+  no_cost_share: number | null
+  products: BaseGroup[]
+  products_rest: number
+  channels: BaseGroup[]
+  grid: BaseGridCell[]
+  price_grid: number[]
+  volume_grid: number[]
+}
+export interface BaseSimulatorQuery {
+  start?: string
+  end?: string
+  sku?: string
+  channel?: string | null
+  price?: number
+  volume?: number
+  cost?: number
+  elasticity?: number
+  top?: number
+}
+
 const BASE = '/api/inventory-simulator'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -1321,6 +1379,14 @@ export const inventorySimulator = {
     if (q.channel) p.set('channel', q.channel)
     if (q.top) p.set('top', String(q.top))
     return authFetch(`${BASE}/sales-history?${p}`).then((r) => parse<SalesHistoryResponse>(r))
+  },
+  baseSimulator: (q: BaseSimulatorQuery) => {
+    const p = new URLSearchParams({ sku: q.sku ?? 'ALL' })
+    if (q.start) p.set('start', q.start)
+    if (q.end) p.set('end', q.end)
+    if (q.channel) p.set('channel', q.channel)
+    for (const k of ['price', 'volume', 'cost', 'elasticity', 'top'] as const) if (q[k] != null) p.set(k, String(q[k]))
+    return authFetch(`${BASE}/base-simulator?${p}`).then((r) => parse<BaseSimulatorResponse>(r))
   },
   adsElasticity: (q: { start?: string; end?: string; sku?: string; channel?: string | null; grain?: HistoryGrain; top?: number }) => {
     const p = new URLSearchParams({ sku: q.sku ?? 'ALL', grain: q.grain ?? 'auto' })

@@ -129,6 +129,7 @@ import { InventoryWhatIf } from '@/pages/InventoryWhatIf'
 import { InventoryAds } from '@/pages/InventoryAds'
 import { InventoryJoint } from '@/pages/InventoryJoint'
 import { InventoryExtremes } from '@/pages/InventoryExtremes'
+import { InventoryBase } from '@/pages/InventoryBase'
 import { InventoryHistory } from '@/pages/InventoryHistory'
 import { InventoryPeaks } from '@/pages/InventoryPeaks'
 import { InventoryPlans } from '@/pages/InventoryPlans'
@@ -189,6 +190,7 @@ type Page =
   | 'inventoryAds'
   | 'inventoryJoint'
   | 'inventoryExtremes'
+  | 'inventoryBase'
   | 'creatorReturn'
   | 'ads'
   | 'walmart'
@@ -273,6 +275,7 @@ const NAV: NavItem[] = [
   { group: t('Operación'), id: 'inventoryAds', label: t('Elasticidad de anuncios'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'inventoryJoint', label: t('Punto óptimo conjunto'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'inventoryExtremes', label: t('100 casos extremos'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
+  { group: t('Operación'), id: 'inventoryBase', label: t('Simulador base'), icon: <ClipboardList className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'logistics', label: t('Logística'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'carrierDelivery', label: t('Entrega por transportista'), icon: <Truck className={icon} />, permission: 'profit.view' },
   { group: t('Operación'), id: 'returns', label: t('Devoluciones'), icon: <Undo2 className={icon} />, permission: 'profit.view' },
@@ -313,7 +316,7 @@ const NAV: NavItem[] = [
 const NAV_IDS = NAV.map((n) => n.id) as Page[]
 
 /** Pantallas sin franja de indicadores (administración o sin relación con ventas). */
-const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds', 'inventoryWhatIf', 'inventoryPlans', 'inventoryPeaks', 'inventoryPricePoint', 'inventoryHistory', 'inventoryAds', 'inventoryJoint', 'inventoryExtremes']
+const NO_KPI_PAGES: Page[] = ['users', 'notifications', 'assistant', 'skus', 'export', 'tiktokReport', 'quality', 'anomalies', 'dataTrust', 'actionOutcomes', 'tiktokAds', 'inventoryWhatIf', 'inventoryPlans', 'inventoryPeaks', 'inventoryPricePoint', 'inventoryHistory', 'inventoryAds', 'inventoryJoint', 'inventoryExtremes', 'inventoryBase']
 
 /** Cuántas alertas críticas (o, si no hay, de atención) hay; se comparte la petición con la pantalla. */
 function AlertBadge() {
@@ -545,6 +548,7 @@ export default function App() {
           {current === 'inventoryAds' && <InventoryAds />}
           {current === 'inventoryJoint' && <InventoryJoint />}
           {current === 'inventoryExtremes' && <InventoryExtremes />}
+          {current === 'inventoryBase' && <InventoryBase />}
           {current === 'creatorReturn' && <CreatorReturn />}
           {current === 'dayparting' && <Dayparting />}
           {current === 'cashflow' && <Cashflow />}

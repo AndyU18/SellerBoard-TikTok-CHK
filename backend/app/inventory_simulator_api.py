@@ -20,6 +20,13 @@ from app.inventory_simulator import (
 from app.inventory_simulator_ads import TOP_PRODUCTS as ADS_TOP_PRODUCTS
 from app.inventory_simulator_ads import ads_report
 from app.inventory_simulator_backtest import BACKTEST_SIMS, backtest_report
+from app.inventory_simulator_base import (
+    COST_MIN,
+    PRICE_MIN,
+    VOLUME_MIN,
+    base_report,
+)
+from app.inventory_simulator_base import TOP_PRODUCTS as BASE_TOP_PRODUCTS
 from app.inventory_simulator_budget import MAX_SKUS, budget_for
 from app.inventory_simulator_cannibalization import cannibalization_report
 from app.inventory_simulator_channels import defaults_for, report_for
@@ -492,6 +499,39 @@ async def sales_history(
     return _check(
         await history_report(
             session, start=start, end=end, sku=sku, channel=channel, grain=grain, top=top
+        ),
+        lang,
+    )
+
+
+@router.get("/base-simulator", dependencies=VIEW)
+async def base_simulator(
+    session: SessionDep,
+    lang: LangDep,
+    start: date | None = None,
+    end: date | None = None,
+    sku: str = "ALL",
+    channel: str | None = None,
+    price: Annotated[float, Query(ge=PRICE_MIN, le=3)] = 0.0,
+    volume: Annotated[float, Query(ge=VOLUME_MIN, le=10)] = 0.0,
+    cost: Annotated[float, Query(ge=COST_MIN, le=5)] = 0.0,
+    elasticity: Annotated[float, Query(ge=-5, le=1)] = 0.0,
+    top: Annotated[int, Query(ge=5, le=100)] = BASE_TOP_PRODUCTS,
+) -> dict[str, Any]:
+    """Simulador base: el estado de resultados de un rango con el precio, el costo por unidad y el volumen cambiados a mano
+    (fracciones: 0.1 = +10 %), por producto, canal o general. Sin fechas, el último año de historia."""
+    return _check(
+        await base_report(
+            session,
+            start=start,
+            end=end,
+            sku=sku,
+            channel=channel,
+            price=price,
+            volume=volume,
+            cost=cost,
+            elasticity=elasticity,
+            top=top,
         ),
         lang,
     )
