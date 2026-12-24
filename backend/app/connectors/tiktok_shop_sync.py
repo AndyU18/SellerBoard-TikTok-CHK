@@ -42,7 +42,7 @@ from app.ops_data import (
     upsert_traffic,
     upsert_video_performance,
 )
-from app.settlement_fees import build_settlement_fees, upsert_settlement_fees
+from app.settlement_fees import build_settlement_fees, smart_promotion_amounts, upsert_settlement_fees
 from app.settlements import upsert_settlements
 
 CHANNEL = "tiktok_shop"
@@ -277,8 +277,9 @@ def fetch_window(
     window = {o["id"] for o in w.orders}
     w.statements = list(client.iter_statements(start, min(end + statements_tail, datetime.now(UTC))))
     for statement in w.statements:
+        smart = {str(b.get("id")): smart_promotion_amounts(b) for b in client.iter_statement_fee_breakdown(statement["id"])}
         for tx in client.iter_statement_transactions(statement["id"]):
-            w.fee_transactions.append({**tx, "statement_id": statement["id"]})
+            w.fee_transactions.append({**tx, **smart.get(str(tx.get("id")), {}), "statement_id": statement["id"]})
             if tx.get("order_id") in window:
                 w.transactions.append(tx)
     return w

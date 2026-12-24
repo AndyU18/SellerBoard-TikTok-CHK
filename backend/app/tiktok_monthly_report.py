@@ -1221,9 +1221,9 @@ UNIT_ECONOMICS = f"""with lines as (
         coalesce(sum(gross_sales-promo) filter (where sel) / nullif(sum(gross_sales-promo),0), 1) w
       from lines group by 1 having bool_or(sel)),
     f as (select external_order_id,
-        -sum(amount) filter (where concept in ('referral_fee','other_fees')) tiktok_fees,
+        -sum(amount) filter (where concept in ('referral_fee','other_fees','smart_promotion_fee','smart_promotion_campaign_fee')) tiktok_fees,
         -sum(amount) filter (where concept='referral_fee') referral_fee,
-        -sum(amount) filter (where concept='other_fees') other_fees,
+        -sum(amount) filter (where concept in ('other_fees','smart_promotion_fee','smart_promotion_campaign_fee')) other_fees,
         -sum(amount) filter (where concept='affiliate_commission') aff_comm,
         -sum(amount) filter (where concept='affiliate_ads_commission') aff_ads_comm,
         -sum(amount) filter (where concept='shipping') tts_shipping,

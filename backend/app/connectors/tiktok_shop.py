@@ -315,6 +315,17 @@ class TikTokShopClient:
             },
         )
 
+    def iter_statement_fee_breakdown(
+        self, statement_id: str
+    ) -> Iterator[dict[str, Any]]:
+        """Desglose fino de comisiones (versión 202501): incluye Smart Promotion, que la 202309 no separa."""
+        yield from self._paginate(
+            "GET",
+            f"/finance/202501/statements/{statement_id}/statement_transactions",
+            "statement_transactions",
+            {"page_size": 100, "sort_field": "order_create_time"},
+        )
+
     def iter_statement_transactions(
         self, statement_id: str
     ) -> Iterator[dict[str, Any]]:

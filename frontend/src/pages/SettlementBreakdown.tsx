@@ -250,7 +250,7 @@ export function SettlementBreakdown() {
       </ChartCard>
 
       <Hint>
-        {t('Los montos son los de las transacciones de cada liquidación de TikTok (ingresos positivos, costos negativos). El % de la venta usa la venta bruta. «Promoción y campañas» agrupa las comisiones que la API de TikTok no desglosa en esta versión (Smart Promotion y cuotas de campaña). El impuesto de venta y el descuento de plataforma son informativos: no cambian el depósito.')}
+        {t('Los montos son los de las transacciones de cada liquidación de TikTok (ingresos positivos, costos negativos). El % de la venta usa la venta bruta. Smart Promotion y su cuota de campaña se muestran aparte; «Promoción y campañas» agrupa las demás comisiones que la API de TikTok no desglosa. El impuesto de venta y el descuento de plataforma son informativos: no cambian el depósito.')}
       </Hint>
     </div>
   )

@@ -89,6 +89,19 @@ def test_transaction_concepts_split_known_fees_and_residual():
     assert "transaction_fee" not in c  # los ceros se omiten
 
 
+def test_smart_promotion_is_split_out_of_other_fees():
+    from app.settlement_fees import smart_promotion_amounts
+
+    breakdown = {"fee_tax_breakdown": {"fee": {"smart_promotion_fee_amount": "-3.5", "campaign_period_fee_sp_amount": "-2", "referral_fee_amount": "-6"}}}
+    assert smart_promotion_amounts(breakdown) == {"smart_promotion_fee": -3.5, "smart_promotion_campaign_fee": -2.0}
+    assert smart_promotion_amounts({}) == {"smart_promotion_fee": 0.0, "smart_promotion_campaign_fee": 0.0}  # sin desglose: todo sigue en otras
+    tx = {**TXS[2], **smart_promotion_amounts(breakdown)}  # other = -4 en total
+    c = transaction_concepts(tx)
+    assert c["smart_promotion_fee"] == -3.5 and c["smart_promotion_campaign_fee"] == -2.0
+    assert c["other_fees"] == 1.5  # el residual absorbe la diferencia con el fee_amount del ejemplo, sin perder el total
+    assert round(c["smart_promotion_fee"] + c["smart_promotion_campaign_fee"] + c["other_fees"], 2) == -4
+
+
 @pytest.mark.asyncio
 async def test_upsert_is_idempotent(maker):
     async with maker() as s:

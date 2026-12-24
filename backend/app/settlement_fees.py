@@ -28,7 +28,9 @@ CONCEPTS: dict[str, tuple[str, str]] = {
     "affiliate_ads_commission": ("Comisión de afiliado (anuncios)", "fee"),
     "affiliate_partner_commission": ("Comisión de socio afiliado", "fee"),
     "refund_admin_fee": ("Cargo administrativo de reembolso", "fee"),
-    # Hallazgo: aquí cae lo que la API 202309 no desglosa (Smart Promotion, campañas: ver 202501).
+    # Smart Promotion: la API 202309 no lo separa; se toma del desglose 202501 (ver `smart_promotion_amounts`).
+    "smart_promotion_fee": ("Smart Promotion", "fee"),
+    "smart_promotion_campaign_fee": ("Smart Promotion (cuota de campaña)", "fee"),
     "other_fees": ("Promoción y campañas (otras comisiones)", "fee"),
     "shipping": ("Envío", "shipping"),
     "adjustment": ("Ajustes", "adjustment"),
@@ -61,7 +63,17 @@ _KNOWN_FEES = (
     "affiliate_ads_commission",
     "affiliate_partner_commission",
     "refund_admin_fee",
+    "smart_promotion_fee",
+    "smart_promotion_campaign_fee",
 )
+# Campos del desglose 202501 (fee_tax_breakdown.fee) que son Smart Promotion; el "SP" de la cuota de campaña es Smart Promotion.
+SMART_FIELDS = {"smart_promotion_fee": "smart_promotion_fee_amount", "smart_promotion_campaign_fee": "campaign_period_fee_sp_amount"}
+
+
+def smart_promotion_amounts(breakdown: dict[str, Any]) -> dict[str, float]:
+    """Montos de Smart Promotion de una transacción del desglose 202501 (negativos, como los demás costos)."""
+    fee = ((breakdown.get("fee_tax_breakdown") or {}).get("fee")) or {}
+    return {code: _f(fee.get(field)) for code, field in SMART_FIELDS.items()}
 
 
 def _f(value: Any) -> float:
@@ -74,6 +86,7 @@ def _f(value: Any) -> float:
 def transaction_concepts(tx: dict[str, Any]) -> dict[str, float]:
     """Monto firmado por concepto de una transacción (omite los ceros)."""
     out = {code: sum(_f(tx.get(k)) for k in keys) for code, keys in _SIMPLE.items()}
+    out.update({code: _f(tx.get(code)) for code in SMART_FIELDS})  # `fetch_window` los une desde el desglose 202501
     # fee_amount es el total de comisiones: lo que no cae en un concepto conocido va a "otras".
     out["other_fees"] = _f(tx.get("fee_amount")) - sum(out[c] for c in _KNOWN_FEES)
     return {code: round(v, 4) for code, v in out.items() if abs(v) >= 0.005}

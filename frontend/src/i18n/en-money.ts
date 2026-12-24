@@ -320,8 +320,8 @@ const money: Record<string, string> = {
   'Variación contra el período anterior de la misma duración: en rojo si el costo crece.': 'Change versus the previous period of the same length: red if the cost grows.',
   Concepto: 'Line item',
   'Período anterior': 'Previous period',
-  'Los montos son los de las transacciones de cada liquidación de TikTok (ingresos positivos, costos negativos). El % de la venta usa la venta bruta. «Promoción y campañas» agrupa las comisiones que la API de TikTok no desglosa en esta versión (Smart Promotion y cuotas de campaña). El impuesto de venta y el descuento de plataforma son informativos: no cambian el depósito.':
-    'Amounts are those of each TikTok settlement’s transactions (revenue positive, costs negative). The % of sales uses gross sales. “Promotion and campaigns” groups the fees the TikTok API does not itemize in this version (Smart Promotion and campaign fees). Sales tax and the platform discount are informational: they do not change the deposit.',
+  'Los montos son los de las transacciones de cada liquidación de TikTok (ingresos positivos, costos negativos). El % de la venta usa la venta bruta. Smart Promotion y su cuota de campaña se muestran aparte; «Promoción y campañas» agrupa las demás comisiones que la API de TikTok no desglosa. El impuesto de venta y el descuento de plataforma son informativos: no cambian el depósito.':
+    'Amounts are those of each TikTok settlement’s transactions (revenue positive, costs negative). The % of sales uses gross sales. Smart Promotion and its campaign fee are shown separately; “Promotion and campaigns” groups the other fees the TikTok API does not itemize. Sales tax and the platform discount are informational: they do not change the deposit.',
 
   // ---- Pagos de TikTok y Walmart
   Cuadra: 'Balances',

@@ -14,6 +14,8 @@ const backend: Record<string, string> = {
   'Comisión de afiliado (anuncios)': 'Affiliate commission (ads)',
   'Comisión de socio afiliado': 'Affiliate partner commission',
   'Cargo administrativo de reembolso': 'Refund administration fee',
+  'Smart Promotion (cuota de campaña)': 'Smart Promotion (campaign fee)',
+  'Smart Promotion': 'Smart Promotion',
   'Promoción y campañas (otras comisiones)': 'Promotions and campaigns (other fees)',
   Envío: 'Shipping',
   Ajustes: 'Adjustments',
