@@ -1164,7 +1164,6 @@ const inventorySimulator: Record<string, string> = {
   'Comisiones extra': 'Extra fees',
   'Productos con quiebre': 'Products with stockouts',
   'hasta {{n}} días sin stock en uno': 'up to {{n}} days without stock in one',
-  'Real contra stock ilimitado, día a día': 'Actual vs unlimited stock, day by day',
   'Barras azules: unidades que sí se vendieron. Barras rojas: unidades que se perdieron por quiebre. Línea: demanda sin quiebres.': 'Blue bars: units that were sold. Red bars: units lost to stockouts. Line: demand without stockouts.',
   'Perdidas por quiebre': 'Lost to stockouts',
   'Por producto': 'By product',
@@ -1836,6 +1835,7 @@ const inventorySimulator: Record<string, string> = {
   'Ventas y comisión en el tiempo — {{description}}': 'Sales and fee over time — {{description}}',
   'Comisión real vs estimada en el tiempo — {{description}}': 'Actual vs estimated fee over time — {{description}}',
   'Ventas netas, ganancia y margen en el tiempo': 'Net sales, profit and margin over time',
+  'Real contra stock ilimitado en el tiempo': 'Actual vs unlimited stock over time',
 }
 
 export default inventorySimulator

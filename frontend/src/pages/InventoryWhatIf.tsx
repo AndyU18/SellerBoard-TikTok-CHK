@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Loader2, Play } from 'lucide-react'
 import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { Kpi, Label } from '@/components/inventory/SimulatorPlan'
@@ -14,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { count, money } from '@/lib/format'
 import { inventorySimulator, type WhatIfResponse } from '@/lib/inventorySimulator'
+import type { AggregateSpec } from '@/lib/timeSeries'
 import { dl, t } from '@/i18n'
 
 const CHANNELS = ['amazon', 'tiktok_shop', 'walmart'] as const
@@ -22,6 +24,8 @@ const pct0 = (v: number | null | undefined) => (v == null ? '—' : `${(v * 100)
 const pct1 = (v: number | null | undefined) => (v == null ? '—' : `${(v * 100).toFixed(1)} %`)
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric', year: 'numeric' })
 const shortDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric' })
+type WhatIfDay = { date: string; real: number; lost: number; unlimited: number }
+const WHATIF_SPEC: AggregateSpec<WhatIfDay> = { dateKey: 'date', sum: ['real', 'lost', 'unlimited'] }
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 
@@ -67,10 +71,12 @@ export function InventoryWhatIf() {
 
   const d = run.data
   const s = d?.summary
-  const chart = useMemo(
-    () => (d ? d.series.map((p) => ({ label: shortDay(p.date), real: Math.round(p.units), lost: Number(p.lost_units.toFixed(1)), unlimited: Math.round(p.units + p.lost_units) })) : []),
+  const dayRows = useMemo<WhatIfDay[]>(
+    () => (d ? d.series.map((p) => ({ date: p.date, real: p.units, lost: p.lost_units, unlimited: p.units + p.lost_units })) : []),
     [d],
   )
+  const timeline = usePeriodSeries(dayRows, WHATIF_SPEC)
+  const chart = timeline.data
 
   return (
     <div className="space-y-6">
@@ -164,9 +170,10 @@ export function InventoryWhatIf() {
           </div>
 
           <ChartCard
-            title={t('Real contra stock ilimitado, día a día')}
+            title={t('Real contra stock ilimitado en el tiempo')}
             subtitle={t('Barras azules: unidades que sí se vendieron. Barras rojas: unidades que se perdieron por quiebre. Línea: demanda sin quiebres.')}
             filename="stock-ilimitado"
+            actions={timeline.controls}
             csv={d.series.map((p) => ({
               fecha: p.date,
               en_temporada: p.in_season ? 1 : 0,
@@ -180,7 +187,9 @@ export function InventoryWhatIf() {
           >
             <ComboChart
               data={chart}
-              xKey="label"
+              xKey="date"
+              xFormat={timeline.xFormat}
+              titleFormat={timeline.titleFormat}
               height={300}
               leftFormat={(v) => count(v)}
               series={[
