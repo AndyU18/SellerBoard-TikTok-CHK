@@ -1815,6 +1815,14 @@ const inventorySimulator: Record<string, string> = {
   'semanal': 'weekly',
   'trimestral': 'quarterly',
   'anual': 'yearly',
+  'Entradas y salidas en el tiempo': 'Inflows and outflows over time',
+  'Por fecha de pago. Entradas = ventas liquidadas; salidas = comisiones, envío y ajustes negativos; línea = neto depositado. Clic en un período para filtrar la tabla.': 'By payout date. Inflows = settled sales; outflows = fees, shipping and negative adjustments; line = net deposited. Click a period to filter the table.',
+  'Cobrado y por cobrar en el tiempo': 'Collected and to collect over time',
+  'Barras = ventas, línea = compradores (TikTok no entrega espectadores). Clic para ver las transmisiones.': 'Bars = sales, line = buyers (TikTok does not provide viewers). Click to see the streams.',
+  'Transmisiones: {{v}}': 'Streams: {{v}}',
+  'Pagos y retención en el tiempo — {{description}}': 'Payments and holdback over time — {{description}}',
+  'Barras: pagado y retenido, según la fecha en que TikTok creó el pago.': 'Bars: paid and held back, by the date TikTok created the payment.',
+  'Retiros en el tiempo — {{description}}': 'Withdrawals over time — {{description}}',
 }
 
 export default inventorySimulator

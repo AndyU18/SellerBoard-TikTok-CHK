@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { Callout, ErrorAlert, Hint, Kpi, Pill, PILL } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
 import { Card, CardContent } from '@/components/ui/card'
@@ -9,18 +10,23 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, money } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
-import { type PaymentRow, type ReconcileState, paymentsByMonth, reconcileGaps, reconcileState, tiktokMoney } from '@/lib/tiktokMoney'
+import { type AggregateSpec } from '@/lib/timeSeries'
+import { type PaymentRow, type ReconcileState, isPaid, reconcileGaps, reconcileState, tiktokMoney } from '@/lib/tiktokMoney'
 import { useAsync } from '@/lib/useAsync'
 
 import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead } from '../walmart/walmartUi'
 import type { SortState } from '../walmart/walmartSort'
-import { maskedAccount, monthLabel, NUM_CELL, shortDate, statusLabel } from './tiktokMoneyFormat'
+import { maskedAccount, NUM_CELL, shortDate, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
 import { t } from '@/i18n'
 
 const NO_PAYMENTS = t('No hay pagos de TikTok Shop en este período.')
 /** Cuántos pagos recientes se dibujan en las barras de cuadre (más no se leen). */
 const RECONCILE_BARS_MAX = 18
+
+/** Un día de pagos: pagado (solo estado PAID) y retenido, según el día en que TikTok creó el pago. */
+type PayDay = { day: string; paid: number; reserve: number }
+const PAY_SPEC: AggregateSpec<PayDay> = { dateKey: 'day', sum: ['paid', 'reserve'] }
 
 type SortKey = 'created_at' | 'amount' | 'reserve_amount' | 'exchange_rate' | 'status' | 'difference'
 const TEXT_KEYS: readonly SortKey[] = ['status']
@@ -137,7 +143,20 @@ export function TikTokPayments() {
   const [sort, setSort] = useState<SortState<SortKey>>({ key: 'created_at', dir: -1 })
 
   const all = useMemo(() => data?.payments ?? [], [data])
-  const months = useMemo(() => paymentsByMonth(all).map((m) => ({ ...m, label: monthLabel(m.month) })), [all])
+  const payDays = useMemo<PayDay[]>(() => {
+    const by = new Map<string, PayDay>()
+    for (const r of all) {
+      const day = r.created_at?.slice(0, 10)
+      if (!day) continue
+      const cur = by.get(day) ?? { day, paid: 0, reserve: 0 }
+      if (isPaid(r.status)) cur.paid += r.amount
+      cur.reserve += r.reserve_amount
+      by.set(day, cur)
+    }
+    return [...by.values()]
+  }, [all])
+  const timeline = usePeriodSeries(payDays, PAY_SPEC)
+  const months = timeline.data
   const reconcileBars = useMemo(() => reconcileChartData(all), [all])
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -174,17 +193,20 @@ export function TikTokPayments() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={t('Pagos y retención por mes — {{description}}', { description })}
-          subtitle={t('Barras: pagado y retenido, según el mes en que TikTok creó el pago.')}
-          filename="tiktok-pagos-mensuales"
-          csv={months.map((m) => ({ Mes: m.month, Pagado: m.paid, Retenido: m.reserve }))}
+          title={t('Pagos y retención en el tiempo — {{description}}', { description })}
+          subtitle={t('Barras: pagado y retenido, según la fecha en que TikTok creó el pago.')}
+          filename="tiktok-pagos-en-el-tiempo"
+          csv={months.map((m) => ({ Período: timeline.titleFormat(m.day), Pagado: m.paid, Retenido: m.reserve }))}
+          actions={timeline.controls}
         >
           {months.length === 0 ? (
             empty(NO_PAYMENTS)
           ) : (
             <ComboChart
               data={months}
-              xKey="label"
+              xKey="day"
+              xFormat={timeline.xFormat}
+              titleFormat={timeline.titleFormat}
               height={260}
               series={[
                 { key: 'paid', label: t('Pagado'), type: 'bar', color: COLOR.good, format: money },

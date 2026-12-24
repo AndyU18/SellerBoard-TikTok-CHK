@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { ErrorAlert, Kpi } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut } from '@/components/charts/Donut'
 import { axisNumber, ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
@@ -10,16 +11,21 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components
 import { count, money } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
+import { type AggregateSpec } from '@/lib/timeSeries'
 import { type WithdrawalRow, tiktokMoney, withdrawalAmountByStatus } from '@/lib/tiktokMoney'
 import { useAsync } from '@/lib/useAsync'
 
 import type { SortState } from '../walmart/walmartSort'
 import { compareValues, CsvButton, nextSort, PageTitle, SearchBox, SortHead } from '../walmart/walmartUi'
-import { monthLabel, NUM_CELL, shortDate, statusLabel } from './tiktokMoneyFormat'
+import { NUM_CELL, shortDate, statusLabel } from './tiktokMoneyFormat'
 import { EmptyRows, StatusPill } from './tiktokMoneyUi'
 import { t } from '@/i18n'
 
 const NO_WITHDRAWALS = t('No hay retiros de TikTok Shop en este período.')
+
+/** Un día de retiros: cuántos y cuánto. */
+type WithdrawalDay = { day: string; count: number; amount: number }
+const WITHDRAWAL_SPEC: AggregateSpec<WithdrawalDay> = { dateKey: 'day', sum: ['count', 'amount'] }
 
 type SortKey = 'created_at' | 'withdrawal_id' | 'type' | 'status' | 'amount'
 const TEXT_KEYS: readonly SortKey[] = ['withdrawal_id', 'type', 'status']
@@ -78,7 +84,20 @@ export function TikTokWithdrawals() {
   const [sort, setSort] = useState<SortState<SortKey>>({ key: 'created_at', dir: -1 })
 
   const all = useMemo(() => data?.withdrawals ?? [], [data])
-  const months = useMemo(() => (data?.by_month ?? []).map((m) => ({ ...m, label: monthLabel(m.month) })), [data])
+  const withdrawalDays = useMemo<WithdrawalDay[]>(() => {
+    const by = new Map<string, WithdrawalDay>()
+    for (const w of all) {
+      const day = w.created_at?.slice(0, 10)
+      if (!day) continue
+      const cur = by.get(day) ?? { day, count: 0, amount: 0 }
+      cur.count += 1
+      cur.amount += w.amount
+      by.set(day, cur)
+    }
+    return [...by.values()]
+  }, [all])
+  const timeline = usePeriodSeries(withdrawalDays, WITHDRAWAL_SPEC)
+  const months = timeline.data
   const slices = useMemo(
     () => withdrawalAmountByStatus(all).map((x) => ({ id: x.status, label: statusLabel(x.status), value: x.amount })),
     [all],
@@ -107,17 +126,20 @@ export function TikTokWithdrawals() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={t('Retiros por mes — {{description}}', { description })}
+          title={t('Retiros en el tiempo — {{description}}', { description })}
           subtitle={t('Barras: monto retirado. Línea (eje derecho): cantidad de retiros.')}
-          filename="tiktok-retiros-mensuales"
-          csv={months.map((m) => ({ Mes: m.month, Retiros: m.count, Monto: m.amount }))}
+          filename="tiktok-retiros-en-el-tiempo"
+          csv={months.map((m) => ({ Período: timeline.titleFormat(m.day), Retiros: m.count, Monto: m.amount }))}
+          actions={timeline.controls}
         >
           {months.length === 0 ? (
             empty(NO_WITHDRAWALS)
           ) : (
             <ComboChart
               data={months}
-              xKey="label"
+              xKey="day"
+              xFormat={timeline.xFormat}
+              titleFormat={timeline.titleFormat}
               height={260}
               rightFormat={axisNumber}
               series={[

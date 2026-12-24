@@ -5,12 +5,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ChannelOnlyNotice } from '@/components/ScopeBar'
 import { ErrorAlert } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { HeatGrid } from '@/components/charts/HeatGrid'
 import { axisNumber, ChartCard, EmptyChart } from '@/components/charts/kit'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { api, type Filters } from '@/lib/api'
 import { useScope } from '@/lib/scope'
-import { chartdataDinero, shortDate, weekKey, type LiveSessionPoint } from '@/lib/chartdata_dinero'
+import { chartdataDinero, type LiveSessionPoint } from '@/lib/chartdata_dinero'
+import { bucketStart, type AggregateSpec } from '@/lib/timeSeries'
 import { count, money, percent } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
@@ -49,6 +51,10 @@ function Kpi({ title, value, hint }: { title: string; value: string; hint?: stri
   )
 }
 
+/** Un día de transmisiones LIVE. */
+type LiveDay = { day: string; gmv: number; customers: number; orders: number; sessions: number }
+const LIVE_SPEC: AggregateSpec<LiveDay> = { dateKey: 'day', sum: ['gmv', 'customers', 'orders', 'sessions'] }
+
 export function Live() {
   const scope = useScope()
   const { start, end } = scope.range
@@ -63,24 +69,21 @@ export function Live() {
   const [detail, setDetail] = useState<{ title: string; rows: LiveSessionPoint[] } | null>(null)
   const sessions = useMemo(() => all.data?.sessions ?? [], [all.data])
 
-  // Por día; con más de 45 días distintos se agrupa por semana para que la serie se lea.
-  const series = useMemo(() => {
-    const days = new Set(sessions.map((x) => localDay(x.start_at)))
-    const byWeek = days.size > 45
-    const m = new Map<string, { bucket: string; gmv: number; customers: number; orders: number; sessions: number; rows: LiveSessionPoint[] }>()
+  // Se arma por día y la gráfica reagrupa en el navegador (día · semana · mes · trimestre · año) dentro de su rango.
+  const liveDays = useMemo<LiveDay[]>(() => {
+    const m = new Map<string, LiveDay>()
     for (const x of sessions) {
       const day = localDay(x.start_at)
-      const k = byWeek ? weekKey(day) : day
-      const r = m.get(k) ?? { bucket: k, gmv: 0, customers: 0, orders: 0, sessions: 0, rows: [] }
+      const r = m.get(day) ?? { day, gmv: 0, customers: 0, orders: 0, sessions: 0 }
       r.gmv += x.gmv
       r.customers += x.customers
       r.orders += x.orders
       r.sessions += 1
-      r.rows.push(x)
-      m.set(k, r)
+      m.set(day, r)
     }
-    return { byWeek, rows: [...m.values()].sort((a, b) => a.bucket.localeCompare(b.bucket)) }
+    return [...m.values()]
   }, [sessions])
+  const series = usePeriodSeries(liveDays, LIVE_SPEC)
 
   const grid = useMemo(() => {
     const cells = WEEKDAYS.map(() => HOURS.map(() => ({ gmv: 0, sessions: 0, rows: [] as LiveSessionPoint[] })))
@@ -145,21 +148,24 @@ export function Live() {
 
       <ChartCard
         title={t('Ventas por transmisión LIVE en el tiempo')}
-        subtitle={t('Barras = ventas, línea = compradores (TikTok no entrega espectadores). {{v}} Clic para ver las transmisiones.', { v: series.byWeek ? t('Agrupado por semana.') : t('Agrupado por día.') })}
-        csv={series.rows.map((r) => ({ periodo: r.bucket, transmisiones: r.sessions, ventas: r.gmv, ordenes: r.orders, compradores: r.customers }))}
+        subtitle={t('Barras = ventas, línea = compradores (TikTok no entrega espectadores). Clic para ver las transmisiones.')}
+        csv={series.data.map((r) => ({ periodo: series.titleFormat(r.day), transmisiones: r.sessions, ventas: r.gmv, ordenes: r.orders, compradores: r.customers }))}
         filename="live-ventas-en-el-tiempo"
+        actions={series.controls}
       >
-        {series.rows.length === 0 ? (
+        {series.data.length === 0 ? (
           <EmptyChart>{all.loading ? t('Cargando…') : t('Sin transmisiones en este período.')}</EmptyChart>
         ) : (
           <ComboChart
-            data={series.rows.map((r) => ({ bucket: r.bucket, gmv: r.gmv, customers: r.customers }))}
-            xKey="bucket"
-            xFormat={shortDate}
+            data={series.data}
+            xKey="day"
+            xFormat={series.xFormat}
+            titleFormat={series.titleFormat}
             rightFormat={axisNumber}
             onPointClick={(r) => {
-              const row = series.rows.find((x) => x.bucket === r.bucket)
-              if (row) setDetail({ title: t('Transmisiones {{v}} {{shortDate}}', { v: series.byWeek ? t('de la semana del') : t('del'), shortDate: shortDate(row.bucket) }), rows: row.rows })
+              const bucket = String(r.day)
+              const inBucket = sessions.filter((x) => bucketStart(localDay(x.start_at), series.grain) === bucket)
+              if (inBucket.length) setDetail({ title: t('Transmisiones: {{v}}', { v: series.titleFormat(bucket) }), rows: inBucket })
             }}
             series={[
               { key: 'gmv', label: t('Ventas'), type: 'bar', color: '#3b82f6' },

@@ -7,11 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorAlert } from '@/components/analytics/ui'
 import { ChartCard, EmptyChart } from '@/components/charts/kit'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ChannelOnlyNotice } from '@/components/ScopeBar'
 import { api, type Filters } from '@/lib/api'
 import { useScope } from '@/lib/scope'
-import { shortDate, weekKey } from '@/lib/chartdata_dinero'
+import { bucketStart, type AggregateSpec } from '@/lib/timeSeries'
 import { count, money, tone } from '@/lib/format'
 import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useAsync } from '@/lib/useAsync'
@@ -37,6 +38,14 @@ function Kpi({ title, value, hint, className = '' }: { title: string; value: str
   )
 }
 
+/** Un día de liquidaciones (por fecha de pago, o de cierre si aún no hay pago): entradas, salidas y neto depositado. */
+type FlowDay = { day: string; inflow: number; outflow: number; net: number; statements: number }
+const FLOW_SPEC: AggregateSpec<FlowDay> = { dateKey: 'day', sum: ['inflow', 'outflow', 'net', 'statements'] }
+
+/** Un día de lo cobrado y lo por cobrar (los pagos fallidos no cuentan). */
+type CashDay = { day: string; received: number; pending: number }
+const CASH_SPEC: AggregateSpec<CashDay> = { dateKey: 'day', sum: ['received', 'pending'] }
+
 export function Cashflow() {
   const scope = useScope()
   const { start, end } = scope.range
@@ -45,28 +54,52 @@ export function Cashflow() {
     [start, end, scope.channelParam, scope.account],
   )
   const data = useAsync(() => api.cashflow(filters), [filters])
-  const [week, setWeek] = useState<string | null>(null)
+  const [pick, setPick] = useState<string | null>(null)
 
   const summary = data.data?.summary
   const allRows = useMemo(() => data.data?.rows ?? [], [data.data])
-  const rows = week ? allRows.filter((r) => weekKey(r.payout_date ?? r.statement_date ?? '') === week) : allRows
 
-  // Semanas por fecha de pago (o de cierre si aún no hay pago): entradas = ventas liquidadas, salidas = lo que descuenta la plataforma.
-  const weekly = useMemo(() => {
-    const m = new Map<string, { week: string; inflow: number; outflow: number; net: number; statements: number }>()
+  // Se arma por día y cada gráfica reagrupa en el navegador (día · semana · mes · trimestre · año) dentro de su rango.
+  const flowDays = useMemo<FlowDay[]>(() => {
+    const m = new Map<string, FlowDay>()
     for (const r of allRows) {
-      const day = r.payout_date ?? r.statement_date
+      const day = (r.payout_date ?? r.statement_date)?.slice(0, 10)
       if (!day) continue
-      const k = weekKey(day)
-      const w = m.get(k) ?? { week: k, inflow: 0, outflow: 0, net: 0, statements: 0 }
+      const w = m.get(day) ?? { day, inflow: 0, outflow: 0, net: 0, statements: 0 }
       w.inflow += r.gross_amount + Math.max(0, r.adjustment_amount)
       w.outflow -= r.fees_amount + r.shipping_amount + Math.max(0, -r.adjustment_amount)
       w.net += r.net_payout
       w.statements += 1
-      m.set(k, w)
+      m.set(day, w)
     }
-    return [...m.values()].sort((a, b) => a.week.localeCompare(b.week))
+    return [...m.values()]
   }, [allRows])
+
+  const cashDays = useMemo<CashDay[]>(() => {
+    const m = new Map<string, CashDay>()
+    for (const r of allRows) {
+      const paid = r.status === 'paid'
+      const day = (paid && r.payout_date ? r.payout_date : r.statement_date)?.slice(0, 10)
+      if (!day || r.status === 'failed') continue
+      const c = m.get(day) ?? { day, received: 0, pending: 0 }
+      c[paid ? 'received' : 'pending'] += r.net_payout
+      m.set(day, c)
+    }
+    return [...m.values()]
+  }, [allRows])
+
+  const flow = usePeriodSeries(flowDays, FLOW_SPEC)
+  const cash = usePeriodSeries(cashDays, CASH_SPEC)
+  const weekly = flow.data
+
+  // Período elegido con un clic: la tabla muestra solo los estados de cuenta de ese cubo de la agrupación vigente.
+  const active = pick && weekly.some((w) => w.day === pick) ? pick : null
+  const rows = active
+    ? allRows.filter((r) => {
+        const d = r.payout_date ?? r.statement_date
+        return d ? bucketStart(d, flow.grain) === active : false
+      })
+    : allRows
 
   const nextPayout = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10)
@@ -102,14 +135,17 @@ export function Cashflow() {
       <PurchasesCash />
 
       <ChartCard
-        title={t('Entradas y salidas por semana')}
-        subtitle={t('Por fecha de pago. Entradas = ventas liquidadas; salidas = comisiones, envío y ajustes negativos; línea = neto depositado. Clic en una semana para filtrar la tabla.')}
-        csv={weekly.map((w) => ({ semana: w.week, entradas: w.inflow, salidas: w.outflow, neto: w.net, estados_de_cuenta: w.statements }))}
+        title={t('Entradas y salidas en el tiempo')}
+        subtitle={t('Por fecha de pago. Entradas = ventas liquidadas; salidas = comisiones, envío y ajustes negativos; línea = neto depositado. Clic en un período para filtrar la tabla.')}
+        csv={weekly.map((w) => ({ periodo: flow.titleFormat(w.day), entradas: w.inflow, salidas: w.outflow, neto: w.net, estados_de_cuenta: w.statements }))}
         filename="flujo-de-caja-semanal"
         actions={
-          week ? (
-            <button type="button" onClick={() => setWeek(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">{t('Semana {{shortDate}} · quitar', { shortDate: shortDate(week) })}</button>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {active && (
+              <button type="button" onClick={() => setPick(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">{t('Período: {{p}} · quitar', { p: flow.xFormat(active) })}</button>
+            )}
+            {flow.controls}
+          </div>
         }
       >
         {weekly.length === 0 ? (
@@ -117,9 +153,10 @@ export function Cashflow() {
         ) : (
           <ComboChart
             data={weekly}
-            xKey="week"
-            xFormat={(v) => shortDate(v)}
-            onPointClick={(r) => setWeek(String(r.week))}
+            xKey="day"
+            xFormat={flow.xFormat}
+            titleFormat={flow.titleFormat}
+            onPointClick={(r) => setPick(String(r.day))}
             series={[
               { key: 'inflow', label: t('Entradas (ventas liquidadas)'), type: 'bar', color: '#10b981', stack: 'f' },
               { key: 'outflow', label: t('Salidas (comisiones, envío, ajustes)'), type: 'bar', color: '#ef4444', stack: 'f' },
@@ -130,16 +167,19 @@ export function Cashflow() {
       </ChartCard>
 
       <ChartCard
-        title={t('Cobrado y por cobrar por mes')}
-        csv={(data.data?.by_month ?? []).map((m) => ({ mes: m.month, cobrado: m.received, por_cobrar: m.pending }))}
-        filename="cobrado-por-mes"
+        title={t('Cobrado y por cobrar en el tiempo')}
+        csv={cash.data.map((m) => ({ periodo: cash.titleFormat(m.day), cobrado: m.received, por_cobrar: m.pending }))}
+        filename="cobrado-en-el-tiempo"
+        actions={cash.controls}
       >
-        {(data.data?.by_month.length ?? 0) === 0 ? (
+        {cash.data.length === 0 ? (
           <EmptyChart>{data.loading ? t('Cargando…') : t('Sin liquidaciones. Sincroniza TikTok Shop desde Importar.')}</EmptyChart>
         ) : (
           <ComboChart
-            data={data.data?.by_month ?? []}
-            xKey="month"
+            data={cash.data}
+            xKey="day"
+            xFormat={cash.xFormat}
+            titleFormat={cash.titleFormat}
             height={280}
             series={[
               { key: 'received', label: t('Cobrado'), type: 'bar', color: '#16a34a', stack: 'c' },
