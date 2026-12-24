@@ -7,8 +7,8 @@ import { isoDate } from '@/lib/format'
  *
  * Las claves de fecha son ISO (`YYYY-MM-DD`). La semana empieza en lunes, igual que `weekKey` y el motor de períodos.
  */
-export type Grain = 'day' | 'week' | 'month'
-export const GRAINS: Grain[] = ['day', 'week', 'month']
+export type Grain = 'day' | 'week' | 'month' | 'quarter' | 'year'
+export const GRAINS: Grain[] = ['day', 'week', 'month', 'quarter', 'year']
 
 /** Cómo se combinan los campos de varios días en un solo cubo. */
 export interface AggregateSpec<R> {
@@ -27,13 +27,15 @@ export interface AggregateSpec<R> {
 const parse = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`)
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 
-/** Primer día del cubo al que pertenece `iso` (el propio día, el lunes de la semana o el día 1 del mes). */
+/** Primer día del cubo al que pertenece `iso` (el propio día, el lunes de la semana, el día 1 del mes, del trimestre o del año). */
 export function bucketStart(iso: string, grain: Grain): string {
   const day = iso.slice(0, 10)
   if (grain === 'day') return day
   const d = parse(day)
   if (grain === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  else d.setDate(1)
+  else if (grain === 'month') d.setDate(1)
+  else if (grain === 'quarter') d.setMonth(Math.floor(d.getMonth() / 3) * 3, 1)
+  else d.setMonth(0, 1)
   return isoDate(d)
 }
 
@@ -86,11 +88,18 @@ export function aggregate<R extends object>(rows: R[], spec: AggregateSpec<R>, g
   })
 }
 
+const quarterLabel = (iso: string) => {
+  const d = parse(iso)
+  return t('T{{q}} {{year}}', { q: Math.floor(d.getMonth() / 3) + 1, year: d.getFullYear() })
+}
+
 /** Etiqueta corta del eje X para un cubo, en el idioma de la interfaz. */
 export function bucketLabel(iso: string | number, grain: Grain): string {
   const s = String(iso).slice(0, 10)
   const locale = dl('es-MX')
   if (grain === 'month') return parse(s).toLocaleDateString(locale, { month: 'short', year: '2-digit' })
+  if (grain === 'quarter') return quarterLabel(s)
+  if (grain === 'year') return String(parse(s).getFullYear())
   const day = parse(s).toLocaleDateString(locale, { day: '2-digit', month: 'short' })
   return grain === 'week' ? t('Sem. {{day}}', { day }) : day
 }
@@ -102,6 +111,8 @@ export function bucketTitle(iso: string | number, grain: Grain): string {
   const d = parse(s)
   if (grain === 'day') return d.toLocaleDateString(locale, { dateStyle: 'medium' })
   if (grain === 'month') return d.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
+  if (grain === 'quarter') return quarterLabel(s)
+  if (grain === 'year') return String(d.getFullYear())
   const end = new Date(d)
   end.setDate(end.getDate() + 6)
   return t('Semana del {{start}} al {{end}}', {

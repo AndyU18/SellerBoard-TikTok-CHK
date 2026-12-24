@@ -28,6 +28,7 @@ export function ComboChart({
   series,
   height = 320,
   xFormat,
+  titleFormat,
   leftFormat = axisMoney,
   rightFormat,
   onPointClick,
@@ -37,6 +38,8 @@ export function ComboChart({
   series: ComboSeries[]
   height?: number
   xFormat?: (v: string | number) => string
+  /** Rótulo largo del tooltip; sin él se usa `xFormat`. */
+  titleFormat?: (v: string | number) => string
   leftFormat?: (v: number) => string
   rightFormat?: (v: number) => string
   onPointClick?: (row: Row) => void
@@ -89,7 +92,7 @@ export function ComboChart({
             content={({ active, payload, label }) =>
               active && payload?.length ? (
                 <TipBox
-                  title={xFormat ? xFormat(label as string) : String(label)}
+                  title={(titleFormat ?? xFormat) ? (titleFormat ?? xFormat)!(label as string) : String(label)}
                   rows={payload.map((p) => {
                     const s = series.find((x) => x.key === p.dataKey)
                     const v = Number(p.value)

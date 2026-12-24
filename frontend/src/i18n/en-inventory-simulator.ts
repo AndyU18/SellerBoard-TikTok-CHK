@@ -1810,6 +1810,11 @@ const inventorySimulator: Record<string, string> = {
   'TikTok Ads (publicidad)': 'TikTok Ads (advertising)',
   'TikTok orgánico y Creator': 'TikTok organic and Creator',
   'Los datos se actualizan solos cada pocas horas. Con este botón eliges qué plataformas leer ahora (TikTok Shop, Walmart, Amazon…) y ves el avance.': 'Data updates itself every few hours. With this button you choose which platforms to read right now (TikTok Shop, Walmart, Amazon…) and follow the progress.',
+  'Año': 'Year',
+  'T{{q}} {{year}}': 'Q{{q}} {{year}}',
+  'semanal': 'weekly',
+  'trimestral': 'quarterly',
+  'anual': 'yearly',
 }
 
 export default inventorySimulator

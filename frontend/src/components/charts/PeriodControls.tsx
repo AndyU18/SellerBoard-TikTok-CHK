@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input'
 import { aggregate, bucketLabel, bucketTitle, clipRange, GRAINS, spanDays, suggestGrain, type AggregateSpec, type Grain } from '@/lib/timeSeries'
 import { t } from '@/i18n'
 
-const GRAIN_NAME: Record<Grain, string> = { day: t('Día'), week: t('Semana'), month: t('Mes') }
+const GRAIN_NAME: Record<Grain, string> = { day: t('Día'), week: t('Semana'), month: t('Mes'), quarter: t('Trimestre'), year: t('Año') }
 
 type Choice = Grain | 'auto'
 

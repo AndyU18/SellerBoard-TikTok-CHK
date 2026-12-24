@@ -6,6 +6,7 @@ import { ChannelBadge } from '@/components/ChannelBadge'
 import { useScopeDescription } from '@/components/PageHeader'
 import { ChartCard, EmptyChart, type CsvRow } from '@/components/charts/kit'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { HeatTable, type HeatRow } from '@/components/charts/HeatTable'
 import { IncomeStatement } from '@/components/dashboard/IncomeStatement'
 import { EvolutionCard } from '@/components/scope/EvolutionCard'
@@ -13,10 +14,11 @@ import { KpiScorecards } from '@/components/scope/KpiScorecards'
 import { ProductsExplorer } from '@/components/dashboard/ProductsExplorer'
 import { Waterfall, type WaterfallStep } from '@/components/charts/Waterfall'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { api, CHANNEL_COLOR, CHANNEL_LABEL, CHANNELS, type Filters, type ProfitRow } from '@/lib/api'
+import { api, CHANNEL_COLOR, CHANNEL_LABEL, CHANNELS, type Channel, type Filters, type ProfitRow } from '@/lib/api'
 import { chartdata } from '@/lib/chartdata'
 import { count, money, neg, percent, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
+import { bucketStart, type AggregateSpec, type Grain } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -110,6 +112,32 @@ const COMBO: ComboSeries[] = [
   { key: 'units', label: t('Unidades (eje derecho)'), type: 'line', axis: 'right', color: '#8b5cf6', format: count },
 ]
 
+/** Un día con todos los canales sumados (lo que grafica el combo de evolución). */
+type DayRow = { period: string; units: number; gross_sales: number; ad_spend: number; refund_amount: number; net_profit: number }
+const DAY_SPEC: AggregateSpec<DayRow> = { dateKey: 'period', sum: ['units', 'gross_sales', 'ad_spend', 'refund_amount', 'net_profit'] }
+
+/** Un día con la utilidad neta de cada canal (lo que grafica la barra apilada por canal). */
+type ChannelDay = { period: string } & { [C in Channel]?: number }
+const CHANNEL_SPEC: AggregateSpec<ChannelDay> = { dateKey: 'period', sum: CHANNELS }
+
+const SUM_KEYS = [...CONCEPTS.map((c) => c.key), 'units'] as const
+
+/** Adjetivo del título según la agrupación elegida en la gráfica (cada frase es literal para que se traduzca). */
+function grainAdjective(grain: Grain): string {
+  switch (grain) {
+    case 'day':
+      return t('diaria')
+    case 'week':
+      return t('semanal')
+    case 'month':
+      return t('mensual')
+    case 'quarter':
+      return t('trimestral')
+    default:
+      return t('anual')
+  }
+}
+
 export function Dashboard() {
   const scope = useScope()
   const description = useScopeDescription()
@@ -122,12 +150,9 @@ export function Dashboard() {
     () => ({ ...range, channel: scope.channelParam, account: scope.account, skus: scope.filters.skus, family: scope.filters.family }),
     [range, scope.channelParam, scope.account, scope.filters.skus, scope.filters.family],
   )
-  // Hasta 45 días se grafica por día; más allá por mes (la tarjeta de evolución elige día/semana/mes/trimestre sola).
-  const spanDays = range.start && range.end ? Math.round((Date.parse(range.end) - Date.parse(range.start)) / 86_400_000) + 1 : Infinity
-  const interval = spanDays <= 45 ? 'day' : 'month'
 
   const byChannel = useAsync(() => api.profit('channel', filters), [filters])
-  const series = useAsync(() => api.timeseries(interval, filters), [filters, interval])
+  const series = useAsync(() => api.timeseries('day', filters), [filters])
   const byProduct = useAsync(() => api.profit('product', filters), [filters])
   const monthly = useAsync(() => chartdata.productMonthly(filters), [filters])
 
@@ -140,37 +165,52 @@ export function Dashboard() {
   const totals = byChannel.data?.totals ?? null
 
   const seriesRows = useMemo(() => series.data?.rows ?? [], [series.data])
-  const fmtPeriod = (p: string | number) => String(p).slice(interval === 'day' ? 5 : 0, interval === 'day' ? 10 : 7)
 
-  // Una fila por período con todo sumado (todos los canales) para el combo y los mini-gráficos.
-  const combo = useMemo(() => {
-    const by = new Map<string, Record<string, string | number>>()
+  // Se pide siempre por día; cada gráfica reagrupa en el navegador (día · semana · mes · trimestre · año) y recorta su rango.
+  const dailyAll = useMemo<DayRow[]>(() => {
+    const by = new Map<string, DayRow>()
     for (const r of seriesRows) {
       if (!r.period) continue
       const e = by.get(r.period) ?? { period: r.period, units: 0, gross_sales: 0, ad_spend: 0, refund_amount: 0, net_profit: 0 }
-      for (const k of ['units', 'gross_sales', 'ad_spend', 'refund_amount', 'net_profit'] as const) e[k] = Number(e[k]) + r[k]
+      for (const k of ['units', 'gross_sales', 'ad_spend', 'refund_amount', 'net_profit'] as const) e[k] += r[k]
       by.set(r.period, e)
     }
-    return [...by.values()].sort((a, b) => String(a.period).localeCompare(String(b.period)))
+    return [...by.values()]
   }, [seriesRows])
 
-  const channelChart = useMemo(() => {
-    const by = new Map<string, Record<string, number | string>>()
+  const dailyByChannel = useMemo<ChannelDay[]>(() => {
+    const by = new Map<string, ChannelDay>()
     for (const r of seriesRows) {
       if (!r.period || !r.channel) continue
       const e = by.get(r.period) ?? { period: r.period }
-      e[r.channel] = r.net_profit
+      e[r.channel] = (e[r.channel] ?? 0) + r.net_profit
       by.set(r.period, e)
     }
-    return [...by.values()].sort((a, b) => String(a.period).localeCompare(String(b.period)))
+    return [...by.values()]
   }, [seriesRows])
 
-  // Período elegido con un clic en el combo: la cascada y el detalle pasan a ese período.
+  const evolution = usePeriodSeries(dailyAll, DAY_SPEC)
+  const channelEvolution = usePeriodSeries(dailyByChannel, CHANNEL_SPEC)
+  const combo = evolution.data
+  const channelChart = channelEvolution.data
+  const fmtPeriod = evolution.xFormat
+
+  // Período elegido con un clic en el combo: la cascada y el detalle pasan a ese período (un cubo de la agrupación vigente).
   const active = pick && combo.some((r) => r.period === pick) ? pick : null
-  const scopedRows = useMemo(
-    () => (active ? seriesRows.filter((r) => r.period === active) : rows),
-    [active, seriesRows, rows],
-  )
+  const scopedRows = useMemo(() => {
+    if (!active) return rows
+    const by = new Map<string, ProfitRow>()
+    for (const r of seriesRows) {
+      if (!r.period || bucketStart(r.period, evolution.grain) !== active) continue
+      const e = by.get(r.channel ?? '')
+      if (!e) {
+        by.set(r.channel ?? '', { ...r, period: active })
+        continue
+      }
+      for (const k of SUM_KEYS) e[k] = (e[k] ?? 0) + (r[k] ?? 0)
+    }
+    return [...by.values()]
+  }, [active, seriesRows, rows, evolution.grain])
   const scopedTotals = useMemo(() => {
     if (!active) return totals
     if (!scopedRows.length) return null
@@ -208,7 +248,7 @@ export function Dashboard() {
   const heatMetric = HEAT_METRICS.find((m) => m.key === heat)!
 
   const error = byChannel.error ?? series.error
-  const comboCsv: CsvRow[] = combo.map((r) => ({ periodo: String(r.period), ...Object.fromEntries(COMBO.map((s) => [s.label, r[s.key]])) }))
+  const comboCsv: CsvRow[] = combo.map((r) => ({ periodo: evolution.titleFormat(r.period), ...Object.fromEntries(COMBO.map((s) => [s.label, r[s.key as keyof DayRow]])) }))
   const channelCsv: CsvRow[] = scopedRows.map((r) => ({ canal: r.channel, periodo: r.period ?? 'total', ...Object.fromEntries(CONCEPTS.map((c) => [c.label, r[c.key]])) }))
   const heatCsv: CsvRow[] = heatRows.map((r) => ({ sku: r.id, producto: r.label, ...Object.fromEntries(heatMonths.map((m, i) => [m, r.values[i]])) }))
 
@@ -240,16 +280,19 @@ export function Dashboard() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <ChartCard
-          title={t('Evolución {{v}} — {{description}}', { v: interval === 'day' ? t('diaria') : t('mensual'), description })}
+          title={t('Evolución {{v}} — {{description}}', { v: grainAdjective(evolution.grain), description })}
         subtitle={t('Barras: utilidad, publicidad y reembolsos. Líneas: ventas y unidades (eje derecho). Toca un período para ver su cascada abajo; toca la leyenda para ocultar series.')}
         csv={comboCsv}
         filename="resumen-evolucion"
         actions={
-          active ? (
-            <button type="button" onClick={() => setPick(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
-              {t('Período: {{p}} · quitar', { p: fmtPeriod(active) })}
-            </button>
-          ) : undefined
+          <div className="flex flex-wrap items-center gap-2">
+            {active && (
+              <button type="button" onClick={() => setPick(null)} className="rounded border px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+                {t('Período: {{p}} · quitar', { p: fmtPeriod(active) })}
+              </button>
+            )}
+            {evolution.controls}
+          </div>
         }
       >
         {combo.length === 0 ? (
@@ -259,7 +302,8 @@ export function Dashboard() {
             data={combo}
             xKey="period"
             series={COMBO}
-            xFormat={fmtPeriod}
+            xFormat={evolution.xFormat}
+            titleFormat={evolution.titleFormat}
             rightFormat={(v) => count(v)}
             onPointClick={(r) => {
               setPick(String(r.period))
@@ -353,9 +397,10 @@ export function Dashboard() {
       </div>
 
       <ChartCard
-        title={t('Utilidad neta por canal ({{v}}) — {{description}}', { v: interval === 'day' ? t('diaria') : t('mensual'), description })}
-        csv={channelChart.map((r) => ({ ...r }) as CsvRow)}
+        title={t('Utilidad neta por canal ({{v}}) — {{description}}', { v: grainAdjective(channelEvolution.grain), description })}
+        csv={channelChart.map((r) => ({ ...r, period: channelEvolution.titleFormat(r.period) }) as CsvRow)}
         filename="resumen-utilidad-por-canal"
+        actions={channelEvolution.controls}
       >
         {channelChart.length === 0 ? (
           <EmptyChart>{series.loading ? t('Cargando…') : t('Sin datos para este filtro.')}</EmptyChart>
@@ -363,9 +408,9 @@ export function Dashboard() {
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={channelChart}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="period" tickFormatter={fmtPeriod} tick={{ fontSize: 11 }} />
+              <XAxis dataKey="period" tickFormatter={channelEvolution.xFormat} tick={{ fontSize: 11 }} />
               <YAxis tickFormatter={(v: number) => `$${v.toLocaleString('en-US')}`} width={72} tick={{ fontSize: 11 }} />
-              <Tooltip formatter={(v) => money(Number(v))} />
+              <Tooltip formatter={(v) => money(Number(v))} labelFormatter={(l) => channelEvolution.titleFormat(l as string)} />
               <Legend />
               <ReferenceLine y={0} stroke="#888" />
               {CHANNELS.map((c) => (
