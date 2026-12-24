@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Callout, ErrorAlert, Hint } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR } from '@/components/charts/kit'
 import { channelLabel } from '@/components/inventory/ChannelBreakdown'
 import { Kpi, Label } from '@/components/inventory/SimulatorPlan'
@@ -15,17 +16,27 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, money } from '@/lib/format'
 import { inventorySimulator, type PeakBucket, type PeakDay, type PeakEvent, type PeaksResponse } from '@/lib/inventorySimulator'
 import { seasonRange, seasonYears } from '@/lib/seasonRange'
+import type { AggregateSpec } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
 import { dl, t } from '@/i18n'
 
 const CHANNELS = ['amazon', 'tiktok_shop', 'walmart'] as const
 const ALL = 'ALL'
+type PeakChartDay = { date: string; units: number | null; peak: number | null; sales: number; price: number | null }
+// Unidades normales y de días pico se suman; el precio del período es venta / unidades.
+const PEAK_SPEC: AggregateSpec<PeakChartDay> = {
+  dateKey: 'date',
+  sum: ['units', 'peak', 'sales'],
+  derive: (b) => {
+    const all = (b.units ?? 0) + (b.peak ?? 0)
+    return { units: Math.round(b.units ?? 0) || null, peak: Math.round(b.peak ?? 0) || null, price: all > 0 ? Number((b.sales / all).toFixed(2)) : null }
+  },
+}
 const pct0 = (v: number | null | undefined) => (v == null ? '—' : `${(v * 100).toFixed(0)} %`)
 /** Índice de precio con signo: "-18 %" es 18 % por debajo del precio típico del producto. */
 const idx = (v: number | null | undefined) => (v == null ? '—' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)} %`)
 const times = (v: number | null | undefined) => (v == null ? '—' : `${v >= 10 ? v.toFixed(0) : v.toFixed(1)}×`)
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric', year: 'numeric' })
-const shortDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric' })
 /** Nombre corto del día de la semana (0 = lunes) en el idioma de la pantalla. 2024-01-01 fue lunes. */
 const weekday = (w: number) => new Date(2024, 0, 1 + w).toLocaleDateString(dl('es-MX'), { weekday: 'short' })
 const eventLabel = (e: PeakEvent) => ({ thanksgiving: t('Thanksgiving'), black_friday: t('Black Friday'), cyber_monday: t('Cyber Monday') })[e]
@@ -67,18 +78,6 @@ export function InventoryPeaks() {
   }
 
   const d = res.data
-  const chart = useMemo(
-    () =>
-      d
-        ? d.series.map((p) => ({
-            label: shortDay(p.date),
-            units: p.peak ? null : Math.round(p.units),
-            peak: p.peak ? Math.round(p.units) : null,
-            price: p.price == null ? null : Number(p.price.toFixed(2)),
-          }))
-        : [],
-    [d],
-  )
 
   return (
     <div className="space-y-6">
@@ -151,7 +150,7 @@ export function InventoryPeaks() {
         </Card>
       )}
 
-      {d && <Results d={d} by={by} setBy={setBy} chart={chart} />}
+      {d && <Results d={d} by={by} setBy={setBy} />}
     </div>
   )
 }
@@ -198,7 +197,14 @@ function DayRow({ e, withDetail }: { e: PeakDay; withDetail: boolean }) {
   )
 }
 
-function Results({ d, by, setBy, chart }: { d: PeaksResponse; by: 'units' | 'sales'; setBy: (v: 'units' | 'sales') => void; chart: Record<string, string | number | null>[] }) {
+function Results({ d, by, setBy }: { d: PeaksResponse; by: 'units' | 'sales'; setBy: (v: 'units' | 'sales') => void }) {
+  const dayRows = useMemo<PeakChartDay[]>(
+    () => d.series.map((p) => ({ date: p.date, units: p.peak ? 0 : p.units, peak: p.peak ? p.units : 0, sales: p.sales, price: null })),
+    [d],
+  )
+  const timeline = usePeriodSeries(dayRows, PEAK_SPEC)
+  const chart = timeline.data
+
   const s = d.summary
   const detail = d.params.sku === ALL
   const list = d.peaks[by]
@@ -221,14 +227,17 @@ function Results({ d, by, setBy, chart }: { d: PeaksResponse; by: 'units' | 'sal
       </div>
 
       <ChartCard
-        title={t('Ventas diarias y precio')}
-        subtitle={t('Barras azules: unidades por día; en ámbar, los días pico. Línea: precio promedio del día (eje derecho).')}
+        title={t('Ventas y precio en el tiempo')}
+        subtitle={t('Barras azules: unidades de cada período; en ámbar, las de los días pico. Línea: precio promedio del período (eje derecho).')}
         filename="picos-de-ventas"
+        actions={timeline.controls}
         csv={d.series.map((p) => ({ fecha: p.date, unidades: Math.round(p.units), venta: Number(p.sales.toFixed(2)), precio: p.price == null ? '' : Number(p.price.toFixed(2)), indice_precio: p.price_index == null ? '' : Number(p.price_index.toFixed(3)), pico: p.peak ? 1 : 0 }))}
       >
         <ComboChart
           data={chart}
-          xKey="label"
+          xKey="date"
+          xFormat={timeline.xFormat}
+          titleFormat={timeline.titleFormat}
           height={300}
           leftFormat={(v) => count(v)}
           series={[

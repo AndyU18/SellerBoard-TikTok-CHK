@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, money } from '@/lib/format'
 import { inventorySimulator, type HistoryChannel, type HistoryGrain, type SalesHistoryResponse } from '@/lib/inventorySimulator'
 import { seasonRange, seasonYears } from '@/lib/seasonRange'
+import { bucketLabel } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
 import { dl, t } from '@/i18n'
 
@@ -35,11 +36,12 @@ const weekday = (w: number) => new Date(2024, 0, 1 + w).toLocaleDateString(dl('e
 
 /** Etiqueta de un periodo según el nivel de la serie. */
 function periodLabel(iso: string, grain: string): string {
+  if (grain === 'quarter' || grain === 'year') return bucketLabel(iso, grain)
   const d = new Date(`${iso}T00:00:00`)
   return grain === 'month' ? d.toLocaleDateString(dl('es-MX'), { month: 'short', year: '2-digit' }) : d.toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric' })
 }
 
-const grainName = (g: string) => (g === 'day' ? t('por día') : g === 'week' ? t('por semana') : t('por mes'))
+const grainName = (g: string) => (g === 'day' ? t('por día') : g === 'week' ? t('por semana') : g === 'quarter' ? t('por trimestre') : g === 'year' ? t('por año') : t('por mes'))
 
 export function InventoryHistory() {
   const [channel, setChannel] = useState<string | null>(null) // null = general
@@ -124,6 +126,8 @@ export function InventoryHistory() {
                 <option value="day">{t('Por día')}</option>
                 <option value="week">{t('Por semana')}</option>
                 <option value="month">{t('Por mes')}</option>
+                <option value="quarter">{t('Por trimestre')}</option>
+                <option value="year">{t('Por año')}</option>
               </select>
             </label>
             <div className="flex items-end">
@@ -300,7 +304,7 @@ function Results({ d, top, setTop, setSku }: { d: SalesHistoryResponse; top: num
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{grain === 'day' ? t('Día') : grain === 'week' ? t('Semana del') : t('Mes')}</TableHead>
+                <TableHead>{grain === 'day' ? t('Día') : grain === 'week' ? t('Semana del') : grain === 'quarter' ? t('Trimestre') : grain === 'year' ? t('Año') : t('Mes')}</TableHead>
                 <TableHead className="text-right">{t('Venta')}</TableHead>
                 <TableHead className="text-right">{t('Unidades')}</TableHead>
                 <TableHead className="text-right">{t('Precio promedio')}</TableHead>
@@ -311,7 +315,7 @@ function Results({ d, top, setTop, setSku }: { d: SalesHistoryResponse; top: num
             <TableBody>
               {detail.map((x) => (
                 <TableRow key={x.start}>
-                  <TableCell className="whitespace-nowrap">{grain === 'month' ? periodLabel(x.start, 'month') : day(x.start)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{grain === 'month' || grain === 'quarter' || grain === 'year' ? periodLabel(x.start, grain) : day(x.start)}</TableCell>
                   <TableCell className="text-right tabular-nums">{money(x.sales)}</TableCell>
                   <TableCell className="text-right tabular-nums">{count(Math.round(x.units))}</TableCell>
                   <TableCell className="text-right tabular-nums">{x.avg_price == null ? '—' : money(x.avg_price)}</TableCell>

@@ -1783,3 +1783,14 @@ async def test_budget_endpoint_splits_cash_across_skus(maker):
         assert (await c.post("/api/inventory-simulator/budget", json={**body, "cash_cap": 0})).status_code == 422
         assert (await c.post("/api/inventory-simulator/budget", json={**body, "skus": ["NOPE"]})).status_code == 409
         assert (await c.post("/api/inventory-simulator/budget", json={**body, "channel": "nope"})).status_code == 404
+
+
+def test_history_buckets_cover_quarter_and_year():
+    import app.inventory_simulator_history as hist
+
+    assert hist.bucket(date(2026, 11, 20), "quarter") == date(2026, 10, 1)
+    assert hist.bucket(date(2026, 2, 3), "quarter") == date(2026, 1, 1)
+    assert hist.bucket(date(2026, 11, 20), "year") == date(2026, 1, 1)
+    assert hist._next(date(2026, 10, 1), "quarter") == date(2027, 1, 1)
+    assert hist._next(date(2026, 1, 1), "year") == date(2027, 1, 1)
+    assert {"quarter", "year"} <= set(hist.GRAINS)

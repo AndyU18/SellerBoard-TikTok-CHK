@@ -491,7 +491,7 @@ async def sales_history(
     end: date | None = None,
     sku: str = "ALL",
     channel: str | None = None,
-    grain: Literal["auto", "day", "week", "month"] = "auto",
+    grain: Literal["auto", "day", "week", "month", "quarter", "year"] = "auto",
     top: Annotated[int, Query(ge=5, le=100)] = TOP_PRODUCTS,
 ) -> dict[str, Any]:
     """Histórico de ventas por día, semana o mes, por producto y por canal, contra el rango anterior de la misma duración.
@@ -545,7 +545,7 @@ async def ads_elasticity(
     end: date | None = None,
     sku: str = "ALL",
     channel: str | None = None,
-    grain: Literal["auto", "day", "week", "month"] = "auto",
+    grain: Literal["auto", "day", "week", "month", "quarter", "year"] = "auto",
     top: Annotated[int, Query(ge=5, le=100)] = ADS_TOP_PRODUCTS,
 ) -> dict[str, Any]:
     """Elasticidad de anuncios: resumen de campañas, respuesta de las ventas al gasto y curva de gasto con su utilidad,

@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, money } from '@/lib/format'
 import { inventorySimulator, type AdsElasticityResponse, type AdsMetrics, type AdsNote, type HistoryGrain } from '@/lib/inventorySimulator'
 import { seasonRange, seasonYears } from '@/lib/seasonRange'
+import { bucketLabel } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
 import { dl, t } from '@/i18n'
 
@@ -35,10 +36,11 @@ const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDa
 const factorLabel = (f: number) => `${f}×`
 
 function periodLabel(iso: string, grain: string): string {
+  if (grain === 'quarter' || grain === 'year') return bucketLabel(iso, grain)
   const d = new Date(`${iso}T00:00:00`)
   return grain === 'month' ? d.toLocaleDateString(dl('es-MX'), { month: 'short', year: '2-digit' }) : d.toLocaleDateString(dl('es-MX'), { month: 'short', day: 'numeric' })
 }
-const grainName = (g: string) => (g === 'day' ? t('por día') : g === 'week' ? t('por semana') : t('por mes'))
+const grainName = (g: string) => (g === 'day' ? t('por día') : g === 'week' ? t('por semana') : g === 'quarter' ? t('por trimestre') : g === 'year' ? t('por año') : t('por mes'))
 
 /** Texto de cada nota que devuelve el servidor (el servidor manda códigos; el texto se arma aquí en el idioma activo). */
 function noteText(n: AdsNote): string {
@@ -144,6 +146,8 @@ export function InventoryAds() {
                 <option value="day">{t('Por día')}</option>
                 <option value="week">{t('Por semana')}</option>
                 <option value="month">{t('Por mes')}</option>
+                <option value="quarter">{t('Por trimestre')}</option>
+                <option value="year">{t('Por año')}</option>
               </select>
             </label>
             <div className="flex items-end">

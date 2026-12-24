@@ -32,7 +32,7 @@ from app.inventory_simulator_whatif import resolve_scope
 
 MAX_RANGE_DAYS: Final = 1500
 TOP_PRODUCTS: Final = 25
-GRAINS: Final = ("day", "week", "month")
+GRAINS: Final = ("day", "week", "month", "quarter", "year")
 DAY_LIMIT: Final = 120  # hasta este largo (días) la serie automática es diaria
 WEEK_LIMIT: Final = 550  # hasta este largo, semanal; más allá, mensual
 
@@ -69,11 +69,15 @@ def auto_grain(n_days: int) -> str:
 
 
 def bucket(day: date, grain: str) -> date:
-    """Primer día del periodo (el día, el lunes de su semana o el primero de su mes)."""
+    """Primer día del periodo (el día, el lunes de su semana o el primero de su mes, trimestre o año)."""
     if grain == "week":
         return day - timedelta(days=day.weekday())
     if grain == "month":
         return day.replace(day=1)
+    if grain == "quarter":
+        return day.replace(month=3 * ((day.month - 1) // 3) + 1, day=1)
+    if grain == "year":
+        return day.replace(month=1, day=1)
     return day
 
 
@@ -82,6 +86,10 @@ def _next(start: date, grain: str) -> date:
         return start + timedelta(days=7)
     if grain == "month":
         return (start.replace(day=28) + timedelta(days=4)).replace(day=1)
+    if grain == "quarter":
+        return _next(_next(_next(start, "month"), "month"), "month")
+    if grain == "year":
+        return start.replace(year=start.year + 1)
     return start + timedelta(days=1)
 
 

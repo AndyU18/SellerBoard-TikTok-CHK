@@ -821,7 +821,7 @@ export interface PeaksResponse {
 }
 
 /** Histórico de ventas por producto, día y canal (GET /sales-history; backend: inventory_simulator_history.py) */
-export type HistoryGrain = 'auto' | 'day' | 'week' | 'month'
+export type HistoryGrain = 'auto' | 'day' | 'week' | 'month' | 'quarter' | 'year'
 
 export interface HistoryTotals {
   units: number

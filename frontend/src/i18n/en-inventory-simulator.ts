@@ -1230,8 +1230,6 @@ const inventorySimulator: Record<string, string> = {
   'de las unidades del período': 'of the period\'s units',
   'Precio promedio del período': 'Average price of the period',
   'Días con venta': 'Days with sales',
-  'Ventas diarias y precio': 'Daily sales and price',
-  'Barras azules: unidades por día; en ámbar, los días pico. Línea: precio promedio del día (eje derecho).': 'Blue bars: units per day; amber, the peak days. Line: the day\'s average price (right axis).',
   'Día pico': 'Peak day',
   'Precio promedio': 'Average price',
   'Los días de más ventas': 'The best-selling days',
@@ -1836,6 +1834,12 @@ const inventorySimulator: Record<string, string> = {
   'Comisión real vs estimada en el tiempo — {{description}}': 'Actual vs estimated fee over time — {{description}}',
   'Ventas netas, ganancia y margen en el tiempo': 'Net sales, profit and margin over time',
   'Real contra stock ilimitado en el tiempo': 'Actual vs unlimited stock over time',
+  'por trimestre': 'by quarter',
+  'por año': 'by year',
+  'Por trimestre': 'By quarter',
+  'Por año': 'By year',
+  'Ventas y precio en el tiempo': 'Sales and price over time',
+  'Barras azules: unidades de cada período; en ámbar, las de los días pico. Línea: precio promedio del período (eje derecho).': 'Blue bars: units of each period; amber, those of peak days. Line: average price of the period (right axis).',
 }
 
 export default inventorySimulator
