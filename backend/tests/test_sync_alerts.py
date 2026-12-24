@@ -138,6 +138,21 @@ async def test_stuck_running_run_does_not_block_forever(env):
         assert await sync_jobs.is_due(s, "walmart", now=late)
 
 
+@pytest.mark.asyncio
+async def test_orphan_running_runs_are_closed_but_live_ones_are_kept(env):
+    _, maker = env
+    now = datetime.now(UTC)
+    async with maker() as s:
+        s.add(SyncRun(job_type="walmart", status="running", started_at=now - sync_jobs.STALE_RUNNING - timedelta(hours=2)))
+        s.add(SyncRun(job_type="tiktok_shop", status="running", started_at=now - timedelta(minutes=5)))
+        await s.commit()
+    async with maker() as s:
+        assert await sync_jobs.close_stale_runs(s, now) == 1
+        state = {r.job_type: (r.status, r.finished_at is not None) for r in await s.scalars(select(SyncRun))}
+        assert state == {"walmart": ("failed", True), "tiktok_shop": ("running", False)}
+        assert await sync_jobs.close_stale_runs(s, now) == 0
+
+
 def _order(oid, sku, qty, price):
     return {
         "customerOrderId": oid,

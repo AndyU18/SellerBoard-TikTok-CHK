@@ -360,6 +360,21 @@ async def run_source(
     return out
 
 
+async def close_stale_runs(session: AsyncSession, now: datetime | None = None) -> int:
+    """Cierra como fallidas las corridas "en curso" que ya pasaron de `STALE_RUNNING` (un reinicio o un corte las dejó huérfanas).
+
+    Sin esto quedan para siempre como "en curso" en el historial. Devuelve cuántas cerró.
+    """
+    now = now or datetime.now(UTC)
+    result = await session.execute(
+        update(SyncRun)
+        .where(SyncRun.status == "running", SyncRun.started_at < now - STALE_RUNNING)
+        .values(status="failed", finished_at=now, error="Interrumpida: el servidor se reinició o se cortó antes de terminar")
+    )
+    await session.commit()
+    return int(getattr(result, "rowcount", 0) or 0)
+
+
 async def last_runs(session: AsyncSession) -> dict[str, SyncRun]:
     """Última ejecución de cada fuente."""
     runs = (await session.scalars(select(SyncRun).order_by(SyncRun.started_at.desc()).limit(200))).all()
@@ -445,6 +460,10 @@ async def run_due(
     `force=True` es la corrida de arranque: todas las fuentes, sin esperar el intervalo.
     """
     results: dict[str, str] = {}
+    async with factory() as session:
+        closed = await close_stale_runs(session, now)
+    if closed:
+        log.info("Corridas huérfanas cerradas: %s", closed)
     for source in SOURCES:
         if not is_configured(source):
             continue
