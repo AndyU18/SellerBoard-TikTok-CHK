@@ -45,6 +45,12 @@ def test_plan_skips_unconfigured_and_running() -> None:
     assert skipped == {"redo": "not_configured", "walmart": "already_running"}
 
 
+def test_split_stages_groups_by_platform_and_defers_dependents() -> None:
+    groups, late = sync_manual.split_stages(sync_manual.expand(["walmart", "tiktok_shop", "redo", "simulator"]))
+    assert sorted(map(tuple, groups)) == [("tiktok_shop", "tiktok_shop_extra", "tiktok_service", "tiktok_creator_market"), ("walmart", "walmart_insights")]
+    assert late == ["redo", "sim_history", "sim_backtest"]
+
+
 def test_days_for_caps_to_the_source_limit() -> None:
     assert days_for("amazon_sales", 500, 14) == 90
     assert days_for("tiktok_shop", 7, 30) == 7

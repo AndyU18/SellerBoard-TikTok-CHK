@@ -102,11 +102,16 @@ def _public(result: Any) -> dict[str, Any]:
     return out
 
 
+# Varias plataformas pueden leerse a la vez (actualización manual), pero la utilidad diaria se recalcula de una en una.
+_PROFIT_REFRESH_LOCK = asyncio.Lock()
+
+
 async def _refresh(session: AsyncSession, touched_from: date | None, days: int, reason: str) -> None:
-    await refresh_daily_profit(
-        session, touched_from or date.today() - timedelta(days=days + 1), None, reason=reason
-    )
-    await session.commit()
+    async with _PROFIT_REFRESH_LOCK:
+        await refresh_daily_profit(
+            session, touched_from or date.today() - timedelta(days=days + 1), None, reason=reason
+        )
+        await session.commit()
 
 
 async def run_tiktok(session: AsyncSession, days: int) -> dict[str, Any]:

@@ -35,6 +35,9 @@ from app.sync_jobs import (
 log = logging.getLogger(__name__)
 
 MAX_DAYS: Final = 365
+MAX_PARALLEL: Final = 3  # plataformas leyéndose a la vez (el pool de conexiones es corto)
+# Lo que depende de que las órdenes ya estén cargadas se lee al final, después de las demás plataformas.
+AFTER_ORDERS: Final = ("redo", "simulator")
 
 _active: set[str] = (
     set()
@@ -97,22 +100,57 @@ async def running_sources(
     return out
 
 
+async def _run_one(
+    factory: async_sessionmaker[AsyncSession], source: str, requested: int | None
+) -> None:
+    try:
+        async with factory() as session:
+            default = await catch_up_days(session, source)
+            await run_source(session, source, days_for(source, requested, default), "manual")
+    except Exception as exc:  # noqa: BLE001 - ya quedó registrado en sync_run
+        log.warning("Actualización manual de %s falló: %s", source, exc)
+    finally:
+        _active.discard(source)
+
+
+async def _run_group(
+    factory: async_sessionmaker[AsyncSession],
+    sources: list[str],
+    requested: int | None,
+    gate: asyncio.Semaphore,
+) -> None:
+    """Las fuentes de una plataforma, una tras otra (comparten cuota y límites de la misma API)."""
+    async with gate:
+        for source in sources:
+            await _run_one(factory, source, requested)
+
+
+def split_stages(sources: list[str]) -> tuple[list[list[str]], list[str]]:
+    """`(grupos_en_paralelo, al_final)`: una lista por plataforma que se lee ya y las fuentes que esperan a las órdenes."""
+    groups: dict[str, list[str]] = {}
+    late: list[str] = []
+    for s in sources:
+        platform = SOURCE_PLATFORM[s]
+        if platform in AFTER_ORDERS:
+            late.append(s)
+        else:
+            groups.setdefault(platform, []).append(s)
+    return list(groups.values()), late
+
+
 async def _run_all(
     factory: async_sessionmaker[AsyncSession], sources: list[str], requested: int | None
 ) -> None:
-    """Lee las fuentes una tras otra; un fallo queda en `ops.sync_run` y no detiene a las demás."""
+    """Las plataformas se leen en paralelo (cada una por dentro en orden) y Redo y el simulador al final.
+
+    Un fallo queda en `ops.sync_run` y no detiene a las demás.
+    """
     try:
-        for source in sources:
-            try:
-                async with factory() as session:
-                    default = await catch_up_days(session, source)
-                    await run_source(
-                        session, source, days_for(source, requested, default), "manual"
-                    )
-            except Exception as exc:  # noqa: BLE001 - ya quedó registrado en sync_run
-                log.warning("Actualización manual de %s falló: %s", source, exc)
-            finally:
-                _active.discard(source)
+        groups, late = split_stages(sources)
+        gate = asyncio.Semaphore(MAX_PARALLEL)
+        await asyncio.gather(*(_run_group(factory, g, requested, gate) for g in groups))
+        for source in late:
+            await _run_one(factory, source, requested)
     finally:
         _active.difference_update(sources)
 

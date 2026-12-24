@@ -1840,6 +1840,7 @@ const inventorySimulator: Record<string, string> = {
   'Por año': 'By year',
   'Ventas y precio en el tiempo': 'Sales and price over time',
   'Barras azules: unidades de cada período; en ámbar, las de los días pico. Línea: precio promedio del período (eje derecho).': 'Blue bars: units of each period; amber, those of peak days. Line: average price of the period (right axis).',
+  'en cola': 'queued',
 }
 
 export default inventorySimulator
