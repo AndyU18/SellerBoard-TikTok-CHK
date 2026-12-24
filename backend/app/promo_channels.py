@@ -6,7 +6,8 @@ Cada canal registra las promociones de forma distinta, y esa diferencia es lo qu
                plataforma (Smart Promotion y su cuota de campaña, desde las liquidaciones). Todo registrado.
   Walmart      las órdenes solo traen el precio cobrado: no hay descuentos ni comisiones de promoción. Se INFIERE el
                descuento comparando el precio cobrado por unidad con el precio publicado (`listing_stock.price`).
-  Amazon       sus cupones y ofertas viajan en el reporte de órdenes, pero hoy solo se guarda la venta neta: sin dato.
+  Amazon       sus cupones y ofertas viajan en el reporte de órdenes; el sync de ventas los guarda por día y SKU en
+               `ops.amazon_promo_daily`, solo desde el último día sembrado (`covered_from`/`covered_to`). Sin filas: sin dato.
 
 `source` dice de dónde sale la cifra de cada canal: `recorded` (registrada), `implied` (inferida) o `missing` (no hay).
 Solo lectura. Devuelve cifras y códigos; el frontend arma las frases con `t()`.
@@ -22,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     Account,
+    AmazonPromoDaily,
     ListingStock,
     OrderLine,
     Product,
@@ -87,6 +89,24 @@ async def _history_totals(
         query = query.where(SalesHistoryDaily.day <= end)
     units, sales = (await session.execute(query)).one()
     return int(units or 0), _f(sales)
+
+
+async def _amazon_promo(session: AsyncSession, start: date | None, end: date | None) -> dict[str, Any] | None:
+    """Descuento de Amazon capturado del reporte de órdenes (solo desde el último día sembrado). None si no hay nada."""
+    query = select(
+        func.sum(AmazonPromoDaily.list_sales),
+        func.sum(AmazonPromoDaily.promo),
+        func.min(AmazonPromoDaily.day),
+        func.max(AmazonPromoDaily.day),
+    )
+    if start:
+        query = query.where(AmazonPromoDaily.day >= start)
+    if end:
+        query = query.where(AmazonPromoDaily.day <= end)
+    listed, promo, first, last = (await session.execute(query)).one()
+    if first is None:
+        return None
+    return {"list": _f(listed), "promo": _f(promo), "from": first.isoformat(), "to": last.isoformat()}
 
 
 async def _promo_fees(
@@ -185,6 +205,16 @@ async def promo_channels(
             row["units"], row["gross_sales"] = await _history_totals(
                 session, channel, start, end
             )
+            captured = await _amazon_promo(session, start, end)
+            if captured:
+                row.update(
+                    list_sales=captured["list"],
+                    seller_discount=captured["promo"],
+                    discount_rate=_rate(captured["promo"], captured["list"]),
+                    source="recorded",
+                    covered_from=captured["from"],
+                    covered_to=captured["to"],
+                )
         rows.append(row)
     return {
         "start": start.isoformat() if start else None,

@@ -123,6 +123,8 @@ export interface PromoChannelRow {
   platform_fees: number | null
   discount_rate: number | null
   source: PromoChannelSource
+  covered_from?: string
+  covered_to?: string
 }
 
 export interface PromotionsResponse {

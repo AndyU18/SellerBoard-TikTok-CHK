@@ -1858,7 +1858,8 @@ const inventorySimulator: Record<string, string> = {
   'Comparación por canal': 'Comparison by channel',
   'Comisiones de promoción': 'Promotion fees',
   'Origen del dato': 'Data source',
-  'TikTok Shop informa descuento del vendedor, subsidio propio y comisiones de Smart Promotion (solo existe en TikTok). Walmart no informa descuentos: se estima comparando el precio cobrado con el precio publicado hoy, así que es aproximado. Amazon trae cupones y ofertas en su reporte de órdenes, pero hoy solo se guarda la venta neta: sin dato.': 'TikTok Shop reports the seller discount, its own subsidy and Smart Promotion fees (Smart Promotion only exists on TikTok). Walmart reports no discounts: it is estimated by comparing the price charged with today\'s published price, so it is approximate. Amazon carries coupons and deals in its order report, but only net sales are stored today: no data.',
+  'TikTok Shop informa descuento del vendedor, subsidio propio y comisiones de Smart Promotion (solo existe en TikTok). Walmart no informa descuentos: se estima comparando el precio cobrado con el precio publicado hoy, así que es aproximado. Amazon trae cupones y ofertas en su reporte de órdenes: se guardan desde que se activó esta captura y no incluyen subsidio ni comisiones de promoción.': 'TikTok Shop reports the seller discount, its own subsidy and Smart Promotion fees (Smart Promotion only exists on TikTok). Walmart reports no discounts: it is estimated by comparing the price charged with today\'s published price, so it is approximate. Amazon carries coupons and deals in its order report: they are stored since this capture was switched on and include no subsidy or promotion fees.',
+  'Descuento de Amazon registrado del {{from}} al {{to}}; antes de esa fecha no hay dato.': 'Amazon discount recorded from {{from}} to {{to}}; there is no data before that date.',
 }
 
 export default inventorySimulator

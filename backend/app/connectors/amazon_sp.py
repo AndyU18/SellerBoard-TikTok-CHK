@@ -71,7 +71,9 @@ class OrderLine:
     day: date
     sku: str
     units: int
-    sales: float
+    sales: float  # venta neta: item-price menos el descuento
+    list_sales: float = 0.0  # venta a precio de lista (item-price, antes del descuento)
+    promo: float = 0.0  # descuento de promoción del vendedor (item-promotion-discount)
 
 
 class AmazonClient:
@@ -209,7 +211,7 @@ def parse_orders(text: str) -> list[OrderLine]:
     Los encabezados se leen sin importar mayúsculas ni espacios, por si Amazon cambia el formato.
     """
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
-    totals: dict[tuple[date, str], list[float]] = defaultdict(lambda: [0.0, 0.0])
+    totals: dict[tuple[date, str], list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
     for raw in reader:
         row = {(k or "").strip().lower(): (v or "") for k, v in raw.items()}
         if row.get("order-status", "").lower().startswith("cancel") or row.get(
@@ -222,12 +224,13 @@ def parse_orders(text: str) -> list[OrderLine]:
             continue
         bucket = totals[(moment.astimezone(PACIFIC).date(), sku)]
         bucket[0] += units
-        bucket[1] += _number(row.get("item-price")) - _number(
-            row.get("item-promotion-discount")
-        )
+        price, promo = _number(row.get("item-price")), _number(row.get("item-promotion-discount"))
+        bucket[1] += price - promo
+        bucket[2] += price
+        bucket[3] += promo
     return [
-        OrderLine(day, sku, int(u), round(s, 2))
-        for (day, sku), (u, s) in sorted(totals.items())
+        OrderLine(day, sku, int(u), round(s, 2), round(listed, 2), round(promo, 2))
+        for (day, sku), (u, s, listed, promo) in sorted(totals.items())
     ]
 
 

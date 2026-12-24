@@ -544,6 +544,21 @@ class SalesHistoryDaily(Base):
     cogs: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
 
 
+class AmazonPromoDaily(Base):
+    """Descuento de promoción de Amazon por día y SKU, del reporte de órdenes: `list_sales` a precio de lista y `promo`
+    el descuento del vendedor (la venta neta es list_sales - promo). Ver 20261223000100_amazon_promo_daily.sql."""
+
+    __tablename__ = "amazon_promo_daily"
+    __table_args__ = (UniqueConstraint("day", "sku"), {"schema": "ops"})
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    day: Mapped[date] = mapped_column(Date)
+    sku: Mapped[str] = mapped_column(String, index=True)
+    units: Mapped[int]
+    list_sales: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+    promo: Mapped[Decimal] = mapped_column(Money, default=Decimal(0))
+
+
 class SimulatorScenario(Base):
     """Escenario guardado del simulador de inventario: el plan que el usuario armó (`body`, lo que se manda a /run) y un
     resumen de sus resultados al guardarlo (`summary`), para compararlos lado a lado. Ver ..._simulator_scenarios.sql."""

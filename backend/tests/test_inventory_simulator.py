@@ -1465,6 +1465,8 @@ def test_amazon_parse_sums_by_pacific_day_and_skips_cancelled():
     assert got[(date(2026, 12, 19), "XMAS-NEW")] == (3, 90.0)
     assert got[(date(2026, 12, 21), "XMAS-1")] == (7, 70.0)
     assert all(sku for _, sku in got)  # la fila sin SKU se ignora
+    first = {(line.day, line.sku): line for line in parse_orders(REPORT)}[(date(2026, 12, 18), "XMAS-1")]
+    assert (first.list_sales, first.promo) == (80.0, 4.0)  # precio de lista 40+20+20 y descuento 4
 
 
 def test_amazon_windows_do_not_overlap_cap_30_days_and_stay_in_the_past():
@@ -1514,6 +1516,22 @@ async def test_amazon_refresh_writes_real_units_and_estimates_the_rest(maker):
         await s.commit()
         assert again["stats"]["rows"] == 2
         assert len((await s.scalars(select(SalesHistoryDaily).where(SalesHistoryDaily.channel == "amazon", SalesHistoryDaily.day > SEED_END))).all()) == 2
+
+
+@pytest.mark.asyncio
+async def test_amazon_refresh_saves_the_promo_discount_and_is_idempotent(maker):
+    from app.models import AmazonPromoDaily
+
+    await _amazon_seed(maker)
+    async with maker() as s:
+        for _ in range(2):  # correrlo dos veces da lo mismo
+            out = await refresh_amazon_history(s, FakeAmazon(), today=date(2026, 12, 21), days=14, seed_end=SEED_END, now=NOW)
+            await s.commit()
+        assert not any("descuentos" in p for p in out["problems"])
+        rows = {(r.day, r.sku): r for r in (await s.scalars(select(AmazonPromoDaily))).all()}
+        assert set(rows) == {(date(2026, 12, 18), "XMAS-1"), (date(2026, 12, 19), "XMAS-NEW")}
+        a = rows[(date(2026, 12, 18), "XMAS-1")]
+        assert (a.units, float(a.list_sales), float(a.promo)) == (4, 80.0, 4.0)
 
 
 @pytest.mark.asyncio

@@ -32,6 +32,7 @@ const SOURCE_LABEL: Record<PromoChannelSource, string> = {
 
 function PromoChannels({ rows, loading }: { rows: PromoChannelRow[]; loading: boolean }) {
   const dash = '—'
+  const amazon = rows.find((r) => r.channel === 'amazon')
   return (
     <Card>
       <CardHeader>
@@ -76,8 +77,16 @@ function PromoChannels({ rows, loading }: { rows: PromoChannelRow[]; loading: bo
           </TableBody>
         </Table>
         <p className="text-muted-foreground max-w-3xl text-xs">
-          {t('TikTok Shop informa descuento del vendedor, subsidio propio y comisiones de Smart Promotion (solo existe en TikTok). Walmart no informa descuentos: se estima comparando el precio cobrado con el precio publicado hoy, así que es aproximado. Amazon trae cupones y ofertas en su reporte de órdenes, pero hoy solo se guarda la venta neta: sin dato.')}
+          {t('TikTok Shop informa descuento del vendedor, subsidio propio y comisiones de Smart Promotion (solo existe en TikTok). Walmart no informa descuentos: se estima comparando el precio cobrado con el precio publicado hoy, así que es aproximado. Amazon trae cupones y ofertas en su reporte de órdenes: se guardan desde que se activó esta captura y no incluyen subsidio ni comisiones de promoción.')}
         </p>
+        {amazon?.covered_from && (
+          <p className="text-muted-foreground max-w-3xl text-xs">
+            {t('Descuento de Amazon registrado del {{from}} al {{to}}; antes de esa fecha no hay dato.', {
+              from: amazon.covered_from,
+              to: amazon.covered_to ?? '',
+            })}
+          </p>
+        )}
       </CardContent>
     </Card>
   )

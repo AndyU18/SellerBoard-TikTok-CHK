@@ -25,7 +25,7 @@ from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.connectors.amazon_sp import AmazonClient, OrderLine, parse_orders, windows
-from app.models import SalesHistoryDaily
+from app.models import AmazonPromoDaily, SalesHistoryDaily
 
 AMAZON_CHANNEL = "amazon"
 CHUNK = 500
@@ -81,13 +81,40 @@ def _fetch(
     for start, end in windows(first_day, last_day, now):
         for line in parse_orders(client.fetch_orders(start, end)):
             if first_day <= line.day <= last_day:
-                bucket = totals.setdefault((line.day, line.sku), [0, 0.0])
+                bucket = totals.setdefault((line.day, line.sku), [0, 0.0, 0.0, 0.0])
                 bucket[0] += line.units
                 bucket[1] += line.sales
+                bucket[2] += line.list_sales
+                bucket[3] += line.promo
     return [
-        OrderLine(day, sku, int(u), round(s, 2))
-        for (day, sku), (u, s) in sorted(totals.items())
+        OrderLine(day, sku, int(u), round(s, 2), round(listed, 2), round(promo, 2))
+        for (day, sku), (u, s, listed, promo) in sorted(totals.items())
     ]
+
+
+async def _save_promo(session: AsyncSession, lines: list[OrderLine], first_day: date, last_day: date) -> str | None:
+    """Reescribe el descuento por día y SKU de la misma ventana. Si falla (p. ej. falta aplicar la migración) NO daña el
+    historial de ventas: el savepoint deshace solo esto y se avisa en `problems`."""
+    rows = [
+        {
+            "day": line.day,
+            "sku": line.sku,
+            "units": line.units,
+            "list_sales": Decimal(str(line.list_sales)).quantize(CENT),
+            "promo": Decimal(str(line.promo)).quantize(CENT),
+        }
+        for line in lines
+    ]
+    try:
+        async with session.begin_nested():
+            await session.execute(
+                delete(AmazonPromoDaily).where(AmazonPromoDaily.day >= first_day, AmazonPromoDaily.day <= last_day)
+            )
+            for i in range(0, len(rows), CHUNK):
+                await session.execute(insert(AmazonPromoDaily), rows[i : i + CHUNK])
+    except Exception as exc:  # noqa: BLE001 - cualquier fallo de la tabla de descuentos no debe tirar las ventas
+        return f"no se pudieron guardar los descuentos de Amazon ({type(exc).__name__}); ¿está aplicada la migración amazon_promo_daily?"
+    return None
 
 
 async def refresh_amazon_history(
@@ -143,6 +170,9 @@ async def refresh_amazon_history(
     problems = [
         "comisiones, reembolsos y costo de Amazon estimados con el historial sembrado del mismo SKU"
     ]
+    promo_problem = await _save_promo(session, lines, first_day, last_day)
+    if promo_problem:
+        problems.append(promo_problem)
     if unknown:
         problems.append(
             f"SKU de Amazon sin historia sembrada (se usó el promedio del canal): {', '.join(sorted(unknown))}"
