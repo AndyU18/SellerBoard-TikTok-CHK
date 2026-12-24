@@ -178,3 +178,31 @@ async def test_listing_stock_rows_do_not_need_a_plan_to_show(env):  # noqa: F811
     assert {s["key"]: s for s in body["sources"]}["walmart"]["stores"] == 1
     assert body["rows"][0]["stores"][store_key("walmart", "walmart_1")]["stock"] == 7
     assert datetime.now(UTC).date().isoformat() == body["today"]
+
+
+@pytest.mark.asyncio
+async def test_amazon_pace_comes_from_the_daily_history_and_its_stock_is_labelled_fba(env):  # noqa: F811
+    from datetime import timedelta
+
+    from app.models import SalesHistoryDaily
+
+    client, maker = env
+    today = datetime.now(UTC).date()
+    async with maker() as s:
+        amz = Account(channel_code="amazon", name="amazon_1")
+        s.add_all([amz, Product(sku="TOR-003", name="Prensa")])
+        await s.flush()
+        s.add(ListingStock(account_id=amz.id, sku="TOR-003", avail_to_sell=30, published_status="PUBLISHED"))
+        # Sin líneas de orden: 3 unidades por día en los últimos 30 días (una fila vieja queda fuera de la ventana).
+        for d in range(30):
+            s.add(SalesHistoryDaily(day=today - timedelta(days=d), channel="amazon", sku="TOR-003", units=3))
+        s.add(SalesHistoryDaily(day=today - timedelta(days=60), channel="amazon", sku="TOR-003", units=500))
+        s.add(SalesHistoryDaily(day=today, channel="walmart", sku="TOR-003", units=99))  # otro canal: no cuenta
+        await s.commit()
+    await _warehouse(maker)
+    body = (await client.get("/api/distribution")).json()
+    row = next(r for r in body["rows"] if r["sku"] == "TOR-003")
+    assert row["stores"][AMZ]["stock"] == 30
+    assert row["stores"][AMZ]["daily"] == pytest.approx(3.0)
+    assert row["stores"][AMZ]["suggested"] > 0  # ahora Amazon recibe reparto de la bodega
+    assert {s["key"]: s for s in body["sources"]}["amazon"]["origin"] == "fba_inventory"

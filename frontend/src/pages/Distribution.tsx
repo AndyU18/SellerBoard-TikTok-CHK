@@ -37,7 +37,8 @@ const SOURCE_LABEL: Record<DistSource['key'], string> = {
 }
 const ORIGIN_LABEL: Record<SourceOrigin, string> = {
   listing_stock: t('sincronizado'),
-  tiktok_catalog: t('catálogo de TikTok'),
+  fba_inventory: t('inventario FBA de Amazon'),
+  tiktok_catalog: t('catálogo de TikTok (bodega propia)'),
   inventory_tracker: t('Excel del tracker'),
 }
 /** Qué falta para que una fuente tenga datos. */
@@ -159,6 +160,11 @@ export function Distribution() {
 
       <ErrorAlert message={data.error} />
       {d && <SourcesStrip sources={d.sources} />}
+      {d && (
+        <p className="text-muted-foreground max-w-3xl text-xs">
+          {t('Amazon muestra las existencias de FBA que ya están en sus centros. TikTok Shop no usa FBT en esta cuenta: sus unidades son las de tu propia bodega publicadas en el catálogo, y pueden ser las mismas que cuenta NetSuite, así que el total general las puede contar dos veces.')}
+        </p>
+      )}
       {(sm?.unmatched_skus ?? 0) > 0 && (
         <Callout tone="info">{t('{{n}} SKU con existencias no existen como producto: agrégalos o crea un alias para que cuenten aquí.', { n: count(sm?.unmatched_skus) })}</Callout>
       )}

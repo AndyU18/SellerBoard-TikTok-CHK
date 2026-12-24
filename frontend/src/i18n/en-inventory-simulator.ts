@@ -1875,6 +1875,9 @@ const inventorySimulator: Record<string, string> = {
   'Detenerlo antes de que salga': 'Stop it before it ships',
   'Recuperarlo o reclamar': 'Recover it or file a claim',
   'Además hay {{count}} paquetes cancelados cuya orden siguió adelante: son envíos rehechos, no ventas perdidas.': 'There are also {{count}} canceled packages whose order went ahead: they are rebuilt shipments, not lost sales.',
+  'inventario FBA de Amazon': 'Amazon FBA inventory',
+  'catálogo de TikTok (bodega propia)': 'TikTok catalog (own warehouse)',
+  'Amazon muestra las existencias de FBA que ya están en sus centros. TikTok Shop no usa FBT en esta cuenta: sus unidades son las de tu propia bodega publicadas en el catálogo, y pueden ser las mismas que cuenta NetSuite, así que el total general las puede contar dos veces.': 'Amazon shows the FBA stock already in its fulfillment centers. TikTok Shop does not use FBT on this account: its units are those of your own warehouse published in the catalog, and they may be the same ones NetSuite counts, so the overall total may count them twice.',
 }
 
 export default inventorySimulator

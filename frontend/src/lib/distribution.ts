@@ -58,7 +58,7 @@ export interface DistChannel {
 
 /** De dónde salen las existencias de una fuente; `no_data` = todavía no hay nada que mostrar. */
 export type SourceStatus = 'connected' | 'no_data'
-export type SourceOrigin = 'listing_stock' | 'tiktok_catalog' | 'inventory_tracker'
+export type SourceOrigin = 'listing_stock' | 'fba_inventory' | 'tiktok_catalog' | 'inventory_tracker'
 
 export interface DistSource {
   key: 'walmart' | 'tiktok_shop' | 'amazon' | 'netsuite'

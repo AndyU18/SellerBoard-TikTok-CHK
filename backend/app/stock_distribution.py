@@ -29,6 +29,7 @@ from app.models import (
     ListingStock,
     OrderLine,
     Product,
+    SalesHistoryDaily,
     SkuAlias,
     TikTokShopProductSku,
     WarehouseStock,
@@ -43,6 +44,7 @@ from app.planner import (
 
 STORE_SEP: Final = "|"
 TIKTOK: Final = "tiktok_shop"
+AMAZON: Final = "amazon"
 MAX_ALLOCATIONS: Final = 50
 MAX_QTY: Final = 1_000_000
 
@@ -254,7 +256,7 @@ async def load_distribution(session: AsyncSession, today: date | None = None) ->
     for sku, avail, channel, account in (await session.execute(stock_q)).all():
         stock_rows[channel] = stock_rows.get(channel, 0) + 1
         stock_stores.setdefault(channel, set()).add(account)
-        origin[channel] = "listing_stock"
+        origin[channel] = "fba_inventory" if channel == AMAZON else "listing_stock"
         add_stock(sku, int(avail or 0), register(channel, account))
 
     # TikTok Shop sin filas en listing_stock: sus unidades salen del catálogo de TikTok (seller_sku)
@@ -289,11 +291,40 @@ async def load_distribution(session: AsyncSession, today: date | None = None) ->
         .where(OrderLine.order_date > since30)
         .group_by(Product.sku, Account.channel_code, Account.name)
     )
+    paced: set[str] = set()
     for sku, channel, account, u7, u30 in (await session.execute(sold_q)).all():
+        paced.add(channel)
         key = register(channel, account)
         inp = slot(sku)
         inp.units7[key] = int(u7 or 0)
         inp.units30[key] = int(u30 or 0)
+
+    # Amazon no tiene líneas de orden en la app: su ritmo sale del historial diario (el mismo que usa el Planificador)
+    if AMAZON not in paced:
+        amazon_stores = sorted(k for k, s in stores.items() if s["channel"] == AMAZON)
+        history_q = (
+            select(
+                SalesHistoryDaily.sku,
+                func.sum(case((SalesHistoryDaily.day > since7, SalesHistoryDaily.units), else_=0)),
+                func.sum(SalesHistoryDaily.units),
+            )
+            .where(SalesHistoryDaily.channel == AMAZON, SalesHistoryDaily.day > since30)
+            .group_by(SalesHistoryDaily.sku)
+        )
+        history = (await session.execute(history_q)).all()
+        if history:
+            if amazon_stores:
+                key = amazon_stores[0]
+            else:
+                name = await session.scalar(select(Account.name).where(Account.channel_code == AMAZON).order_by(Account.name).limit(1))
+                key = register(AMAZON, name or "amazon_1")
+            for raw, u7, u30 in history:
+                master = resolve.get((raw or "").strip().upper())
+                if master is None:
+                    continue
+                inp = slot(master)
+                inp.units7[key] = inp.units7.get(key, 0) + int(u7 or 0)
+                inp.units30[key] = inp.units30.get(key, 0) + int(u30 or 0)
 
     # bodega
     wh_rows = list((await session.scalars(select(WarehouseStock))).all())

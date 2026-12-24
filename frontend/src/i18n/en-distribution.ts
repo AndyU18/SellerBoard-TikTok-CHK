@@ -20,7 +20,6 @@ const distribution: Record<string, string> = {
   'Amazon (FBA)': 'Amazon (FBA)',
   'NetSuite (bodega)': 'NetSuite (warehouse)',
   sincronizado: 'synced',
-  'catálogo de TikTok': 'TikTok catalog',
   'Excel del tracker': 'Tracker Excel',
   'Sincroniza Walmart desde Importar.': 'Sync Walmart from Import.',
   'Sincroniza TikTok Shop para ver sus unidades.': 'Sync TikTok Shop to see its units.',
