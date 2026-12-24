@@ -480,6 +480,13 @@ async def redo_billing(session: AsyncSession, *, today: date | None = None) -> d
     charge_month: dict[str, float] = defaultdict(float)
     for c in spend:
         charge_month[c.created_at.strftime("%Y-%m")] += _f(c.amount)
+    # Lo mismo por día, para que la pantalla agrupe como quiera (día, semana, mes, trimestre, año).
+    topup_day: dict[str, float] = defaultdict(float)
+    for t in ok:
+        topup_day[t.created_at.strftime("%Y-%m-%d")] += _f(t.amount)
+    charge_day: dict[str, float] = defaultdict(float)
+    for c in spend:
+        charge_day[c.created_at.strftime("%Y-%m-%d")] += _f(c.amount)
     return {
         "bills": [
             {
@@ -520,6 +527,10 @@ async def redo_billing(session: AsyncSession, *, today: date | None = None) -> d
                 "gap": round(charge_month.get(m, 0.0) - topup_month.get(m, 0.0), 2),
             }
             for m in sorted(set(charge_month) | set(topup_month))
+        ],
+        "by_day": [
+            {"day": d, "charges": round(charge_day.get(d, 0.0), 2), "topups": round(topup_day.get(d, 0.0), 2)}
+            for d in sorted(set(charge_day) | set(topup_day))
         ],
     }
 

@@ -156,6 +156,10 @@ async def test_billing_topups_and_burn(maker):
     assert b["burn"]["spend_30d"] == 59 + 3 - 20
     assert b["burn"]["days_per_topup"] == pytest.approx(1000 / (42 / 30))
     assert b["by_month"][-1]["month"] == "2026-11"
+    # Por día: suma lo mismo que por mes.
+    assert round(sum(d["charges"] for d in b["by_day"]), 2) == round(sum(m["charges"] for m in b["by_month"]), 2)
+    assert round(sum(d["topups"] for d in b["by_day"]), 2) == 2000
+    assert all(len(d["day"]) == 10 for d in b["by_day"])
 
 
 @pytest.mark.asyncio

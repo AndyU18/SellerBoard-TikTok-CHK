@@ -345,6 +345,10 @@ async def test_reconciliation_classifies_labels_fees_and_payments(env):
     labels = report["labels"]
     assert labels["summary"]["order"]["amount"] == 8 and labels["summary"]["sample"]["amount"] == 9
     assert labels["unmatched_total"] == 12.5 and labels["unmatched"][0]["order_id"] == "GHOST"
+    # Por día: mismas sumas que por mes, con la fecha completa (la pantalla agrupa).
+    assert all(len(d["day"]) == 10 for d in labels["by_day"])
+    for kind in ("order", "sample", "unmatched"):
+        assert round(sum(d[kind] for d in labels["by_day"]), 2) == round(sum(m[kind] for m in labels["by_month"]), 2)
     assert report["fees"]["zero_fee_count"] == 1 and report["fees"]["high_fee_count"] == 1
     assert report["settlements"]["failed_total"] == 40 and report["settlements"]["stuck_total"] == 77
 

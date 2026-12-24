@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 
 import { Callout, ErrorAlert, Hint, Kpi, PILL, Pill } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, EmptyChart } from '@/components/charts/kit'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { count, money, tone } from '@/lib/format'
 import { redo } from '@/lib/redo'
+import { type AggregateSpec } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -38,6 +40,18 @@ function billStatus(status: string | null): { label: string; pill: string } {
   return { label: status ?? '—', pill: PILL.slate }
 }
 
+/** Un día de movimientos: cargos (costo), recargas (financiamiento) y la brecha entre ambos (se recalcula al agrupar). */
+type MoveDay = { day: string; charges: number; topups: number; gap: number }
+const MOVE_SPEC: AggregateSpec<MoveDay> = {
+  dateKey: 'day',
+  sum: ['charges', 'topups'],
+  derive: (b) => ({ gap: Math.round((b.charges - b.topups) * 100) / 100 }),
+}
+
+/** Acumulado al cierre de cada día: se toma el último valor del cubo, no la suma. */
+type CumDay = { day: string; charges: number; topups: number; balance: number }
+const CUM_SPEC: AggregateSpec<CumDay> = { dateKey: 'day', last: ['charges', 'topups', 'balance'] }
+
 export function RedoBilling() {
   const data = useAsync(() => redo.billing(), [])
   const d = data.data
@@ -46,16 +60,22 @@ export function RedoBilling() {
   const [now] = useState(() => Date.now())
   const empty = (msg: string) => <EmptyChart>{data.loading ? t('Cargando…') : msg}</EmptyChart>
   const months = useMemo(() => (d?.by_month ?? []).map((m) => ({ month: m.month, charges: m.charges, topups: m.topups, gap: m.gap })), [d?.by_month])
-  const cumulative = useMemo(() => {
-    const out: { month: string; charges: number; topups: number; balance: number }[] = []
-    for (const m of months) {
+  // Por día; cada gráfica reagrupa en el navegador. El acumulado se calcula sobre TODO el historial (el rango solo recorta lo que se ve).
+  const moves = useMemo<MoveDay[]>(() => (d?.by_day ?? []).map((x) => ({ ...x, gap: Math.round((x.charges - x.topups) * 100) / 100 })), [d?.by_day])
+  const cumulativeDays = useMemo<CumDay[]>(() => {
+    const out: CumDay[] = []
+    for (const m of [...(d?.by_day ?? [])].sort((a, b) => a.day.localeCompare(b.day))) {
       const prev = out[out.length - 1]
       const c = (prev?.charges ?? 0) + m.charges
       const tp = (prev?.topups ?? 0) + m.topups
-      out.push({ month: m.month, charges: Math.round(c * 100) / 100, topups: Math.round(tp * 100) / 100, balance: Math.round((tp - c) * 100) / 100 })
+      out.push({ day: m.day, charges: Math.round(c * 100) / 100, topups: Math.round(tp * 100) / 100, balance: Math.round((tp - c) * 100) / 100 })
     }
     return out
-  }, [months])
+  }, [d?.by_day])
+  const movesLine = usePeriodSeries(moves, MOVE_SPEC)
+  const cumLine = usePeriodSeries(cumulativeDays, CUM_SPEC)
+  const timeline = movesLine.data
+  const cumulative = cumLine.data
   const recent = useMemo(
     () =>
       [...(tt?.recent ?? [])].reverse().map((r) => {
@@ -151,17 +171,20 @@ export function RedoBilling() {
       </Card>
 
       <ChartCard
-        title={t('Cargos y recargas por mes')}
-        subtitle={t('Barras: cargos (costo) y recargas (financiamiento). Línea: brecha del mes (cargos − recargas); sobre cero el saldo bajó.')}
+        title={t('Cargos y recargas en el tiempo')}
+        subtitle={t('Barras: cargos (costo) y recargas (financiamiento). Línea: brecha del período (cargos − recargas); sobre cero el saldo bajó.')}
         filename="redo-cargos-y-recargas"
-        csv={months.map((m) => ({ Mes: m.month, Cargos: m.charges, Recargas: m.topups, Brecha: m.gap }))}
+        csv={timeline.map((m) => ({ Período: movesLine.titleFormat(m.day), Cargos: m.charges, Recargas: m.topups, Brecha: m.gap }))}
+        actions={movesLine.controls}
       >
-        {months.length === 0 ? (
+        {timeline.length === 0 ? (
           empty(t('Sin movimientos todavía.'))
         ) : (
           <ComboChart
-            data={months}
-            xKey="month"
+            data={timeline}
+            xKey="day"
+            xFormat={movesLine.xFormat}
+            titleFormat={movesLine.titleFormat}
             series={[
               { key: 'charges', label: t('Cargos (costo)'), type: 'bar', color: '#dc2626', format: money },
               { key: 'topups', label: t('Recargas (financiamiento)'), type: 'bar', color: '#2563eb', format: money },
@@ -175,14 +198,17 @@ export function RedoBilling() {
         title={t('Acumulado: cargos frente a recargas')}
         subtitle={t('Si la línea de recargas va por encima de la de cargos, el saldo por adelantado crece; la zona entre ambas es el saldo estimado.')}
         filename="redo-acumulado"
-        csv={cumulative.map((m) => ({ Mes: m.month, 'Cargos acumulados': m.charges, 'Recargas acumuladas': m.topups, 'Saldo estimado': m.balance }))}
+        actions={cumLine.controls}
+        csv={cumulative.map((m) => ({ Período: cumLine.titleFormat(m.day), 'Cargos acumulados': m.charges, 'Recargas acumuladas': m.topups, 'Saldo estimado': m.balance }))}
       >
         {cumulative.length === 0 ? (
           empty(t('Sin movimientos todavía.'))
         ) : (
           <ComboChart
             data={cumulative}
-            xKey="month"
+            xKey="day"
+            xFormat={cumLine.xFormat}
+            titleFormat={cumLine.titleFormat}
             series={[
               { key: 'topups', label: t('Recargas acumuladas'), type: 'area', color: '#2563eb', format: money },
               { key: 'charges', label: t('Cargos acumulados'), type: 'line', color: '#dc2626', format: money },

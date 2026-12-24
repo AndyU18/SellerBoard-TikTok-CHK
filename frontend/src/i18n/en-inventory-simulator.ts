@@ -1827,6 +1827,9 @@ const inventorySimulator: Record<string, string> = {
   'Órdenes canceladas por causa (barras) y tasa sobre las órdenes del período (línea).': 'Cancelled orders by cause (bars) and rate over the period\'s orders (line).',
   'Tendencia de devoluciones': 'Returns trend',
   'Por fecha de la primera muestra de cada creador: barras = costo enviado, línea = ventas (base de comisión) que esos creadores han generado. Clic en un período para filtrar la tabla.': 'By date of each creator\'s first sample: bars = cost shipped, line = sales (commission base) those creators have generated. Click a period to filter the table.',
+  'Cargos de etiquetas en el tiempo según su orden': 'Label charges over time by order type',
+  'Cargos y recargas en el tiempo': 'Charges and top-ups over time',
+  'Barras: cargos (costo) y recargas (financiamiento). Línea: brecha del período (cargos − recargas); sobre cero el saldo bajó.': 'Bars: charges (cost) and top-ups (funding). Line: gap for the period (charges − top-ups); above zero the balance went down.',
 }
 
 export default inventorySimulator

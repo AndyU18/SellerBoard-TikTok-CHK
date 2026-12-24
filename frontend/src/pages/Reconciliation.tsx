@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { ChannelBadge } from '@/components/ChannelBadge'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, EmptyChart, PALETTE } from '@/components/charts/kit'
 import { Waterfall, type WaterfallStep } from '@/components/charts/Waterfall'
 import { Callout, ErrorAlert, Hint, Kpi, PILL, Pill, pct1 } from '@/components/analytics/ui'
@@ -11,6 +12,7 @@ import { analytics, type LabelKind } from '@/lib/analytics'
 import { api, CHANNEL_LABEL, type Filters, type SettlementRow } from '@/lib/api'
 import { count, money, tone } from '@/lib/format'
 import { useScope } from '@/lib/scope'
+import { type AggregateSpec } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -42,6 +44,10 @@ const LABEL_KIND: Record<LabelKind, { label: string; explain: string; pill: stri
   },
 }
 
+/** Un día de cargos de etiquetas por tipo de orden. */
+type LabelDay = { day: string } & Record<LabelKind, number>
+const LABEL_SPEC: AggregateSpec<LabelDay> = { dateKey: 'day', sum: ['order', 'sample', 'shipment_without_order', 'unmatched'] }
+
 export function Reconciliation() {
   const data = useAsync(() => analytics.reconciliation(), [])
   const scope = useScope()
@@ -53,6 +59,8 @@ export function Reconciliation() {
   const cash = useAsync(() => api.cashflow(filters), [filters])
   const [detail, setDetail] = useState<{ title: string; rows: SettlementRow[] } | null>(null)
   const d = data.data
+  const labelDays = useMemo<LabelDay[]>(() => d?.labels.by_day ?? [], [d])
+  const labelLine = usePeriodSeries(labelDays, LABEL_SPEC)
   const statements = useMemo(() => cash.data?.rows ?? [], [cash.data])
 
   const steps = useMemo<WaterfallStep[]>(() => {
@@ -257,14 +265,17 @@ export function Reconciliation() {
       </Card>
 
       <ChartCard
-        title={t('Cargos de etiquetas por mes según su orden')}
+        title={t('Cargos de etiquetas en el tiempo según su orden')}
         subtitle={t('Dinero cobrado por Redo y a qué corresponde. Lo amarillo y rojo es lo que no se explica con una venta.')}
-        csv={(d?.labels.by_month ?? []).map((m) => ({ ...m }))}
-        filename="conciliacion-etiquetas-por-mes"
+        csv={labelLine.data.map((m) => ({ ...m, day: labelLine.titleFormat(m.day) }))}
+        filename="conciliacion-etiquetas-en-el-tiempo"
+        actions={labelLine.controls}
       >
         <ComboChart
-          data={(d?.labels.by_month ?? []).map((m) => ({ ...m }))}
-          xKey="month"
+          data={labelLine.data}
+          xKey="day"
+          xFormat={labelLine.xFormat}
+          titleFormat={labelLine.titleFormat}
           series={(Object.keys(LABEL_KIND) as LabelKind[]).map((k) => ({
             key: k,
             label: LABEL_KIND[k].label,

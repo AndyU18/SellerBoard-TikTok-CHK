@@ -215,6 +215,7 @@ export interface ReconciliationResponse {
   labels: {
     summary: Record<LabelKind, { charges: number; orders: number; amount: number }>
     by_month: ({ month: string } & Record<LabelKind, number>)[]
+    by_day: ({ day: string } & Record<LabelKind, number>)[]
     unmatched_total: number
     unmatched_count: number
     unmatched: { order_id: string; kind: LabelKind; amount: number; charged: string | null; source: string }[]

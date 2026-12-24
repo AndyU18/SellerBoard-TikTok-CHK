@@ -51,6 +51,7 @@ async def label_audit(session: AsyncSession) -> dict[str, Any]:
 
     buckets: dict[str, dict[str, float]] = defaultdict(lambda: {"charges": 0, "orders": 0, "amount": 0.0})
     months: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    days: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     unmatched: list[dict[str, Any]] = []
     for row in (await session.scalars(select(ShippingLabelCost))).all():
         oid = row.external_order_id
@@ -68,6 +69,7 @@ async def label_audit(session: AsyncSession) -> dict[str, Any]:
         when = row.last_charged or row.first_charged
         if when:
             months[when.strftime("%Y-%m")][kind] += amount
+            days[when.strftime("%Y-%m-%d")][kind] += amount
         if kind in ("unmatched", "shipment_without_order"):
             unmatched.append(
                 {
@@ -83,6 +85,7 @@ async def label_audit(session: AsyncSession) -> dict[str, Any]:
     return {
         "summary": {k: {**buckets[k]} for k in kinds},
         "by_month": [{"month": m, **{k: v.get(k, 0.0) for k in kinds}} for m, v in sorted(months.items())],
+        "by_day": [{"day": d, **{k: v.get(k, 0.0) for k in kinds}} for d, v in sorted(days.items())],
         "unmatched_total": sum(r["amount"] for r in unmatched),
         "unmatched_count": len(unmatched),
         "unmatched": unmatched[:MAX_ROWS],

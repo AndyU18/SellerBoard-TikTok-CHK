@@ -138,6 +138,8 @@ export interface RedoBillingResponse {
   }
   burn: { spend_30d: number; daily: number; days_per_topup: number | null }
   by_month: { month: string; charges: number; topups: number; gap: number }[]
+  /** Por día: la pantalla agrupa (día · semana · mes · trimestre · año). */
+  by_day: { day: string; charges: number; topups: number }[]
 }
 
 export interface RedoChargeRow {

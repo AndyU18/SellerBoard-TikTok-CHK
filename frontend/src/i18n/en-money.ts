@@ -63,7 +63,6 @@ const money: Record<string, string> = {
   'Cargos de etiquetas (Redo) según su orden': 'Label charges (Redo) by their order',
   'Qué significa': 'What it means',
   Monto: 'Amount',
-  'Cargos de etiquetas por mes según su orden': 'Label charges by month by their order',
   'Dinero cobrado por Redo y a qué corresponde. Lo amarillo y rojo es lo que no se explica con una venta.':
     'Money charged by Redo and what it corresponds to. Yellow and red is what a sale does not explain.',
   'Etiquetas más caras sin orden de venta': 'Most expensive labels without a sales order',
@@ -111,9 +110,6 @@ const money: Record<string, string> = {
   'Duración de una recarga frente a cada cuánto recargas': 'Duration of a top-up versus how often you top up',
   'Barra completa en la primera: la recarga promedio ya se debería haber agotado. En la segunda, menos de 100% significa que recargas antes de que se acabe el saldo estimado (con margen); más de 100%, que el saldo dura más que el intervalo entre recargas.':
     'A full bar in the first: the average top-up should already have run out. In the second, under 100% means you top up before the estimated balance runs out (with margin); over 100% means the balance lasts longer than the interval between top-ups.',
-  'Cargos y recargas por mes': 'Charges and top-ups by month',
-  'Barras: cargos (costo) y recargas (financiamiento). Línea: brecha del mes (cargos − recargas); sobre cero el saldo bajó.':
-    'Bars: charges (cost) and top-ups (funding). Line: the month’s gap (charges − top-ups); above zero the balance went down.',
   'Cargos (costo)': 'Charges (cost)',
   'Recargas (financiamiento)': 'Top-ups (funding)',
   'Brecha (cargos − recargas)': 'Gap (charges − top-ups)',
