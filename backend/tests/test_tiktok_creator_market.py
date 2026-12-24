@@ -377,6 +377,17 @@ async def test_light_sync_stores_everything_is_idempotent_and_only_reads(maker):
 
 
 @pytest.mark.asyncio
+async def test_creator_of_another_region_is_skipped_without_failing_the_sync(maker):
+    region = TikTokShopError(16901006, "Precondition Required. creator's marketplace region must match the seller shop region")
+    shop = FakeShop([_creator("OK1", "home1"), _creator("BAD", "home2", followers=999_999)], fail={"/BAD": region})
+    async with maker() as s:
+        result = await ops.sync_creator_market(s, _client(shop), mode=ops.MODE_LIGHT, now=NOW, detail_pause=0)
+        assert result["problems"] == []
+        assert result["stats"]["details"] == 1 and result["stats"]["details_other_region"] == 1
+        assert await s.scalar(select(func.count()).where(TikTokMarketCreator.detail_at.is_not(None))) == 2  # no vuelve a ocupar cupo
+
+
+@pytest.mark.asyncio
 async def test_collaborations_are_retired_only_after_reading_everything(maker):
     async with maker() as s:
         await ops.sync_creator_market(s, _client(FakeShop(opens=[_open("C1"), _open("C2")])), mode=ops.MODE_LIGHT, now=NOW, detail_pause=0)

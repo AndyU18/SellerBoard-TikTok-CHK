@@ -77,6 +77,7 @@ RUNS_SCANNED = 60
 TARGET_STATUS = "ONGOING"  # el único estado que la API acepta consultar
 
 TRANSIENT_ERRORS = (TikTokShopError, TikTokCreatorMarketError, httpx.HTTPError)
+REGION_MISMATCH_CODE = "16901006"  # "el mercado del creador no coincide con la región de la tienda": solo ese creador, no el resto
 
 
 def _aware(value: datetime | None) -> datetime | None:
@@ -233,13 +234,27 @@ async def _creators_needing_detail(session: AsyncSession, now: datetime, limit: 
 async def _enrich_details(
     session: AsyncSession, client: CreatorMarketClient, mode: str, now: datetime, stats: dict[str, Any], pause: float
 ) -> None:
-    """Lee la ficha de los creadores más relevantes sin ficha reciente. Un id que TikTok rechaza se salta."""
+    """Lee la ficha de los creadores más relevantes sin ficha reciente. Un id que TikTok rechaza se salta.
+
+    Un creador de otra región que la tienda (error 16901006) no tiene ficha para nosotros: se salta y se marca
+    como consultado (`detail_at`) para que no ocupe un cupo en cada corrida; se reintenta pasado `DETAIL_TTL`.
+    """
     done = 0
+    skipped = 0
     try:
         for open_id in await _creators_needing_detail(session, now, DETAIL_LIMIT[mode]):
-            if done:
+            if done or skipped:
                 await asyncio.sleep(pause)
-            raw = await asyncio.to_thread(client.creator_detail, open_id)
+            try:
+                raw = await asyncio.to_thread(client.creator_detail, open_id)
+            except TikTokShopError as exc:
+                if str(exc.code) != REGION_MISMATCH_CODE:
+                    raise
+                skipped += 1
+                blocked = await session.get(TikTokMarketCreator, open_id)
+                if blocked is not None:
+                    blocked.detail_at = now
+                continue
             creator = await session.get(TikTokMarketCreator, open_id)
             if creator is None or not raw:
                 continue
@@ -248,6 +263,7 @@ async def _enrich_details(
             done += 1
     finally:
         stats["details"] = done
+        stats["details_other_region"] = skipped
         await session.commit()  # lo ya enriquecido se conserva aunque una ficha posterior falle
 
 
