@@ -79,6 +79,16 @@ def test_gaps_inside_range_are_reported_but_not_edges() -> None:
     assert "gaps" in codes(detect_issues(rows, LAST, START, END, TODAY))
 
 
+def test_a_recently_read_channel_is_not_stale_and_sparse_channels_have_no_gaps() -> None:
+    last = {"walmart": TODAY - timedelta(days=10)}
+    assert "stale" in codes(detect_issues(month(), last, START, END, TODAY))
+    # leído hoy: sin ventas en 10 días no es atraso
+    assert "stale" not in codes(detect_issues(month(), last, START, END, TODAY, {"walmart": TODAY}))
+    # un canal con ventas en pocos días (cada 5) no tiene "huecos"
+    rows = [row(START + timedelta(days=i)) for i in range(0, 25, 5)]
+    assert "gaps" not in codes(detect_issues(rows, LAST, START, END, TODAY))
+
+
 def test_today_in_range_is_partial() -> None:
     issues = detect_issues(month(), {"walmart": TODAY}, START, TODAY, TODAY)
     assert "today_partial" in codes(issues)

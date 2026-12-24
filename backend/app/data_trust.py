@@ -36,6 +36,9 @@ COST_WARN_SHARE: Final = 0.02  # parte de las unidades sin costo
 COST_DANGER_SHARE: Final = 0.2
 FEES_WARN_SHARE: Final = 0.1  # parte de las ventas sin comisión
 FEES_DANGER_SHARE: Final = 0.4
+SPARSE_COVERAGE: Final = 0.7  # un canal con datos en menos de esta parte de sus días vende de forma esporádica: un día sin ventas no es un hueco
+# Fuente que trae las órdenes de cada canal: si se leyó hace poco, los días sin ventas son días sin ventas, no datos atrasados.
+CHANNEL_SOURCE: Final = {"tiktok_shop": "tiktok_shop", "walmart": "walmart", "amazon": "amazon_sales"}
 REFUND_OPEN_DAYS: Final = 14
 TOP_SKUS: Final = 8
 MAX_GAP_DAYS: Final = 10
@@ -76,8 +79,13 @@ def channel_freshness(
     start: date,
     end: date,
     today: date,
+    synced: dict[str, date] | None = None,
 ) -> list[dict[str, Any]]:
-    """Por canal: último día con datos, atraso contra el fin esperado y huecos dentro del rango."""
+    """Por canal: último día con datos, atraso contra el fin esperado y huecos dentro del rango.
+
+    `synced` = día de la última lectura exitosa de cada canal: esa lectura cubre hasta el día anterior, así que un canal
+    leído hoy no está atrasado aunque no haya vendido en los últimos días.
+    """
     expected_end = effective_end(end, today)
     present: dict[str, set[date]] = defaultdict(set)
     for r in rows:
@@ -85,7 +93,9 @@ def channel_freshness(
     out: list[dict[str, Any]] = []
     for channel in sorted(set(last_days) | set(present)):
         last = last_days.get(channel)
-        stale = max((expected_end - last).days, 0) if last else None
+        read = synced.get(channel) if synced else None
+        covered = max(last, read - timedelta(days=1)) if last and read else last
+        stale = max((expected_end - covered).days, 0) if covered else None
         # los huecos solo se miden entre el primer y el último día con datos del canal dentro del rango
         days = sorted(d for d in present[channel] if start <= d <= expected_end)
         gaps: list[date] = []
@@ -106,6 +116,7 @@ def channel_freshness(
                 "gap_days": len(gaps),
                 "gaps": [g.isoformat() for g in gaps[:MAX_GAP_DAYS]],
                 "span_days": ((days[-1] - days[0]).days + 1) if days else 0,
+                "sparse": bool(days) and len(days) / ((days[-1] - days[0]).days + 1) < SPARSE_COVERAGE,
             }
         )
     return out
@@ -117,10 +128,11 @@ def detect_issues(
     start: date,
     end: date,
     today: date,
+    synced: dict[str, date] | None = None,
 ) -> list[dict[str, Any]]:
     """Lista de problemas con su nivel y cifras (sin texto)."""
     issues: list[dict[str, Any]] = []
-    fresh = channel_freshness(rows, last_days, start, end, today)
+    fresh = channel_freshness(rows, last_days, start, end, today, synced)
 
     stale = [c for c in fresh if (c["stale_days"] or 0) >= STALE_WARN]
     if stale:
@@ -139,7 +151,7 @@ def detect_issues(
                 ],
             }
         )
-    gappy = [c for c in fresh if c["gap_days"]]
+    gappy = [c for c in fresh if c["gap_days"] and not c["sparse"]]
     if gappy:
         share = max(c["gap_days"] / c["span_days"] for c in gappy if c["span_days"])
         issues.append(
@@ -243,9 +255,10 @@ def assess(
     start: date,
     end: date,
     today: date,
+    synced: dict[str, date] | None = None,
 ) -> dict[str, Any]:
     """Informe completo (puro)."""
-    issues = detect_issues(rows, last_days, start, end, today)
+    issues = detect_issues(rows, last_days, start, end, today, synced)
     kpis = kpi_levels(issues)
     levels = [k["level"] for k in kpis.values()]
     return {
@@ -254,7 +267,7 @@ def assess(
         "today": today.isoformat(),
         "kpis": kpis,
         "issues": issues,
-        "channels": channel_freshness(rows, last_days, start, end, today),
+        "channels": channel_freshness(rows, last_days, start, end, today, synced),
         "summary": {
             "level": max(levels, key=lambda lv: LEVEL_ORDER[lv], default="ok"),
             "kpis_affected": sum(lv != "ok" for lv in levels),
@@ -273,6 +286,16 @@ async def _last_days(session: AsyncSession, channel: Channel | None) -> dict[str
     if channel:
         q = q.where(GoldDailyProfit.channel_code == channel.value)
     return {c: d for c, d in (await session.execute(q)).all() if d}
+
+
+async def _synced_days(session: AsyncSession) -> dict[str, date]:
+    """Día de la última lectura exitosa de la fuente de órdenes de cada canal."""
+    from app.sync_jobs import (
+        last_success,  # import tardío: sync_jobs arrastra a todos los conectores
+    )
+
+    done = await last_success(session)
+    return {ch: done[src].date() for ch, src in CHANNEL_SOURCE.items() if src in done}
 
 
 async def data_trust_report(
@@ -297,4 +320,4 @@ async def data_trust_report(
         skus=skus,
         family=family,
     )
-    return assess(df.to_dicts(), await _last_days(session, channel), start, end, today)
+    return assess(df.to_dicts(), await _last_days(session, channel), start, end, today, await _synced_days(session))
