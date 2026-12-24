@@ -248,6 +248,15 @@ def _fetch_analytics(client: TikTokShopClient, w: Window, days: int) -> None:
             w.analytics_errors.append(f"{label}: {exc}")
 
 
+def _smart_promotion_by_transaction(client: TikTokShopClient, statement_id: str) -> dict[str, dict[str, float]]:
+    """Smart Promotion por transacción (API 202501). Si TikTok falla, queda vacío: ese monto sigue en "otras comisiones"
+    y se corrige en la siguiente sincronización; no debe tumbar la lectura de órdenes y liquidaciones."""
+    try:
+        return {str(b.get("id")): smart_promotion_amounts(b) for b in client.iter_statement_fee_breakdown(statement_id)}
+    except TikTokShopError:
+        return {}
+
+
 def fetch_window(
     client: TikTokShopClient,
     days: int,
@@ -277,7 +286,7 @@ def fetch_window(
     window = {o["id"] for o in w.orders}
     w.statements = list(client.iter_statements(start, min(end + statements_tail, datetime.now(UTC))))
     for statement in w.statements:
-        smart = {str(b.get("id")): smart_promotion_amounts(b) for b in client.iter_statement_fee_breakdown(statement["id"])}
+        smart = _smart_promotion_by_transaction(client, statement["id"])
         for tx in client.iter_statement_transactions(statement["id"]):
             w.fee_transactions.append({**tx, **smart.get(str(tx.get("id")), {}), "statement_id": statement["id"]})
             if tx.get("order_id") in window:
