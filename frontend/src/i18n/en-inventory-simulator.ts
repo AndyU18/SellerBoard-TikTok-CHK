@@ -1841,6 +1841,8 @@ const inventorySimulator: Record<string, string> = {
   'Ventas y precio en el tiempo': 'Sales and price over time',
   'Barras azules: unidades de cada período; en ámbar, las de los días pico. Línea: precio promedio del período (eje derecho).': 'Blue bars: units of each period; amber, those of peak days. Line: average price of the period (right axis).',
   'en cola': 'queued',
+  'Publicidad sin registrar': 'Advertising not recorded',
+  '{{channels}} vende pero no tiene gasto de publicidad registrado (la API de TikTok no entrega GMV Max): la ganancia sale inflada.': '{{channels}} sells but has no advertising spend recorded (the TikTok API does not return GMV Max): profit is overstated.',
 }
 
 export default inventorySimulator

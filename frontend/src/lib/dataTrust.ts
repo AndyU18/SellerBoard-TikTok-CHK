@@ -28,6 +28,7 @@ export type TrustIssue =
       skus: { sku: string; units: number; sales: number }[]
     }
   | { code: 'zero_fees'; level: TrustLevel; share: number; sales: number; channels: { channel: string; sales: number }[] }
+  | { code: 'ads_missing'; level: TrustLevel; channels: string[] }
   | { code: 'refunds_open'; level: TrustLevel; days: number }
 
 export type TrustCode = TrustIssue['code']

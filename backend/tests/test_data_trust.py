@@ -89,6 +89,16 @@ def test_a_recently_read_channel_is_not_stale_and_sparse_channels_have_no_gaps()
     assert "gaps" not in codes(detect_issues(rows, LAST, START, END, TODAY))
 
 
+def test_ads_missing_when_an_advertising_channel_sells_with_zero_spend() -> None:
+    sells = month(channel="tiktok_shop")
+    issue = next(i for i in detect_issues(sells, {"tiktok_shop": TODAY}, START, END, TODAY) if i["code"] == "ads_missing")
+    assert issue["level"] == "warning" and issue["channels"] == ["tiktok_shop"]
+    assert {"ads", "net_profit", "contribution"} <= {k for k, v in kpi_levels([issue]).items() if v["issues"]}
+    paid = [{**r, "ad_spend": 5.0} for r in sells]
+    assert "ads_missing" not in codes(detect_issues(paid, {"tiktok_shop": TODAY}, START, END, TODAY))
+    assert "ads_missing" not in codes(detect_issues(month(), LAST, START, END, TODAY))  # Walmart no tiene publicidad conocida
+
+
 def test_today_in_range_is_partial() -> None:
     issues = detect_issues(month(), {"walmart": TODAY}, START, TODAY, TODAY)
     assert "today_partial" in codes(issues)

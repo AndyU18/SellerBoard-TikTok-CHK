@@ -10,6 +10,7 @@ Problemas que se detectan (código -> qué cifras afecta):
 * `today_partial` el rango incluye hoy, que aún está incompleto                              -> todas
 * `missing_cost`  unidades vendidas de SKU sin costo (COGS = 0): la utilidad sale inflada    -> COGS, contribución, ganancia
 * `zero_fees`     ventas sin comisión registrada: las tarifas salen subestimadas            -> tarifas, contribución, ganancia
+* `ads_missing`   un canal que invierte en publicidad vende pero no tiene gasto registrado          -> publicidad, contribución, ganancia
 * `refunds_open`  el rango toca los últimos días, donde aún pueden llegar reembolsos        -> reembolsos, contribución, ganancia
 
 El cálculo es puro (`assess`); el cargador solo lee. Los textos los arma el cliente con códigos y cifras.
@@ -39,6 +40,8 @@ FEES_DANGER_SHARE: Final = 0.4
 SPARSE_COVERAGE: Final = 0.7  # un canal con datos en menos de esta parte de sus días vende de forma esporádica: un día sin ventas no es un hueco
 # Fuente que trae las órdenes de cada canal: si se leyó hace poco, los días sin ventas son días sin ventas, no datos atrasados.
 CHANNEL_SOURCE: Final = {"tiktok_shop": "tiktok_shop", "walmart": "walmart", "amazon": "amazon_sales"}
+# Canales donde se sabe que hay publicidad (GMV Max): con ventas y gasto cero, el gasto no está llegando.
+ADS_CHANNELS: Final = ("tiktok_shop",)
 REFUND_OPEN_DAYS: Final = 14
 TOP_SKUS: Final = 8
 MAX_GAP_DAYS: Final = 10
@@ -51,12 +54,12 @@ KPI_ISSUES: Final[dict[str, tuple[str, ...]]] = {
     "net_sales": BASE,
     "units": BASE,
     "refunds": (*BASE, "refunds_open"),
-    "ads": BASE,
-    "net_profit": (*BASE, "missing_cost", "zero_fees", "refunds_open"),
+    "ads": (*BASE, "ads_missing"),
+    "net_profit": (*BASE, "missing_cost", "zero_fees", "ads_missing", "refunds_open"),
     "shipping": BASE,
     "fees": (*BASE, "zero_fees"),
     "cogs": (*BASE, "missing_cost"),
-    "contribution": (*BASE, "missing_cost", "zero_fees", "refunds_open"),
+    "contribution": (*BASE, "missing_cost", "zero_fees", "ads_missing", "refunds_open"),
 }
 
 
@@ -228,6 +231,15 @@ def detect_issues(
                     ],
                 }
             )
+
+    no_ads = [
+        ch
+        for ch in ADS_CHANNELS
+        if any(r["channel"] == ch and r["gross_sales"] > 0 for r in rows)
+        and not any(r["channel"] == ch and r.get("ad_spend") for r in rows)
+    ]
+    if no_ads:
+        issues.append({"code": "ads_missing", "level": "warning", "channels": no_ads})
 
     if end >= today - timedelta(days=REFUND_OPEN_DAYS) and start <= today:
         issues.append(

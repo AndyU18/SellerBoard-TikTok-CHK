@@ -36,6 +36,8 @@ export function issueTitle(code: TrustCode): string {
       return t('SKU sin costo')
     case 'zero_fees':
       return t('Ventas sin comisión')
+    case 'ads_missing':
+      return t('Publicidad sin registrar')
     case 'refunds_open':
       return t('Reembolsos por llegar')
   }
@@ -66,6 +68,10 @@ export function issueText(i: TrustIssue): string {
       return t('El {{share}} de las ventas ({{sales}}) no tiene comisión registrada: las tarifas salen subestimadas.', {
         share: percent(i.share),
         sales: money(i.sales),
+      })
+    case 'ads_missing':
+      return t('{{channels}} vende pero no tiene gasto de publicidad registrado (la API de TikTok no entrega GMV Max): la ganancia sale inflada.', {
+        channels: i.channels.map(channelName).join(', '),
       })
     case 'refunds_open':
       return t('Los últimos {{days}} días aún pueden recibir reembolsos: la cifra puede empeorar.', { days: i.days })
