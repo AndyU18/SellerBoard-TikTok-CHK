@@ -57,6 +57,8 @@ export function Cancellations() {
   const end = range.end ?? ''
 
   const report = useAsync(() => cancellations.report({ start, end, account }), [start, end, account])
+  const pk = useAsync(() => cancellations.packages({ start, end }), [start, end])
+  const ps = pk.data?.summary
   const d = report.data
   const sm = d?.summary
   const none = t('No hay cancelaciones en este periodo.')
@@ -127,6 +129,93 @@ export function Cancellations() {
           {slices.length === 0 ? <EmptyChart>{report.loading ? t('Cargando…') : none}</EmptyChart> : <Donut slices={slices} format={money} centerLabel={t('perdido')} />}
         </ChartCard>
       </div>
+
+      <Card>
+        <CardContent className="space-y-4 overflow-x-auto pt-4">
+          <div>
+            <h2 className="text-sm font-semibold">{t('Cancelaciones y paquetes')}</h2>
+            <p className="text-muted-foreground text-xs">
+              {t('Hasta dónde llegó cada orden antes de cancelarse. Si el paquete ya salió, el producto y el flete se pierden salvo que vuelva.')}
+            </p>
+          </div>
+          <ErrorAlert message={pk.error} />
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Kpi title={t('Antes de armar el envío')} value={ps ? count(ps.no_package) : '—'} tone="good" hint={ps ? t('{{pct}} de las canceladas', { pct: pct1(ps.before_shipping_share) }) : undefined} />
+            <Kpi title={t('Paquete cancelado')} value={ps ? count(ps.package_cancelled) : '—'} hint={t('se armó y TikTok lo canceló')} />
+            <Kpi title={t('Se puede detener')} value={ps ? count(ps.in_progress) : '—'} tone={ps && ps.in_progress > 0 ? 'bad' : 'plain'} hint={ps ? t('{{money}} en juego', { money: money(ps.stoppable_amount) }) : undefined} />
+            <Kpi title={t('Salió igual')} value={ps ? count(ps.delivered) : '—'} tone={ps && ps.delivered > 0 ? 'bad' : 'plain'} hint={t('entregado pese a la cancelación')} />
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Causa')}</TableHead>
+                <TableHead className="text-right">{t('Canceladas')}</TableHead>
+                <TableHead className="text-right">{t('Antes de armar el envío')}</TableHead>
+                <TableHead className="text-right">{t('Paquete cancelado')}</TableHead>
+                <TableHead className="text-right">{t('Salió igual')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(pk.data?.by_cause ?? []).length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground py-6 text-center">
+                    {pk.loading ? t('Cargando…') : none}
+                  </TableCell>
+                </TableRow>
+              )}
+              {(pk.data?.by_cause ?? []).map((c) => (
+                <TableRow key={c.cause}>
+                  <TableCell>{causeLabel(c.cause)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(c.total)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(c.no_package)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(c.package_cancelled)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{count(c.shipped_anyway)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {(pk.data?.shipped_anyway ?? []).length > 0 && (
+            <div>
+              <h3 className="mb-2 text-sm font-semibold">{t('Órdenes canceladas con paquete que no se canceló')}</h3>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('Orden')}</TableHead>
+                    <TableHead>{t('Paquete')}</TableHead>
+                    <TableHead>{t('Estado del paquete')}</TableHead>
+                    <TableHead>{t('Motivo de la plataforma')}</TableHead>
+                    <TableHead className="text-right">{t('Importe')}</TableHead>
+                    <TableHead>{t('Qué hacer')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(pk.data?.shipped_anyway ?? []).map((r) => (
+                    <TableRow key={`${r.order_id}:${r.package_id}`}>
+                      <TableCell className="font-mono text-xs">{r.order_id}</TableCell>
+                      <TableCell className="font-mono text-xs">{r.tracking_number ?? r.package_id}</TableCell>
+                      <TableCell>{r.package_status ?? '—'}</TableCell>
+                      <TableCell>{r.reason || '—'}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap tabular-nums">{money(r.amount)}</TableCell>
+                      <TableCell>
+                        {r.action === 'stop' ? (
+                          <span className="rounded-full bg-amber-100 px-1.5 text-[10px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">{t('Detenerlo antes de que salga')}</span>
+                        ) : (
+                          <span className="rounded-full bg-red-100 px-1.5 text-[10px] font-medium text-red-800 dark:bg-red-950 dark:text-red-300">{t('Recuperarlo o reclamar')}</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+          {ps && ps.rebuilt_packages > 0 && (
+            <p className="text-muted-foreground text-xs">
+              {t('Además hay {{count}} paquetes cancelados cuya orden siguió adelante: son envíos rehechos, no ventas perdidas.', { count: count(ps.rebuilt_packages) })}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="overflow-x-auto pt-4">

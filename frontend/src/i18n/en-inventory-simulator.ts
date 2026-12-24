@@ -1860,6 +1860,21 @@ const inventorySimulator: Record<string, string> = {
   'Origen del dato': 'Data source',
   'TikTok Shop informa descuento del vendedor, subsidio propio y comisiones de Smart Promotion (solo existe en TikTok). Walmart no informa descuentos: se estima comparando el precio cobrado con el precio publicado hoy, así que es aproximado. Amazon trae cupones y ofertas en su reporte de órdenes: se guardan desde que se activó esta captura y no incluyen subsidio ni comisiones de promoción.': 'TikTok Shop reports the seller discount, its own subsidy and Smart Promotion fees (Smart Promotion only exists on TikTok). Walmart reports no discounts: it is estimated by comparing the price charged with today\'s published price, so it is approximate. Amazon carries coupons and deals in its order report: they are stored since this capture was switched on and include no subsidy or promotion fees.',
   'Descuento de Amazon registrado del {{from}} al {{to}}; antes de esa fecha no hay dato.': 'Amazon discount recorded from {{from}} to {{to}}; there is no data before that date.',
+  'Cancelaciones y paquetes': 'Cancellations and packages',
+  'Hasta dónde llegó cada orden antes de cancelarse. Si el paquete ya salió, el producto y el flete se pierden salvo que vuelva.': 'How far each order got before it was canceled. If the package already shipped, the product and the freight are lost unless it comes back.',
+  'Antes de armar el envío': 'Before the shipment was built',
+  '{{pct}} de las canceladas': '{{pct}} of the canceled ones',
+  'Paquete cancelado': 'Package canceled',
+  'se armó y TikTok lo canceló': 'it was built and TikTok canceled it',
+  'Se puede detener': 'Can still be stopped',
+  '{{money}} en juego': '{{money}} at stake',
+  'Salió igual': 'Shipped anyway',
+  'entregado pese a la cancelación': 'delivered despite the cancellation',
+  'Órdenes canceladas con paquete que no se canceló': 'Canceled orders whose package was not canceled',
+  'Estado del paquete': 'Package status',
+  'Detenerlo antes de que salga': 'Stop it before it ships',
+  'Recuperarlo o reclamar': 'Recover it or file a claim',
+  'Además hay {{count}} paquetes cancelados cuya orden siguió adelante: son envíos rehechos, no ventas perdidas.': 'There are also {{count}} canceled packages whose order went ahead: they are rebuilt shipments, not lost sales.',
 }
 
 export default inventorySimulator

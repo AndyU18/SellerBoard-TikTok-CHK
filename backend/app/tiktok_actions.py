@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import tiktok_extra_analytics as analytics
 from app.action_center import ActionItem, action_provider
+from app.cancellation_packages import cancellation_packages
 
 TARGET = "tiktok"
 SALES_DAYS = 90
@@ -86,6 +87,35 @@ async def packages_stuck_actions(session: AsyncSession) -> list[ActionItem]:
                 target=TARGET,
                 entity=p["package_id"],
                 meta={"days": p["days_without_movement"], "orders": p["order_count"], "estimated": p["value_estimated"]},
+            )
+        )
+    items.sort(key=lambda i: -i.impact_usd)
+    return items[:MAX_ACTIONS]
+
+
+@action_provider("tiktok_cancelled_in_flight", "Paquetes de TikTok de órdenes ya canceladas")
+async def cancelled_in_flight_actions(session: AsyncSession) -> list[ActionItem]:
+    """Orden cancelada con un paquete que todavía no salió: se puede detener. Impacto: el importe de la orden."""
+    report = await cancellation_packages(session)
+    items: list[ActionItem] = []
+    for r in report["shipped_anyway"]:
+        if r["action"] != "stop":
+            continue
+        items.append(
+            ActionItem(
+                key=f"tiktok_cancelled_in_flight:{r['package_id']}",
+                kind="tiktok_cancelled_in_flight",
+                title=f"Paquete {r['tracking_number'] or r['package_id']} de una orden cancelada sigue en {r['package_status']}",
+                detail=(
+                    f"La orden se canceló ({r['reason'] or 'sin motivo'}) pero su paquete no está cancelado. "
+                    "Deténlo en Seller Center antes de que salga para no perder el producto ni el flete."
+                ),
+                impact_usd=round(max(r["amount"], MIN_IMPACT_USD), 2),
+                impact_basis="Importe de la orden cancelada.",
+                effort="low",
+                target="cancellations",
+                entity=r["package_id"],
+                meta={"order_id": r["order_id"], "package_status": r["package_status"]},
             )
         )
     items.sort(key=lambda i: -i.impact_usd)

@@ -71,6 +71,46 @@ export interface CancellationsResponse {
   by_sku: CancelSku[]
 }
 
+export interface CancelPackagesSummary {
+  cancelled_orders: number
+  no_package: number
+  package_cancelled: number
+  shipped_anyway: number
+  in_progress: number
+  delivered: number
+  shipped_amount: number
+  stoppable_amount: number
+  before_shipping_share: number | null
+  cancelled_packages: number
+  rebuilt_packages: number
+}
+
+export interface CancelPackagesCause {
+  cause: CancelCause
+  total: number
+  no_package: number
+  package_cancelled: number
+  shipped_anyway: number
+}
+
+export interface ShippedAnywayRow {
+  order_id: string
+  package_id: string
+  package_status: string | null
+  tracking_number: string | null
+  cause: CancelCause
+  reason: string | null
+  case_date: string | null
+  amount: number
+  action: 'stop' | 'recover'
+}
+
+export interface CancelPackagesResponse {
+  summary: CancelPackagesSummary
+  by_cause: CancelPackagesCause[]
+  shipped_anyway: ShippedAnywayRow[]
+}
+
 export interface CancellationsFilter {
   start?: string
   end?: string
@@ -82,5 +122,10 @@ export const cancellations = {
     const params: Record<string, string | undefined> = {}
     for (const [k, v] of Object.entries(f)) if (v) params[k] = String(v)
     return authFetch(`/api/cancellations${query(params)}`).then((r) => parse<CancellationsResponse>(r))
+  },
+  packages: (f: CancellationsFilter) => {
+    const params: Record<string, string | undefined> = {}
+    for (const [k, v] of Object.entries(f)) if (v && k !== 'account') params[k] = String(v)
+    return authFetch(`/api/cancellations/packages${query(params)}`).then((r) => parse<CancelPackagesResponse>(r))
   },
 }
