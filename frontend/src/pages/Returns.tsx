@@ -4,11 +4,13 @@ import { ChannelOnlyNotice } from '@/components/ScopeBar'
 import { ErrorAlert } from '@/components/analytics/ui'
 import { ReturnsCost } from '@/components/analytics/ReturnsCost'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { HeatTable } from '@/components/charts/HeatTable'
 import { axisNumber, ChartCard, COLOR } from '@/components/charts/kit'
 import { AsyncBody, HBars, periodLabel } from '@/components/operacion/shared'
 import { chartdata } from '@/lib/chartdataOperacion'
 import { useScope } from '@/lib/scope'
+import { bucketStart, type AggregateSpec } from '@/lib/timeSeries'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { api, type Filters } from '@/lib/api'
@@ -41,6 +43,14 @@ function Kpi({ title, value, hint, className = '' }: { title: string; value: str
   )
 }
 
+/** Un día de devoluciones; la tasa se recalcula al agrupar (unidades devueltas / vendidas del cubo). */
+type TrendDay = { period: string; returns: number; returned_units: number; units_sold: number; refund: number; return_rate: number | null }
+const TREND_SPEC: AggregateSpec<TrendDay> = {
+  dateKey: 'period',
+  sum: ['returns', 'returned_units', 'units_sold', 'refund'],
+  derive: (b) => ({ return_rate: b.units_sold > 0 ? b.returned_units / b.units_sold : null }),
+}
+
 export function Returns() {
   const scope = useScope()
   const { start, end } = scope.range
@@ -52,15 +62,11 @@ export function Returns() {
   const data = useAsync(() => api.returns(filters), [filters])
   const trend = useAsync(() => chartdata.returnsTrend(filters), [filters])
   const matrix = useAsync(() => chartdata.returnsMatrix(filters), [filters])
-  const gran = trend.data?.granularity ?? 'month'
-  const trendRows = useMemo(() => trend.data?.rows ?? [], [trend.data])
-  const inPeriod = (day: string) => {
-    if (!period) return true
-    if (gran === 'month') return day.startsWith(period)
-    const from = Date.parse(`${period}T00:00:00`)
-    const tt = Date.parse(`${day}T00:00:00`)
-    return tt >= from && tt < from + 7 * 86_400_000
-  }
+  const dayRows = useMemo<TrendDay[]>(() => trend.data?.rows ?? [], [trend.data])
+  const timeline = usePeriodSeries(dayRows, TREND_SPEC)
+  const trendRows = timeline.data
+  const activePeriod = period && trendRows.some((r) => r.period === period) ? period : null
+  const inPeriod = (day: string) => !activePeriod || bucketStart(day, timeline.grain) === activePeriod
   const sm = data.data?.summary
   const reasons = data.data?.by_reason ?? []
   const returnReasons = reasons.filter((r) => r.kind === 'return')
@@ -104,10 +110,10 @@ export function Returns() {
       </div>
 
       <ChartCard
-        title={t('Tendencia de devoluciones (por {{v}})', { v: gran === 'week' ? t('semana') : t('mes') })}
+        title={t('Tendencia de devoluciones')}
         subtitle={t('Devoluciones en barras y tasa de devolución en línea (eje derecho). Clic en un punto para filtrar los casos recientes.')}
         csv={trendRows.map((r) => ({
-          periodo: r.period,
+          periodo: timeline.titleFormat(r.period),
           devoluciones: r.returns,
           unidades_devueltas: r.returned_units,
           unidades_vendidas: r.units_sold,
@@ -116,16 +122,20 @@ export function Returns() {
         }))}
         filename="tendencia-devoluciones"
         actions={
-          period && (
-            <button type="button" onClick={() => setPeriod(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t('Quitar filtro ({{periodLabel}})', { periodLabel: periodLabel(period, gran) })}</button>
-          )
+          <div className="flex flex-wrap items-center gap-2">
+            {activePeriod && (
+            <button type="button" onClick={() => setPeriod(null)} className="text-muted-foreground hover:text-foreground rounded px-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t('Quitar filtro ({{periodLabel}})', { periodLabel: timeline.xFormat(activePeriod) })}</button>
+            )}
+            {timeline.controls}
+          </div>
         }
       >
         <AsyncBody state={trend} empty={trendRows.length === 0}>
           <ComboChart
             data={trendRows}
             xKey="period"
-            xFormat={(v) => periodLabel(String(v), gran)}
+            xFormat={timeline.xFormat}
+            titleFormat={timeline.titleFormat}
             leftFormat={axisNumber}
             rightFormat={(v) => `${(v * 100).toFixed(1)}%`}
             series={[
@@ -228,7 +238,7 @@ export function Returns() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t('Casos recientes{{v}}', { v: period ? ` · ${periodLabel(period, gran)}` : '' })}</CardTitle>
+          <CardTitle>{t('Casos recientes{{v}}', { v: activePeriod ? ` · ${timeline.titleFormat(activePeriod)}` : '' })}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>

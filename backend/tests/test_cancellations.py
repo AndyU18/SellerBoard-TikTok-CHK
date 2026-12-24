@@ -96,6 +96,13 @@ def test_build_rates_and_avoidable():
     dec = next(m for m in out["by_month"] if m["month"] == "2026-12")
     assert dec["cancelled"] == 0 and dec["rate"] == 0
 
+    # Por día: mismas cuentas que el mes, sin tasa (la pantalla la calcula al agrupar).
+    days = {d["day"]: d for d in out["by_day"]}
+    assert sum(d["orders"] for d in days.values()) == 5
+    assert days["2026-11-05"]["cancelled"] == 3 and days["2026-11-05"]["stock"] == 1
+    assert days["2026-12-02"]["orders"] == 1 and days["2026-12-02"]["cancelled"] == 0
+    assert sum(d["avoidable_amount"] for d in days.values()) == 50
+
     a = next(r for r in out["by_sku"] if r["sku"] == "A")
     assert a["units"] == 2 and a["ordered_units"] == 3  # A está en o1, o2 y o5
     assert a["stock_units"] == 1 and a["avoidable_units"] == 1
@@ -107,7 +114,7 @@ def test_build_rates_and_avoidable():
 def test_build_empty():
     out = build_cancellations([], [], {})
     assert out["summary"]["rate"] is None and out["summary"]["cancelled"] == 0
-    assert out["by_month"] == [] and out["by_sku"] == [] and out["by_cause"] == []
+    assert out["by_day"] == [] and out["by_month"] == [] and out["by_sku"] == [] and out["by_cause"] == []
 
 
 @pytest_asyncio.fixture

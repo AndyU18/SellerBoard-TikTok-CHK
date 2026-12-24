@@ -90,9 +90,11 @@ def build_cancellations(
     order_ids = {oid for oid, _d, _s in orders}
 
     month_orders: dict[str, int] = defaultdict(int)
+    day_orders: dict[str, int] = defaultdict(int)
     sku_units: dict[str, int] = defaultdict(int)
     for _oid, day, skus in orders:
         month_orders[_month(day)] += 1
+        day_orders[day.isoformat()] += 1
         for sku in skus:
             sku_units[sku] += 1
 
@@ -104,6 +106,16 @@ def build_cancellations(
     by_sku: dict[str, dict[str, Any]] = {}
     cancelled_orders: set[str] = set()
     cancelled_month_orders: dict[str, set[str]] = defaultdict(set)
+    by_day: dict[str, dict[str, Any]] = {}
+    cancelled_day_orders: dict[str, set[str]] = defaultdict(set)
+
+    def empty_day(d: str) -> dict[str, Any]:
+        return {
+            "day": d,
+            **{k: 0 for k in CAUSES},
+            "amount": 0.0,
+            "avoidable_amount": 0.0,
+        }
 
     def empty_month(m: str) -> dict[str, Any]:
         return {
@@ -147,6 +159,14 @@ def build_cancellations(
         if cause in AVOIDABLE:
             mo["avoidable_amount"] += amount
 
+        d = c["date"].isoformat()
+        cancelled_day_orders[d].add(c["order"])
+        dy = by_day.setdefault(d, empty_day(d))
+        dy[cause] += 1
+        dy["amount"] += amount
+        if cause in AVOIDABLE:
+            dy["avoidable_amount"] += amount
+
         s = by_sku.setdefault(
             c["sku"],
             {
@@ -183,6 +203,16 @@ def build_cancellations(
                 "avoidable_rate": avoidable / n if n else None,
             }
         )
+
+    # Por día, para que la pantalla agrupe como quiera (día, semana, mes, trimestre, año). Las tasas se calculan allá.
+    days = [
+        {
+            **(by_day.get(d) or empty_day(d)),
+            "orders": day_orders.get(d, 0),
+            "cancelled": len(cancelled_day_orders.get(d, ())),
+        }
+        for d in sorted(set(day_orders) | set(by_day))
+    ]
 
     skus = []
     for s in by_sku.values():
@@ -234,6 +264,7 @@ def build_cancellations(
             key=lambda r: -r["orders"],
         ),
         "by_month": months,
+        "by_day": days,
         "by_sku": skus,
     }
 

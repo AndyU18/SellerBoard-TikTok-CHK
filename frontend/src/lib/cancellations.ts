@@ -20,6 +20,19 @@ export interface CancelMonth {
   other: number
 }
 
+export interface CancelDay {
+  day: string
+  orders: number
+  cancelled: number
+  amount: number
+  avoidable_amount: number
+  stock: number
+  fulfillment: number
+  payment: number
+  buyer: number
+  other: number
+}
+
 export interface CancelSku {
   sku: string
   name: string | null
@@ -53,6 +66,8 @@ export interface CancellationsResponse {
   by_cause: { cause: CancelCause; orders: number; units: number; amount: number; avoidable: boolean }[]
   by_reason: { cause: CancelCause; reason: string; by: string | null; orders: number; units: number; amount: number; avoidable: boolean }[]
   by_month: CancelMonth[]
+  /** Una fila por día: la pantalla las agrupa (día · semana · mes · trimestre · año) y calcula la tasa. */
+  by_day: CancelDay[]
   by_sku: CancelSku[]
 }
 

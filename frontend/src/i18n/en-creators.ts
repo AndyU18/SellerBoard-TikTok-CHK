@@ -137,9 +137,6 @@ const creators: Record<string, string> = {
   'Creadores sin ventas': 'Creators with no sales',
   'recibieron muestra y no han vendido': 'received a sample and have not sold',
   'Costo de muestras vs ventas generadas': 'Sample cost vs. sales generated',
-  'Por mes de la primera muestra de cada creador: barras = costo enviado, línea = ventas (base de comisión) que esos creadores han generado. Clic en un mes para filtrar la tabla.':
-    'By month of each creator’s first sample: bars = cost shipped, line = sales (commission base) those creators have generated. Click a month to filter the table.',
-  '{{month}} · quitar': '{{month}} · clear',
   'Sin muestras en este período.': 'No samples in this period.',
   'Costo de muestras': 'Sample cost',
   'Ventas generadas': 'Sales generated',

@@ -1823,6 +1823,10 @@ const inventorySimulator: Record<string, string> = {
   'Pagos y retención en el tiempo — {{description}}': 'Payments and holdback over time — {{description}}',
   'Barras: pagado y retenido, según la fecha en que TikTok creó el pago.': 'Bars: paid and held back, by the date TikTok created the payment.',
   'Retiros en el tiempo — {{description}}': 'Withdrawals over time — {{description}}',
+  'Cancelaciones en el tiempo — {{description}}': 'Cancellations over time — {{description}}',
+  'Órdenes canceladas por causa (barras) y tasa sobre las órdenes del período (línea).': 'Cancelled orders by cause (bars) and rate over the period\'s orders (line).',
+  'Tendencia de devoluciones': 'Returns trend',
+  'Por fecha de la primera muestra de cada creador: barras = costo enviado, línea = ventas (base de comisión) que esos creadores han generado. Clic en un período para filtrar la tabla.': 'By date of each creator\'s first sample: bars = cost shipped, line = sales (commission base) those creators have generated. Click a period to filter the table.',
 }
 
 export default inventorySimulator

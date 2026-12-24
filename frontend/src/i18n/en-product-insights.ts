@@ -34,8 +34,6 @@ const productInsights: Record<string, string> = {
   '{{pct}} de lo perdido': '{{pct}} of what was lost',
   'Por falta de inventario': 'Due to lack of inventory',
   '{{count}} SKU siguen sin existencias': '{{count}} SKUs are still out of stock',
-  'Cancelaciones por mes — {{description}}': 'Cancellations by month — {{description}}',
-  'Órdenes canceladas por causa (barras) y tasa sobre las órdenes del mes (línea).': 'Cancelled orders by cause (bars) and rate over the month\'s orders (line).',
   'Ventas perdidas por causa — {{description}}': 'Lost sales by cause — {{description}}',
   'Valor de lo cancelado según el motivo de la plataforma.': 'Value of what was cancelled, by the platform\'s reason.',
   Motivos: 'Reasons',

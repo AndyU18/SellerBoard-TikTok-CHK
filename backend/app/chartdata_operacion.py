@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
@@ -60,6 +60,8 @@ def _granularity(start: date | None, end: date | None) -> str:
 
 
 def _bucket(day: date, granularity: str) -> str:
+    if granularity == "day":
+        return day.isoformat()
     if granularity == "week":
         return (day - timedelta(days=day.weekday())).isoformat()
     return day.strftime("%Y-%m")
@@ -124,9 +126,10 @@ async def returns_trend(
     end: date | None = None,
     channel: Channel | None = None,
     account: str | None = None,
+    granularity: Literal["day", "week", "month"] | None = None,
 ) -> dict[str, Any]:
-    """Devoluciones, unidades devueltas, vendidas y tasa por semana (o mes)."""
-    gran = _granularity(start, end)
+    """Devoluciones, unidades devueltas, vendidas y tasa por semana (o mes); con `granularity` se elige (p. ej. por día)."""
+    gran = granularity or _granularity(start, end)
     buckets: dict[str, dict[str, Any]] = {}
 
     def slot(key: str) -> dict[str, Any]:
@@ -271,9 +274,12 @@ async def returns_trend_endpoint(
     end: date | None = None,
     channel: Channel | None = None,
     account: str | None = None,
+    granularity: Literal["day", "week", "month"] | None = None,
 ) -> dict:
-    """Devoluciones y tasa de devolución por semana o mes."""
-    return await returns_trend(session, start=start, end=end, channel=channel, account=account)
+    """Devoluciones y tasa de devolución por semana o mes (o por día si se pide)."""
+    return await returns_trend(
+        session, start=start, end=end, channel=channel, account=account, granularity=granularity
+    )
 
 
 @router.get("/returns-matrix", dependencies=VIEW)

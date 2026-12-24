@@ -129,7 +129,6 @@ const ops: Record<string, string> = {
   '{{money}} en ventas canceladas': '{{money}} in cancelled sales',
   'Cancelaciones por el vendedor': 'Seller cancellations',
   'falta de stock o no se pudo surtir': 'out of stock or could not be fulfilled',
-  'Tendencia de devoluciones (por {{v}})': 'Returns trend (by {{v}})',
   'Devoluciones en barras y tasa de devolución en línea (eje derecho). Clic en un punto para filtrar los casos recientes.':
     'Returns as bars and return rate as a line (right axis). Click a point to filter the recent cases.',
   'Quitar filtro ({{periodLabel}})': 'Clear filter ({{periodLabel}})',

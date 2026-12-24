@@ -2,7 +2,7 @@
 import { authFetch, parse, query, type Filters } from '@/lib/api'
 
 export interface ReturnsTrendResponse {
-  granularity: 'week' | 'month'
+  granularity: 'day' | 'week' | 'month'
   rows: {
     period: string
     returns: number
@@ -39,7 +39,11 @@ const get = <T>(path: string, f: Filters) =>
   )
 
 export const chartdata = {
-  returnsTrend: (f: Filters) => get<ReturnsTrendResponse>('returns-trend', f),
+  /** Por día (la pantalla reagrupa en el navegador); la tasa se recalcula allá. */
+  returnsTrend: (f: Filters) =>
+    authFetch(`/api/chartdata/returns-trend${query({ start: f.start, end: f.end, channel: f.channel, account: f.account, granularity: 'day' })}`).then((r) =>
+      parse<ReturnsTrendResponse>(r),
+    ),
   returnsMatrix: (f: Filters) => get<ReturnsMatrixResponse>('returns-matrix', f),
   shippingBreakdown: (f: Filters) => get<ShippingBreakdownResponse>('shipping-breakdown', f),
 }

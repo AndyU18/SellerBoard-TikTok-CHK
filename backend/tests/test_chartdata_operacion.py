@@ -77,6 +77,15 @@ async def test_returns_trend_by_week_ignores_withdrawn(maker):
 
 
 @pytest.mark.asyncio
+async def test_returns_trend_daily_on_request(maker):
+    async with maker() as s:
+        t = await returns_trend(s, start=START, end=END, granularity="day")
+    assert t["granularity"] == "day"
+    assert all(len(r["period"]) == 10 for r in t["rows"])  # una fila por día (YYYY-MM-DD)
+    assert sum(r["returned_units"] for r in t["rows"]) == 2 and sum(r["returns"] for r in t["rows"]) == 1
+
+
+@pytest.mark.asyncio
 async def test_returns_matrix_by_product(maker):
     async with maker() as s:
         m = await returns_matrix(s, start=START, end=END)

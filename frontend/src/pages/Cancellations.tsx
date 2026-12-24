@@ -1,14 +1,17 @@
 import { ErrorAlert, Hint, pct1 } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut } from '@/components/charts/Donut'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { cancellations, type CancelCause } from '@/lib/cancellations'
+import { cancellations, type CancelCause, type CancelDay } from '@/lib/cancellations'
 import { count, money } from '@/lib/format'
 import { useScope } from '@/lib/scope'
+import { type AggregateSpec } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
+import { useMemo } from 'react'
 import { t } from '@/i18n'
 
 const CAUSE_COLOR: Record<CancelCause, string> = {
@@ -39,6 +42,14 @@ function Kpi({ title, value, tone = 'plain', hint }: { title: string; value: str
   )
 }
 
+/** Un día con sus cancelaciones por causa y la tasa en % (se recalcula al agrupar: cancelaciones / órdenes del cubo). */
+type DayPoint = Omit<CancelDay, 'avoidable_amount'> & { rate: number | null }
+const DAY_SPEC: AggregateSpec<DayPoint> = {
+  dateKey: 'day',
+  sum: ['orders', 'cancelled', 'amount', 'stock', 'fulfillment', 'payment', 'buyer', 'other'],
+  derive: (b) => ({ rate: b.orders ? (b.cancelled / b.orders) * 100 : null }),
+}
+
 export function Cancellations() {
   const description = useScopeDescription()
   const { range, account } = useScope()
@@ -50,15 +61,12 @@ export function Cancellations() {
   const sm = d?.summary
   const none = t('No hay cancelaciones en este periodo.')
 
-  const monthData = (d?.by_month ?? []).map((m) => ({
-    label: m.month,
-    stock: m.stock,
-    fulfillment: m.fulfillment,
-    payment: m.payment,
-    buyer: m.buyer,
-    other: m.other,
-    rate: m.rate == null ? null : m.rate * 100,
-  }))
+  const dayPoints = useMemo<DayPoint[]>(
+    () => (d?.by_day ?? []).map((x) => ({ ...x, rate: x.orders ? (x.cancelled / x.orders) * 100 : null })),
+    [d],
+  )
+  const timeline = usePeriodSeries(dayPoints, DAY_SPEC)
+  const monthData = timeline.data
   const slices = (d?.by_cause ?? []).map((c) => ({ id: c.cause, label: causeLabel(c.cause), value: c.amount }))
   const restock = (d?.by_sku ?? []).filter((s) => s.restock)
 
@@ -79,17 +87,20 @@ export function Cancellations() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={t('Cancelaciones por mes — {{description}}', { description })}
-          subtitle={t('Órdenes canceladas por causa (barras) y tasa sobre las órdenes del mes (línea).')}
-          filename="cancelaciones-por-mes"
-          csv={(d?.by_month ?? []).map((m) => ({ Mes: m.month, Órdenes: m.orders, Canceladas: m.cancelled, Tasa: m.rate, Evitables: m.avoidable }))}
+          title={t('Cancelaciones en el tiempo — {{description}}', { description })}
+          subtitle={t('Órdenes canceladas por causa (barras) y tasa sobre las órdenes del período (línea).')}
+          filename="cancelaciones-en-el-tiempo"
+          csv={monthData.map((m) => ({ Período: timeline.titleFormat(m.day), Órdenes: m.orders, Canceladas: m.cancelled, 'Tasa %': m.rate }))}
+          actions={timeline.controls}
         >
           {monthData.length === 0 ? (
             <EmptyChart>{report.loading ? t('Cargando…') : none}</EmptyChart>
           ) : (
             <ComboChart
               data={monthData}
-              xKey="label"
+              xKey="day"
+              xFormat={timeline.xFormat}
+              titleFormat={timeline.titleFormat}
               height={260}
               leftFormat={(v) => String(v)}
               rightFormat={(v) => `${v.toFixed(0)}%`}

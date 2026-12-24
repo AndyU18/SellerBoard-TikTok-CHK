@@ -4,12 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { BreakEvenBubble, type BreakEvenPoint } from '@/components/analytics/BreakEvenBubble'
 import { ErrorAlert } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, EmptyChart } from '@/components/charts/kit'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ChannelOnlyNotice } from '@/components/ScopeBar'
 import { CreatorDecisions } from '@/components/analytics/CreatorDecisions'
 import { api, type Filters } from '@/lib/api'
 import { useScope } from '@/lib/scope'
+import { bucketStart, type AggregateSpec } from '@/lib/timeSeries'
 import { count, money, percent, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
@@ -41,9 +43,13 @@ function Kpi({ title, value, hint, className = '' }: { title: string; value: str
   )
 }
 
+/** Cohorte de un día: los creadores cuya primera muestra salió ese día, con lo que costaron y lo que vendieron. */
+type CohortDay = { day: string; cost: number; gmv: number; profit: number; creators: number }
+const COHORT_SPEC: AggregateSpec<CohortDay> = { dateKey: 'day', sum: ['cost', 'gmv', 'profit', 'creators'] }
+
 export function Samples() {
   const [onlyNoSales, setOnlyNoSales] = useState(false)
-  const [month, setMonth] = useState<string | null>(null)
+  const [pick, setPick] = useState<string | null>(null)
   const [focus, setFocus] = useState<string | null>(null)
   const scope = useScope()
   const { start, end } = scope.range
@@ -55,26 +61,30 @@ export function Samples() {
 
   const sm = data.data?.summary
   const all = useMemo(() => data.data?.creators ?? [], [data.data])
-  const rows = all
-    .filter((c) => !onlyNoSales || c.affiliate_orders === 0)
-    .filter((c) => !month || (c.first_sample ?? '').slice(0, 7) === month)
-    .filter((c) => !focus || c.creator === focus)
 
-  // Cohortes: el backend no entrega serie diaria, así que se agrupa por el mes de la primera muestra de cada creador.
-  const cohorts = useMemo(() => {
-    const m = new Map<string, { month: string; cost: number; gmv: number; profit: number; creators: number }>()
+  // Cohortes: un punto por día de la primera muestra de cada creador; el gráfico las reagrupa (día · semana · mes · trimestre · año).
+  const cohortDays = useMemo<CohortDay[]>(() => {
+    const m = new Map<string, CohortDay>()
     for (const c of all) {
-      const k = (c.first_sample ?? '').slice(0, 7)
+      const k = (c.first_sample ?? '').slice(0, 10)
       if (!k) continue
-      const r = m.get(k) ?? { month: k, cost: 0, gmv: 0, profit: 0, creators: 0 }
+      const r = m.get(k) ?? { day: k, cost: 0, gmv: 0, profit: 0, creators: 0 }
       r.cost += c.sample_cost
       r.gmv += c.affiliate_gmv
       r.profit += c.affiliate_profit
       r.creators += 1
       m.set(k, r)
     }
-    return [...m.values()].sort((a, b) => a.month.localeCompare(b.month))
+    return [...m.values()]
   }, [all])
+  const timeline = usePeriodSeries(cohortDays, COHORT_SPEC)
+  const cohorts = timeline.data
+  const active = pick && cohorts.some((c) => c.day === pick) ? pick : null
+
+  const rows = all
+    .filter((c) => !onlyNoSales || c.affiliate_orders === 0)
+    .filter((c) => !active || (c.first_sample ? bucketStart(c.first_sample, timeline.grain) === active : false))
+    .filter((c) => !focus || c.creator === focus)
 
   const points = useMemo<BreakEvenPoint[]>(
     () =>
@@ -137,14 +147,18 @@ export function Samples() {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={t('Costo de muestras vs ventas generadas')}
-          subtitle={t('Por mes de la primera muestra de cada creador: barras = costo enviado, línea = ventas (base de comisión) que esos creadores han generado. Clic en un mes para filtrar la tabla.')}
-          csv={cohorts.map((c) => ({ mes: c.month, creadores: c.creators, costo_muestras: c.cost, ventas: c.gmv, utilidad: c.profit }))}
+          subtitle={t('Por fecha de la primera muestra de cada creador: barras = costo enviado, línea = ventas (base de comisión) que esos creadores han generado. Clic en un período para filtrar la tabla.')}
+          csv={cohorts.map((c) => ({ periodo: timeline.titleFormat(c.day), creadores: c.creators, costo_muestras: c.cost, ventas: c.gmv, utilidad: c.profit }))}
           filename="muestras-costo-vs-ventas"
           actions={
-            month ? (
-              <button type="button" onClick={() => setMonth(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
-                {t('{{month}} · quitar', { month })}</button>
-            ) : null
+            <div className="flex flex-wrap items-center gap-2">
+              {active && (
+                <button type="button" onClick={() => setPick(null)} className="rounded border px-2 py-0.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
+                  {t('Período: {{p}} · quitar', { p: timeline.xFormat(active) })}
+                </button>
+              )}
+              {timeline.controls}
+            </div>
           }
         >
           {cohorts.length === 0 ? (
@@ -152,8 +166,10 @@ export function Samples() {
           ) : (
             <ComboChart
               data={cohorts}
-              xKey="month"
-              onPointClick={(r) => setMonth(String(r.month))}
+              xKey="day"
+              xFormat={timeline.xFormat}
+              titleFormat={timeline.titleFormat}
+              onPointClick={(r) => setPick(String(r.day))}
               series={[
                 { key: 'cost', label: t('Costo de muestras'), type: 'bar', color: '#ef4444' },
                 { key: 'gmv', label: t('Ventas generadas'), type: 'line', color: '#10b981' },
