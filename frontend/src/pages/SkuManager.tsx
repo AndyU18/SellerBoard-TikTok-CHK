@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { api } from '@/lib/api'
+import { api, CHANNEL_LABEL, type Channel } from '@/lib/api'
 import { count, money } from '@/lib/format'
-import { skus, type DuplicateGroup, type MergeResult } from '@/lib/skus'
+import { skus, type CrosswalkResponse, type DuplicateGroup, type MergeResult } from '@/lib/skus'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -273,12 +273,95 @@ function Aliases({ reload, onChanged }: { reload: number; onChanged: () => void 
   )
 }
 
+const channelName = (ch: string) => CHANNEL_LABEL[ch as Channel] ?? ch
+
+/** Cruce de SKU: cada producto maestro por canal, con los huecos (canales donde no vende) y los SKU sin asociar. */
+function Crosswalk({ data }: { data: CrosswalkResponse }) {
+  const { summary, rows, unmapped, active_channels: channels } = data
+  const gaps = rows.filter((r) => r.missing.length > 0)
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold">{t('Cruce de SKU por canal')}</h2>
+      <Hint>
+        {t('Cada producto maestro con lo que vendió en cada canal en los últimos {{days}} días. Los SKU de cada plataforma se asocian por SKU exacto, alias o clave normalizada.', { days: data.days })}
+      </Hint>
+      <div className="flex flex-wrap gap-2 text-sm">
+        <Pill label={t('{{n}} productos', { n: count(summary.products) })} className={PILL.slate} />
+        <Pill label={t('{{n}} en todos los canales', { n: count(summary.all_channels) })} className={PILL.green} />
+        <Pill label={t('{{n}} en un solo canal', { n: count(summary.single_channel) })} className={PILL.amber} />
+        {summary.no_cost_products > 0 && (
+          <Pill label={t('{{n}} sin costo ({{units}} unidades)', { n: count(summary.no_cost_products), units: count(summary.no_cost_units) })} className={PILL.red} />
+        )}
+        {summary.unmapped > 0 && (
+          <Pill label={t('{{n}} SKU sin asociar ({{units}} unidades)', { n: count(summary.unmapped), units: count(summary.unmapped_units) })} className={PILL.orange} />
+        )}
+      </div>
+      <Card>
+        <CardContent className="overflow-x-auto pt-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>SKU</TableHead>
+                <TableHead>{t('Nombre')}</TableHead>
+                {channels.map((ch) => (
+                  <TableHead key={ch} className="text-right">{channelName(ch)}</TableHead>
+                ))}
+                <TableHead className="text-right">{t('Unidades')}</TableHead>
+                <TableHead>{t('Costo')}</TableHead>
+                <TableHead>{t('Falta en')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.sku}>
+                  <TableCell className="font-mono text-xs">{r.sku}</TableCell>
+                  <TableCell className="max-w-xs truncate">{r.name ?? '—'}</TableCell>
+                  {channels.map((ch) => (
+                    <TableCell key={ch} className="text-right">
+                      {r.channels[ch]?.units ? count(r.channels[ch]!.units) : <span className="text-muted-foreground">—</span>}
+                    </TableCell>
+                  ))}
+                  <TableCell className="text-right">{count(r.units)}</TableCell>
+                  <TableCell>
+                    <Pill label={r.has_cost ? t('Con costo') : t('Sin costo')} className={r.has_cost ? PILL.green : PILL.amber} />
+                  </TableCell>
+                  <TableCell>{r.missing.length ? r.missing.map(channelName).join(', ') : '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+      {gaps.length > 0 && (
+        <Hint>
+          {t('{{n}} productos no venden en todos los canales activos: son candidatos para listarse donde faltan.', { n: count(gaps.length) })}
+        </Hint>
+      )}
+      {unmapped.length > 0 && (
+        <Callout tone="warning">
+          <strong>{t('SKU de canales que no se asocian a ningún producto maestro')}</strong>
+          <ul className="mt-1 list-disc pl-5">
+            {unmapped.map((u) => (
+              <li key={u.sku}>
+                <span className="font-mono text-xs">{u.sku}</span> — {t('{{units}} unidades en {{channels}}', { units: count(u.units), channels: u.channels.map(channelName).join(', ') })}
+                {u.candidates.length > 1 && <> · {t('podría ser: {{skus}}', { skus: u.candidates.join(', ') })}</>}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1">{t('Regístralos como alias del producto correcto (abajo) o fusiona los duplicados.')}</p>
+        </Callout>
+      )}
+    </section>
+  )
+}
+
 export function SkuManager() {
   const [reload, setReload] = useState(0)
   const [pending, setPending] = useState<Pending | null>(null)
   const [done, setDone] = useState<MergeResult | null>(null)
   const duplicates = useAsync(() => skus.duplicates(), [reload])
   const groups = duplicates.data?.groups ?? []
+  const crosswalk = useAsync(() => skus.crosswalk(), [reload])
 
   function finished(result: MergeResult) {
     setPending(null)
@@ -302,6 +385,9 @@ export function SkuManager() {
       )}
 
       {pending && <ConfirmMerge pending={pending} onCancel={() => setPending(null)} onDone={finished} />}
+
+      <ErrorAlert message={crosswalk.error} />
+      {crosswalk.data && <Crosswalk data={crosswalk.data} />}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('Duplicados sugeridos')}</h2>

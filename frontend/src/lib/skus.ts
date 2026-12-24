@@ -54,6 +54,51 @@ export interface SkuAliasRow {
   created_at: string | null
 }
 
+export interface CrosswalkCell {
+  units: number
+  sales: number
+  /** Tiene listado (ChannelListing) en el catálogo; Amazon no se lista en el catálogo. */
+  listed: boolean
+}
+
+export interface CrosswalkRow {
+  sku: string
+  name: string | null
+  has_cost: boolean
+  units: number
+  sales: number
+  channels: Partial<Record<string, CrosswalkCell>>
+  selling: string[]
+  missing: string[]
+  aliases: string[]
+}
+
+export interface CrosswalkUnmapped {
+  sku: string
+  units: number
+  sales: number
+  channels: string[]
+  candidates: string[]
+}
+
+export interface CrosswalkResponse {
+  days: number
+  channels: string[]
+  active_channels: string[]
+  summary: {
+    products: number
+    units: number
+    single_channel: number
+    all_channels: number
+    no_cost_products: number
+    no_cost_units: number
+    unmapped: number
+    unmapped_units: number
+  }
+  rows: CrosswalkRow[]
+  unmapped: CrosswalkUnmapped[]
+}
+
 export type QualitySeverity = 'critical' | 'warning' | 'info' | 'ok'
 
 /** Ids de pantalla a los que puede llevar una revisión (los resuelve App.tsx). */
@@ -86,6 +131,8 @@ const json = (body: unknown): RequestInit => ({
 export const skus = {
   duplicates: (days = 90) =>
     authFetch(`/api/skus/duplicates${query({ days: String(days) })}`).then((r) => parse<DuplicatesResponse>(r)),
+  crosswalk: (days = 90) =>
+    authFetch(`/api/skus/crosswalk${query({ days: String(days) })}`).then((r) => parse<CrosswalkResponse>(r)),
   merge: (source_sku: string, target_sku: string, reason?: string) =>
     authFetch('/api/skus/merge', json({ source_sku, target_sku, reason })).then((r) => parse<MergeResult>(r)),
   aliases: () => authFetch('/api/skus/aliases').then((r) => parse<SkuAliasRow[]>(r)),

@@ -1843,6 +1843,18 @@ const inventorySimulator: Record<string, string> = {
   'en cola': 'queued',
   'Publicidad sin registrar': 'Advertising not recorded',
   '{{channels}} vende pero no tiene gasto de publicidad registrado (la API de TikTok no entrega GMV Max): la ganancia sale inflada.': '{{channels}} sells but has no advertising spend recorded (the TikTok API does not return GMV Max): profit is overstated.',
+  'Cruce de SKU por canal': 'SKU crosswalk by channel',
+  'Cada producto maestro con lo que vendió en cada canal en los últimos {{days}} días. Los SKU de cada plataforma se asocian por SKU exacto, alias o clave normalizada.': 'Each master product with what it sold in each channel over the last {{days}} days. Each platform\'s SKUs are matched by exact SKU, alias or normalized key.',
+  '{{n}} en todos los canales': '{{n}} in all channels',
+  '{{n}} en un solo canal': '{{n}} in a single channel',
+  '{{n}} sin costo ({{units}} unidades)': '{{n}} without cost ({{units}} units)',
+  '{{n}} SKU sin asociar ({{units}} unidades)': '{{n}} unmatched SKUs ({{units}} units)',
+  'Falta en': 'Missing in',
+  '{{n}} productos no venden en todos los canales activos: son candidatos para listarse donde faltan.': '{{n}} products do not sell in every active channel: they are candidates to list where they are missing.',
+  'SKU de canales que no se asocian a ningún producto maestro': 'Channel SKUs that match no master product',
+  '{{units}} unidades en {{channels}}': '{{units}} units in {{channels}}',
+  'podría ser: {{skus}}': 'could be: {{skus}}',
+  'Regístralos como alias del producto correcto (abajo) o fusiona los duplicados.': 'Register them as aliases of the right product (below) or merge the duplicates.',
 }
 
 export default inventorySimulator

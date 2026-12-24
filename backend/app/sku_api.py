@@ -17,6 +17,7 @@ from app.auth import require
 from app.data_quality import data_quality_report
 from app.db import get_session
 from app.gold import refresh_daily_profit
+from app.sku_crosswalk import crosswalk
 from app.sku_manager import (
     SkuError,
     add_alias,
@@ -55,6 +56,12 @@ async def sku_duplicates(
 ) -> dict:
     """Grupos de productos que parecen el mismo SKU, con el maestro sugerido."""
     return await duplicate_groups(session, days=days)
+
+
+@router.get("/skus/crosswalk", dependencies=CATALOG_VIEW)
+async def sku_crosswalk(session: SessionDep, days: Annotated[int, Query(ge=7, le=365)] = 90) -> dict:
+    """Cruce de SKU: cada producto maestro por canal (Amazon, TikTok Shop, Walmart), con huecos y SKU sin asociar."""
+    return await crosswalk(session, days=days)
 
 
 @router.post("/skus/merge", dependencies=CATALOG_EDIT)
