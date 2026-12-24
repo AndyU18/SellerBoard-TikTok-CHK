@@ -314,6 +314,8 @@ async def import_ad_spend(session: AsyncSession, df: pl.DataFrame) -> ImportResu
     ranges = df.group_by(["channel", "account"]).agg(
         pl.col("date").min().alias("start"), pl.col("date").max().alias("end")
     )
+    if ranges.height:  # la utilidad diaria se recalcula desde el primer día reemplazado
+        result.touched_from, result.touched_to = ranges["start"].min(), ranges["end"].max()
     for r in ranges.iter_rows(named=True):
         account = await resolver.account(r["channel"], r["account"])
         await session.execute(

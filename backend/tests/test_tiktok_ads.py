@@ -93,10 +93,11 @@ async def test_sync_writes_spend_replaces_window_and_skips_foreign_currency(make
             ids = request.url.params["advertiser_ids"]
             cur = "USD" if "111" in ids else "MXN"
             return httpx.Response(200, json={"code": 0, "data": {"list": [{"name": f"A{ids}", "currency": cur}]}})
-        return httpx.Response(
-            200,
-            json={"code": 0, "data": {"list": [_row("2026-11-20", "30.25"), _row("2026-11-21", "10")]}},
-        )
+        q = request.url.params  # la ventana se parte en tramos: cada fila sale solo en el tramo que la contiene
+        if "start_date" not in q:  # la lista de tiendas de GMV Max: este anunciante no tiene
+            return httpx.Response(200, json={"code": 0, "data": {}})
+        rows = [_row(d, v) for d, v in (("2026-11-20", "30.25"), ("2026-11-21", "10")) if q["start_date"] <= d <= q["end_date"]]
+        return httpx.Response(200, json={"code": 0, "data": {"list": rows}})
 
     async with maker() as s:
         report = await sync_tiktok_ads(s, _client(handler), days=7, today=date(2026, 11, 22))
@@ -122,3 +123,62 @@ async def test_sync_without_spend_imports_nothing(maker):
     async with maker() as s:
         report = await sync_tiktok_ads(s, _client(handler), days=7, today=date(2026, 11, 22))
     assert report.stats["spend_total"] == 0.0 and report.imported.inserted == 0
+
+
+def _gmv_handler(fail_report: bool = False):
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path.endswith("/advertiser/info/"):
+            return httpx.Response(200, json={"code": 0, "data": {"list": [{"name": "A", "currency": "USD"}]}})
+        if path.endswith("/gmv_max/store/list/"):
+            stores = [
+                {"store_id": "S1", "is_gmv_max_available": True, "exclusive_authorized_advertiser_info": {"advertiser_id": "111"}},
+                {"store_id": "S2", "is_gmv_max_available": False},
+                {"store_id": "S3", "is_gmv_max_available": True, "exclusive_authorized_advertiser_info": {"advertiser_id": "999"}},
+            ]
+            return httpx.Response(200, json={"code": 0, "data": {"store_list": stores}})
+        if path.endswith("/gmv_max/report/get/"):
+            if fail_report:
+                return httpx.Response(200, json={"code": 40002, "message": "boom"})
+            assert request.url.params["store_ids"] == '["S1"]'
+            q = request.url.params
+            rows = [
+                {"dimensions": {"campaign_id": c, "stat_time_day": f"{d} 00:00:00"}, "metrics": {"cost": v}}
+                for c, d, v in (("c1", "2026-11-20", "20.00"), ("c2", "2026-11-20", "5.50"), ("c1", "2026-11-21", "0.00"))
+                if q["start_date"] <= d <= q["end_date"]
+            ]
+            return httpx.Response(200, json={"code": 0, "data": {"list": rows}})
+        return httpx.Response(200, json={"code": 0, "data": {"list": []}})  # el informe normal: sin gasto
+
+    return handler
+
+
+def test_gmv_max_stores_keep_only_available_ones_of_this_advertiser():
+    assert _client(_gmv_handler()).gmv_max_stores("111") == ["S1"]
+
+
+@pytest.mark.asyncio
+async def test_sync_loads_gmv_max_spend_summed_per_day_and_is_idempotent(maker):
+    for _ in range(2):  # la segunda corrida reemplaza, no duplica
+        async with maker() as s:
+            report = await sync_tiktok_ads(s, _client(_gmv_handler()), days=7, today=date(2026, 11, 22))
+            await s.commit()
+    assert report.stats["gmv_max"] == {"stores": ["S1"], "spend_total": 25.5}
+    assert report.stats["days_with_spend"] == 1 and report.stats["spend_total"] == 25.5
+    assert report.imported.touched_from == date(2026, 11, 20)
+    async with maker() as s:
+        rows = (await s.scalars(select(AdSpendDaily))).all()
+    assert len(rows) == 1 and rows[0].spend == Decimal("25.5")
+
+
+@pytest.mark.asyncio
+async def test_sync_imports_nothing_when_gmv_max_fails_so_loaded_spend_is_not_wiped(maker):
+    async with maker() as s:
+        await sync_tiktok_ads(s, _client(_gmv_handler()), days=7, today=date(2026, 11, 22))
+        await s.commit()
+    async with maker() as s:
+        report = await sync_tiktok_ads(s, _client(_gmv_handler(fail_report=True)), days=7, today=date(2026, 11, 22))
+        await s.commit()
+    assert any("GMV Max" in p for p in report.problems) and report.imported.inserted == 0
+    async with maker() as s:
+        assert len((await s.scalars(select(AdSpendDaily))).all()) == 1

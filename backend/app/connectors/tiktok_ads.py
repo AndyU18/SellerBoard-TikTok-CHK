@@ -29,6 +29,9 @@ CHANNEL = "tiktok_shop"
 DEFAULT_ACCOUNT = "tiktok_shop_us"
 MAX_DAYS_PER_REQUEST = 30  # límite de TikTok para informes por día
 PAGE_SIZE = 200
+# El reporte normal (AUCTION_ADVERTISER) no incluye GMV Max: sale de /gmv_max/report/get/, una tienda a la vez. Se relee siempre
+# esta ventana (el máximo diario que admite TikTok) para que el gasto quede al día aunque TikTok lo ajuste días después.
+GMV_MAX_DAYS = 90
 
 SPEND_SCHEMA = {
     "date": pl.Date,
@@ -121,6 +124,51 @@ class TikTokAdsClient:
             cursor = chunk_end + timedelta(days=1)
         return out
 
+    def gmv_max_stores(self, advertiser_id: str) -> list[str]:
+        """Tiendas con GMV Max disponible que anuncian con este anunciante."""
+        data = self.get("/gmv_max/store/list/", {"advertiser_id": advertiser_id})
+        stores: list[str] = []
+        for s in data.get("store_list") or []:
+            owner = (s.get("exclusive_authorized_advertiser_info") or {}).get("advertiser_id")
+            if s.get("is_gmv_max_available") and s.get("store_id") and owner in (None, advertiser_id):
+                stores.append(str(s["store_id"]))
+        return stores
+
+    def iter_gmv_max_daily_spend(self, advertiser_id: str, store_id: str, start: date, end: date) -> list[dict[str, Any]]:
+        """Filas {date, amount}: el gasto (`cost`) de las campañas GMV Max de la tienda, un registro por campaña y día."""
+        out: list[dict[str, Any]] = []
+        cursor = start
+        while cursor <= end:
+            chunk_end = min(cursor + timedelta(days=MAX_DAYS_PER_REQUEST - 1), end)
+            page = 1
+            while True:
+                data = self.get(
+                    "/gmv_max/report/get/",
+                    {
+                        "advertiser_id": advertiser_id,
+                        "store_ids": json.dumps([store_id]),
+                        "dimensions": json.dumps(["campaign_id", "stat_time_day"]),
+                        "metrics": json.dumps(["cost"]),
+                        "start_date": cursor.isoformat(),
+                        "end_date": chunk_end.isoformat(),
+                        "page": page,
+                        "page_size": PAGE_SIZE,
+                    },
+                )
+                for row in data.get("list") or []:
+                    out.append(
+                        {
+                            "date": date.fromisoformat(row["dimensions"]["stat_time_day"][:10]),
+                            "amount": float(row["metrics"].get("cost") or 0),
+                        }
+                    )
+                total_pages = int((data.get("page_info") or {}).get("total_page") or 1)
+                if page >= total_pages:
+                    break
+                page += 1
+            cursor = chunk_end + timedelta(days=1)
+        return out
+
 
 def build_spend_frame(rows: list[dict[str, Any]], account: str = DEFAULT_ACCOUNT) -> pl.DataFrame:
     """Un gasto por día (se suman varios anunciantes); los días sin gasto se omiten."""
@@ -147,10 +195,15 @@ async def sync_tiktok_ads(
     session: AsyncSession, client: TikTokAdsClient, days: int = 14, today: date | None = None
 ) -> AdsReport:
     end = today or date.today()
-    start = end - timedelta(days=max(days, 1) - 1)
+    # Ambos informes leen la misma ventana (la de GMV Max, siempre completa): como importar reemplaza el rango de la cuenta,
+    # una ventana distinta borraría gasto ya cargado.
+    start = end - timedelta(days=max(days, GMV_MAX_DAYS) - 1)
     problems: list[str] = []
     rows: list[dict[str, Any]] = []
     advertisers: list[dict[str, str]] = []
+    gmv_total = 0.0
+    gmv_stores: list[str] = []
+    gmv_failed = False
 
     for advertiser_id in client.settings.advertisers:
         info = await asyncio.to_thread(client.advertiser_info, advertiser_id)
@@ -161,13 +214,23 @@ async def sync_tiktok_ads(
             continue
         rows.extend(await asyncio.to_thread(client.iter_daily_spend, advertiser_id, start, end))
         advertisers.append({"id": advertiser_id, "name": str(name)})
+        try:
+            for store_id in await asyncio.to_thread(client.gmv_max_stores, advertiser_id):
+                gmv = await asyncio.to_thread(client.iter_gmv_max_daily_spend, advertiser_id, store_id, start, end)
+                gmv_total += sum(r["amount"] for r in gmv)
+                gmv_stores.append(store_id)
+                rows.extend(gmv)
+        except TikTokAdsError as exc:
+            gmv_failed = True
+            problems.append(f"{name}: no se pudo leer GMV Max ({exc}); no se importó nada para no borrar gasto ya cargado")
 
     frame = build_spend_frame(rows)
-    imported = await import_ad_spend(session, frame) if frame.height else ImportResult()
+    imported = ImportResult() if gmv_failed or not frame.height else await import_ad_spend(session, frame)
     stats = {
         "advertisers": advertisers,
         "days_with_spend": frame.height,
         "spend_total": round(float(frame["amount"].sum() or 0), 2) if frame.height else 0.0,
         "window": [start.isoformat(), end.isoformat()],
+        "gmv_max": {"stores": gmv_stores, "spend_total": round(gmv_total, 2)},
     }
     return AdsReport(days=days, imported=imported, stats=stats, problems=problems)
