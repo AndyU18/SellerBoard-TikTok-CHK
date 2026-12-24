@@ -34,9 +34,9 @@ class Settings(BaseSettings):
     auto_sync_enabled: bool = Field(
         default=True, validation_alias=AliasChoices("CHK_AUTO_SYNC", "CHK_AUTO_SYNC_ENABLED")
     )
-    auto_sync_interval_minutes: int = 360  # cada cuánto se sincroniza cada fuente
+    auto_sync_interval_minutes: int = 120  # cada cuánto se sincroniza cada fuente
     auto_sync_days: int = 14  # ventana que se vuelve a leer en cada ejecución
-    auto_sync_check_seconds: int = 600  # cada cuánto el programador revisa qué toca
+    auto_sync_check_seconds: int = 300  # cada cuánto el programador revisa qué toca
     auto_sync_start_delay_seconds: int = 90  # espera tras arrancar el backend
 
     # Historial del simulador de inventario: pasar a `ops.sales_history_daily` las ventas nuevas de la capa oro (ver

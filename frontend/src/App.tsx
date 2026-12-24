@@ -63,6 +63,7 @@ import { Button } from '@/components/ui/button'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { AppSidebar } from '@/components/AppSidebar'
+import { SyncMenu } from '@/components/sync/SyncMenu'
 import { TablePageContext } from '@/components/ui/TableToolbar'
 import { setFilterOwner } from '@/lib/savedTableFilters'
 import { ScopeBar } from '@/components/ScopeBar'
@@ -447,6 +448,7 @@ export default function App() {
               {t(n.label)}
             </button>
           ))}
+          <SyncMenu compact />
           <ThemeToggle className="ml-auto" />
           <LanguageToggle />
           <button onClick={signOut} aria-label={t('Salir')} className="p-1.5 text-slate-300">

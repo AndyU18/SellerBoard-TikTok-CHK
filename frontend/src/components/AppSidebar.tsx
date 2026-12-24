@@ -6,6 +6,7 @@
 import { ChevronDown, ChevronRight, Compass, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { SyncMenu } from '@/components/sync/SyncMenu'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { TourButton } from '@/components/TourButton'
 import { loadFlag, saveFlag } from '@/lib/persistedState'
@@ -170,6 +171,7 @@ export function AppSidebar({ items, current, onSelect, submenu, badge, email, ro
             </>
           )}
         </div>
+        {collapsed ? <SyncMenu compact tip={tipProps(t('Actualizar datos'))} /> : <SyncMenu />}
         {collapsed ? (
           <div data-tour="tour-button">
             <button

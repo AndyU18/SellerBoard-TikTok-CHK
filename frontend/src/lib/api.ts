@@ -204,6 +204,15 @@ export interface AlertsResponse {
   alerts: AlertRow[]
 }
 
+export type SyncPlatform = 'tiktok_shop' | 'tiktok_ads' | 'tiktok_organic' | 'walmart' | 'amazon' | 'redo' | 'simulator'
+
+export interface SyncRunResponse {
+  started: string[]
+  /** Fuente → motivo por el que no arrancó. */
+  skipped: Record<string, 'not_configured' | 'already_running'>
+  platforms: SyncPlatform[]
+}
+
 export interface SyncStatusResponse {
   auto_enabled: boolean
   interval_minutes: number
@@ -211,6 +220,7 @@ export interface SyncStatusResponse {
   sources: {
     source: string
     label: string
+    platform: SyncPlatform
     configured: boolean
     status: 'running' | 'success' | 'partial' | 'failed' | null
     triggered_by: string | null
@@ -552,6 +562,12 @@ export const api = {
     body.append('file', file)
     return authFetch(`/api/import/${kind}`, { method: 'POST', body }).then((r) => parse<ImportResult>(r))
   },
+  syncRun: (platforms: SyncPlatform[], days?: number) =>
+    authFetch('/api/sync/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ platforms, days: days ?? null }),
+    }).then((r) => parse<SyncRunResponse>(r)),
   syncRedo: () => authFetch('/api/sync/redo', { method: 'POST' }).then((r) => parse<ImportResult>(r)),
   syncWalmart: (days: number) =>
     authFetch(`/api/sync/walmart?days=${days}`, { method: 'POST' }).then((r) =>

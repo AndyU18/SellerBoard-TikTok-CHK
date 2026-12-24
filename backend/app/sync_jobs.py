@@ -46,7 +46,12 @@ from app.gold import refresh_daily_profit
 from app.inventory_simulator_amazon_sync import refresh_amazon_history
 from app.inventory_simulator_backtest import backtest_report
 from app.inventory_simulator_history_sync import refresh_sim_history
-from app.inventory_simulator_monitor import WEEKLY_SIMS, compare, latest_snapshots, snapshot
+from app.inventory_simulator_monitor import (
+    WEEKLY_SIMS,
+    compare,
+    latest_snapshots,
+    snapshot,
+)
 from app.lang import DEFAULT_LANG, Lang
 from app.models import SyncRun
 from app.platform_text import platform_error
@@ -74,6 +79,17 @@ LABELS = {
     "amazon_sales": "Amazon (ventas diarias para el simulador de inventario)",
     "sim_backtest": "Simulador de inventario (backtest semanal de confiabilidad)",
 }
+# Plataforma a la que pertenece cada fuente (la pantalla y la actualización manual eligen por plataforma, no por fuente).
+PLATFORMS = {
+    "tiktok_shop": ("tiktok_shop", "tiktok_shop_extra", "tiktok_service", "tiktok_creator_market"),
+    "tiktok_ads": ("tiktok_ads",),
+    "tiktok_organic": ("tiktok_organic", "tiktok_creator"),
+    "walmart": ("walmart", "walmart_insights"),
+    "amazon": ("amazon_sales",),
+    "redo": ("redo",),
+    "simulator": ("sim_history", "sim_backtest"),
+}
+SOURCE_PLATFORM = {s: p for p, sources in PLATFORMS.items() for s in sources}
 STALE_RUNNING = timedelta(minutes=30)  # una ejecución "en curso" más vieja que esto se considera caída
 
 Runner = Callable[[AsyncSession, int], Awaitable[dict[str, Any]]]
@@ -467,6 +483,7 @@ async def sync_status(session: AsyncSession, lang: Lang = DEFAULT_LANG) -> dict[
             {
                 "source": source,
                 "label": LABELS[source],
+                "platform": SOURCE_PLATFORM[source],
                 "configured": is_configured(source),
                 "status": run.status if run else None,
                 "triggered_by": run.triggered_by if run else None,

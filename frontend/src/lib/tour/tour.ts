@@ -203,6 +203,9 @@ export function startAppTour() {
   if (kpis && visible(kpis))
     steps.push(step(kpis, t('Cifras del encabezado'), t('Ventas, utilidad y margen del período contra el anterior. Las insignias de color avisan cuando una cifra es parcial, está atrasada o le falta costo.')))
 
+  const syncMenu = document.querySelector('[data-tour=sync-menu]')
+  if (syncMenu && visible(syncMenu))
+    steps.push(step(syncMenu, t('Actualizar datos'), t('Los datos se actualizan solos cada pocas horas. Con este botón eliges qué plataformas leer ahora (TikTok Shop, Walmart, Amazon…) y ves el avance.'), 'right'))
   const language = document.querySelector('[data-tour=language]')
   if (language && visible(language)) steps.push(step(language, t('Idioma'), t('Cambia entre español e inglés. Se conservan tus filtros y la pantalla abierta.'), 'right'))
   const account = document.querySelector('[data-tour=account]')
