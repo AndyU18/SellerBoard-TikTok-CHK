@@ -45,6 +45,7 @@ from app.models import (
     ProductCostHistory,
 )
 from app.profit import abc_classes, overall, summarize
+from app.promo_channels import promo_channels
 from app.reports import (
     cashflow_report,
     creatives_report,
@@ -290,6 +291,12 @@ async def promotions(
 ) -> dict:
     """Auditoría de promociones: descuento del vendedor vs subsidio de la plataforma."""
     return await promotions_report(session, start, end, channel, account)
+
+
+@router.get("/promotions/channels", dependencies=[Depends(require("profit.view"))])
+async def promotions_channels(session: SessionDep, start: date | None = None, end: date | None = None) -> dict:
+    """Qué sabe cada canal de sus promociones: registrado (TikTok), inferido (Walmart) o sin dato (Amazon)."""
+    return await promo_channels(session, start, end)
 
 
 @router.get("/dayparting", dependencies=[Depends(require("profit.view"))])

@@ -5,7 +5,7 @@ import { PromoEffect } from '@/components/analytics/PromoEffect'
 import { useScope } from '@/lib/scope'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { api, type Filters } from '@/lib/api'
+import { api, type Filters, type PromoChannelRow, type PromoChannelSource } from '@/lib/api'
 import { count, money, percent, tone } from '@/lib/format'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
@@ -24,6 +24,65 @@ function Kpi({ title, value, hint }: { title: string; value: string; hint?: stri
   )
 }
 
+const SOURCE_LABEL: Record<PromoChannelSource, string> = {
+  recorded: 'Registrado',
+  implied: 'Estimado',
+  missing: 'Sin dato',
+}
+
+function PromoChannels({ rows, loading }: { rows: PromoChannelRow[]; loading: boolean }) {
+  const dash = '—'
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{t('Comparación por canal')}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('Canal')}</TableHead>
+              <TableHead className="text-right">{t('Unid.')}</TableHead>
+              <TableHead className="text-right">{t('Ventas')}</TableHead>
+              <TableHead className="text-right">{t('Desc. vendedor')}</TableHead>
+              <TableHead className="text-right">{t('Subsidio plataforma')}</TableHead>
+              <TableHead className="text-right">{t('Comisiones de promoción')}</TableHead>
+              <TableHead className="text-right">{t('Profundidad')}</TableHead>
+              <TableHead>{t('Origen del dato')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={8} className="text-muted-foreground py-6 text-center">
+                  {loading ? t('Cargando…') : t('Sin datos para este filtro.')}
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((r) => (
+              <TableRow key={r.channel}>
+                <TableCell>
+                  <ChannelBadge channel={r.channel} />
+                </TableCell>
+                <TableCell className="text-right">{count(r.units)}</TableCell>
+                <TableCell className="text-right">{money(r.gross_sales)}</TableCell>
+                <TableCell className="text-right">{r.seller_discount == null ? dash : money(r.seller_discount)}</TableCell>
+                <TableCell className="text-right">{r.platform_subsidy == null ? dash : money(r.platform_subsidy)}</TableCell>
+                <TableCell className="text-right">{r.platform_fees == null ? dash : money(r.platform_fees)}</TableCell>
+                <TableCell className="text-right">{r.discount_rate == null ? dash : percent(r.discount_rate)}</TableCell>
+                <TableCell>{t(SOURCE_LABEL[r.source])}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <p className="text-muted-foreground max-w-3xl text-xs">
+          {t('TikTok Shop informa descuento del vendedor, subsidio propio y comisiones de Smart Promotion (solo existe en TikTok). Walmart no informa descuentos: se estima comparando el precio cobrado con el precio publicado hoy, así que es aproximado. Amazon trae cupones y ofertas en su reporte de órdenes, pero hoy solo se guarda la venta neta: sin dato.')}
+        </p>
+      </CardContent>
+    </Card>
+  )
+}
+
 export function Promotions() {
   const scope = useScope()
   const [onlyAlerts, setOnlyAlerts] = useState(false)
@@ -33,6 +92,7 @@ export function Promotions() {
     [scope.range, scope.channelParam, scope.account],
   )
   const data = useAsync(() => api.promotions(filters), [filters])
+  const channels = useAsync(() => api.promotionChannels(filters), [filters])
 
   const totals = data.data?.totals ?? null
   const all = data.data?.rows ?? []
@@ -50,6 +110,8 @@ export function Promotions() {
         <div role="alert" className="rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 p-3 text-sm text-red-800 dark:text-red-300">{t('No se pudo cargar: {{error}}', { error: data.error })}
         </div>
       )}
+
+      <PromoChannels rows={channels.data?.channels ?? []} loading={channels.loading} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi

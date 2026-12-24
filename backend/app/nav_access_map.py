@@ -135,6 +135,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/profit/timeseries": ('nav.dashboard', 'nav.pnl', 'nav.tiktok.orders', 'nav.tiktok.overview', 'nav.versus', 'nav.walmart',),
     "/api/promo-effect": ('nav.promoEffect',),
     "/api/promotions": ('nav.promotions',),
+    "/api/promotions/channels": ('nav.promotions',),
     "/api/promotions/effect": ('nav.promotions',),
     "/api/reconciliation": ('nav.reconciliation', 'nav.tiktok.reconciliation',),
     "/api/redo/billing": ('nav.ads', 'nav.costRisk', 'nav.minPrice', 'nav.redo', 'nav.redoBilling', 'nav.redoCharges', 'nav.redoCorrections', 'nav.redoCosts', 'nav.simulator', 'nav.tiktok.catalog', 'nav.tiktok.coupons', 'nav.tiktok.creatorOrders', 'nav.tiktok.csBacklog', 'nav.tiktok.csCategories', 'nav.tiktok.csConversations', 'nav.tiktok.csOverview', 'nav.tiktok.csResponseTimes', 'nav.tiktok.organicHashtags', 'nav.tiktok.organicOverview', 'nav.tiktok.organicPerformance', 'nav.tiktok.organicTimes', 'nav.tiktok.organicVsShop', 'nav.tiktok.packages', 'nav.tiktok.payments', 'nav.tiktok.productPerformance', 'nav.tiktok.promotions', 'nav.tiktok.skuPerformance', 'nav.tiktok.withdrawals', 'nav.walmart',),

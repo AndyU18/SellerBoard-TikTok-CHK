@@ -111,6 +111,20 @@ export interface PromotionTotals {
   subsidy_share: number | null
 }
 
+export type PromoChannelSource = 'recorded' | 'implied' | 'missing'
+
+export interface PromoChannelRow {
+  channel: Channel
+  units: number
+  gross_sales: number
+  list_sales: number | null
+  seller_discount: number | null
+  platform_subsidy: number | null
+  platform_fees: number | null
+  discount_rate: number | null
+  source: PromoChannelSource
+}
+
 export interface PromotionsResponse {
   rows: PromotionRow[]
   totals: PromotionTotals | null
@@ -516,6 +530,10 @@ export const api = {
   promotions: (f: Filters) =>
     authFetch(`/api/promotions${query({ start: f.start, end: f.end, channel: f.channel, account: f.account })}`).then((r) =>
       parse<PromotionsResponse>(r),
+    ),
+  promotionChannels: (f: Filters) =>
+    authFetch(`/api/promotions/channels${query({ start: f.start, end: f.end })}`).then((r) =>
+      parse<{ channels: PromoChannelRow[] }>(r),
     ),
   dayparting: (f: Filters) =>
     authFetch(`/api/dayparting${query({ start: f.start, end: f.end, channel: f.channel, account: f.account })}`).then((r) =>

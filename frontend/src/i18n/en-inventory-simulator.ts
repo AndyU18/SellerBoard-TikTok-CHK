@@ -1855,6 +1855,10 @@ const inventorySimulator: Record<string, string> = {
   '{{units}} unidades en {{channels}}': '{{units}} units in {{channels}}',
   'podría ser: {{skus}}': 'could be: {{skus}}',
   'Regístralos como alias del producto correcto (abajo) o fusiona los duplicados.': 'Register them as aliases of the right product (below) or merge the duplicates.',
+  'Comparación por canal': 'Comparison by channel',
+  'Comisiones de promoción': 'Promotion fees',
+  'Origen del dato': 'Data source',
+  'TikTok Shop informa descuento del vendedor, subsidio propio y comisiones de Smart Promotion (solo existe en TikTok). Walmart no informa descuentos: se estima comparando el precio cobrado con el precio publicado hoy, así que es aproximado. Amazon trae cupones y ofertas en su reporte de órdenes, pero hoy solo se guarda la venta neta: sin dato.': 'TikTok Shop reports the seller discount, its own subsidy and Smart Promotion fees (Smart Promotion only exists on TikTok). Walmart reports no discounts: it is estimated by comparing the price charged with today\'s published price, so it is approximate. Amazon carries coupons and deals in its order report, but only net sales are stored today: no data.',
 }
 
 export default inventorySimulator
