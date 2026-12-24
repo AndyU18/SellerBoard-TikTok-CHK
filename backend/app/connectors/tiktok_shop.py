@@ -322,7 +322,7 @@ class TikTokShopClient:
         yield from self._paginate(
             "GET",
             f"/finance/202501/statements/{statement_id}/statement_transactions",
-            "statement_transactions",
+            "transactions",
             {"page_size": 100, "sort_field": "order_create_time"},
         )
 

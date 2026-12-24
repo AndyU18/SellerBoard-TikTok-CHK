@@ -248,13 +248,24 @@ def _fetch_analytics(client: TikTokShopClient, w: Window, days: int) -> None:
             w.analytics_errors.append(f"{label}: {exc}")
 
 
-def _smart_promotion_by_transaction(client: TikTokShopClient, statement_id: str) -> dict[str, dict[str, float]]:
+def tx_key(tx: dict[str, Any]) -> str:
+    """Une una transacción de la API 202309 con la del desglose 202501: sus `id` difieren, la orden y el tipo no."""
+    return f"{tx.get('order_id')}|{tx.get('type')}"
+
+
+def smart_promotion_by_transaction(client: TikTokShopClient, statement_id: str) -> dict[str, dict[str, float]]:
     """Smart Promotion por transacción (API 202501). Si TikTok falla, queda vacío: ese monto sigue en "otras comisiones"
     y se corrige en la siguiente sincronización; no debe tumbar la lectura de órdenes y liquidaciones."""
+    out: dict[str, dict[str, float]] = {}
     try:
-        return {str(b.get("id")): smart_promotion_amounts(b) for b in client.iter_statement_fee_breakdown(statement_id)}
+        for b in client.iter_statement_fee_breakdown(statement_id):
+            amounts = smart_promotion_amounts(b)
+            slot = out.setdefault(tx_key(b), dict.fromkeys(amounts, 0.0))
+            for code, value in amounts.items():
+                slot[code] += value
     except TikTokShopError:
         return {}
+    return out
 
 
 def fetch_window(
@@ -286,9 +297,9 @@ def fetch_window(
     window = {o["id"] for o in w.orders}
     w.statements = list(client.iter_statements(start, min(end + statements_tail, datetime.now(UTC))))
     for statement in w.statements:
-        smart = _smart_promotion_by_transaction(client, statement["id"])
+        smart = smart_promotion_by_transaction(client, statement["id"])
         for tx in client.iter_statement_transactions(statement["id"]):
-            w.fee_transactions.append({**tx, **smart.get(str(tx.get("id")), {}), "statement_id": statement["id"]})
+            w.fee_transactions.append({**tx, **smart.get(tx_key(tx), {}), "statement_id": statement["id"]})
             if tx.get("order_id") in window:
                 w.transactions.append(tx)
     return w
