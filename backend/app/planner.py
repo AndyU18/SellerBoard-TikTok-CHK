@@ -34,6 +34,7 @@ from app.models import (
     ListingStock,
     OrderLine,
     Product,
+    SalesHistoryDaily,
     SkuAlias,
     SupplyLine,
     WarehouseStock,
@@ -259,6 +260,26 @@ async def load_planner_data(session: AsyncSession, today: date | None = None) ->
         inp = slot(sku)
         inp.units7[channel] = int(u7 or 0)
         inp.units30[channel] = int(u30 or 0)
+
+    # Amazon no pasa por las órdenes: su ritmo sale del historial diario (lo mantiene al día `amazon_sales`)
+    amazon_q = (
+        select(
+            SalesHistoryDaily.sku,
+            func.sum(case((SalesHistoryDaily.day > since7, SalesHistoryDaily.units), else_=0)),
+            func.sum(SalesHistoryDaily.units),
+        )
+        .where(SalesHistoryDaily.channel == "amazon", SalesHistoryDaily.day > since30, SalesHistoryDaily.day <= today)
+        .group_by(SalesHistoryDaily.sku)
+    )
+    for sku, u7, u30 in (await session.execute(amazon_q)).all():
+        master = resolve.get((sku or "").strip().upper())
+        if master is None:
+            continue
+        inp = slot(master)
+        if inp.units30.get("amazon"):  # si algún día Amazon trae órdenes propias, mandan ellas (no se suman dos veces)
+            continue
+        inp.units7["amazon"] = int(u7 or 0)
+        inp.units30["amazon"] = int(u30 or 0)
 
     # bodega
     wh_rows = list((await session.scalars(select(WarehouseStock))).all())

@@ -1141,6 +1141,8 @@ def test_order_plan_subtracts_what_is_there_and_dates_the_order():
 @pytest.mark.asyncio
 async def test_order_plan_endpoint_reads_the_planner_stock(maker):
     async with maker() as s:
+        # el ritmo de Amazon del planificador sale del historial diario: aquí se mide solo el stock, sin demanda reciente
+        await s.execute(update(SalesHistoryDaily).where(SalesHistoryDaily.day > date.today() - timedelta(days=45)).values(units=0))
         s.add(Product(sku="XMAS-1", name="Guirnalda"))
         s.add(WarehouseStock(sku="XMAS-1", on_hand=150, committed=0))
         s.add(
@@ -1297,7 +1299,7 @@ def test_compare_marks_the_best_only_where_the_direction_is_clear():
 
 # ---------- historial automático ----------
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 
 from app import sync_jobs
 from app.inventory_simulator_history_sync import refresh_sim_history

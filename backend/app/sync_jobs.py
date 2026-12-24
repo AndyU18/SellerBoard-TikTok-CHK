@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.amazon_fba_sync import refresh_fba_stock
 from app.config import settings
 from app.connectors.amazon_sp import AmazonClient, AmazonSettings
 from app.connectors.redo import RedoClient, RedoSettings, sync_redo
@@ -63,7 +64,7 @@ from app.tiktok_service_ops import sync_service
 log = logging.getLogger("chk.sync")
 
 # Orden: primero las órdenes, después las etiquetas de Redo, que se unen a ellas.
-SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market", "sim_history", "amazon_sales", "sim_backtest")
+SOURCES = ("tiktok_shop", "tiktok_ads", "walmart", "redo", "walmart_insights", "tiktok_organic", "tiktok_shop_extra", "tiktok_creator", "tiktok_service", "tiktok_creator_market", "sim_history", "amazon_sales", "amazon_fba", "sim_backtest")
 LABELS = {
     "tiktok_shop": "TikTok Shop",
     "tiktok_ads": "TikTok Ads (publicidad)",
@@ -77,6 +78,7 @@ LABELS = {
     "tiktok_creator_market": "TikTok Shop (mercado de creadores y colaboraciones)",
     "sim_history": "Historial del simulador de inventario (ventas diarias)",
     "amazon_sales": "Amazon (ventas diarias para el simulador de inventario)",
+    "amazon_fba": "Amazon (existencias FBA para el planificador)",
     "sim_backtest": "Simulador de inventario (backtest semanal de confiabilidad)",
 }
 # Plataforma a la que pertenece cada fuente (la pantalla y la actualización manual eligen por plataforma, no por fuente).
@@ -85,7 +87,7 @@ PLATFORMS = {
     "tiktok_ads": ("tiktok_ads",),
     "tiktok_organic": ("tiktok_organic", "tiktok_creator"),
     "walmart": ("walmart", "walmart_insights"),
-    "amazon": ("amazon_sales",),
+    "amazon": ("amazon_sales", "amazon_fba"),
     "redo": ("redo",),
     "simulator": ("sim_history", "sim_backtest"),
 }
@@ -257,6 +259,11 @@ async def run_amazon_sales(session: AsyncSession, days: int) -> dict[str, Any]:
     return out
 
 
+async def run_amazon_fba(session: AsyncSession, days: int) -> dict[str, Any]:
+    """Foto de las existencias FBA de Amazon (SP-API) en `listing_stock`, que lee el planificador. `days` no aplica."""
+    return {**await refresh_fba_stock(session, AmazonClient()), "days": days}
+
+
 async def run_sim_backtest(session: AsyncSession, days: int) -> dict[str, Any]:
     """Backtest del simulador con el historial actual; guarda un resumen y marca la corrida como parcial si empeoró."""
     report = await backtest_report(session, n_sims=WEEKLY_SIMS)
@@ -286,6 +293,7 @@ RUNNERS: dict[str, Runner] = {
     "sim_history": run_sim_history,
     "sim_backtest": run_sim_backtest,
     "amazon_sales": run_amazon_sales,
+    "amazon_fba": run_amazon_fba,
 }
 SETTINGS: dict[str, Callable[[], Any]] = {
     "tiktok_shop": TikTokShopSettings,
@@ -297,6 +305,7 @@ SETTINGS: dict[str, Callable[[], Any]] = {
     "tiktok_organic": ConnectedTikTokOrganicSettings,  # exige archivo de tokens: sin autorización se omite
     "tiktok_service": TikTokShopSettings,
     "tiktok_creator_market": TikTokShopSettings,
+    "amazon_fba": AmazonSettings,
     "amazon_sales": AmazonSettings,  # sin AMZ_CLIENT_ID/CLIENT_SECRET/REFRESH_TOKEN la fuente no cuenta como configurada
     "tiktok_creator": TikTokCreatorSettings,  # idem: sin tokens_creator.json la fuente no cuenta como configurada
 }
