@@ -4,6 +4,7 @@ import { ChannelBadge } from '@/components/ChannelBadge'
 import { Callout, ErrorAlert, Hint, Kpi, NumberField, PILL, Pill, pct1 } from '@/components/analytics/ui'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
 import { Donut } from '@/components/charts/Donut'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR, EmptyChart, axisMoney } from '@/components/charts/kit'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { analytics, type LandedImportResult } from '@/lib/analytics'
 import { count, money, tone } from '@/lib/format'
 import { rangeDays } from '@/lib/periodDays'
+import type { AggregateSpec } from '@/lib/timeSeries'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
@@ -85,6 +87,17 @@ function ImportCard({ onDone }: { onDone: () => void }) {
   )
 }
 
+type TariffDay = { day: string; goods: number; duties: number; freight: number; duty_rate: number | null; freight_rate: number | null }
+// Los porcentajes se recalculan sobre el período agrupado (aranceles / valor de fábrica), no se promedian.
+const TARIFF_SPEC: AggregateSpec<TariffDay> = {
+  dateKey: 'day',
+  sum: ['goods', 'duties', 'freight'],
+  derive: (b) => ({
+    duty_rate: b.goods > 0 ? +((b.duties / b.goods) * 100).toFixed(2) : null,
+    freight_rate: b.goods > 0 ? +((b.freight / b.goods) * 100).toFixed(2) : null,
+  }),
+}
+
 export function Tariffs() {
   const [extra, setExtra] = useState(0.1)
   const scope = useScope()
@@ -93,17 +106,12 @@ export function Tariffs() {
   const data = useAsync(() => analytics.tariffs(extra, days), [extra, days, version])
   const sm = data.data?.summary
 
-  const monthly = useMemo(
-    () =>
-      (data.data?.monthly ?? []).map((m) => ({
-        month: m.month,
-        duties: m.duties,
-        freight: m.freight,
-        duty_rate: m.duty_rate == null ? null : +(m.duty_rate * 100).toFixed(2),
-        freight_rate: m.freight_rate == null ? null : +(m.freight_rate * 100).toFixed(2),
-      })),
+  const dayRows = useMemo<TariffDay[]>(
+    () => (data.data?.by_day ?? []).map((d) => ({ ...d, duty_rate: null, freight_rate: null })),
     [data.data],
   )
+  const timeline = usePeriodSeries(dayRows, TARIFF_SPEC)
+  const monthly = timeline.data
   const monthlySeries: ComboSeries[] = [
     { key: 'duties', label: t('Aranceles ($)'), type: 'bar', stack: 'c', color: COLOR.bad, format: money },
     { key: 'freight', label: t('Flete ($)'), type: 'bar', stack: 'c', color: COLOR.blue, format: money },
@@ -291,15 +299,16 @@ export function Tariffs() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={t('Aranceles y flete por mes')}
+          title={t('Aranceles y flete en el tiempo')}
           subtitle={t('Barras: dólares pagados (eje izquierdo). Líneas: porcentaje del valor de fábrica (eje derecho).')}
-          filename="aranceles-flete-por-mes"
-          csv={monthly.map((m) => ({ mes: m.month, aranceles: m.duties, flete: m.freight, aranceles_pct: m.duty_rate, flete_pct: m.freight_rate }))}
+          filename="aranceles-flete-en-el-tiempo"
+          actions={timeline.controls}
+          csv={monthly.map((m) => ({ periodo: timeline.titleFormat(m.day), aranceles: m.duties, flete: m.freight, aranceles_pct: m.duty_rate, flete_pct: m.freight_rate }))}
         >
           {data.loading && !data.data ? (
             <EmptyChart>{t('Cargando…')}</EmptyChart>
           ) : (
-            <ComboChart data={monthly} xKey="month" series={monthlySeries} leftFormat={axisMoney} rightFormat={(v) => `${v}%`} height={300} />
+            <ComboChart data={monthly} xKey="day" xFormat={timeline.xFormat} titleFormat={timeline.titleFormat} series={monthlySeries} leftFormat={axisMoney} rightFormat={(v) => `${v}%`} height={300} />
           )}
         </ChartCard>
         <Card>

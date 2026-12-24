@@ -1830,6 +1830,11 @@ const inventorySimulator: Record<string, string> = {
   'Cargos de etiquetas en el tiempo según su orden': 'Label charges over time by order type',
   'Cargos y recargas en el tiempo': 'Charges and top-ups over time',
   'Barras: cargos (costo) y recargas (financiamiento). Línea: brecha del período (cargos − recargas); sobre cero el saldo bajó.': 'Bars: charges (cost) and top-ups (funding). Line: gap for the period (charges − top-ups); above zero the balance went down.',
+  'Aranceles y flete en el tiempo': 'Duties and freight over time',
+  'Tendencia del GMV (toda la tienda)': 'GMV trend (whole store)',
+  'Historial del puntaje': 'Score history',
+  'Ventas y comisión en el tiempo — {{description}}': 'Sales and fee over time — {{description}}',
+  'Comisión real vs estimada en el tiempo — {{description}}': 'Actual vs estimated fee over time — {{description}}',
 }
 
 export default inventorySimulator

@@ -233,6 +233,9 @@ async def test_receipts_become_cost_history_and_tariff_simulation(env):
     assert row["profit_new"] == pytest.approx(row["profit_now"] - 1.2 * 5)
     assert [m["month"] for m in report["monthly"]] == ["2026-03", "2026-05"]
     assert report["monthly"][0]["duty_rate"] == pytest.approx(0.10)
+    # el detalle diario suma lo mismo que el mensual
+    assert sum(d["duties"] for d in report["by_day"]) == pytest.approx(sum(m["duties"] for m in report["monthly"]))
+    assert [d["day"][:7] for d in report["by_day"]][0] == "2026-03"
 
 
 # ------------------------------------------------------------------------------ reposición

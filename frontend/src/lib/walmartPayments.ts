@@ -33,6 +33,8 @@ export interface PaymentsResponse {
   assumed_commission_rate: number
   kpis: PaymentsKpis
   by_month: (PaymentsFigures & { month: string })[]
+  /** Por día: la pantalla agrupa y recalcula el % efectivo. */
+  by_day: (PaymentsFigures & { day: string })[]
   by_adjustment: { key: AdjustmentKey; label: string; amount: number }[]
   /** Lo que no está guardado y por qué las cifras son parciales. */
   missing: string[]

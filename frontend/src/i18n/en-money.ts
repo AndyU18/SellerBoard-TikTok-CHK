@@ -383,9 +383,7 @@ const money: Record<string, string> = {
   'Comisión total': 'Total fee',
   'comisión total / ventas': 'total fee / sales',
   'Comisión estimada (sin conciliar)': 'Estimated fee (not reconciled)',
-  'Ventas y comisión por mes — {{description}}': 'Sales and fee by month — {{description}}',
   'Barras: ventas y comisión total. Línea (eje derecho): % efectivo de comisión.': 'Bars: sales and total fee. Line (right axis): effective fee %.',
-  'Comisión real vs estimada — {{description}}': 'Actual vs. estimated fee — {{description}}',
   'La estimada aún no está en un reporte de conciliación de Walmart (se infiere por el 15 % exacto).':
     'The estimated one is not yet in a Walmart reconciliation report (inferred from the exact 15%).',
   Real: t('Actual'),

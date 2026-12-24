@@ -113,6 +113,7 @@ export interface TariffResponse {
     freight_rate: number | null
     landed_rate: number | null
   }[]
+  by_day: { day: string; containers: number; goods: number; duties: number; freight: number }[]
   products: {
     sku: string
     received_date: string

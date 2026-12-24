@@ -1,5 +1,8 @@
+import { useMemo } from 'react'
+
 import { Callout, ErrorAlert, Hint, Kpi, pct1 } from '@/components/analytics/ui'
 import { ComboChart } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut } from '@/components/charts/Donut'
 import { axisPct, ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
@@ -8,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, money } from '@/lib/format'
 import { rangeDays } from '@/lib/periodDays'
 import { useScope } from '@/lib/scope'
+import { type AggregateSpec } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
 import { type PaymentsFigures, type PaymentsResponse, walmartPayments } from '@/lib/walmartPayments'
 
@@ -18,6 +22,14 @@ const num = 'text-right whitespace-nowrap tabular-nums'
 const NO_SALES = t('No hay ventas de Walmart en este período.')
 
 type MonthFigures = PaymentsFigures & { month: string }
+
+/** Un día de ventas y comisión; el % efectivo se recalcula al agrupar (comisión total / ventas del cubo). */
+type DayFigures = { [K in keyof PaymentsFigures]: PaymentsFigures[K] } & { day: string; pct: number | null }
+const DAY_SPEC: AggregateSpec<DayFigures> = {
+  dateKey: 'day',
+  sum: ['orders', 'sales', 'fees_actual', 'fees_estimated', 'fees', 'estimated_orders', 'estimated_sales', 'refunds', 'shipping_labels', 'net_expected'],
+  derive: (b) => ({ pct: b.sales > 0 ? b.fees / b.sales : null }),
+}
 
 /** "2026-11" -> "nov 2026". */
 function monthLabel(month: string): string {
@@ -95,7 +107,11 @@ export function WalmartPayments() {
   const k = data?.kpis
 
   const monthRows = data?.by_month ?? []
-  const chartMonths = monthRows.map((m) => ({ ...m, label: monthLabel(m.month), pct: m.effective_pct }))
+  const dayRows = useMemo<DayFigures[]>(() => (data?.by_day ?? []).map((x) => ({ ...x, pct: x.effective_pct })), [data?.by_day])
+  const salesLine = usePeriodSeries(dayRows, DAY_SPEC)
+  const realLine = usePeriodSeries(dayRows, DAY_SPEC)
+  const chartMonths = salesLine.data
+  const chartReal = realLine.data
   const slices = (data?.by_adjustment ?? []).map((a) => ({ id: a.key, label: a.label, value: a.amount }))
   const empty = (msg: string) => <EmptyChart>{report.loading ? t('Cargando…') : msg}</EmptyChart>
 
@@ -123,17 +139,20 @@ export function WalmartPayments() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={t('Ventas y comisión por mes — {{description}}', { description })}
+          title={t('Ventas y comisión en el tiempo — {{description}}', { description })}
           subtitle={t('Barras: ventas y comisión total. Línea (eje derecho): % efectivo de comisión.')}
           filename="walmart-ventas-comision"
-          csv={monthRows.map(csvRow)}
+          csv={chartMonths.map((m) => ({ Período: salesLine.titleFormat(m.day), Órdenes: m.orders, Ventas: m.sales.toFixed(2), Comisión: m.fees.toFixed(2), '% efectivo': m.pct == null ? '' : (m.pct * 100).toFixed(2) }))}
+          actions={salesLine.controls}
         >
           {chartMonths.length === 0 ? (
             empty(NO_SALES)
           ) : (
             <ComboChart
               data={chartMonths}
-              xKey="label"
+              xKey="day"
+              xFormat={salesLine.xFormat}
+              titleFormat={salesLine.titleFormat}
               height={260}
               rightFormat={axisPct}
               series={[
@@ -145,17 +164,20 @@ export function WalmartPayments() {
           )}
         </ChartCard>
         <ChartCard
-          title={t('Comisión real vs estimada — {{description}}', { description })}
+          title={t('Comisión real vs estimada en el tiempo — {{description}}', { description })}
           subtitle={t('La estimada aún no está en un reporte de conciliación de Walmart (se infiere por el 15 % exacto).')}
           filename="walmart-comision-real-estimada"
-          csv={monthRows.map((m) => ({ Mes: m.month, Real: m.fees_actual, Estimada: m.fees_estimated }))}
+          csv={chartReal.map((m) => ({ Período: realLine.titleFormat(m.day), Real: m.fees_actual, Estimada: m.fees_estimated }))}
+          actions={realLine.controls}
         >
-          {chartMonths.length === 0 ? (
+          {chartReal.length === 0 ? (
             empty(NO_SALES)
           ) : (
             <ComboChart
-              data={chartMonths}
-              xKey="label"
+              data={chartReal}
+              xKey="day"
+              xFormat={realLine.xFormat}
+              titleFormat={realLine.titleFormat}
               height={260}
               series={[
                 { key: 'fees_actual', label: t('Real'), type: 'bar', color: COLOR.good, stack: 'f', format: money },

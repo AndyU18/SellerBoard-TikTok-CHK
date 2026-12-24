@@ -4,6 +4,7 @@ import { HBarChart, type HBarRow } from '@/components/analytics/HBarChart'
 import { Callout, ErrorAlert, Hint, Kpi, pct1, Pill, PILL } from '@/components/analytics/ui'
 import { type BubblePoint, BubbleChart } from '@/components/charts/BubbleChart'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { Donut, type DonutSlice } from '@/components/charts/Donut'
 import { axisMoney, axisNumber, ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
@@ -12,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { count, money } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
+import { type AggregateSpec } from '@/lib/timeSeries'
 import { type GmvSource, type ProductPerformanceRow, tiktokCatalog } from '@/lib/tiktokCatalog'
 import { useAsync } from '@/lib/useAsync'
 
@@ -46,12 +48,15 @@ const SOURCE_LABEL: Record<GmvSource, string> = { live: 'LIVE', video: 'VIDEO', 
 const SOURCES: GmvSource[] = ['live', 'video', 'product_card']
 
 const rate = (v: number | null | undefined) => pct1(v)
-const shortDate = (v: string | number) => String(v).slice(5)
+
+type TrendDay = { date: string; gmv: number; orders: number; units_sold: number }
+const TREND_SPEC: AggregateSpec<TrendDay> = { dateKey: 'date', sum: ['gmv', 'orders', 'units_sold'] }
 
 function ProductPanel({ product, trend, onClose }: { product: ProductPerformanceRow; trend: { date: string; gmv: number; orders: number; units_sold: number }[]; onClose: () => void }) {
   const slices = SOURCES.map<DonutSlice>((k) => ({ id: k, label: SOURCE_LABEL[k], value: product.gmv_by_source[k] ?? 0 }))
   const hasSources = slices.some((s) => s.value > 0)
   const series: ComboSeries[] = [{ key: 'gmv', label: t('GMV de la tienda'), type: 'area', color: COLOR.blue, format: money }]
+  const timeline = usePeriodSeries(trend, TREND_SPEC)
   return (
     <SidePanel title={product.title ?? product.product_id} subtitle={`ID ${product.product_id}`} onClose={onClose}>
       <div className="flex items-center gap-3">
@@ -77,8 +82,9 @@ function ProductPanel({ product, trend, onClose }: { product: ProductPerformance
         {hasSources ? <Donut slices={slices} format={money} height={180} centerLabel="GMV" /> : <EmptyChart>{t('TikTok no desglosa el GMV de este producto por origen.')}</EmptyChart>}
       </section>
       <section>
-        <h3 className="mb-2 text-sm font-medium">{t('Tendencia diaria del GMV (toda la tienda)')}</h3>
-        <ComboChart data={trend} xKey="date" series={series} xFormat={shortDate} leftFormat={axisMoney} height={180} />
+        <h3 className="mb-2 text-sm font-medium">{t('Tendencia del GMV (toda la tienda)')}</h3>
+        <div className="mb-2">{timeline.controls}</div>
+        <ComboChart data={timeline.data} xKey="date" series={series} xFormat={timeline.xFormat} titleFormat={timeline.titleFormat} leftFormat={axisMoney} height={180} />
       </section>
       <Hint>{t('La utilidad es lo ya liquidado vía el SKU maestro; el GMV es la demanda. Pueden no coincidir.')}</Hint>
     </SidePanel>

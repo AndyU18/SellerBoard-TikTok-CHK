@@ -359,6 +359,23 @@ def monthly_summary(receipts: list[InboundReceipt]) -> list[dict[str, Any]]:
     return out
 
 
+def daily_summary(receipts: list[InboundReceipt]) -> list[dict[str, Any]]:
+    """Mercancía, aranceles y flete por día de recepción: la base para ver el cuadro por semana, mes, trimestre o año."""
+    days: dict[str, dict[str, Any]] = {}
+    for r in receipts:
+        d = days.setdefault(
+            r.received_date.isoformat(),
+            {"day": r.received_date.isoformat(), "containers": set(), "goods": 0.0, "duties": 0.0, "freight": 0.0},
+        )
+        d["containers"].add(r.container)
+        d["goods"] += r.qty * float(r.fob_unit)
+        d["duties"] += r.qty * float(r.duty_unit)
+        d["freight"] += r.qty * float(r.freight_unit)
+    return [
+        {**d, "containers": len(d["containers"])} for d in sorted(days.values(), key=lambda x: x["day"])
+    ]
+
+
 async def tariff_report(
     session: AsyncSession,
     *,
@@ -416,6 +433,7 @@ async def tariff_report(
         },
         "rows": rows,
         "monthly": monthly_summary(receipts),
+        "by_day": daily_summary(receipts),
         "products": sorted(
             ({k: v for k, v in c.items()} for c in latest.values()), key=lambda c: c["sku"]
         ),

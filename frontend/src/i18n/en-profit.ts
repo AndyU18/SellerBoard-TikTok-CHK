@@ -434,7 +434,6 @@ const profit: Record<string, string> = {
   'Margen hoy → nuevo': 'Margin today → new',
   'Subir precio': 'Raise price',
   'Ningún producto vendido tiene costo de contenedor todavía.': 'No sold product has a container cost yet.',
-  'Aranceles y flete por mes': 'Tariffs and freight by month',
   'Barras: dólares pagados (eje izquierdo). Líneas: porcentaje del valor de fábrica (eje derecho).': 'Bars: dollars paid (left axis). Lines: percentage of factory value (right axis).',
   'Contenedores por mes': 'Containers by month',
   Contenedores: 'Containers',

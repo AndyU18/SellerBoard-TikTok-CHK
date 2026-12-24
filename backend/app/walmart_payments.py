@@ -151,10 +151,12 @@ async def walmart_payments_report(
     )
     total = _Bucket.empty()
     months: dict[str, _Bucket] = {}
+    days_: dict[str, _Bucket] = {}
     for order, day, gross, fee, refund, label in (await session.execute(query)).all():
         args = (str(order), _f(gross), _f(fee), _f(refund), _f(label))
         total.add(*args)
         months.setdefault(day.strftime("%Y-%m"), _Bucket.empty()).add(*args)
+        days_.setdefault(day.isoformat(), _Bucket.empty()).add(*args)
 
     kpis = total.as_row()
     kpis["estimated_fees_pct"] = _ratio(total.fees_estimated, total.fees)
@@ -166,6 +168,8 @@ async def walmart_payments_report(
         "assumed_commission_rate": round(DEFAULT_COMMISSION_RATE, PERCENT_DIGITS),
         "kpis": kpis,
         "by_month": [{"month": m, **months[m].as_row()} for m in sorted(months)],
+        # Por día: la pantalla agrupa (día · semana · mes · trimestre · año) y recalcula el % efectivo.
+        "by_day": [{"day": d, **days_[d].as_row()} for d in sorted(days_)],
         "by_adjustment": _adjustment_rows(total),
         "missing": list(MISSING_NOTES),
     }

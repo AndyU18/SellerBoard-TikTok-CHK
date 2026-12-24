@@ -4,14 +4,16 @@ import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Responsi
 import { HBarChart, type HBarRow } from '@/components/analytics/HBarChart'
 import { Callout, ErrorAlert, Hint, Kpi, PILL, Pill, Segmented } from '@/components/analytics/ui'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { ChartCard, COLOR, EmptyChart } from '@/components/charts/kit'
 import { useScopeDescription } from '@/components/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { count } from '@/lib/format'
 import { daysFromPreset } from '@/lib/redo'
 import { useScope } from '@/lib/scope'
+import { type AggregateSpec } from '@/lib/timeSeries'
 import { useAsync } from '@/lib/useAsync'
-import { type QualityComponent, type QualityComponentKey, walmartQuality } from '@/lib/walmartQuality'
+import { type QualityComponent, type QualityComponentKey, type QualityHistoryPoint, walmartQuality } from '@/lib/walmartQuality'
 
 import { PageTitle } from './walmartUi'
 import { t } from '@/i18n'
@@ -22,6 +24,11 @@ const GOOD_SCORE = 90
 /** Desde este puntaje y por debajo de GOOD_SCORE es aceptable (ámbar); menos es crítico (rojo). */
 const WARN_SCORE = 70
 const OVERALL_KEY = 'listing_quality'
+/** Los puntajes no se suman: al agrupar varios días se promedian los días con dato. */
+const HISTORY_SPEC: AggregateSpec<QualityHistoryPoint> = {
+  dateKey: 'date',
+  mean: [OVERALL_KEY, 'offer_score', 'rating_review_score', 'content_score', 'price_score', 'shipping_score', 'transactibility_score'],
+}
 type FocusKey = QualityComponentKey | typeof OVERALL_KEY
 
 type Light = { label: string; color: string; pill: string }
@@ -49,7 +56,6 @@ const IMPROVES: Record<QualityComponentKey, string> = {
 }
 
 const pts = (v: number | null | undefined) => (v == null ? '—' : v.toFixed(1))
-const shortDate = (v: string | number) => String(v).slice(5)
 
 function Delta({ value }: { value: number | null }) {
   if (value == null) return <span className="text-muted-foreground text-sm">{t('Sin foto anterior para comparar')}</span>
@@ -123,7 +129,9 @@ export function WalmartListingQuality() {
     if (focus === OVERALL_KEY) return [base]
     return [base, { key: focus, label: focusLabel ?? focus, type: 'line', color: COLOR.amber, format: pts }]
   }, [focus, focusLabel])
-  const history = useMemo(() => (d?.history ?? []).filter((h) => h.listing_quality != null), [d?.history])
+  const dailyHistory = useMemo(() => (d?.history ?? []).filter((h) => h.listing_quality != null), [d?.history])
+  const timeline = usePeriodSeries(dailyHistory, HISTORY_SPEC)
+  const history = timeline.data
   const focusOptions: { value: FocusKey; label: string }[] = [
     { value: OVERALL_KEY, label: t('Solo el general') },
     ...components.map((c) => ({ value: c.key, label: c.label })),
@@ -197,10 +205,11 @@ export function WalmartListingQuality() {
           </div>
 
           <ChartCard
-            title={t('Historial diario del puntaje')}
+            title={t('Historial del puntaje')}
             subtitle={t('Un clic en una barra de brecha compara ese componente con el puntaje general.')}
             filename="walmart-calidad-historial"
-            csv={history.map((h) => ({ Fecha: h.date, 'Puntaje general': h.listing_quality, ...Object.fromEntries(components.map((c) => [c.label, h[c.key]])) }))}
+            actions={timeline.controls}
+            csv={history.map((h) => ({ Fecha: timeline.titleFormat(h.date), 'Puntaje general': h.listing_quality, ...Object.fromEntries(components.map((c) => [c.label, h[c.key]])) }))}
           >
             <div className="mb-3">
               <Segmented value={focus} options={focusOptions} onChange={setFocus} label={t('Componente a comparar con el puntaje general')} />
@@ -208,7 +217,7 @@ export function WalmartListingQuality() {
             {history.length === 0 ? (
               empty(t('Sin historial en este período.'))
             ) : (
-              <ComboChart data={history} xKey="date" series={series} xFormat={shortDate} leftFormat={pts} height={300} />
+              <ComboChart data={history} xKey="date" series={series} xFormat={timeline.xFormat} titleFormat={timeline.titleFormat} leftFormat={pts} height={300} />
             )}
             <Hint>
               {t('Walmart solo entrega los defectos de la última foto, no por día; por eso el historial muestra únicamente los puntajes.')}

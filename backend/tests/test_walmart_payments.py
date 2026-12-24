@@ -112,13 +112,17 @@ async def test_report_adjustments_net_and_months(maker):
     oct_, nov = r["by_month"]
     assert oct_["orders"] == 1 and oct_["estimated_orders"] == 1 and oct_["refunds"] == 20
     assert nov["orders"] == 2 and nov["shipping_labels"] == 3 and nov["fees_actual"] == pytest.approx(10.4)
+    # Por día: mismas sumas que por mes.
+    assert all(len(d["day"]) == 10 for d in r["by_day"])
+    assert sum(d["sales"] for d in r["by_day"]) == pytest.approx(sum(m["sales"] for m in r["by_month"]))
+    assert sum(d["refunds"] for d in r["by_day"]) == 20 and sum(d["fees"] for d in r["by_day"]) == pytest.approx(41.5995)
 
 
 @pytest.mark.asyncio
 async def test_empty_window_has_no_percentages_and_lists_gaps(maker):
     async with maker() as s:
         r = await walmart_payments_report(s, days=7, today=date(2030, 1, 1))
-    assert r["by_month"] == [] and r["by_adjustment"] == []
+    assert r["by_month"] == [] and r["by_day"] == [] and r["by_adjustment"] == []
     assert r["kpis"]["effective_pct"] is None and r["kpis"]["estimated_orders_pct"] is None
     assert any("liquidaciones" in note for note in r["missing"])
 

@@ -167,7 +167,6 @@ const tiktok3: Record<string, string> = {
   'Visitas a la página': 'Page visits',
   'GMV por origen': 'GMV by source',
   'TikTok no desglosa el GMV de este producto por origen.': 'TikTok does not break down this product’s GMV by source.',
-  'Tendencia diaria del GMV (toda la tienda)': 'Daily GMV trend (whole store)',
   'La utilidad es lo ya liquidado vía el SKU maestro; el GMV es la demanda. Pueden no coincidir.': 'Profit is what has already settled via the master SKU; GMV is demand. They may not match.',
   'Oportunidades: mucho tráfico y poca conversión': 'Opportunities: high traffic and low conversion',
   'Ningún producto combina tráfico alto con conversión baja.': 'No product combines high traffic with low conversion.',

@@ -53,7 +53,6 @@ const walmart: Record<string, string> = {
   'Brecha a 100 por componente': 'Gap to 100 per component',
   'Puntos que faltan para llegar a {{QUALITY_TARGET}}. Verde desde {{GOOD_SCORE}}, ámbar desde {{WARN_SCORE}}, rojo por debajo.': 'Points missing to reach {{QUALITY_TARGET}}. Green from {{GOOD_SCORE}}, amber from {{WARN_SCORE}}, red below.',
   'Brecha a 100': 'Gap to 100',
-  'Historial diario del puntaje': 'Daily score history',
   'Un clic en una barra de brecha compara ese componente con el puntaje general.': 'Click a gap bar to compare that component with the overall score.',
   'Componente a comparar con el puntaje general': 'Component to compare with the overall score',
   'Walmart solo entrega los defectos de la última foto, no por día; por eso el historial muestra únicamente los puntajes.': 'Walmart only delivers defects for the latest snapshot, not per day; that is why the history shows scores only.',
