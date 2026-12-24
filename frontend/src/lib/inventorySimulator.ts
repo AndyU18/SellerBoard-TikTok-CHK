@@ -1456,6 +1456,51 @@ export interface PromoEventsResponse {
   findings: PromoFinding[]
 }
 
+// Desvío del pronóstico por canal (backend: inventory_simulator_deviation.py).
+export type DeviationStatus = 'above' | 'below' | 'within' | 'quiet' | 'stale' | 'no_base'
+export interface DeviationPoint {
+  cutoff: string
+  predicted: number
+  p10: number
+  p50: number
+  p90: number
+  real: number
+  naive: number
+  in_band: boolean
+  status: 'above' | 'below' | 'within' | 'quiet'
+  gap: number
+  gap_pct: number | null
+}
+export interface DeviationFinding {
+  code: 'no_base' | 'stale' | 'above' | 'below' | 'persistent' | 'few_weeks'
+  days?: number
+  weeks?: number
+  gap_pct?: number | null
+  n?: number
+  of?: number
+}
+export interface DeviationChannel {
+  channel: string
+  last_day: string
+  stale_days: number
+  status: DeviationStatus
+  direction: 'above' | 'below' | null
+  streak: number
+  drift: number | null
+  severity: 'warning' | 'info' | null
+  latest: DeviationPoint | null
+  points: DeviationPoint[]
+  findings: DeviationFinding[]
+}
+export interface DeviationResponse {
+  today: string
+  horizon: number
+  weeks: number
+  limits: { min_gap_units: number; min_gap_pct: number; persist: number; stale_days: number }
+  summary: { channels: number; off_track: number } & Record<DeviationStatus, number>
+  channels: DeviationChannel[]
+}
+
 // Calibración del pronóstico (backend: inventory_simulator_calibration.py).
 export type CalVerdict = 'helps' | 'hurts' | 'neutral' | 'too_few'
 export interface CalPoint {
@@ -1585,6 +1630,7 @@ export const inventorySimulator = {
     return authFetch(`${BASE}/base-simulator?${p}`).then((r) => parse<BaseSimulatorResponse>(r))
   },
   calibration: () => authFetch(`${BASE}/calibration`).then((r) => parse<CalibrationResponse>(r)),
+  deviation: (fresh = false) => authFetch(`${BASE}/deviation${fresh ? '?fresh=true' : ''}`).then((r) => parse<DeviationResponse>(r)),
   promoEvents: () => authFetch(`${BASE}/promo-events`).then((r) => parse<PromoEventsResponse>(r)),
   goalScenarios: {
     list: (q: { tool?: GoalTool; sku?: string } = {}) => {

@@ -34,6 +34,9 @@ from app.inventory_simulator_api import router as inventory_simulator_router
 from app.inventory_simulator_calibration_api import (
     router as inventory_simulator_calibration_router,
 )
+from app.inventory_simulator_deviation_api import (
+    router as inventory_simulator_deviation_router,
+)
 from app.inventory_simulator_goals_api import router as inventory_simulator_goals_router
 from app.inventory_simulator_promo_events_api import (
     router as inventory_simulator_promo_events_router,
@@ -141,6 +144,7 @@ app.include_router(inventory_simulator_router)
 app.include_router(inventory_simulator_scenarios_router)
 app.include_router(inventory_simulator_goals_router)
 app.include_router(inventory_simulator_calibration_router)
+app.include_router(inventory_simulator_deviation_router)
 app.include_router(inventory_simulator_promo_events_router)
 app.include_router(sku_profit_router)
 app.include_router(season_forecast_router)

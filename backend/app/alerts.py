@@ -16,6 +16,8 @@ from app.affiliate_alerts import affiliate_alerts
 from app.anomalies import anomaly_alerts
 from app.cost_review import GROUPS, cost_review
 from app.gold import load_gold_frame
+from app.inventory_simulator_deviation import deviation_alerts
+from app.inventory_simulator_monitor import model_alerts
 from app.lang import DEFAULT_LANG, Lang, tr
 from app.planner_alerts import planner_alerts
 from app.platform_text import platform_error, publication_reasons, publication_status
@@ -27,7 +29,6 @@ from app.reports import (
     returns_report,
     seller_performance_report,
 )
-from app.inventory_simulator_monitor import model_alerts
 from app.season_alerts import season_alerts
 from app.sync_jobs import sync_status
 from app.token_alerts import token_alerts
@@ -445,6 +446,7 @@ async def build_alerts(
         token_alerts(lang=lang),
         await season_alerts(session, lang),
         await model_alerts(session, lang),
+        await deviation_alerts(session, lang),
         await affiliate_alerts(session, lang),
         await anomaly_alerts(session, lang),
     ):

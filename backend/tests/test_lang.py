@@ -48,6 +48,7 @@ TRANSLATED_MODULES = (
     "token_alerts.py",
     "affiliate_alerts.py",
     "inventory_simulator_monitor.py",
+    "inventory_simulator_deviation.py",
     "content_sales_api.py",
     "anomalies.py",
     "data_trust_api.py",

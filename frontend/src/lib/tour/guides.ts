@@ -97,6 +97,8 @@ export function pageGuide(id: string): PageGuide | null {
       return { what: t('Calibración del pronóstico: prueba si corregir el sesgo y ensanchar los rangos habría acertado más, y muestra la tasa de devolución por canal.'), use: t('Revisa el veredicto de cada canal y horizonte (solo conviene aplicar lo que ayuda), toca una fila para ver sus cortes y compara la devolución de Amazon, TikTok Shop y Walmart.') }
     case 'inventoryPromoEvents':
       return { what: t('Eventos desde promociones reales: mide el efecto de cada promoción de TikTok Shop y propone eventos para el simulador solo cuando la medición es creíble.'), use: t('Revisa por qué cada promoción se mide o no, elige una propuesta, ponle la fecha en que se repetiría y pulsa Llevar al simulador; luego abre el simulador y ahí estarán tus eventos.') }
+    case 'inventoryDeviation':
+      return { what: t('Desvío por canal: compara lo que cada canal vendió las últimas semanas con el rango que el simulador esperaba y avisa en Alertas cuando se sale.'), use: t('Revisa el estado de cada canal y sus últimas semanas; dos semanas seguidas fuera del rango en el mismo sentido son una advertencia. Un canal con datos atrasados no se juzga.') }
     case 'logistics':
       return { what: t('Logística: tiempos y costos de envío y entrega.'), use: t('Busca los envíos más lentos o caros y revisa su transportista.') }
     case 'carrierDelivery':
