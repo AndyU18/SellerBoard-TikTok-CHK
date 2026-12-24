@@ -1835,6 +1835,7 @@ const inventorySimulator: Record<string, string> = {
   'Historial del puntaje': 'Score history',
   'Ventas y comisión en el tiempo — {{description}}': 'Sales and fee over time — {{description}}',
   'Comisión real vs estimada en el tiempo — {{description}}': 'Actual vs estimated fee over time — {{description}}',
+  'Ventas netas, ganancia y margen en el tiempo': 'Net sales, profit and margin over time',
 }
 
 export default inventorySimulator

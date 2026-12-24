@@ -264,7 +264,6 @@ const profit: Record<string, string> = {
   'Sin datos en este rango.': 'No data in this range.',
   'De ventas a ganancia neta': 'From sales to net profit',
   'Todo el rango · toca una barra para ver su peso sobre las ventas': 'Whole range · tap a bar to see its weight over sales',
-  'Ventas netas, ganancia y margen por mes': 'Net sales, profit and margin by month',
   'Barras: ventas netas y ganancia neta. Línea: margen (eje derecho).': 'Bars: net sales and net profit. Line: margin (right axis).',
   'Gastos indirectos por categoría': 'Overhead expenses by category',
   'Un gasto puntual cuenta en el mes de su fecha; uno mensual, en cada mes de su vigencia; uno anual, en 1/12 durante 12 meses. Si tiene canal, es todo de ese canal; si no, se reparte entre los canales según sus ventas netas del mes. {{v}}':

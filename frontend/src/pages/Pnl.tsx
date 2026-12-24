@@ -8,11 +8,13 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ComboChart, type ComboSeries } from '@/components/charts/ComboChart'
 import { ExpandableTable, type TreeRow } from '@/components/charts/ExpandableTable'
+import { usePeriodSeries } from '@/components/charts/PeriodControls'
 import { axisPct, ChartCard, EmptyChart, type CsvRow } from '@/components/charts/kit'
 import { Waterfall, type WaterfallStep } from '@/components/charts/Waterfall'
 import { api, CHANNEL_LABEL, CHANNELS, type Channel } from '@/lib/api'
 import { analytics, type PnlRow, type Recurrence } from '@/lib/analytics'
 import { count, money, neg } from '@/lib/format'
+import type { AggregateSpec } from '@/lib/timeSeries'
 import { ProductFilterNotice } from '@/components/scope/ProductFilterNotice'
 import { useScope } from '@/lib/scope'
 import { useAsync } from '@/lib/useAsync'
@@ -262,6 +264,14 @@ function Expenses({ onChange }: { onChange: () => void }) {
   )
 }
 
+type PnlDay = { day: string; net_sales: number; net_profit: number; margin: number | null }
+// El margen se recalcula sobre el período agrupado (ganancia / ventas netas).
+const PNL_SPEC: AggregateSpec<PnlDay> = {
+  dateKey: 'day',
+  sum: ['net_sales', 'net_profit'],
+  derive: (b) => ({ margin: b.net_sales > 0 ? b.net_profit / b.net_sales : null }),
+}
+
 export function Pnl() {
   const scope = useScope()
   // El rango sale del filtro global (meses completos); "Todo" muestra los últimos 12 meses.
@@ -385,12 +395,12 @@ export function Pnl() {
   }, [d, months])
   const [step, setStep] = useState<WaterfallStep | null>(null)
 
-  const monthChart = months.map((m) => ({
-    month: m.month.slice(0, 7),
-    net_sales: m.total.net_sales,
-    net_profit: m.total.net_profit,
-    margin: m.total.margin,
-  }))
+  const dayRows = useMemo<PnlDay[]>(
+    () => (d?.by_day ?? []).map((r) => ({ day: r.day, net_sales: r.net_sales, net_profit: r.net_profit, margin: null })),
+    [d],
+  )
+  const timeline = usePeriodSeries(dayRows, PNL_SPEC)
+  const monthChart = timeline.data
   const monthSeries: ComboSeries[] = [
     { key: 'net_sales', label: t('Ventas netas'), type: 'bar', color: '#3b82f6', format: money },
     { key: 'net_profit', label: t('Ganancia neta'), type: 'bar', color: '#10b981', format: money },
@@ -461,15 +471,16 @@ export function Pnl() {
         </ChartCard>
 
         <ChartCard
-          title={t('Ventas netas, ganancia y margen por mes')}
+          title={t('Ventas netas, ganancia y margen en el tiempo')}
           subtitle={t('Barras: ventas netas y ganancia neta. Línea: margen (eje derecho).')}
+          actions={timeline.controls}
           csv={monthChart.map((r) => ({ ...r }))}
-          filename="estado-de-resultados-mensual"
+          filename="estado-de-resultados-en-el-tiempo"
         >
           {monthChart.length === 0 ? (
             <EmptyChart>{data.loading ? t('Cargando…') : t('Sin datos en este rango.')}</EmptyChart>
           ) : (
-            <ComboChart data={monthChart} xKey="month" series={monthSeries} rightFormat={axisPct} />
+            <ComboChart data={monthChart} xKey="day" xFormat={timeline.xFormat} titleFormat={timeline.titleFormat} series={monthSeries} rightFormat={axisPct} />
           )}
         </ChartCard>
       </div>

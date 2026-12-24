@@ -464,6 +464,7 @@ export interface PnlResponse {
     unallocated_expenses: number
     expenses_by_category: { category: string; amount: number }[]
   }[]
+  by_day: ({ day: string } & PnlRow)[]
   summary: PnlRow
   note: string
 }

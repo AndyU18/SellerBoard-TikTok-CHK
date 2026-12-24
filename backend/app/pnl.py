@@ -143,6 +143,16 @@ async def pnl_report(
     categories = {c.id: c.name for c in await session.scalars(select(ExpenseCategory))}
     expenses = list(await session.scalars(select(Expense).where(Expense.is_active.is_(True))))
 
+    # Ventas y costos por día (con el filtro de canal); los gastos se prorratean por días del mes.
+    daily: dict[date, dict[str, float]] = defaultdict(_blank)
+    if df.height:
+        for r in add_line_profit(df).iter_rows(named=True):
+            if channel is None or r["channel"] == channel.value:
+                for field in INPUT_FIELDS:
+                    if field != "expenses":
+                        daily[r["date"]][field] += r[field]
+
+    by_day: list[dict[str, Any]] = []
     out_months: list[dict[str, Any]] = []
     for m in months:
         channels = sorted({ch for (mm, ch) in sums if mm == m})
@@ -173,11 +183,18 @@ async def pnl_report(
             values["expenses"] = allocated.get(ch, 0.0)
             rows.append({"channel": ch, **_row(values)})
         shown = [r for r in rows if channel is None or r["channel"] == channel.value]
+        total_row = _row(_sum_rows(shown, unallocated if channel is None else 0.0))
+        n_days = month_end(m).day
+        for i in range(n_days):
+            day = m.replace(day=i + 1)
+            values = dict(daily[day]) if day in daily else _blank()
+            values["expenses"] = total_row["expenses"] / n_days
+            by_day.append({"day": day.isoformat(), **_row(values)})
         out_months.append(
             {
                 "month": m.isoformat(),
                 "channels": shown,
-                "total": _row(_sum_rows(shown, unallocated if channel is None else 0.0)),
+                "total": total_row,
                 "unallocated_expenses": unallocated if channel is None else 0.0,
                 "expenses_by_category": [
                     {"category": k, "amount": v} for k, v in sorted(by_category.items(), key=lambda kv: -kv[1])
@@ -189,6 +206,7 @@ async def pnl_report(
         "start": first.isoformat(),
         "end": months[-1].isoformat(),
         "months": out_months,
+        "by_day": by_day,
         "summary": _row(_sum_rows([om["total"] for om in out_months])),
         "note": "La utilidad por producto de las demás pantallas no incluye gastos indirectos; este estado de resultados sí.",
     }

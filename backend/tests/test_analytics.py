@@ -21,6 +21,7 @@ from app.forecast import (
     classify_progress,
     ewma,
     goal_progress,
+    month_end,
     project,
     upsert_goal,
     weekday_index,
@@ -559,6 +560,11 @@ async def test_pnl_allocates_shared_expenses_by_sales(env):
     assert by["tiktok_shop"]["expenses"] == pytest.approx(10.0 + 10.0)  # 25 % de $40 + su gasto propio
     assert m["total"]["expenses"] == pytest.approx(50.0)
     assert m["total"]["net_profit"] == pytest.approx(m["total"]["contribution"] - 50.0)
+    # el detalle diario suma exactamente lo mismo que el mes
+    assert len(report["by_day"]) == month_end(month).day
+    assert sum(d["net_sales"] for d in report["by_day"]) == pytest.approx(m["total"]["net_sales"])
+    assert sum(d["expenses"] for d in report["by_day"]) == pytest.approx(50.0)
+    assert sum(d["net_profit"] for d in report["by_day"]) == pytest.approx(m["total"]["net_profit"])
     csv_text = pnl_csv(report)
     assert csv_text.splitlines()[0].startswith("month,channel") and "TOTAL" in csv_text
 
