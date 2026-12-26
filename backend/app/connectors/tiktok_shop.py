@@ -24,6 +24,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 API_BASE = "https://open-api.tiktokglobalshop.com"
 AUTH_BASE = "https://auth.tiktok-shops.com"
 EXPIRY_MARGIN_SECONDS = 300
+ORDER_IDS_BATCH = 50  # órdenes por llamada a /order/202309/orders
 
 
 class TikTokShopSettings(BaseSettings):
@@ -195,6 +196,13 @@ class TikTokShopClient:
                 "create_time_lt": int(end.timestamp()),
             },
         )
+
+    def orders_by_ids(self, ids: list[str], batch: int = ORDER_IDS_BATCH) -> list[dict[str, Any]]:
+        """Detalle de órdenes concretas (mismo formato que la búsqueda). Sirve para refrescar las que ya salieron de la ventana."""
+        out: list[dict[str, Any]] = []
+        for i in range(0, len(ids), batch):
+            out.extend(self.request("GET", "/order/202309/orders", {"ids": ",".join(ids[i : i + batch])}).get("orders", []))
+        return out
 
     def iter_returns(self, start: datetime, end: datetime) -> Iterator[dict[str, Any]]:
         """Devoluciones/reembolsos con actividad en la ventana (por fecha de actualización)."""

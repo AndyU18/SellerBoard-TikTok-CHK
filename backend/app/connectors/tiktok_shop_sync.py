@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import polars as pl
+from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.connectors.tiktok_shop import TikTokShopClient, TikTokShopError
@@ -31,6 +32,7 @@ from app.connectors.tiktok_shop_ops import (
     sku_by_order_line,
 )
 from app.importers.persist import ImportResult, import_orders
+from app.models import OrderSnapshot, SalesOrder
 from app.ops_data import (
     upsert_affiliate_orders,
     upsert_live_sessions,
@@ -42,12 +44,17 @@ from app.ops_data import (
     upsert_traffic,
     upsert_video_performance,
 )
-from app.settlement_fees import build_settlement_fees, smart_promotion_amounts, upsert_settlement_fees
+from app.settlement_fees import (
+    build_settlement_fees,
+    smart_promotion_amounts,
+    upsert_settlement_fees,
+)
 from app.settlements import upsert_settlements
 
 CHANNEL = "tiktok_shop"
 DEFAULT_ACCOUNT = "tiktok_shop_us"
 EXCLUDED_STATUSES = {"UNPAID", "CANCELLED"}
+LAG_DAYS = 75  # hasta cuántos días atrás se siguen refrescando las órdenes que aún no se liquidan
 
 OUT_SCHEMA = {
     "date": pl.Date,
@@ -215,6 +222,7 @@ class Window:
     """Todo lo que se descarga de TikTok Shop en una sincronización."""
 
     orders: list[dict[str, Any]] = field(default_factory=list)
+    lagging: list[dict[str, Any]] = field(default_factory=list)  # órdenes viejas sin liquidar (ya incluidas en `orders`)
     transactions: list[dict[str, Any]] = field(default_factory=list)
     # Todas las transacciones de cada liquidación (con `statement_id`), para el desglose por concepto.
     fee_transactions: list[dict[str, Any]] = field(default_factory=list)
@@ -276,6 +284,7 @@ def fetch_window(
     end: datetime | None = None,
     analytics: bool = True,
     statements_tail: timedelta = timedelta(0),
+    lagging_ids: list[str] | None = None,
 ) -> Window:
     """Descarga órdenes, liquidaciones, devoluciones, muestras y ventas de afiliados de la ventana.
 
@@ -288,6 +297,11 @@ def fetch_window(
     start = start or end - timedelta(days=days)
     w = Window()
     w.orders = list(client.iter_orders(start, end))
+    # Órdenes anteriores a la ventana que siguen sin liquidar: se leen por id para refrescar su estado y para que sus
+    # transacciones (que caen en las liquidaciones de la ventana) entren a la utilidad.
+    seen = {o["id"] for o in w.orders}
+    w.lagging = [o for o in client.orders_by_ids([i for i in lagging_ids or [] if i not in seen]) if o["id"] not in seen]
+    w.orders.extend(w.lagging)
     w.returns = list(client.iter_returns(start, end))
     w.cancellations = list(client.iter_cancellations(start, end))
     w.applications = list(client.iter_sample_applications())
@@ -305,6 +319,25 @@ def fetch_window(
     return w
 
 
+async def lagging_order_ids(session: AsyncSession, window_start: date, today: date | None = None) -> list[str]:
+    """Órdenes de las últimas LAG_DAYS (anteriores a la ventana) que no se cancelaron y aún no tienen orden liquidada.
+
+    La sincronización normal solo relee `auto_sync_days`: sin esto una orden creada hace 3 semanas quedaría con su estado
+    congelado y, al liquidarse después de salir de la ventana, nunca entraría a la utilidad."""
+    today = today or datetime.now(UTC).date()
+    settled = select(SalesOrder.id).where(
+        SalesOrder.account_id == OrderSnapshot.account_id, SalesOrder.external_order_id == OrderSnapshot.external_order_id
+    )
+    q = select(OrderSnapshot.external_order_id).where(
+        OrderSnapshot.order_date < window_start,
+        OrderSnapshot.order_date >= today - timedelta(days=LAG_DAYS),
+        OrderSnapshot.is_sample.is_(False),
+        OrderSnapshot.status.notin_(EXCLUDED_STATUSES),
+        ~exists(settled),
+    )
+    return [str(i) for i in (await session.scalars(q)).all()]
+
+
 async def sync_tiktok_shop(
     session: AsyncSession,
     client: TikTokShopClient,
@@ -316,6 +349,8 @@ async def sync_tiktok_shop(
     historical: bool = False,
 ) -> SyncReport:
     """`historical=True` (con `start`/`end`) carga un tramo del pasado: sin analítica y con cola de liquidaciones."""
+    window_start = start or datetime.now(UTC) - timedelta(days=days)
+    lagging = [] if historical else await lagging_order_ids(session, window_start.date())
     w = await asyncio.to_thread(
         lambda: fetch_window(
             client,
@@ -324,6 +359,7 @@ async def sync_tiktok_shop(
             end=end,
             analytics=not historical,
             statements_tail=timedelta(days=21) if historical else timedelta(0),
+            lagging_ids=lagging,
         )
     )
     frame, stats = build_order_lines(w.orders, w.transactions, account)
@@ -357,5 +393,6 @@ async def sync_tiktok_shop(
         session, CHANNEL, account, build_video_performance(w.videos, *w.video_window)
     )
     stats["analytics_errors"] = len(w.analytics_errors)
+    stats["lagging_orders"] = len(w.lagging)
     await session.commit()
     return SyncReport(days=days, stats=stats, imported=imported)
