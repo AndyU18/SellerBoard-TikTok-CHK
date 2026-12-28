@@ -21,6 +21,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -662,6 +663,21 @@ class AdsActionLog(Base):
     status: Mapped[str] = mapped_column(String)  # ok | error | blocked
     error: Mapped[str | None] = mapped_column(String)
     source: Mapped[str] = mapped_column(String, default="manual")  # manual | rule
+
+
+class AdsCampaignSnapshot(Base):
+    """Foto de la configuración de una campaña GMV Max cada vez que cambia (presupuesto, ROAS objetivo, productos,
+    estado, nombre, calendario). TikTok no guarda historial de cambios: de estas fotos sale el "qué se hizo".
+    ops.ads_campaign_snapshot."""
+
+    __tablename__ = "ads_campaign_snapshot"
+    __table_args__ = (Index("ads_campaign_snapshot_campaign_idx", "campaign_id", "captured_at"), {"schema": "ops"})
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True)
+    advertiser_id: Mapped[str] = mapped_column(String)
+    campaign_id: Mapped[str] = mapped_column(String)
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    state: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class AdsRule(Base):

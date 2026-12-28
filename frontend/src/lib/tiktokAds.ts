@@ -295,6 +295,67 @@ export interface ActionLogRow {
   source: 'manual' | 'rule'
 }
 
+/** Producto de una campaña GMV Max: `selected` = está elegido hoy en la campaña (los que ya no lo están solo muestran su gasto pasado). */
+export interface CampaignProduct {
+  product_id: string
+  title: string | null
+  thumb: string | null
+  spend: number
+  orders: number
+  revenue: number
+  selected: boolean
+}
+
+/** Hecho de la vida de una campaña; el texto lo arma el front según `kind` (y `field` en los cambios). */
+export interface CampaignEvent {
+  at: string
+  kind: 'created' | 'first_spend' | 'last_spend' | 'modified' | 'tracking_started' | 'change' | 'app_action'
+  status?: string | null
+  field?: string
+  old?: string | number | boolean | null
+  new?: string | number | boolean | null
+  added?: string[]
+  removed?: string[]
+  action?: string
+  user?: string | null
+  source?: string
+  request?: Record<string, unknown>
+}
+
+export interface CampaignHistoryRow {
+  campaign_id: string
+  name: string | null
+  kind: 'product' | 'live'
+  status: string | null
+  created: string | null
+  modified: string | null
+  start: string | null
+  end: string | null
+  active_days: number
+  spend: number
+  orders: number
+  revenue: number
+  roas: number | null
+  cpa: number | null
+  budget: number | null
+  roas_target: number | null
+  bid_type: string | null
+  product_scope: string | null
+  schedule_start: string | null
+  schedule_end: string | null
+  products: CampaignProduct[]
+  daily: [string, number, number, number][] // [día, gasto, pedidos, ingresos]
+  events: CampaignEvent[]
+}
+
+export interface CampaignHistoryResponse {
+  advertiser_id: string
+  campaigns: CampaignHistoryRow[]
+  totals: { campaigns: number; active: number; spend: number; orders: number; revenue: number; roas: number | null; first_day: string | null }
+  tracking_since: string | null
+  problems: string[]
+}
+
 const get = <T>(path: string, params: Record<string, string | undefined> = {}) =>
   authFetch(`${BASE}${path}${query(params)}`).then((r) => parse<T>(r))
 
@@ -329,6 +390,8 @@ const adv = (advertiserId: string) => ({ advertiser_id: advertiserId })
 export const tiktokAds = {
   status: () => get<AdsStatus>('/status'),
   health: (a: string) => get<HealthRow[]>('/health', adv(a)),
+  campaignHistory: (a: string, refresh = false) =>
+    get<CampaignHistoryResponse>('/campaign-history', { ...adv(a), refresh: refresh ? 'true' : undefined }),
   overview: (a: string, days: number) => get<OverviewResponse>('/overview', { ...adv(a), days: String(days) }),
   structure: (a: string, level: Level, days: number, status?: AdStatus) =>
     get<StructureResponse>('/structure', { ...adv(a), level, days: String(days), status }),

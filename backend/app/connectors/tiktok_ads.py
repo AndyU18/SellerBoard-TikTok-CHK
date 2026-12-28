@@ -224,6 +224,20 @@ async def sync_tiktok_ads(
             gmv_failed = True
             problems.append(f"{name}: no se pudo leer GMV Max ({exc}); no se importó nada para no borrar gasto ya cargado")
 
+    from app.ads_campaign_history import (
+        capture_snapshots,  # import tardío: ese módulo importa este conector
+    )
+
+    snapshots = 0
+    for advertiser in advertisers:
+        try:
+            saved, problem = await capture_snapshots(session, client, advertiser["id"])
+        except TikTokAdsError as exc:
+            saved, problem = 0, f"{advertiser['name']}: no se pudo leer la configuración de las campañas ({exc})"
+        snapshots += saved
+        if problem:
+            problems.append(problem)
+
     frame = build_spend_frame(rows)
     imported = ImportResult() if gmv_failed or not frame.height else await import_ad_spend(session, frame)
     stats = {
@@ -232,5 +246,6 @@ async def sync_tiktok_ads(
         "spend_total": round(float(frame["amount"].sum() or 0), 2) if frame.height else 0.0,
         "window": [start.isoformat(), end.isoformat()],
         "gmv_max": {"stores": gmv_stores, "spend_total": round(gmv_total, 2)},
+        "campaign_snapshots": snapshots,
     }
     return AdsReport(days=days, imported=imported, stats=stats, problems=problems)

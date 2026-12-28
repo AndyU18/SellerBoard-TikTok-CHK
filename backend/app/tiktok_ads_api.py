@@ -4,6 +4,7 @@ Lectura (permiso `profit.view`):
   GET  /api/tiktok-ads/status            configuración, anunciantes, catálogos (métricas, objetivos, eventos)
   GET  /api/tiktok-ads/health            qué módulos de la API responden con el token
   GET  /api/tiktok-ads/overview          panorama: conteos, gasto y serie diaria
+  GET  /api/tiktok-ads/campaign-history  campañas GMV Max: fechas, rendimiento, productos y cambios (?refresh=)
   GET  /api/tiktok-ads/structure         campañas / grupos / anuncios con métricas (?level=)
   POST /api/tiktok-ads/reports/run       reporte a medida;  POST /reports/export  (?format=csv|xlsx)
   GET/POST/PUT/DELETE /api/tiktok-ads/saved-reports
@@ -39,6 +40,7 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import tiktok_ads_service as svc
+from app.ads_campaign_history import campaign_history
 from app.auth import CurrentUser, require
 from app.connectors.tiktok_ads import TikTokAdsError
 from app.connectors.tiktok_ads_hub import (
@@ -156,6 +158,14 @@ async def get_health(_: Viewer, api: ApiDep, advertiser_id: Id | None = None) ->
 async def get_overview(_: Viewer, api: ApiDep, advertiser_id: Id | None = None, days: Days = 30) -> dict[str, Any]:
     a = _require_api(api)
     return await _do(svc.overview(a, _advertiser(a, advertiser_id), days))
+
+
+@router.get("/campaign-history")
+async def get_campaign_history(
+    _: Viewer, api: ApiDep, session: SessionDep, advertiser_id: Id | None = None, refresh: bool = False
+) -> dict[str, Any]:
+    a = _require_api(api)
+    return await _do(campaign_history(session, a, _advertiser(a, advertiser_id), refresh))
 
 
 @router.get("/structure")
