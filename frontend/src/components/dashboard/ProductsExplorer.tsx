@@ -14,6 +14,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api, CHANNEL_LABEL, type Filters, type GroupBy, type ProfitRow } from '@/lib/api'
 import { chartdata } from '@/lib/chartdata'
 import { count, money, neg, percent, tone } from '@/lib/format'
+import { loadFlag, saveFlag } from '@/lib/persistedState'
+import { beforeAds } from '@/lib/realProfit'
 import { useAsync } from '@/lib/useAsync'
 import { t } from '@/i18n'
 
@@ -324,6 +326,12 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
     desc: true,
   })
   const [openKey, setOpenKey] = useState<string | null>(null)
+  // Utilidad real (publicidad restada, como la entrega el servidor) o utilidad antes de publicidad.
+  const [realProfit, setRealProfit] = useState(() => loadFlag('dashboard.realProfit', true))
+  const changeRealProfit = (on: boolean) => {
+    setRealProfit(on)
+    saveFlag('dashboard.realProfit', on)
+  }
 
   const setColumns = (ids: string[]) => {
     setVisible(ids)
@@ -341,16 +349,16 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
     const by = new Map<string, ProfitRow[]>()
     for (const r of trend.data?.rows ?? []) {
       const k = rowKey(r)
-      by.set(k, [...(by.get(k) ?? []), r])
+      by.set(k, [...(by.get(k) ?? []), realProfit ? r : beforeAds(r)])
     }
     for (const list of by.values()) list.sort((a, b) => String(a.period).localeCompare(String(b.period)))
     return by
-  }, [trend.data])
+  }, [trend.data, realProfit])
 
   const cols = COLS.filter((c) => visible.includes(c.id))
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase()
-    const list = (grouped.data?.rows ?? []).filter((r) => !q || [r.product_name, r.sku, r.account, r.channel].some((x) => x?.toLowerCase().includes(q)))
+    const list = (grouped.data?.rows ?? []).map((r) => (realProfit ? r : beforeAds(r))).filter((r) => !q || [r.product_name, r.sku, r.account, r.channel].some((x) => x?.toLowerCase().includes(q)))
     const col = COLS.find((c) => c.id === sort.id)
     if (!col) return list
     return [...list].sort((a, b) => {
@@ -361,7 +369,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
       if (y == null) return -1
       return sort.desc ? y - x : x - y
     })
-  }, [grouped.data, search, sort])
+  }, [grouped.data, search, sort, realProfit])
 
   const heatRange = useMemo(() => {
     const out: Record<string, [number, number]> = {}
@@ -373,7 +381,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
   }, [rows])
 
   const noun = GROUPS.find((g) => g.id === groupBy)?.noun ?? ''
-  const totals = grouped.data?.totals ?? null
+  const totals = grouped.data?.totals ? (realProfit ? grouped.data.totals : beforeAds(grouped.data.totals)) : null
   const open = openKey ? (rows.find((r) => rowKey(r) === openKey) ?? null) : null
   const csv: CsvRow[] = rows.map((r) => ({
     nombre: rowName(r),
@@ -453,6 +461,13 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
                 </option>
               ))}
             </select>
+          </label>
+          <label
+            className="flex cursor-pointer items-center gap-1.5 text-xs"
+            title={t('Con esta opción la utilidad de cada producto ya descuenta su publicidad (campañas GMV Max). Sin ella se ve la utilidad antes de publicidad.')}
+          >
+            <input type="checkbox" checked={realProfit} onChange={(e) => changeRealProfit(e.target.checked)} />
+            {t('Utilidad real (restar publicidad)')}
           </label>
           <div className="ml-auto">
             <ColumnPicker visible={visible} onChange={setColumns} />

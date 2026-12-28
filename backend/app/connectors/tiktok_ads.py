@@ -20,15 +20,19 @@ import httpx
 import polars as pl
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ads_spend_allocation import allocate_by_sku
 from app.importers.persist import ImportResult, import_ad_spend
+from app.models import Account, OrderLine, Product, SkuAlias, TikTokShopProductSku
 
 API_BASE = "https://business-api.tiktok.com/open_api/v1.3"
 CHANNEL = "tiktok_shop"
 DEFAULT_ACCOUNT = "tiktok_shop_us"
 MAX_DAYS_PER_REQUEST = 30  # límite de TikTok para informes por día
 PAGE_SIZE = 200
+CAMPAIGNS_PER_REQUEST = 20  # ids de campaña por consulta de gasto por producto
 # El reporte normal (AUCTION_ADVERTISER) no incluye GMV Max: sale de /gmv_max/report/get/, una tienda a la vez. Se relee siempre
 # esta ventana (el máximo diario que admite TikTok) para que el gasto quede al día aunque TikTok lo ajuste días después.
 GMV_MAX_DAYS = 90
@@ -160,6 +164,7 @@ class TikTokAdsClient:
                         {
                             "date": date.fromisoformat(row["dimensions"]["stat_time_day"][:10]),
                             "amount": float(row["metrics"].get("cost") or 0),
+                            "campaign_id": str(row["dimensions"].get("campaign_id") or ""),
                         }
                     )
                 total_pages = int((data.get("page_info") or {}).get("total_page") or 1)
@@ -169,18 +174,85 @@ class TikTokAdsClient:
             cursor = chunk_end + timedelta(days=1)
         return out
 
+    def iter_gmv_max_item_spend(
+        self, advertiser_id: str, store_id: str, campaign_ids: list[str], start: date, end: date
+    ) -> list[dict[str, Any]]:
+        """Filas {date, item_group_id, amount}: el gasto de las campañas por producto de TikTok y día."""
+        out: list[dict[str, Any]] = []
+        for i in range(0, len(campaign_ids), CAMPAIGNS_PER_REQUEST):
+            group = campaign_ids[i : i + CAMPAIGNS_PER_REQUEST]
+            cursor = start
+            while cursor <= end:
+                chunk_end = min(cursor + timedelta(days=MAX_DAYS_PER_REQUEST - 1), end)
+                page = 1
+                while True:
+                    data = self.get(
+                        "/gmv_max/report/get/",
+                        {
+                            "advertiser_id": advertiser_id,
+                            "store_ids": json.dumps([store_id]),
+                            "dimensions": json.dumps(["campaign_id", "item_group_id", "stat_time_day"]),
+                            "metrics": json.dumps(["cost"]),
+                            "filtering": json.dumps({"campaign_ids": group}),
+                            "start_date": cursor.isoformat(),
+                            "end_date": chunk_end.isoformat(),
+                            "page": page,
+                            "page_size": PAGE_SIZE,
+                        },
+                    )
+                    for row in data.get("list") or []:
+                        if "item_group_id" not in row["dimensions"]:
+                            continue
+                        out.append(
+                            {
+                                "date": date.fromisoformat(row["dimensions"]["stat_time_day"][:10]),
+                                "item_group_id": str(row["dimensions"]["item_group_id"]),
+                                "amount": float(row["metrics"].get("cost") or 0),
+                            }
+                        )
+                    if page >= int((data.get("page_info") or {}).get("total_page") or 1):
+                        break
+                    page += 1
+                cursor = chunk_end + timedelta(days=1)
+        return out
+
 
 def build_spend_frame(rows: list[dict[str, Any]], account: str = DEFAULT_ACCOUNT) -> pl.DataFrame:
-    """Un gasto por día (se suman varios anunciantes); los días sin gasto se omiten."""
-    per_day: dict[date, float] = {}
+    """Un gasto por día y SKU (se suman varios anunciantes; sin `sku` = publicidad sin producto); los días sin gasto se omiten."""
+    per_key: dict[tuple[date, str | None], float] = {}
     for r in rows:
-        per_day[r["date"]] = per_day.get(r["date"], 0.0) + r["amount"]
+        key = (r["date"], r.get("sku"))
+        per_key[key] = per_key.get(key, 0.0) + r["amount"]
     records = [
-        {"date": d, "channel": CHANNEL, "account": account, "sku": None, "amount": round(a, 4)}
-        for d, a in sorted(per_day.items())
+        {"date": d, "channel": CHANNEL, "account": account, "sku": sku, "amount": round(a, 4)}
+        for (d, sku), a in sorted(per_key.items(), key=lambda kv: (kv[0][0], kv[0][1] or ""))
         if a > 0
     ]
     return pl.DataFrame(records, schema=SPEND_SCHEMA)
+
+
+async def sku_maps(session: AsyncSession, since: date) -> tuple[dict[str, list[str]], dict[str, float]]:
+    """Producto de TikTok -> SKU del catálogo (por SKU de vendedor o alias) y ventas de cada SKU desde `since`."""
+    master = {sku: pid for sku, pid in (await session.execute(select(Product.sku, Product.id))).all()}
+    aliases = dict((await session.execute(select(SkuAlias.alias, SkuAlias.product_id))).all())
+    sku_by_id = {pid: sku for sku, pid in master.items()}
+    skus_of: dict[str, list[str]] = {}
+    for tiktok_product, seller_sku in (
+        await session.execute(select(TikTokShopProductSku.product_id, TikTokShopProductSku.seller_sku))
+    ).all():
+        pid = master.get(seller_sku or "") or aliases.get(seller_sku or "")
+        sku = sku_by_id.get(pid) if pid else None
+        if sku and sku not in skus_of.setdefault(tiktok_product, []):
+            skus_of[tiktok_product].append(sku)
+    sales = (
+        await session.execute(
+            select(OrderLine.product_id, func.sum(OrderLine.gross_sales))
+            .join(Account, OrderLine.account_id == Account.id)
+            .where(Account.name == DEFAULT_ACCOUNT, OrderLine.order_date >= since)
+            .group_by(OrderLine.product_id)
+        )
+    ).all()
+    return skus_of, {sku_by_id[pid]: float(total or 0) for pid, total in sales if pid in sku_by_id}
 
 
 @dataclass
@@ -204,6 +276,8 @@ async def sync_tiktok_ads(
     gmv_total = 0.0
     gmv_stores: list[str] = []
     gmv_failed = False
+    gmv_rows: list[dict[str, Any]] = []
+    item_rows: list[dict[str, Any]] = []
 
     for advertiser_id in client.settings.advertisers:
         info = await asyncio.to_thread(client.advertiser_info, advertiser_id)
@@ -219,7 +293,14 @@ async def sync_tiktok_ads(
                 gmv = await asyncio.to_thread(client.iter_gmv_max_daily_spend, advertiser_id, store_id, start, end)
                 gmv_total += sum(r["amount"] for r in gmv)
                 gmv_stores.append(store_id)
-                rows.extend(gmv)
+                gmv_rows.extend(gmv)
+                campaigns = sorted({r["campaign_id"] for r in gmv if r["campaign_id"] and r["amount"] > 0})
+                try:
+                    item_rows.extend(
+                        await asyncio.to_thread(client.iter_gmv_max_item_spend, advertiser_id, store_id, campaigns, start, end)
+                    )
+                except TikTokAdsError as exc:  # sin el desglose el gasto se importa igual, solo que sin producto
+                    problems.append(f"{name}: no se pudo leer el gasto por producto ({exc}); ese gasto queda sin SKU")
         except TikTokAdsError as exc:
             gmv_failed = True
             problems.append(f"{name}: no se pudo leer GMV Max ({exc}); no se importó nada para no borrar gasto ya cargado")
@@ -238,11 +319,22 @@ async def sync_tiktok_ads(
         if problem:
             problems.append(problem)
 
+    skus_of: dict[str, list[str]] = {}
+    weights: dict[str, float] = {}
+    if gmv_rows and item_rows:
+        try:
+            skus_of, weights = await sku_maps(session, start)
+        except Exception as exc:  # noqa: BLE001 - sin el cruce el gasto se importa igual, solo que sin producto
+            problems.append(f"no se pudo cruzar el gasto con los SKU ({type(exc).__name__}); queda sin SKU")
+    rows.extend(allocate_by_sku(gmv_rows, item_rows, skus_of, weights))
+
     frame = build_spend_frame(rows)
     imported = ImportResult() if gmv_failed or not frame.height else await import_ad_spend(session, frame)
+    by_sku = frame.filter(pl.col("sku").is_not_null())["amount"].sum() if frame.height else 0.0
     stats = {
         "advertisers": advertisers,
-        "days_with_spend": frame.height,
+        "days_with_spend": frame["date"].n_unique() if frame.height else 0,
+        "spend_assigned_to_sku": round(float(by_sku or 0), 2),
         "spend_total": round(float(frame["amount"].sum() or 0), 2) if frame.height else 0.0,
         "window": [start.isoformat(), end.isoformat()],
         "gmv_max": {"stores": gmv_stores, "spend_total": round(gmv_total, 2)},

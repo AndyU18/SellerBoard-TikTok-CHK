@@ -1950,6 +1950,8 @@ const inventorySimulator: Record<string, string> = {
   'de {{budget}} entre las encendidas': 'of {{budget}} across the ones that are on',
   'TikTok publica el reporte de GMV Max por hora y con algo de retraso, así que estas cifras pueden ir unos minutos detrás de TikTok Ads Manager. El día se corta en la zona horaria de la cuenta publicitaria.': 'TikTok publishes the GMV Max report by the hour and with some delay, so these figures can run a few minutes behind TikTok Ads Manager. The day is cut in the ad account\'s time zone.',
   'No hay campañas encendidas ahora.': 'No campaigns are on right now.',
+  'Con esta opción la utilidad de cada producto ya descuenta su publicidad (campañas GMV Max). Sin ella se ve la utilidad antes de publicidad.': 'With this option each product\'s profit already deducts its advertising (GMV Max campaigns). Without it you see profit before advertising.',
+  'Utilidad real (restar publicidad)': 'Real profit (subtract advertising)',
 }
 
 export default inventorySimulator

@@ -125,7 +125,10 @@ async def test_sync_without_spend_imports_nothing(maker):
     assert report.stats["spend_total"] == 0.0 and report.imported.inserted == 0
 
 
-def _gmv_handler(fail_report: bool = False):
+ITEM_ROWS = (("c1", "G1", "2026-11-20", "15.00"), ("c2", "G2", "2026-11-20", "5.00"))  # G2 no está en el catálogo
+
+
+def _gmv_handler(fail_report: bool = False, items: bool = False):
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if path.endswith("/advertiser/info/"):
@@ -142,6 +145,13 @@ def _gmv_handler(fail_report: bool = False):
                 return httpx.Response(200, json={"code": 40002, "message": "boom"})
             assert request.url.params["store_ids"] == '["S1"]'
             q = request.url.params
+            if "item_group_id" in q["dimensions"]:
+                rows = [
+                    {"dimensions": {"campaign_id": c, "item_group_id": g, "stat_time_day": f"{d} 00:00:00"}, "metrics": {"cost": v}}
+                    for c, g, d, v in (ITEM_ROWS if items else ())
+                    if q["start_date"] <= d <= q["end_date"]
+                ]
+                return httpx.Response(200, json={"code": 0, "data": {"list": rows}})
             rows = [
                 {"dimensions": {"campaign_id": c, "stat_time_day": f"{d} 00:00:00"}, "metrics": {"cost": v}}
                 for c, d, v in (("c1", "2026-11-20", "20.00"), ("c2", "2026-11-20", "5.50"), ("c1", "2026-11-21", "0.00"))
@@ -182,3 +192,92 @@ async def test_sync_imports_nothing_when_gmv_max_fails_so_loaded_spend_is_not_wi
     assert any("GMV Max" in p for p in report.problems) and report.imported.inserted == 0
     async with maker() as s:
         assert len((await s.scalars(select(AdSpendDaily))).all()) == 1
+
+
+# --- gasto por SKU ---------------------------------------------------------------------------------------------
+
+
+def test_allocation_keeps_daily_total_and_leaves_the_rest_unassigned():
+    from app.ads_spend_allocation import allocate_by_sku
+
+    day = date(2026, 12, 16)
+    out = allocate_by_sku(
+        [{"date": day, "amount": 50.0}],
+        [
+            {"date": day, "item_group_id": "G1", "amount": 30.0},
+            {
+                "date": day,
+                "item_group_id": "G2",
+                "amount": 10.0,
+            },  # G2 no tiene SKU en el catálogo
+        ],
+        {"G1": ["A", "B"]},
+        {"A": 300.0, "B": 100.0},  # variantes: se reparte por ventas
+    )
+    by = {r["sku"]: r["amount"] for r in out}
+    assert by == {
+        "A": 22.5,
+        "B": 7.5,
+        None: pytest.approx(20.0),
+    }  # 10 sin SKU + 10 que TikTok no desglosa
+    assert sum(by.values()) == pytest.approx(50.0)
+
+
+def test_allocation_scales_down_when_items_exceed_the_campaign_total_and_splits_evenly_without_sales():
+    from app.ads_spend_allocation import allocate_by_sku
+
+    day = date(2026, 12, 16)
+    out = allocate_by_sku(
+        [{"date": day, "amount": 10.0}],
+        [{"date": day, "item_group_id": "G1", "amount": 12.0}],
+        {"G1": ["A", "B"]},
+        {},
+    )
+    assert sum(r["amount"] for r in out) == pytest.approx(10.0)
+    assert {r["sku"]: r["amount"] for r in out} == {
+        "A": pytest.approx(5.0),
+        "B": pytest.approx(5.0),
+    }
+
+
+def test_build_spend_frame_keeps_sku_rows_apart():
+    frame = build_spend_frame(
+        [
+            {"date": date(2026, 11, 1), "amount": 4.0, "sku": "A"},
+            {"date": date(2026, 11, 1), "amount": 1.0, "sku": "A"},
+            {"date": date(2026, 11, 1), "amount": 2.0},
+        ]
+    )
+    assert {(r["sku"], r["amount"]) for r in frame.iter_rows(named=True)} == {
+        ("A", 5.0),
+        (None, 2.0),
+    }
+
+
+@pytest.mark.asyncio
+async def test_sync_assigns_gmv_max_spend_to_catalog_skus(maker):
+    from app.models import Account, Product, TikTokShopProductSku
+
+    async with maker() as s:
+        s.add(Account(channel_code="tiktok_shop", name="tiktok_shop_us"))
+        prod = Product(sku="TOR-003", name="Torre")
+        s.add(prod)
+        s.add(TikTokShopProductSku(sku_id="K1", product_id="G1", seller_sku="TOR-003"))
+        await s.commit()
+        report = await sync_tiktok_ads(
+            s, _client(_gmv_handler(items=True)), days=7, today=date(2026, 11, 22)
+        )
+        await s.commit()
+        rows = (
+            await s.execute(select(AdSpendDaily.product_id, AdSpendDaily.spend))
+        ).all()
+        pid = prod.id
+    assert {(r[0], r[1]) for r in rows} == {
+        (pid, Decimal(15)),
+        (None, Decimal("10.5")),
+    }  # 15 a TOR-003; 5 (G2) + 5.5 sin SKU
+    assert (
+        report.stats["spend_total"] == 25.5
+        and report.stats["spend_assigned_to_sku"] == 15.0
+    )
+    assert report.stats["days_with_spend"] == 1
