@@ -13,16 +13,18 @@ import { AdsAutomation } from '@/pages/ads/AdsAutomation'
 import { AdsCampaigns } from '@/pages/ads/AdsCampaigns'
 import { AdsCreatives } from '@/pages/ads/AdsCreatives'
 import { AdsHistory } from '@/pages/ads/AdsHistory'
+import { AdsLive } from '@/pages/ads/AdsLive'
 import { AdsLeads } from '@/pages/ads/AdsLeads'
 import { AdsOverview } from '@/pages/ads/AdsOverview'
 import { AdsPixels } from '@/pages/ads/AdsPixels'
 import { AdsReports } from '@/pages/ads/AdsReports'
 import { t } from '@/i18n'
 
-type TabId = 'overview' | 'campaigns' | 'history' | 'reports' | 'audiences' | 'creatives' | 'pixels' | 'leads' | 'automation' | 'activity'
+type TabId = 'overview' | 'live' | 'campaigns' | 'history' | 'reports' | 'audiences' | 'creatives' | 'pixels' | 'leads' | 'automation' | 'activity'
 
 const TABS: { id: TabId; label: string; Screen: (props: { ctx: AdsContext }) => React.ReactNode }[] = [
   { id: 'overview', label: t('Resumen'), Screen: AdsOverview },
+  { id: 'live', label: t('En vivo'), Screen: AdsLive },
   { id: 'campaigns', label: t('Campañas'), Screen: AdsCampaigns },
   { id: 'history', label: t('Historial de campañas'), Screen: AdsHistory },
   { id: 'reports', label: t('Reportes'), Screen: AdsReports },

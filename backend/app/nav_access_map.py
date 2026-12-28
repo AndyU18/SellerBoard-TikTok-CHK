@@ -196,6 +196,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/tiktok-ads/audiences/delete": ('nav.tiktokAds',),
     "/api/tiktok-ads/budget": ('nav.tiktokAds',),
     "/api/tiktok-ads/campaign-history": ('nav.tiktokAds',),
+    "/api/tiktok-ads/campaign-live": ('nav.tiktokAds',),
     "/api/tiktok-ads/campaigns": ('nav.tiktokAds',),
     "/api/tiktok-ads/creatives/library": ('nav.tiktokAds',),
     "/api/tiktok-ads/creatives/performance": ('nav.tiktokAds',),

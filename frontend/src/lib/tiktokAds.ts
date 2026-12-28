@@ -356,6 +356,71 @@ export interface CampaignHistoryResponse {
   problems: string[]
 }
 
+/** Cifras de un periodo (hoy o toda la vida) de una campaña o producto GMV Max. */
+export interface LiveStats {
+  spend: number
+  net_cost: number
+  orders: number
+  revenue: number
+  roas: number | null
+  cpa: number | null
+  live_views: number
+  live_follows: number
+  live_views_10s: number
+}
+
+export interface LiveProduct {
+  product_id: string
+  title: string | null
+  thumb: string | null
+  selected: boolean
+  today: LiveStats
+  life: LiveStats
+}
+
+export interface LiveCampaign {
+  campaign_id: string
+  name: string | null
+  kind: 'product' | 'live'
+  status: string | null
+  secondary_status: string | null
+  running: boolean
+  created: string | null
+  modified: string | null
+  budget: number | null
+  budget_used: number | null
+  roas_target: number | null
+  bid_type: string | null
+  product_scope: string | null
+  schedule_start: string | null
+  schedule_end: string | null
+  today: LiveStats
+  life: LiveStats
+  hourly: [string, number, number, number][] // [YYYY-MM-DDTHH, gasto, pedidos, ingresos]
+  recent: [string, number, number, number][] // [día, gasto, pedidos, ingresos]
+  products: LiveProduct[]
+  settings: Record<string, unknown>
+}
+
+export interface CampaignLiveResponse {
+  advertiser_id: string
+  campaigns: LiveCampaign[]
+  totals: {
+    running: number
+    spent_today: number
+    spend: number
+    orders: number
+    revenue: number
+    roas: number | null
+    budget: number
+    budget_used: number | null
+  }
+  day: string
+  timezone: string
+  as_of: string
+  problems: string[]
+}
+
 const get = <T>(path: string, params: Record<string, string | undefined> = {}) =>
   authFetch(`${BASE}${path}${query(params)}`).then((r) => parse<T>(r))
 
@@ -390,6 +455,8 @@ const adv = (advertiserId: string) => ({ advertiser_id: advertiserId })
 export const tiktokAds = {
   status: () => get<AdsStatus>('/status'),
   health: (a: string) => get<HealthRow[]>('/health', adv(a)),
+  campaignLive: (a: string, refresh = false) =>
+    get<CampaignLiveResponse>('/campaign-live', { ...adv(a), refresh: refresh ? 'true' : undefined }),
   campaignHistory: (a: string, refresh = false) =>
     get<CampaignHistoryResponse>('/campaign-history', { ...adv(a), refresh: refresh ? 'true' : undefined }),
   overview: (a: string, days: number) => get<OverviewResponse>('/overview', { ...adv(a), days: String(days) }),

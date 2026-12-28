@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app import ads_campaign_history as hist
+from app import ads_live as hist_live
 from app.connectors.tiktok_ads_campaigns import RawCampaigns
 from app.db import create_dev_schema, make_engine
 from app.models import AdsActionLog, AdsCampaignSnapshot
@@ -256,3 +257,65 @@ async def test_capture_reports_missing_table_without_raising(maker, monkeypatch)
         monkeypatch.setattr(s, "scalars", boom)
         saved, problem = await hist.capture_snapshots(s, None, ADV)
     assert saved == 0 and "ads_campaign_snapshot" in problem
+
+
+# --- en vivo -------------------------------------------------------------------------------------------------
+
+
+def _hour(cid, hour, cost):
+    return {
+        "dimensions": {"campaign_id": cid, "stat_time_hour": f"2026-12-28 {hour:02d}:00:00"},
+        "metrics": {"cost": str(cost), "orders": "0", "gross_revenue": "0"},
+    }
+
+
+def _live_raw():
+    from datetime import date
+
+    from app.connectors.tiktok_ads_campaigns import RawLive
+
+    on, off, idle = _campaign("ON", status="ENABLE"), _campaign("OFF"), _campaign("IDLE")
+    item = {"dimensions": {"campaign_id": "ON", "item_group_id": "P1"}, "metrics": {"cost": "5", "orders": "1", "gross_revenue": "20"}}
+    return RawLive(
+        day=date(2026, 12, 28),
+        timezone="Etc/GMT+9",
+        as_of="2026-12-28 17:00:00",
+        campaigns=[on, off, idle],
+        # IDLE está apagada y no gastó hoy: no trae configuración y no debe salir
+        infos={"ON": _info(budget=50, status="ENABLE", items=("P1", "P2")), "OFF": _info()},
+        today={
+            "ON": {"cost": "10.00", "orders": "2", "gross_revenue": "35.00", "net_cost": "10.00"},
+            "OFF": {"cost": "2.00", "orders": "0", "gross_revenue": "0"},
+        },
+        lifetime={"ON": {"cost": "100", "orders": "9", "gross_revenue": "400"}},
+        hourly=[_hour("ON", 5, 4), _hour("ON", 3, 6)],
+        recent=[_day("ON", "2026-12-27", 8, 1, 20)],
+        items_today={"ON": [item]},
+        items_life={"ON": [item]},
+    )
+
+
+def test_live_lists_running_and_spent_today_with_pacing():
+    out = hist_live.build_live(_live_raw(), {"P1": {"title": "Santa", "thumb": None}})
+    assert [c["campaign_id"] for c in out["campaigns"]] == ["ON", "OFF"]  # la encendida primero; IDLE no sale
+    on = out["campaigns"][0]
+    assert on["today"]["spend"] == 10.0 and on["today"]["roas"] == 3.5 and on["today"]["cpa"] == 5.0
+    assert on["budget"] == 50.0 and on["budget_used"] == 0.2
+    assert on["life"]["spend"] == 100.0
+    assert [h[0] for h in on["hourly"]] == ["2026-12-28T03", "2026-12-28T05"]  # ordenadas
+    assert on["recent"] == [["2026-12-27", 8.0, 1, 20.0]]
+    assert [p["product_id"] for p in on["products"]] == ["P1", "P2"]
+    assert on["products"][0]["today"]["spend"] == 5.0 and on["products"][1]["selected"] is True
+    assert "advertiser_id" not in on["settings"] and "identity_list" not in on["settings"]
+    assert out["totals"] == {
+        "running": 1, "spent_today": 2, "spend": 12.0, "orders": 2, "revenue": 35.0, "roas": 2.92,
+        "budget": 50.0, "budget_used": 0.2,
+    }  # fmt: skip
+
+
+def test_advertiser_now_reads_tiktok_timezone_names():
+    from app.connectors.tiktok_ads_campaigns import advertiser_now
+
+    now, name = advertiser_now({"timezone": "Etc/GMT+9"})
+    assert name == "Etc/GMT+9" and now.utcoffset().total_seconds() == -9 * 3600
+    assert advertiser_now({})[0].utcoffset().total_seconds() == 0
