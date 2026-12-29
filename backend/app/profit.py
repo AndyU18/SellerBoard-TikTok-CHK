@@ -85,10 +85,13 @@ def summarize(df: pl.DataFrame, by: list[str]) -> pl.DataFrame:
     def ratio(num: str, den: str) -> pl.Expr:
         return pl.when(pl.col(den) != 0).then(pl.col(num) / pl.col(den)).otherwise(None)
 
+    net_sales = pl.col("gross_sales") - pl.col("promo")
+
     return (
         agg.with_columns(
             ratio("net_profit", "units").alias("unit_profit"),
-            ratio("net_profit", "gross_sales").alias("margin"),
+            # Margen sobre la venta neta (lista − promociones), la misma base que el P&L y las comisiones.
+            pl.when(net_sales > 0).then(pl.col("net_profit") / net_sales).otherwise(None).alias("margin"),
             ratio("net_profit", "cogs").alias("roi"),
             ratio("ad_spend", "gross_sales").alias("tacos"),
         )

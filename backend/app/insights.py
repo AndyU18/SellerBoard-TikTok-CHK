@@ -152,7 +152,7 @@ def portfolio(df: pl.DataFrame, resolved: ti.Resolved) -> dict[str, Any]:
         old = prev.get(r["sku"])
         rows.append({
             "sku": r["sku"], "name": r["name"], "family": fam_of(r["sku"], r["name"]),
-            "units": r["units"], "gross_sales": r["gross_sales"], "net_profit": r["net_profit"],
+            "units": r["units"], "gross_sales": r["gross_sales"], "promo": r["promo"], "net_profit": r["net_profit"],
             "margin": r["margin"], "share": round(share, 4), "cumulative_share": round(min(cumulative, 1.0), 4),
             # Misma regla que el Pareto ABC: A si el acumulado ANTES de sumarlo no llega al 80 %.
             "abc": "loss" if r["net_profit"] < 0 else "A" if before < 0.80 else "B" if before < 0.95 else "C",
@@ -165,11 +165,12 @@ def portfolio(df: pl.DataFrame, resolved: ti.Resolved) -> dict[str, Any]:
 
     families: dict[str, dict[str, Any]] = {}
     for r in rows:
-        f = families.setdefault(r["family"], {"family": r["family"], "products": 0, "units": 0, "gross_sales": 0.0, "net_profit": 0.0,
-                                              "prev_gross_sales": 0.0, "has_prev": False})
+        f = families.setdefault(r["family"], {"family": r["family"], "products": 0, "units": 0, "gross_sales": 0.0, "promo": 0.0,
+                                              "net_profit": 0.0, "prev_gross_sales": 0.0, "has_prev": False})
         f["products"] += 1
         f["units"] += r["units"]
         f["gross_sales"] += r["gross_sales"]
+        f["promo"] += r["promo"]
         f["net_profit"] += r["net_profit"]
         if r["prev_gross_sales"] is not None:
             f["prev_gross_sales"] += r["prev_gross_sales"]
@@ -180,7 +181,7 @@ def portfolio(df: pl.DataFrame, resolved: ti.Resolved) -> dict[str, Any]:
         fam_rows.append({
             **f,
             "gross_sales": round(f["gross_sales"], 2), "net_profit": round(f["net_profit"], 2),
-            "margin": round(f["net_profit"] / f["gross_sales"], 4) if f["gross_sales"] else None,
+            "margin": round(f["net_profit"] / (f["gross_sales"] - f["promo"]), 4) if f["gross_sales"] - f["promo"] > 0 else None,
             "prev_gross_sales": round(f["prev_gross_sales"], 2) if has_prev else None,
             "growth": ti.pct_change(f["gross_sales"], f["prev_gross_sales"]) if has_prev else None,
         })

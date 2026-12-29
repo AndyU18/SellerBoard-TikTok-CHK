@@ -434,7 +434,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
     <>
       <ChartCard
         title={t('Ventas por {{noun}} — {{description}}', { noun, description })}
-        subtitle={t('Toca una fila para ver su serie mensual y su estado de resultados. Margen y ROI van de rojo (más bajo) a verde (más alto).')}
+        subtitle={t('Toca una fila para ver su serie mensual y su estado de resultados. Margen (utilidad sobre la venta neta: lista menos promociones) y ROI van de rojo (más bajo) a verde (más alto).')}
         csv={csv}
         filename={`dashboard-por-${groupBy}`}
         actions={tabs}

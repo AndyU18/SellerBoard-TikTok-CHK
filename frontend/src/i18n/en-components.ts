@@ -192,7 +192,6 @@ const components: Record<string, string> = {
   'Estado de resultados de {{rowName}}': 'Income statement of {{rowName}}',
   'Vista de la tabla': 'Table view',
   'Ventas por {{noun}} — {{description}}': 'Sales by {{noun}} — {{description}}',
-  'Toca una fila para ver su serie mensual y su estado de resultados. Margen y ROI van de rojo (más bajo) a verde (más alto).': 'Tap a row to see its monthly series and income statement. Margin and ROI go from red (lowest) to green (highest).',
   'Buscar {{noun}}…': 'Search {{noun}}…',
   'Buscar {{noun}}': 'Search {{noun}}',
 
