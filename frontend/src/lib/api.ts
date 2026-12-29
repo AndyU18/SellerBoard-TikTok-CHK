@@ -523,7 +523,20 @@ export interface ShippingEstimate {
   by_carrier: { carrier: string; orders: number; amount: number; average: number }[]
 }
 
+export interface UnsettledProfit {
+  orders: number
+  sales: number
+  fees: number
+  cogs: number
+  shipping: number
+  profit: number
+  units_without_cost: number
+  fee_rate: number
+  since: string | null
+}
+
 export const api = {
+  unsettledProfit: () => authFetch('/api/unsettled-profit').then((r) => parse<UnsettledProfit>(r)),
   shippingEstimate: () => authFetch('/api/shipping-estimate').then((r) => parse<ShippingEstimate>(r)),
   profit: (groupBy: GroupBy, f: Filters) =>
     authFetch(

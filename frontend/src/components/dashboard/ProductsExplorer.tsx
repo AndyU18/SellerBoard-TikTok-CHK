@@ -344,6 +344,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
 
   const grouped = useAsync(() => api.profit(groupBy, filters), [groupBy, filters.start, filters.end, filters.channel, filters.account])
   const shipEstimate = useAsync(() => api.shippingEstimate(), [])
+  const unsettled = useAsync(() => api.unsettledProfit(), [])
   const trend = useAsync(() => chartdata.versusSeries(groupBy, 'month', filters), [groupBy, filters.start, filters.end, filters.channel, filters.account])
 
   const series = useMemo(() => {
@@ -475,6 +476,17 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
           </div>
         </div>
         <ErrorAlert message={grouped.error ?? trend.error} />
+        {unsettled.data && unsettled.data.orders > 0 && (
+          <p className="mb-3 rounded border border-sky-300 bg-sky-50 px-3 py-2 text-xs text-sky-900 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200">
+            {t('Aún no cuentan en la utilidad {{orders}} órdenes sin liquidar desde el {{since}}: {{sales}} en ventas y una utilidad provisional de {{profit}} (comisión {{rate}}, costo de producto y envío estimados).', {
+              orders: count(unsettled.data.orders),
+              since: unsettled.data.since ?? '',
+              sales: money(unsettled.data.sales),
+              profit: money(unsettled.data.profit),
+              rate: percent(unsettled.data.fee_rate),
+            })}
+          </p>
+        )}
         {shipEstimate.data && shipEstimate.data.orders > 0 && (
           <p className="mb-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
             {t('El envío incluye {{amount}} estimados en {{orders}} órdenes enviadas por el vendedor desde el {{since}} que aún no tienen etiqueta real de Redo (promedio por transportista; se reemplaza solo cuando llega la etiqueta).', {

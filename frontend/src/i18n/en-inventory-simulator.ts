@@ -1953,6 +1953,7 @@ const inventorySimulator: Record<string, string> = {
   'Con esta opción la utilidad de cada producto ya descuenta su publicidad (campañas GMV Max). Sin ella se ve la utilidad antes de publicidad.': 'With this option each product\'s profit already deducts its advertising (GMV Max campaigns). Without it you see profit before advertising.',
   'Utilidad real (restar publicidad)': 'Real profit (subtract advertising)',
   'El envío incluye {{amount}} estimados en {{orders}} órdenes enviadas por el vendedor desde el {{since}} que aún no tienen etiqueta real de Redo (promedio por transportista; se reemplaza solo cuando llega la etiqueta).': 'Shipping includes {{amount}} estimated across {{orders}} seller-shipped orders since {{since}} that don\'t have a real Redo label yet (carrier average; it is replaced automatically when the label arrives).',
+  'Aún no cuentan en la utilidad {{orders}} órdenes sin liquidar desde el {{since}}: {{sales}} en ventas y una utilidad provisional de {{profit}} (comisión {{rate}}, costo de producto y envío estimados).': '{{orders}} unsettled orders since {{since}} are not in profit yet: {{sales}} in sales and a provisional profit of {{profit}} (fee {{rate}}, product cost and shipping estimated).',
 }
 
 export default inventorySimulator

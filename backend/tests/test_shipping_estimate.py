@@ -7,8 +7,20 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.db import create_dev_schema, make_engine
 from app.gold import refresh_daily_profit
-from app.models import Account, GoldDailyProfit, Product, SampleLine, Shipment, ShippingLabelCost
-from app.shipping_estimate import ShipRow, carrier_key, estimate_labels, estimate_summary
+from app.models import (
+    Account,
+    GoldDailyProfit,
+    Product,
+    SampleLine,
+    Shipment,
+    ShippingLabelCost,
+)
+from app.shipping_estimate import (
+    ShipRow,
+    carrier_key,
+    estimate_labels,
+    estimate_summary,
+)
 
 D0 = date(2026, 11, 1)
 
@@ -130,3 +142,34 @@ async def test_summary_counts_only_orders_that_are_in_the_profit(maker):
     assert out["orders"] == 1 and out["amount"] == 15.0
     assert out["by_carrier"] == [{"carrier": "ups", "orders": 1, "amount": 15.0, "average": 15.0}]
     assert out["since"] is not None
+
+
+def test_label_coverage_alert_levels_and_quiet_cases():
+    from app.label_coverage import label_coverage, label_coverage_alerts_from
+
+    today = date(2026, 12, 20)  # ventana: 10 al 16 de diciembre
+
+    def rows(n: int) -> list[ShipRow]:
+        return [ShipRow(f"C{i}", date(2026, 12, 10) + timedelta(days=i % 7), "SELLER", "UPS", "DELIVERED") for i in range(n)]
+
+    quiet = label_coverage(rows(30), {f"C{i}": 12.0 for i in range(30)}, today)
+    assert label_coverage_alerts_from(quiet) == []  # todo con etiqueta
+    assert label_coverage_alerts_from(label_coverage(rows(5), {}, today)) == []  # pocas órdenes: ruido
+    warn = label_coverage_alerts_from(label_coverage(rows(30), {f"C{i}": 12.0 for i in range(15)}, today))
+    assert [a["severity"] for a in warn] == ["warning"] and warn[0]["id"] == "logistics:label-coverage"
+    crit = label_coverage_alerts_from(label_coverage(rows(30), {}, today), "en")
+    assert crit[0]["severity"] == "critical" and "only 0%" in crit[0]["title"]
+
+
+def test_unsettled_profit_estimate_uses_fee_rate_cost_and_label():
+    from app.unsettled_profit import PendingOrder, estimate_unsettled
+
+    costs = {"A": 5.0, "B": 8.0}
+    orders = [
+        PendingOrder("1", date(2026, 12, 10), 40.0, "UPS®", ("A",)),
+        PendingOrder("2", date(2026, 12, 11), 60.0, "FedEx", ("A", "B", "ZZZ")),  # ZZZ sin costo; FedEx sin promedio
+    ]
+    out = estimate_unsettled(orders, 0.20, lambda sku, _d: costs.get(sku or ""), {"ups": 15.0})
+    assert out["orders"] == 2 and out["sales"] == 100.0 and out["fees"] == 20.0
+    assert out["cogs"] == 18.0 and out["shipping"] == 15.0 and out["units_without_cost"] == 1
+    assert out["profit"] == 47.0  # 100 - 20 - 18 - 15

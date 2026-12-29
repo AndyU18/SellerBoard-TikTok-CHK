@@ -18,6 +18,7 @@ from app.cost_review import GROUPS, cost_review
 from app.gold import load_gold_frame
 from app.inventory_simulator_deviation import deviation_alerts
 from app.inventory_simulator_monitor import model_alerts
+from app.label_coverage import label_coverage_alerts
 from app.lang import DEFAULT_LANG, Lang, tr
 from app.planner_alerts import planner_alerts
 from app.platform_text import platform_error, publication_reasons, publication_status
@@ -442,6 +443,7 @@ async def build_alerts(
         await _inventory_alerts(session, today, lang),
         await _performance_alerts(session, lang),
         await _operations_alerts(session, today, lang),
+        await label_coverage_alerts(session, today, lang),
         await planner_alerts(session, today, lang),
         token_alerts(lang=lang),
         await season_alerts(session, lang),

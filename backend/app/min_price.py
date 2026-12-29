@@ -51,6 +51,7 @@ from app.models import (
     ShippingLabelCost,
 )
 from app.pricing import MIN_DENOMINATOR, MIN_UNITS
+from app.shipping_estimate import load_estimate
 from app.shipping_profit import NO_STATE
 
 DEFAULT_DAYS = 90
@@ -120,7 +121,10 @@ async def _label_totals(session: AsyncSession) -> dict[str, float]:
     rows = await session.execute(select(ShippingLabelCost.external_order_id, ShippingLabelCost.amount))
     for external_id, amount in rows.all():
         totals[external_id] += _f(amount)
-    return {oid: total for oid, total in totals.items() if total > 0}
+    real = {oid: total for oid, total in totals.items() if total > 0}
+    # Donde Redo aún no registra la etiqueta se usa el promedio por transportista (ver shipping_estimate.py):
+    # sin esto el piso de las ventas recientes quedaría con envío cero.
+    return {**(await load_estimate(session, real)).amounts, **real}
 
 
 def _allocate(label_total: float | None, gross: float, order_gross: float, units: int, order_units: int) -> float | None:

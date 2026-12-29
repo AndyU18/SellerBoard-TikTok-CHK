@@ -642,6 +642,12 @@ _ALERTS: dict[str, str] = {
         "{returned} of {sold} units returned in 90 days ({refunded} refunded). Review description, photos and packaging."
     ),
     "{count} órdenes por enviar ya pasaron su fecha límite": "{count} orders to ship are past their deadline",
+    "Redo no registra etiquetas: solo {pct} de los envíos tiene costo": "Redo is not recording labels: only {pct} of shipments have a cost",
+    "{labeled} de {orders} órdenes enviadas por el vendedor del {start} al {end} tienen etiqueta{last}. El envío de las demás se estima con el promedio por transportista; revisa la facturación de Redo.": (
+        "{labeled} of {orders} seller-shipped orders from {start} to {end} have a label{last}. Shipping for the rest is "
+        "estimated with the carrier average; check the Redo billing."
+    ),
+    " (la última es del {date})": " (the latest is from {date})",
     "La plataforma puede cancelarlas y penalizarte. Envíalas hoy.": (
         "The platform may cancel them and penalize you. Ship them today."
     ),

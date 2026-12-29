@@ -62,6 +62,7 @@ from app.reports import (
 )
 from app.shipping_estimate import estimate_summary
 from app.sync_jobs import run_source, sync_status
+from app.unsettled_profit import unsettled_profit
 
 router = APIRouter(prefix="/api")
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -232,6 +233,12 @@ async def sync_state(session: SessionDep, lang: LangDep) -> dict:
 async def shipping_estimate(session: SessionDep) -> dict:
     """Envío estimado dentro de la utilidad: órdenes cuya etiqueta de Redo aún no llega (se reemplaza sola)."""
     return await estimate_summary(session, await gold_label_costs(session))
+
+
+@router.get("/unsettled-profit", dependencies=[Depends(require("profit.view"))])
+async def unsettled_profit_estimate(session: SessionDep) -> dict:
+    """Utilidad provisional de las órdenes de TikTok que aún no se liquidan (no está en la utilidad real)."""
+    return await unsettled_profit(session)
 
 
 @router.get("/alerts", dependencies=[Depends(require("profit.view"))])
