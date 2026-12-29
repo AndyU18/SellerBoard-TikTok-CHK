@@ -17,7 +17,7 @@ from datetime import date
 from decimal import Decimal
 
 import polars as pl
-from sqlalchemy import delete, insert, select
+from sqlalchemy import delete, exists, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.costs import load_cost_history
@@ -30,8 +30,11 @@ from app.models import (
     OrderLine,
     Product,
     SalesOrder,
+    SampleLine,
     ShippingLabelCost,
+    SkuAlias,
 )
+from app.shipping_estimate import load_estimate
 
 UNASSIGNED_SKU = "(sin asignar)"
 CHUNK = 1000
@@ -76,6 +79,66 @@ async def _label_costs(session: AsyncSession) -> dict[str, float]:
     return totals
 
 
+async def _sample_rows(
+    session: AsyncSession,
+    start: date | None,
+    end: date | None,
+    costs,
+    labels: dict[str, float],
+    estimated: dict[str, float],
+    zeros: dict[str, float],
+) -> list[dict]:
+    """Muestras (órdenes gratis para creadores) que TikTok nunca liquida: solo cuestan producto y etiqueta.
+
+    Las muestras que sí entraron a `sales.order_line` ya cuentan por ahí. Estas filas no suman unidades ni órdenes
+    vendidas (no son ventas); solo costo del producto y envío, repartidos por unidades entre sus productos."""
+    settled = select(SalesOrder.id).where(
+        SalesOrder.account_id == SampleLine.account_id, SalesOrder.external_order_id == SampleLine.external_order_id
+    )
+    q = (
+        select(
+            SampleLine.order_date,
+            Account.channel_code,
+            SampleLine.account_id,
+            SampleLine.external_order_id,
+            SampleLine.sku,
+            SampleLine.units,
+        )
+        .join(Account, SampleLine.account_id == Account.id)
+        .where(~exists(settled))
+    )
+    if start:
+        q = q.where(SampleLine.order_date >= start)
+    if end:
+        q = q.where(SampleLine.order_date <= end)
+    lines = (await session.execute(q)).all()
+    if not lines:
+        return []
+    products = {sku: pid for sku, pid in (await session.execute(select(Product.sku, Product.id))).all()}
+    aliases = {a: pid for a, pid in (await session.execute(select(SkuAlias.alias, SkuAlias.product_id))).all()}
+    order_units: dict[str, int] = {}
+    for _, _, _, ext_id, _, units in lines:
+        order_units[ext_id] = order_units.get(ext_id, 0) + units
+    out: list[dict] = []
+    for day, ch, acc, ext_id, sku, units in lines:
+        pid = products.get(sku) or aliases.get(sku)
+        label = labels.get(ext_id) or estimated.get(ext_id, 0.0)
+        out.append(
+            {
+                "profit_date": day,
+                "channel_code": ch,
+                "account_id": acc,
+                "product_id": pid,
+                "orders": 0,
+                "units": 0,
+                **zeros,
+                "shipping_cost": label * units / (order_units[ext_id] or 1),
+                "cogs": units * costs.unit_cost(pid, day) if pid else 0.0,
+            }
+        )
+    return out
+
+
 async def _silver_daily(session: AsyncSession, start: date | None, end: date | None) -> pl.DataFrame:
     """Agrega la capa plata por (día, canal, cuenta, producto)."""
     order_q = (
@@ -112,6 +175,8 @@ async def _silver_daily(session: AsyncSession, start: date | None, end: date | N
 
     costs = await load_cost_history(session)
     labels = await _label_costs(session)
+    # Etiqueta estimada solo donde Redo aún no registra la real (ver shipping_estimate.py).
+    estimated = (await load_estimate(session, labels)).amounts
     zeros = dict.fromkeys(MONEY, 0.0)
     fetched = (await session.execute(order_q)).all()
 
@@ -125,7 +190,7 @@ async def _silver_daily(session: AsyncSession, start: date | None, end: date | N
 
     rows: list[dict] = []
     for day, ch, acc, pid, units, gross, promo, fees, ship, refund, ext_id, order_id in fetched:
-        label = labels.get(ext_id, 0.0)
+        label = labels.get(ext_id) or estimated.get(ext_id, 0.0)
         if label:
             total = order_gross[order_id]
             share = float(gross) / total if total else units / (order_units[order_id] or 1)
@@ -147,6 +212,7 @@ async def _silver_daily(session: AsyncSession, start: date | None, end: date | N
                 "cogs": units * costs.unit_cost(pid, day),
             }
         )
+    rows.extend(await _sample_rows(session, start, end, costs, labels, estimated, zeros))
     for day, ch, acc, pid, spend in (await session.execute(ad_q)).all():
         rows.append(
             {

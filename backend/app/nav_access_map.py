@@ -131,6 +131,7 @@ NAV_MAP: dict[str, tuple[str, ...]] = {
     "/api/products/{}/cogs": ('nav.costs', 'nav.products',),
     "/api/products/{}/cogs-history": ('nav.costs',),
     "/api/profit": ('*',),
+    "/api/shipping-estimate": ('*',),
     "/api/profit/explain": ('nav.assistant',),
     "/api/profit/pareto": ('nav.pareto',),
     "/api/profit/timeseries": ('nav.dashboard', 'nav.pnl', 'nav.tiktok.orders', 'nav.tiktok.overview', 'nav.versus', 'nav.walmart',),

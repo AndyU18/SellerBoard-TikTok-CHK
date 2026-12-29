@@ -516,7 +516,15 @@ export async function parse<T>(res: Response): Promise<T> {
   throw new ApiError(problems[0] ?? message, problems)
 }
 
+export interface ShippingEstimate {
+  orders: number
+  amount: number
+  since: string | null
+  by_carrier: { carrier: string; orders: number; amount: number; average: number }[]
+}
+
 export const api = {
+  shippingEstimate: () => authFetch('/api/shipping-estimate').then((r) => parse<ShippingEstimate>(r)),
   profit: (groupBy: GroupBy, f: Filters) =>
     authFetch(
       `/api/profit${query({ group_by: groupBy, start: f.start, end: f.end, channel: f.channel, account: f.account, skus: f.skus, family: f.family })}`,

@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.costs import CostHistory, load_cost_history
+from app.gold import _label_costs as _all_label_costs
 from app.gold import load_gold_frame
 from app.models import (
     Account,
@@ -39,6 +40,7 @@ from app.models import (
 )
 from app.product_images import image_index
 from app.profit import summarize
+from app.shipping_estimate import load_estimate
 
 DEEP_DISCOUNT = 0.30  # descuento total (vendedor + plataforma) desde el cual se marca "agresivo"
 
@@ -801,7 +803,9 @@ def _blank_creator(name: str) -> dict:
 
 
 async def _label_costs(session: AsyncSession, order_ids: list[str]) -> dict[str, float]:
-    """Costo de etiquetas por orden (todas las fuentes, p. ej. Redo)."""
+    """Costo de etiquetas por orden (todas las fuentes, p. ej. Redo); las que aún no tienen etiqueta, estimadas.
+
+    Es el mismo criterio de la capa oro (shipping_estimate.py) para que reportes y Dashboard coincidan."""
     out: dict[str, float] = {}
     for i in range(0, len(order_ids), 500):
         part = order_ids[i : i + 500]
@@ -813,6 +817,11 @@ async def _label_costs(session: AsyncSession, order_ids: list[str]) -> dict[str,
             )
         ).all():
             out[oid] = _f(amount)
+    if any(oid not in out for oid in order_ids):
+        estimated = (await load_estimate(session, await _all_label_costs(session))).amounts
+        for oid in order_ids:
+            if oid not in out and oid in estimated:
+                out[oid] = estimated[oid]
     return out
 
 

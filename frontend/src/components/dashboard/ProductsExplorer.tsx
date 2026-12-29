@@ -343,6 +343,7 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
   }
 
   const grouped = useAsync(() => api.profit(groupBy, filters), [groupBy, filters.start, filters.end, filters.channel, filters.account])
+  const shipEstimate = useAsync(() => api.shippingEstimate(), [])
   const trend = useAsync(() => chartdata.versusSeries(groupBy, 'month', filters), [groupBy, filters.start, filters.end, filters.channel, filters.account])
 
   const series = useMemo(() => {
@@ -474,6 +475,15 @@ export function ProductsExplorer({ filters }: { filters: Filters }) {
           </div>
         </div>
         <ErrorAlert message={grouped.error ?? trend.error} />
+        {shipEstimate.data && shipEstimate.data.orders > 0 && (
+          <p className="mb-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+            {t('El envío incluye {{amount}} estimados en {{orders}} órdenes enviadas por el vendedor desde el {{since}} que aún no tienen etiqueta real de Redo (promedio por transportista; se reemplaza solo cuando llega la etiqueta).', {
+              amount: money(shipEstimate.data.amount),
+              orders: count(shipEstimate.data.orders),
+              since: shipEstimate.data.since ?? '',
+            })}
+          </p>
+        )}
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>

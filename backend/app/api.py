@@ -24,6 +24,7 @@ from app.connectors.tiktok_shop import TikTokShopError
 from app.connectors.walmart import WalmartError
 from app.costs import load_cost_history, set_product_cost
 from app.db import get_session
+from app.gold import _label_costs as gold_label_costs
 from app.gold import load_gold_frame, refresh_daily_profit
 from app.importers.canonical import (
     ImportValidationError,
@@ -59,6 +60,7 @@ from app.reports import (
     samples_report,
     seller_performance_report,
 )
+from app.shipping_estimate import estimate_summary
 from app.sync_jobs import run_source, sync_status
 
 router = APIRouter(prefix="/api")
@@ -224,6 +226,12 @@ async def sync_walmart_orders(
 async def sync_state(session: SessionDep, lang: LangDep) -> dict:
     """Última ejecución de cada fuente y cuándo toca la siguiente; el error sale en el idioma pedido."""
     return await sync_status(session, lang)
+
+
+@router.get("/shipping-estimate", dependencies=[Depends(require("profit.view"))])
+async def shipping_estimate(session: SessionDep) -> dict:
+    """Envío estimado dentro de la utilidad: órdenes cuya etiqueta de Redo aún no llega (se reemplaza sola)."""
+    return await estimate_summary(session, await gold_label_costs(session))
 
 
 @router.get("/alerts", dependencies=[Depends(require("profit.view"))])
