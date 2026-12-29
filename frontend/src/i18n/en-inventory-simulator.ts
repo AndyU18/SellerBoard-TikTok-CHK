@@ -1954,6 +1954,7 @@ const inventorySimulator: Record<string, string> = {
   'Utilidad real (restar publicidad)': 'Real profit (subtract advertising)',
   'El envío incluye {{amount}} estimados en {{orders}} órdenes enviadas por el vendedor desde el {{since}} que aún no tienen etiqueta real de Redo (promedio por transportista; se reemplaza solo cuando llega la etiqueta).': 'Shipping includes {{amount}} estimated across {{orders}} seller-shipped orders since {{since}} that don\'t have a real Redo label yet (carrier average; it is replaced automatically when the label arrives).',
   'Aún no cuentan en la utilidad {{orders}} órdenes sin liquidar desde el {{since}}: {{sales}} en ventas y una utilidad provisional de {{profit}} (comisión {{rate}}, costo de producto y envío estimados).': '{{orders}} unsettled orders since {{since}} are not in profit yet: {{sales}} in sales and a provisional profit of {{profit}} (fee {{rate}}, product cost and shipping estimated).',
+  'Toca una fila para ver su serie mensual y su estado de resultados. Margen (utilidad sobre la venta neta: lista menos promociones) y ROI van de rojo (más bajo) a verde (más alto).': 'Tap a row to see its monthly series and income statement. Margin (profit over net sales: list price minus promotions) and ROI go from red (lowest) to green (highest).',
 }
 
 export default inventorySimulator
